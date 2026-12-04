@@ -134,8 +134,14 @@ function testLegalRadar() {
     'audience entries sort by legal status priority even when a status bucket is empty',
   );
   eq(getLegalChangesNeedingReview(new Date('2026-09-18T00:00:00Z')).length, 0, 'nothing needs review on verification day');
-  ok(getLegalChangesNeedingReview(new Date('2027-03-01T00:00:00Z')).length === LEGAL_CHANGES.length, 'everything needs review after 90 days');
+  ok(getLegalChangesNeedingReview(new Date('2027-04-01T00:00:00Z')).length === LEGAL_CHANGES.length, 'everything needs review after 90 days');
   ok(/^\d{4}-\d{2}-\d{2}$/.test(getRadarVerifiedAt()), 'radar verified date');
+
+  const flatTax2027 = LEGAL_CHANGES.find((change) => change.key === 'pausalni-dan-2027');
+  ok(flatTax2027?.summary.includes('9 661 Kč'), '2027 flat tax lists the published band I amount');
+  ok(flatTax2027?.dateLabel.includes('11. 1. 2027'), '2027 flat tax preserves the notice deadline');
+  ok(flatTax2027?.whatToDo.some((step) => step.includes('20. 1. 2027') && step.includes('9 661 Kč')), '2027 flat tax distinguishes the January payment deadline');
+  ok(flatTax2027?.sources.some((source) => source.href.endsWith('/pausalni-dan-2027-nove-zalohy-a-moznost-eet-off')), '2027 flat tax links to the Financial Administration announcement');
 
   const minimumWage2027 = LEGAL_CHANGES.find((change) => change.key === 'minimalni-mzda-2027');
   ok(minimumWage2027, '2027 minimum wage radar entry exists');
