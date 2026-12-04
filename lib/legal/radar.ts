@@ -323,18 +323,18 @@ export const LEGAL_CHANGES: readonly LegalChange[] = [
     key: 'pausalni-dan-2027',
     title: 'Paušální režim 2027: termín oznámení a výše záloh',
     audiences: ['self_employed'],
-    status: 'in_force',
-    effectiveFrom: '2026-01-01',
+    status: 'approved_pending',
+    effectiveFrom: '2027-01-01',
     dateLabel: 'Vstup nebo změna pásma pro rok 2027: nejpozději 11. 1. 2027 (10. 1. je neděle)',
     summary:
-      'Paušální režim zůstává třípásmový. Pro výpočet běžné zálohy v prvním pásmu pro rok 2027 se vychází z průměrné mzdy 51 663 Kč podle nařízení vlády č. 177/2026 Sb. Aktuální částku před první platbou ověřte u Finanční správy.',
+      'Od ledna 2027 činí běžná měsíční záloha v I. pásmu 9 661 Kč. Ve II. pásmu zůstává 16 745 Kč a ve III. pásmu 27 139 Kč.',
     whatChanges: [
-      'Pro rok 2026 se změnila výše zálohy v prvním pásmu; druhé a třetí pásmo zůstaly.',
+      'Pokud v paušálním režimu pokračujete za stejných podmínek, neměníte pásmo ani nevolíte EET OFF, nové oznámení nepodáváte.',
       'Obecná zákonná lhůta pro vstup do paušálního režimu nebo změnu pásma je do 10. dne rozhodného zdaňovacího období. Protože 10. 1. 2027 připadá na neděli, posledním dnem lhůty je nejbližší následující pracovní den, pondělí 11. 1. 2027 (§ 33 odst. 4 daňového řádu).',
     ],
     whatToDo: [
       'Před koncem roku 2026 zkontrolujte, zda vám paušální režim a zvolené pásmo stále vyhovují (příjmy, DPH, zaměstnání).',
-      'Sledujte oznámení Finanční správy o výši zálohy pro rok 2027.',
+      'Pokračujete-li v I. pásmu v běžném režimu, upravte trvalý příkaz tak, aby 9 661 Kč dorazilo finančnímu úřadu nejpozději 20. 1. 2027.',
     ],
     affectedDocuments: [
       { contractType: 'cooperation', href: '/spoluprace', label: 'Smlouva o spolupráci' },
@@ -343,9 +343,9 @@ export const LEGAL_CHANGES: readonly LegalChange[] = [
     sources: [
       { label: 'Nařízení vlády č. 177/2026 Sb. a výpočet průměrné mzdy 2027', href: 'https://e-sbirka.gov.cz/sb/2026/177/2027-01-01?zalozka=duvodovazprava', publisher: 'e-Sbírka' },
       { label: 'Finanční správa — Paušální daň: obecné informace', href: 'https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/obecne-informace', publisher: 'Finanční správa' },
-      { label: 'Finanční správa — Paušální daň 2026: novinky a termíny', href: 'https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2025/pausalni-dan-2026-novinky-terminy', publisher: 'Finanční správa' },
+      { label: 'Finanční správa — Paušální daň 2027: nové zálohy a termíny', href: 'https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2026/pausalni-dan-2027-nove-zalohy-a-moznost-eet-off', publisher: 'Finanční správa' },
     ],
-    verifiedAt: '2026-11-26',
+    verifiedAt: '2026-12-04',
   },
   {
     key: 'novy-zakon-o-ucetnictvi',
