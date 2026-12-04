@@ -323,8 +323,8 @@ export const LEGAL_CHANGES: readonly LegalChange[] = [
     key: 'pausalni-dan-2027',
     title: 'Paušální režim 2027: termín oznámení a výše záloh',
     audiences: ['self_employed'],
-    status: 'approved_pending',
-    effectiveFrom: '2027-01-01',
+    status: 'in_force',
+    effectiveFrom: '2026-01-01',
     dateLabel: 'Vstup nebo změna pásma pro rok 2027: nejpozději 11. 1. 2027 (10. 1. je neděle)',
     summary:
       'Od ledna 2027 činí běžná měsíční záloha v I. pásmu 9 661 Kč. Ve II. pásmu zůstává 16 745 Kč a ve III. pásmu 27 139 Kč.',
