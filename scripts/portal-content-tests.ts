@@ -1,7 +1,7 @@
 process.env.SMLOUVAHNED_FAKE_REDIS = '1';
 
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { memoryRedis } from '@/lib/redis-memory';
 import {
@@ -114,7 +114,10 @@ function testLegalRadar() {
     ok(change.whatChanges.length > 0 && change.whatToDo.length > 0, `${ctx}: what changes / what to do`);
     if (change.status === 'in_force') ok(change.effectiveFrom !== null && change.effectiveFrom <= '2026-09-17', `${ctx}: in_force must have a past effective date`);
     if (change.status === 'in_progress' || change.status === 'proposal') ok(change.effectiveFrom === null, `${ctx}: unapproved change must not carry an effective date`);
-    if (change.status === 'approved_pending') ok(change.effectiveFrom !== null && change.effectiveFrom > '2026-09-17', `${ctx}: approved_pending has a future effective date`);
+    if (change.status === 'approved_pending') {
+      if (change.effectiveFrom === null) ok(change.dateLabel.length > 0, `${ctx}: unknown effective date is explained`);
+      else ok(change.effectiveFrom > '2026-09-17', `${ctx}: approved_pending has a future effective date`);
+    }
     ok(!/nová právní úprava platí|již platí/i.test(change.summary) || change.status === 'in_force', `${ctx}: unapproved change is not described as in force`);
     for (const document of change.affectedDocuments) assertInternalLink(document.href, ctx);
     for (const pattern of MARKETING_BANNED) ok(!pattern.test(`${change.title} ${change.summary}`), `${ctx}: no banned marketing phrase`);
@@ -142,6 +145,16 @@ function testLegalRadar() {
   ok(flatTax2027?.dateLabel.includes('11. 1. 2027'), '2027 flat tax preserves the notice deadline');
   ok(flatTax2027?.whatToDo.some((step) => step.includes('20. 1. 2027') && step.includes('9 661 Kč')), '2027 flat tax distinguishes the January payment deadline');
   ok(flatTax2027?.sources.some((source) => source.href.endsWith('/pausalni-dan-2027-nove-zalohy-a-moznost-eet-off')), '2027 flat tax links to the Financial Administration announcement');
+
+  const repair = LEGAL_CHANGES.find((change) => change.key === 'pravo-na-opravu-novela-ochrany-spotrebitele');
+  eq(repair?.status, 'approved_pending', 'repair bill signed but not in force');
+  eq(repair?.effectiveFrom, null, 'repair bill does not guess the effective date');
+  const onlineWithdrawal = LEGAL_CHANGES.find((change) => change.key === 'online-odstoupeni-2027');
+  eq(onlineWithdrawal?.effectiveFrom, '2027-01-01', 'online withdrawal has separate enacted effective date');
+  ok(onlineWithdrawal?.summary.includes('pokud spotřebiteli toto právo náleží'), 'online withdrawal only applies where right exists');
+  const refundFaq = readFileSync(join(ROOT, 'app', 'faq', 'page.tsx'), 'utf8');
+  ok(refundFaq.includes('Práva z vadného plnění tím nejsou dotčena'), 'FAQ preserves rights for defects');
+  ok(!refundFaq.includes('stáhnutého dokumentu nelze platbu vrátit'), 'FAQ withdrawal is not disclaimed merely upon download');
 
   const minimumWage2027 = LEGAL_CHANGES.find((change) => change.key === 'minimalni-mzda-2027');
   ok(minimumWage2027, '2027 minimum wage radar entry exists');

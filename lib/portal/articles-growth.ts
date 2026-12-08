@@ -172,7 +172,7 @@ export const GROWTH_ARTICLES: readonly AnswerFirstArticle[] = [
       { title: 'Určete, co je důvodem změny', text: 'Změna rozsahu (vícepráce/méněpráce), změna technického řešení, nepředvídatelné práce, nebo změna cen vstupů. Každý důvod má jiná pravidla.' },
       { title: 'Ověřte cenový režim', text: 'Pevná cena / rozpočet závazný / rozpočet s výhradou / odhad. Podle toho zjistíte, zda vůbec vzniká nárok na změnu.' },
       { title: 'Sjednejte dodatek', text: 'Změnový list s původním a novým stavem, dopadem na cenu a termín, podpisy obou stran.' },
-      { title: 'Při nesouhlasu využijte zákonná práva', text: 'Objednatel může při podstatném překročení odhadu nebo rozpočtu o více než 10 % odstoupit; zhotovitel bez včasného oznámení nárok ztrácí.' },
+      { title: 'Při nesouhlasu využijte zákonná práva', text: 'Objednatel může odstoupit při oznámeném podstatném překročení odhadu (§ 2612 OZ). U rozpočtu s výhradou neúplnosti nebo nezávaznosti může odstoupit, požaduje-li zhotovitel zvýšení o více než 10 % (§ 2622 OZ). Zhotovitel musí potřebu zvýšení včas oznámit.' },
     ],
     risks: [
       { title: 'Méněpráce bez snížení ceny', text: 'Zúží-li se rozsah, má objednatel právo na přiměřené snížení ceny — sjednejte to změnovým listem stejně jako vícepráce.' },

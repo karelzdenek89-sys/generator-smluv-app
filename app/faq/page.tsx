@@ -64,7 +64,7 @@ const FAQ_GROUPS: FaqGroup[] = [
       {
         question: 'Vrácení peněz?',
         answer:
-          'Pokud generátor nefunguje technicky nebo dokument neobdržíte, vrátíme peníze v plné výši do 14 dnů. U správně vygenerovaného a stáhnutého dokumentu nelze platbu vrátit (povaha digitálního obsahu, § 1837 OZ).',
+          'Pokud generátor nefunguje technicky nebo dokument neobdržíte, vrátíme peníze v plné výši do 14 dnů. Jako spotřebitel můžete od online nákupu digitálního obsahu zpravidla odstoupit do 14 dnů. Při dřívějším zpřístupnění právo zaniká jen tehdy, pokud jste se zpřístupněním předem výslovně souhlasili, vzali na vědomí zánik tohoto práva a dostali příslušné potvrzení, například e-mailem (§ 1824a a § 1837 písm. l) občanského zákoníku). Práva z vadného plnění tím nejsou dotčena.',
       },
     ],
   },
