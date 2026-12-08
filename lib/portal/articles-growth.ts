@@ -327,21 +327,21 @@ export const GROWTH_ARTICLES: readonly AnswerFirstArticle[] = [
       'Kdy může objednatel nebo zhotovitel odstoupit od smlouvy o dílo, jak odstoupení doručit a jak vypořádat provedené práce a zálohy. Postup podle OZ.',
     question: 'Kdy lze odstoupit od smlouvy o dílo?',
     answer:
-      'Když to připouští smlouva nebo zákon: při podstatném porušení (např. dílo se vůbec neprovádí), po marné dodatečné lhůtě u nepodstatného porušení, provádí-li zhotovitel dílo v rozporu se smlouvou a nápravu ani po výzvě nezjedná (§ 2593 OZ), nebo při podstatném překročení ceny odhadem či rozpočtu o více než 10 % (§ 2612, § 2622 OZ). Odstoupení musí být písemné a doručené; poté se vypořádají provedené práce a zálohy.',
+      'Když to připouští smlouva nebo zákon: při podstatném porušení (např. dílo se vůbec neprovádí), po marné dodatečné lhůtě u nepodstatného porušení, provádí-li zhotovitel dílo v rozporu se smlouvou a nápravu ani po výzvě nezjedná (§ 2593 OZ), nebo když zhotovitel oznámí podstatné překročení ceny určené odhadem (§ 2612 OZ). U rozpočtu s výhradou neúplnosti nebo nezávaznosti může objednatel odstoupit, požaduje-li zhotovitel zvýšení o více než 10 % (§ 2622 OZ). Odstoupení oznamte druhé straně prokazatelně, nejlépe písemně; ověřte, zda se na váš případ vztahuje zvláštní forma. Spotřebitel může u některých smluv odstoupit do 14 dnů i bez důvodu.',
     context: [
       'Obecná pravidla: § 2001–2005 OZ (odstoupení), § 1977–1978 OZ (podstatné vs. nepodstatné porušení, dodatečná lhůta). Odstoupením se smlouva ruší od počátku, ale u částečně provedeného díla se plnění vypořádá (§ 2004–2005, § 2993 OZ).',
       'Zhotovitel může odstoupit zejména při neposkytnutí součinnosti objednatele po výzvě (§ 2591 OZ) nebo při trvání na nevhodném pokynu (§ 2595 OZ).',
     ],
     steps: [
       { title: 'Ověřte důvod a splňte podmínky', text: 'U nepodstatného porušení nejdřív písemná výzva s dodatečnou lhůtou; u vadného provádění výzva k nápravě.' },
-      { title: 'Odstupte písemně', text: 'Uveďte důvod, odkaz na smlouvu a zákon, datum. Doručte prokazatelně (doporučeně, datovou schránkou, e-mailem podle smlouvy).' },
+      { title: 'Oznamte odstoupení prokazatelně', text: 'Uveďte, od které smlouvy odstupujete. Pokud odstupujete pro porušení smlouvy, popište důvod. Využíváte-li zákonné spotřebitelské právo odstoupit bez důvodu, důvod uvádět nemusíte. Písemné oznámení doporučujeme kvůli důkazu; ověřte případná zvláštní pravidla pro váš případ.' },
       { title: 'Vypořádejte provedené práce', text: 'Zdokumentujte stav díla (fotografie, zápis), vyčíslete hodnotu provedených prací a započtěte zaplacené zálohy.' },
       { title: 'Uplatněte pokuty a škodu', text: 'Sjednaná smluvní pokuta za prodlení a náhrada škody (např. dražší dokončení jinou firmou) odstoupením nezanikají (§ 2005 OZ).' },
     ],
     risks: [
       { title: 'Předčasné odstoupení', text: 'Bez splnění podmínek je odstoupení neplatné a vy se dostáváte do prodlení. U nepodstatného porušení vždy nejdřív lhůta.' },
       { title: 'Nezdokumentovaný stav díla', text: 'Bez fotografií a zápisu ke dni odstoupení se špatně prokazuje, co bylo provedeno a v jaké kvalitě.' },
-      { title: 'Spotřebitel a smlouva na dálku', text: 'Spotřebitel má u smluv uzavřených na dálku 14denní právo odstoupit i bez důvodu (§ 1829 OZ), pokud plnění nezačalo s jeho výslovným souhlasem.' },
+      { title: 'Spotřebitel a smlouva na dálku', text: 'U spotřebitelské smlouvy o službě uzavřené na dálku lze zpravidla odstoupit bez důvodu do 14 dnů od uzavření. Pro zachování lhůty stačí odstoupení prokazatelně odeslat nejpozději poslední den. Samotné zahájení služby právo neruší. Pokud podnikatel začal plnit na vaši výslovnou žádost a předem vás řádně poučil, hradíte při odstoupení poměrnou část za již poskytnutou službu. U placené služby právo zaniká po úplném poskytnutí, pokud jste se zahájením ve lhůtě předem výslovně souhlasili a byli před uzavřením smlouvy poučeni o tomto důsledku. Zákon stanoví i další výjimky, například pro výstavbu nebo zásadní přestavbu budovy (§ 1818, § 1829, § 1834, § 1836, § 1837 a § 1840 OZ).' },
     ],
     documents: [
       { href: '/zakazka#moje-zakazka', label: 'Otevřít zakázku a připravit oznámení vad či výzvu' },
@@ -353,10 +353,13 @@ export const GROWTH_ARTICLES: readonly AnswerFirstArticle[] = [
       { href: '/blog/odstoupeni-od-smlouvy-2026', label: 'Odstoupení od smlouvy — obecně' },
       { href: '/zakazka/zmena-ceny-dila', label: 'Změna ceny díla' },
     ],
-    sources: [OZ],
+    sources: [
+      OZ,
+      { href: 'https://coi.gov.cz/faq/8-odstoupeni-od-smlouvy-do-14-dnu-u-sluzeb/', label: 'ČOI — odstoupení u služeb' },
+    ],
     escalation: 'Odstoupení je krok s významnými finančními důsledky. U zakázek vyšší hodnoty nebo při riziku protinároků doporučujeme individuální právní posouzení před doručením.',
-    updatedAt: UPDATED,
-    verifiedAt: UPDATED,
+    updatedAt: '2026-12-08',
+    verifiedAt: '2026-12-08',
   },
 
   // ── Zaměstnávám ─────────────────────────────────────────────────────────
