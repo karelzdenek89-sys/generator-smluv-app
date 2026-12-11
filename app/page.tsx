@@ -218,7 +218,7 @@ export default function Home() {
 
       <section className={styles.hero}>
         <div className={styles.aurora} aria-hidden="true" />
-        <nav className="relative z-30 mx-auto flex w-full max-w-7xl items-center justify-between px-6 py-7 md:px-10">
+        <nav className="relative z-30 mx-auto flex w-full max-w-7xl items-center justify-between px-3 py-7 sm:px-6 md:px-10">
           <Link href="/" prefetch={false} className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#c9a852]/40 bg-[#040c1a]/80 text-xs font-black text-[#c9a852]">SH</div>
             <div>
@@ -525,9 +525,9 @@ export default function Home() {
               <ul className="mt-5 space-y-4">
                 {HOMEPAGE_RADAR.map((change) => (
                   <li key={change.key} className="border-b border-white/6 pb-4 last:border-0 last:pb-0">
-                    <div className="flex items-start justify-between gap-3">
-                      <Link href={`/zmeny-2027#${change.key}`} className="text-sm leading-6 text-slate-300 transition-colors hover:text-white">{change.title}</Link>
-                      <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[9px] font-black uppercase tracking-widest ${change.status === 'in_force' ? 'border-emerald-500/40 text-emerald-300' : change.status === 'approved_pending' ? 'border-sky-500/40 text-sky-300' : 'border-amber-500/40 text-amber-300'}`}>
+                    <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+                      <Link href={`/zmeny-2027#${change.key}`} className="min-w-0 flex-1 basis-36 text-sm leading-6 text-slate-300 transition-colors hover:text-white">{change.title}</Link>
+                      <span className={`max-w-full shrink-0 break-words rounded-full border px-2 py-0.5 text-[9px] font-black uppercase tracking-widest ${change.status === 'in_force' ? 'border-emerald-500/40 text-emerald-300' : change.status === 'approved_pending' ? 'border-sky-500/40 text-sky-300' : 'border-amber-500/40 text-amber-300'}`}>
                         {LEGAL_CHANGE_STATUS_LABELS[change.status]}
                       </span>
                     </div>
