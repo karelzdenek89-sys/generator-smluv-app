@@ -8,6 +8,9 @@ export const metadata = blogArticlePageMetadata("prodej-auta-prepis-cizinec-2026
 });
 
 
+const ARTICLE_SLUG = 'prodej-auta-prepis-cizinec-2026';
+const VEHICLE_FORM_HREF = '/auto#formular';
+
 export default function ProdejAutaCizinec2026Page() {
   return (
     <ArticlePageLayout
@@ -16,7 +19,7 @@ export default function ProdejAutaCizinec2026Page() {
       dateTime="2026-05-21"
       dateLabel="21. května 2026"
       breadcrumbLabel="Koupě auta cizincem 2026"
-      slug="prodej-auta-prepis-cizinec-2026"
+      slug={ARTICLE_SLUG}
       title="Prodej auta cizinci 2026: smlouva a přepis vozidla krok za krokem"
       intro="Koupě nebo prodej ojetého vozidla v České republice s sebou nese řadu administrativních povinností. Pokud je jednou ze stran cizinec, vstupují do procesu specifické požadavky týkající se registrace na úřadě, dokládání pobytu a pojištění. Zjistěte, jak na to v roce 2026 a na co si dát pozor."
       toc={[
@@ -27,9 +30,9 @@ export default function ProdejAutaCizinec2026Page() {
       ]}
       primaryAction={{
         title: 'Připravujete kupní smlouvu na auto?',
-        body: 'Využijte náš online generátor kupní smlouvy na vozidlo. Formulář nabízí plné vedení v cizích jazycích a vygeneruje bezchybnou smlouvu s předávacím protokolem.',
-        buttonLabel: 'Zobrazit smlouvu na auto',
-        href: '/kupni-smlouva',
+        body: 'Otevřete formulář pro prodej vozidla a připravte si údaje o autě a obou stranách.',
+        buttonLabel: 'Otevřít formulář smlouvy na auto',
+        href: VEHICLE_FORM_HREF,
       }}
       trustBox={{
         generatorSuitable:
@@ -41,10 +44,10 @@ export default function ProdejAutaCizinec2026Page() {
         title: 'Sestavit smlouvu na auto online',
         body: 'Vyplňte technické parametry vozidla a údaje o stranách. Výstupem je profesionální PDF smlouva a předávací protokol.',
         buttonLabel: 'Přejít na formulář',
-        href: '/kupni-smlouva',
+        href: VEHICLE_FORM_HREF,
       }}
       relatedLinks={[
-        { href: '/kupni-smlouva', label: 'Kupní smlouva na auto' },
+        { href: '/kupni-smlouva', label: 'Průvodce kupní smlouvou' },
         { href: '/blog/kupni-smlouva-na-auto-2026', label: 'Náležitosti kupní smlouvy na auto' },
         { href: '/blog/prepis-vozidla-2026', label: 'Jak na přepis vozidla' },
       ]}
@@ -77,7 +80,8 @@ export default function ProdejAutaCizinec2026Page() {
         title="Připravte si kupní smlouvu s nápovědou pro cizince"
         body="Náš systém pomáhá zahraničním zájemcům projít celým procesem koupě auta v ČR bezpečně a s plným porozuměním textu smlouvy."
         buttonLabel="Vytvořit kupní smlouvu"
-        href="/kupni-smlouva"
+        href={VEHICLE_FORM_HREF}
+        articleSlug={ARTICLE_SLUG}
         variant="subtle"
       />
 
