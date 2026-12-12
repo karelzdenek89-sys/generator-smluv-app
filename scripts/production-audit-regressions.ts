@@ -208,6 +208,39 @@ async function paymentFulfilmentRetry() {
   console.log('PASS: signed unpaid/paid webhook, lost email response, identical retry payload, order index and deduplication');
 }
 
+async function funnelPaymentEventsAreNotCohorts() {
+  db.reset();
+  const { getAnalyticsDashboardData } = await import('@/lib/analytics-reporting');
+  const timestamp = (daysAgo: number) => new Date(Date.now() - daysAgo * 86_400_000).toISOString();
+  const row = (event: string, daysAgo: number, params = {}) =>
+    JSON.stringify({ event, params, received_at: timestamp(daysAgo) });
+  await db.lpush('analytics:events', row('stripe_checkout_started', 31));
+  await db.lpush('analytics:events', row('checkout_completed', 31, { total_price_czk: 199 }));
+  await db.lpush('analytics:events', row('builder_checkout_clicked', 2));
+  await db.lpush('analytics:events', row('checkout_completed', 1, { total_price_czk: 99 }));
+  await db.lpush('analytics:events', row('document_downloaded', 1, { download_sequence: 1 }));
+  await db.lpush('analytics:events', row('document_downloaded', 1, { download_sequence: 1 }));
+  await db.lpush('analytics:events', row('document_downloaded', 1, { download_sequence: 2 }));
+
+  const dashboard = await getAnalyticsDashboardData(30);
+  const amounts = Object.fromEntries(dashboard.overview.map(({ key, value }) => [key, value]));
+  assert.equal(amounts.stripe_checkout_started, 0);
+  assert.equal(amounts.checkout_clicks, 1);
+  assert.equal(amounts.purchases_completed, 1);
+  assert.equal(amounts.orders_with_download, 2);
+  assert.equal(amounts.document_downloads, 3);
+  assert.equal(amounts.purchase_revenue, 99);
+  assert.deepEqual(
+    dashboard.insights.filter(({ label }) => ['Dokončené platby', 'První stažení dokumentu'].includes(label)),
+    [
+      { label: 'Dokončené platby', value: '1', hint: 'Počet zahájených Stripe checkoutů ve stejném okně: 0. Události nejsou spárované podle objednávky.' },
+      { label: 'První stažení dokumentu', value: '2', hint: 'Počet zaznamenaných plateb ve stejném okně: 1. Nákup mohl proběhnout dříve; opakovaná stažení se nezapočítávají.' },
+    ],
+  );
+  assert.ok(dashboard.insights.every(({ label }) => !['Checkout → platba', 'Platba → stažení'].includes(label)));
+  console.log('PASS: consented payment and first-download events are not presented as a matched order cohort');
+}
+
 async function main() {
   process.env.SMLOUVAHNED_FAKE_REDIS = '1';
   process.env.STRIPE_SECRET_KEY = 'sk_test_local_placeholder';
@@ -215,6 +248,7 @@ async function main() {
   process.env.NEXT_PUBLIC_BASE_URL = 'https://www.smlouvahned.cz';
   delete process.env.RESEND_API_KEY;
   globalThis.fetch = async () => { throw new Error('Regression tests block all external network'); };
+  await funnelPaymentEventsAreNotCohorts();
   await accessAndReminders(); await orderConcurrency(); await hubPagination();
   process.env.RESEND_API_KEY = 'local-placeholder';
   await watches(); await documentsAndEmail(); await paymentFulfilmentRetry();

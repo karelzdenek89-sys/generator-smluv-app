@@ -1198,15 +1198,16 @@ export async function getAnalyticsDashboardData(
       value: String(checkoutConsentMissing),
       hint: 'Počet kliků na platební tlačítko bez potvrzení obchodních podmínek a GDPR.',
     },
+    // Counts come from independent events retained in the same window, not a joined order cohort.
     {
-      label: 'Checkout → platba',
-      value: formatRate(purchasesCompleted, stripeCheckoutStarts || checkoutClicks),
-      hint: 'Tržby a starší platby ověřte ve Stripe (dashboard je limitovaný vzorkem eventů).',
+      label: 'Dokončené platby',
+      value: String(purchasesCompleted),
+      hint: `Počet zahájených Stripe checkoutů ve stejném okně: ${stripeCheckoutStarts}. Události nejsou spárované podle objednávky.`,
     },
     {
-      label: 'Platba → stažení',
-      value: formatRate(ordersWithDownload, purchasesCompleted),
-      hint: 'Podíl dokončených plateb, u kterých proběhlo alespoň jedno úspěšné stažení. Opakovaná PDF/DOCX stažení jsou oddělená metrika.',
+      label: 'První stažení dokumentu',
+      value: String(ordersWithDownload),
+      hint: `Počet zaznamenaných plateb ve stejném okně: ${purchasesCompleted}. Nákup mohl proběhnout dříve; opakovaná stažení se nezapočítávají.`,
     },
     {
       label: 'Články → builder (kliky)',
