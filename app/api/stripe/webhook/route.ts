@@ -26,6 +26,8 @@ import {
   normalizeStoredCheckoutAnalyticsAttribution,
   type CheckoutAnalyticsAttribution,
 } from '@/lib/analytics-attribution';
+import { readCaseConsent } from '@/lib/cases/consent';
+import { sendCaseDocumentOrderEmail } from '@/lib/cases/emails';
 import { markCaseDocumentPaid } from '@/lib/cases/service';
 import { resolveDocumentSession } from '@/lib/cases/store';
 
@@ -169,6 +171,14 @@ export async function POST(req: Request) {
         }
         const updated = await markCaseDocumentPaid(caseId, documentId, session.id);
         if (!updated) throw new Error(`Case ${caseId} or document ${documentId} not found for session ${session.id}.`);
+        const consent = readCaseConsent(session.metadata);
+        // Pre-existing paid sessions lacked an acceptance timestamp. Never backfill one.
+        const caseConfirmationKey = `webhook:case-confirmation-sent:${session.id}`;
+        if (consent && !(await redis.get(caseConfirmationKey))) {
+          const delivery = await sendCaseDocumentOrderEmail({ to: updated.ownerEmail, sessionId: session.id, consent });
+          if (!delivery.ok) throw new Error('Case document order confirmation was not sent.');
+          await redis.set(caseConfirmationKey, '1', { ex: 60 * 60 * 24 * 90 });
+        }
         await recordAnalyticsEvent('followup_document_purchased', {
           source: 'stripe_webhook',
           surface: 'case_engine',

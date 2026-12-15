@@ -43,6 +43,7 @@ export type CaseDocument = {
   entitlement: 'included' | 'paid';
   stripeSessionId?: string | null;
   checkoutAttempts?: number;
+  checkoutConsent?: import('./consent').CaseConsentEvidence | null;
   checkoutRequest?: { attempt: number; params: import('stripe').default.Checkout.SessionCreateParams } | null;
   snapshot?: CaseDocumentSnapshot;
   createdAt: string;

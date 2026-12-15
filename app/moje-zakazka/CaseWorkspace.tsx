@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { CASE_CONSENT_WORDING_V1 } from '@/lib/cases/consent';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { trackEvent } from '@/lib/analytics';
@@ -687,7 +688,7 @@ function ConsentCheckbox({ checked, onChange }: { checked: boolean; onChange: (v
       <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} className="mt-1 h-4 w-4 accent-[#c9a852]" />
       <span>
         Přijímám <Link href="/obchodni-podminky" className="text-[#e2c77b] underline underline-offset-2" target="_blank">obchodní podmínky</Link> a beru na vědomí{' '}
-        <Link href="/gdpr" className="text-[#e2c77b] underline underline-offset-2" target="_blank">zásady ochrany osobních údajů</Link>. Výslovně souhlasím s okamžitým dodáním digitálního obsahu před uplynutím lhůty pro odstoupení a beru na vědomí, že jeho úplným dodáním ztrácím právo na odstoupení od smlouvy dle § 1837 písm. l) OZ.
+        <Link href="/gdpr" className="text-[#e2c77b] underline underline-offset-2" target="_blank">zásady ochrany osobních údajů</Link>. {CASE_CONSENT_WORDING_V1}
       </span>
     </label>
   );

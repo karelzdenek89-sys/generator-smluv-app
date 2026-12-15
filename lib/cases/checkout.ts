@@ -8,6 +8,7 @@ import {
   CHECKOUT_PRIVACY_VERSION,
   CHECKOUT_TERMS_VERSION,
 } from '@/lib/checkout-authorization';
+import { CASE_CONSENT_WORDING_V1, readCaseConsent } from './consent';
 import { CASE_DOCUMENT_PRICE_CZK } from './documents';
 import { CASE_PAGE_PATH } from './emails';
 import { markCaseDocumentPaid } from './service';
@@ -176,6 +177,9 @@ async function createCaseDocumentCheckoutLocked(
         attempt: String(attempt),
         consentTextVersion: CHECKOUT_CONSENT_TEXT_VERSION,
         consentTermsVersion: CHECKOUT_TERMS_VERSION,
+        consentPrivacyVersion: CHECKOUT_PRIVACY_VERSION,
+        consentAcceptedAt: new Date().toISOString(),
+        consentWording: CASE_CONSENT_WORDING_V1,
       },
     };
   const intent = await commitCase(current.id, (fresh) => ({
@@ -198,7 +202,7 @@ async function createCaseDocumentCheckoutLocked(
   const next = await commitCase(current.id, (fresh) => ({
     ...fresh,
     documents: fresh.documents.map((item) =>
-      item.id === document.id ? { ...item, stripeSessionId: session.id, checkoutAttempts: request.attempt, checkoutRequest: null } : item,
+      item.id === document.id ? { ...item, stripeSessionId: session.id, checkoutAttempts: request.attempt, checkoutRequest: null, checkoutConsent: readCaseConsent(request.params.metadata as Record<string, string> | undefined) } : item,
     ),
   }));
   if (!next || !findDocument(next, document.id)) {

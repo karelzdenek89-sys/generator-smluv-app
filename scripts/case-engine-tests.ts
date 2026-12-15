@@ -197,7 +197,9 @@ async function testStoreAndAccess() {
 
 async function testActions() {
   memoryRedis.reset();
-  let record = await saveCase(sampleCase());
+  const deadlineAfter = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+  const movedDeadline = deadlineAfter(75);
+  let record = await saveCase({ ...sampleCase(), deadline: deadlineAfter(45) });
 
   eq(parseCaseAction({ type: 'set_stage', stage: 'handover' }), { type: 'set_stage', stage: 'handover' }, 'action parsing');
   eq(parseCaseAction({ type: 'toggle_task', taskKey: 'x' }), null, 'missing done flag rejected');
@@ -224,11 +226,11 @@ async function testActions() {
   eq(due.length, scheduled.length, 'due listing returns scheduled reminders');
   eq(due[0].caseId, record.id, 'due entry references the case');
 
-  const moved = await applyCaseAction(record, { type: 'set_deadline', deadline: '2027-03-01' });
+  const moved = await applyCaseAction(record, { type: 'set_deadline', deadline: movedDeadline });
   ok(moved.ok, 'deadline moved');
   record = (moved as { record: typeof record }).record;
   eq(record.reminders.filter((reminder) => reminder.status === 'scheduled').length, 4, 'reminders rescheduled to the new deadline');
-  ok(record.reminders.every((reminder) => reminder.status !== 'scheduled' || reminder.dueAt < '2027-03-01'), 'all reminders precede the deadline');
+  ok(record.reminders.every((reminder) => reminder.status !== 'scheduled' || reminder.dueAt < movedDeadline), 'all reminders precede the deadline');
   eq(await memoryRedis.zcard('case:reminders:due'), 4, 'old index entries replaced');
 
   const badDeadline = await applyCaseAction(record, { type: 'set_deadline', deadline: '31.12.2027' });
