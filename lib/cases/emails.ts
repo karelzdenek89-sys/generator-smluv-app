@@ -95,3 +95,21 @@ export async function sendReminderEmail(options: { to: string; record: CaseRecor
     text: `${copy.heading}\n\n${copy.intro}\n\nDoporučený další krok: ${copy.action}\n\nOtevřít případ: ${options.url}`,
   });
 }
+
+export async function sendCaseDocumentOrderEmail(options: {
+  to: string;
+  sessionId: string;
+  consent: import('./consent').CaseConsentEvidence;
+}): Promise<TransactionalEmailResult> {
+  const { consent } = options;
+  const heading = 'Potvrzení objednávky navazujícího dokumentu';
+  const intro = 'Platbu 99 Kč za navazující dokument v Moje zakázka jsme přijali. Dokument je v zakázce připraven ke stažení.';
+  const proof = `Znění odsouhlaseného prohlášení: „${consent.wording}“ Čas zaznamenání souhlasu: ${consent.acceptedAt} (UTC). Verze: podmínky ${consent.termsVersion}, soukromí ${consent.privacyVersion}, souhlas ${consent.textVersion}.`;
+  const terms = `${baseUrl()}/obchodni-podminky`;
+  const support = 'Pokud dokument není dostupný nebo máte dotaz k objednávce, napište na info@smlouvahned.cz.';
+  return sendTransactionalEmail({
+    to: options.to, subject: heading, idempotencyKey: `case-document-order-${options.sessionId}`,
+    html: renderEmailShell({ heading, intro, secondary: proof, ctaLabel: 'Obchodní podmínky', ctaUrl: terms, footerNote: support }),
+    text: [heading, intro, proof, `Obchodní podmínky: ${terms}`, support].join('\n\n'),
+  });
+}

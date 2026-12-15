@@ -468,6 +468,6 @@ export function toPublicCase(record: CaseRecord): PublicCase {
     ...rest,
     ownerEmailMasked: maskEmail(ownerEmail),
     origin: publicOrigin,
-    documents: record.documents.map((document) => ({ ...document, stripeSessionId: null, checkoutRequest: null })),
+    documents: record.documents.map((document) => ({ ...document, stripeSessionId: null, checkoutRequest: null, checkoutConsent: undefined })),
   };
 }

@@ -241,6 +241,76 @@ async function funnelPaymentEventsAreNotCohorts() {
   console.log('PASS: consented payment and first-download events are not presented as a matched order cohort');
 }
 
+async function casePaymentConfirmation() {
+  db.reset();
+  const { POST } = await import('@/app/api/stripe/webhook/route');
+  const { prepareCaseDocument, markCaseDocumentPaid } = await import('@/lib/cases/service');
+  const { createCaseDocumentCheckout } = await import('@/lib/cases/checkout');
+  const { CASE_CONSENT_WORDING_V1 } = await import('@/lib/cases/consent');
+  const { getCase, toPublicCase } = await import('@/lib/cases/store');
+  const record = await saveCase(buildCaseRecord(input));
+  const result = await prepareCaseDocument(record, 'change_order', { customerName: 'A', contractorName: 'B', number: '1', date: '2026-09-17', subject: 'scope', originalState: 'a', newState: 'b' });
+  assert.ok(result.ok && result.requiresPayment);
+  const sessionId = 'cs_test_case_confirm';
+  let metadata: Record<string, string> | undefined;
+  await createCaseDocumentCheckout(result.record, result.document, email, { checkout: { sessions: {
+    create: async params => {
+      metadata = params.metadata as Record<string, string>;
+      return { id: sessionId, url: 'https://example.invalid/pay', status: 'open', payment_status: 'unpaid', metadata };
+    },
+    retrieve: async () => { throw new Error('Unexpected retrieve'); },
+    expire: async () => { throw new Error('Unexpected expire'); },
+  } } });
+  assert.ok(metadata?.consentAcceptedAt);
+  assert.equal(metadata.consentWording, CASE_CONSENT_WORDING_V1);
+  const saved = (await getCase(record.id))!;
+  assert.equal(saved.documents[0].checkoutConsent?.acceptedAt, metadata.consentAcceptedAt);
+  assert.equal(toPublicCase(saved).documents[0].checkoutConsent, undefined);
+  // Return/sync can fulfill before the first signed webhook.
+  await markCaseDocumentPaid(record.id, result.document.id, sessionId);
+  const secret = 'whsec_local_case_confirmation';
+  process.env.STRIPE_WEBHOOK_SECRET = secret;
+  let paymentStatus = 'unpaid';
+  const deliver = async () => {
+    const payload = JSON.stringify({ id: 'evt_local_case', type: 'checkout.session.completed',
+      data: { object: { id: sessionId, payment_status: paymentStatus, amount_total: 9900, currency: 'czk', metadata } } });
+    return POST(new Request('https://www.smlouvahned.cz/api/stripe/webhook', { method: 'POST', body: payload,
+      headers: { 'stripe-signature': stripe.webhooks.generateTestHeaderString({ payload, secret }) } }));
+  };
+  let sends = 0;
+  let first = '';
+  globalThis.fetch = async (url, init) => {
+    assert.equal(String(url), 'https://api.resend.com/emails');
+    assert.equal(new Headers(init?.headers).get('Idempotency-Key'), 'case-document-order-' + sessionId);
+    const raw = String(init?.body);
+    assert.ok(JSON.parse(raw).text.includes(metadata!.consentAcceptedAt));
+    assert.ok(JSON.parse(raw).text.includes(CASE_CONSENT_WORDING_V1));
+    sends++;
+    if (sends === 1) { first = raw; throw new Error('Simulated lost provider response'); }
+    assert.equal(raw, first);
+    return Response.json({ id: 'case-local-accepted' });
+  };
+  assert.equal((await deliver()).status, 200);
+  assert.equal(sends, 0);
+  paymentStatus = 'paid';
+  assert.equal((await deliver()).status, 500);
+  assert.equal(await db.get('webhook:fulfilled:' + sessionId), null);
+  const originalSet = db.set;
+  db.set = (async (...args: Parameters<typeof originalSet>) => {
+    if (args[0] === 'webhook:fulfilled:' + sessionId) throw new Error('Simulated final fulfilment marker failure');
+    return await originalSet.apply(db, args);
+  }) as typeof originalSet;
+  try {
+    assert.equal((await deliver()).status, 500, 'final write failure after accepted confirmation asks for retry');
+    assert.equal(await db.get('webhook:case-confirmation-sent:' + sessionId), '1');
+  } finally { db.set = originalSet; }
+  assert.equal((await deliver()).status, 200);
+  assert.equal((await deliver()).status, 200);
+  assert.equal(sends, 2, 'provider acceptance is not repeated after final marker failure or duplicate webhook');
+  assert.equal((await getCase(record.id))?.events.filter(e => e.type === 'document_paid').length, 1);
+  console.log('PASS: case checkout consent, return-first, signed webhook, failed Send retry and deduplication');
+}
+
 async function main() {
   process.env.SMLOUVAHNED_FAKE_REDIS = '1';
   process.env.STRIPE_SECRET_KEY = 'sk_test_local_placeholder';
@@ -251,7 +321,7 @@ async function main() {
   await funnelPaymentEventsAreNotCohorts();
   await accessAndReminders(); await orderConcurrency(); await hubPagination();
   process.env.RESEND_API_KEY = 'local-placeholder';
-  await watches(); await documentsAndEmail(); await paymentFulfilmentRetry();
+  await watches(); await documentsAndEmail(); await paymentFulfilmentRetry(); await casePaymentConfirmation();
   console.log('Production audit regressions passed. No real payments, emails, or customer data used.');
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });
