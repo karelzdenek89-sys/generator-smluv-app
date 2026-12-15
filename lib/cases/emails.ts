@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { renderEmailShell, sendTransactionalEmail, type TransactionalEmailResult } from '@/lib/email/transactional';
 import { SITE_URL } from '@/lib/seo/site';
 import type { CaseKind, CaseRecord, CaseReminder } from './types';
@@ -102,13 +103,14 @@ export async function sendCaseDocumentOrderEmail(options: {
   consent: import('./consent').CaseConsentEvidence;
 }): Promise<TransactionalEmailResult> {
   const { consent } = options;
+  const reference = 'SH-' + createHash('sha256').update('case-document-order:' + options.sessionId).digest('hex').slice(0, 16).toUpperCase();
   const heading = 'Potvrzení objednávky navazujícího dokumentu';
-  const intro = 'Platbu 99 Kč za navazující dokument v Moje zakázka jsme přijali. Dokument je v zakázce připraven ke stažení.';
+  const intro = 'Referenční číslo objednávky: ' + reference + '. Platbu 99 Kč za navazující dokument v Moje zakázka jsme přijali. Dokument je v zakázce připraven ke stažení.';
   const proof = `Znění odsouhlaseného prohlášení: „${consent.wording}“ Čas zaznamenání souhlasu: ${consent.acceptedAt} (UTC). Verze: podmínky ${consent.termsVersion}, soukromí ${consent.privacyVersion}, souhlas ${consent.textVersion}.`;
   const terms = `${baseUrl()}/obchodni-podminky`;
   const support = 'Pokud dokument není dostupný nebo máte dotaz k objednávce, napište na info@smlouvahned.cz.';
   return sendTransactionalEmail({
-    to: options.to, subject: heading, idempotencyKey: `case-document-order-${options.sessionId}`,
+    to: options.to, subject: heading + ' ' + reference, idempotencyKey: `case-document-order-${options.sessionId}`,
     html: renderEmailShell({ heading, intro, secondary: proof, ctaLabel: 'Obchodní podmínky', ctaUrl: terms, footerNote: support }),
     text: [heading, intro, proof, `Obchodní podmínky: ${terms}`, support].join('\n\n'),
   });

@@ -285,6 +285,11 @@ async function casePaymentConfirmation() {
     const raw = String(init?.body);
     assert.ok(JSON.parse(raw).text.includes(metadata!.consentAcceptedAt));
     assert.ok(JSON.parse(raw).text.includes(CASE_CONSENT_WORDING_V1));
+    const confirmation = JSON.parse(raw);
+    const reference = confirmation.subject.match(/SH-[A-F0-9]{16}$/)?.[0];
+    assert.ok(reference, 'confirmation has a visible distinct reference');
+    assert.ok(confirmation.text.includes(reference) && confirmation.html.includes(reference));
+    assert.ok(!raw.includes(sessionId), 'raw Stripe session ID is not in the email');
     sends++;
     if (sends === 1) { first = raw; throw new Error('Simulated lost provider response'); }
     assert.equal(raw, first);
