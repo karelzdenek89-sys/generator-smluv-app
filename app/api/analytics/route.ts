@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { getClientIp, readFirstPartyJson } from '@/lib/api-security';
 import {
   BROWSER_ANALYTICS_EVENT_NAMES,
+  isWorkPrefillEvent,
   type AnalyticsEventName,
   type AnalyticsEventParams,
 } from '@/lib/analytics';
@@ -133,7 +134,7 @@ export async function POST(req: Request) {
     }
 
     const event = parsed.data.event as AnalyticsEventName;
-    const params = (parsed.data.params ?? {}) as AnalyticsEventParams;
+    const params = isWorkPrefillEvent(event) ? {} : (parsed.data.params ?? {}) as AnalyticsEventParams;
 
     const stored = await recordAnalyticsEvent(event, params);
 

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { PRODUCT_ANALYTICS_CONSENT_STORAGE_KEY } from '../lib/analytics-attribution';
 
 const source = 'https://www.majitel365.cz/work-prefill-fixture';
 const builder = '/smlouva-o-dilo';
@@ -91,3 +92,45 @@ test('blocked storage provides manual fallback', async ({ page, baseURL }) => {
   await expect(page.locator(title)).toHaveValue('');
   await expect(page.locator(price)).toHaveValue('');
 });
+
+for (const scenario of ['accept', 'decline', 'escape', 'expire', 'revoke', 'denied', 'undecided']) {
+  test(`anonymous prefill counts – ${scenario}`, async ({ page, baseURL }) => {
+    const events: unknown[] = [];
+    await page.route('**/api/analytics', async (route) => {
+      const body = route.request().postDataJSON();
+      if (body.event.startsWith('work_prefill_')) events.push(body);
+      await route.fulfill({ status: 204 });
+    });
+    await page.addInitScript(({ key, scenario }) => {
+      if (scenario !== 'undecided') localStorage.setItem(key, scenario === 'denied' ? 'denied' : 'granted');
+    }, { key: PRODUCT_ANALYTICS_CONSENT_STORAGE_KEY, scenario });
+    if (scenario === 'expire') await page.clock.install();
+    await transfer(page, baseURL!);
+    const dialog = page.locator('dialog[open]');
+    await expect(dialog).toBeVisible();
+    const expected = ['denied', 'undecided'].includes(scenario) ? [] : [{ event: 'work_prefill_viewed' }];
+    if (expected.length) await expect.poll(() => events).toEqual(expected);
+    if (scenario === 'revoke') {
+      await page.evaluate((key) => localStorage.setItem(key, 'denied'), PRODUCT_ANALYTICS_CONSENT_STORAGE_KEY);
+    }
+    if (scenario === 'expire') {
+      await page.clock.fastForward(301_000);
+      await expect(dialog).toContainText('Platnost náhledu vypršela');
+    }
+    if (scenario === 'escape' || scenario === 'expire') {
+      await page.keyboard.press('Escape');
+    } else if (scenario === 'decline') {
+      await dialog.getByRole('button', { name: 'Pokračovat bez přenosu' }).click();
+    } else {
+      await dialog.getByRole('button', { name: 'Předvyplnit smlouvu' }).click();
+      await expect(page.locator(price)).toHaveValue('45000');
+    }
+    await expect(page.locator('dialog')).toHaveCount(0);
+    if (scenario === 'accept') expected.push({ event: 'work_prefill_applied' });
+    if (scenario === 'decline' || scenario === 'escape') expected.push({ event: 'work_prefill_declined' });
+    await expect.poll(() => events).toEqual(expected);
+    await page.reload();
+    await expect(page.locator('dialog')).toHaveCount(0);
+    expect(events).toEqual(expected);
+  });
+}

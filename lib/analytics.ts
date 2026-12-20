@@ -3,7 +3,14 @@ import {
   trafficAttributionParams,
 } from './analytics-attribution';
 
+const WORK_PREFILL_EVENTS = ['work_prefill_viewed', 'work_prefill_applied', 'work_prefill_declined'] as const;
+
+export function isWorkPrefillEvent(event: AnalyticsEventName) {
+  return WORK_PREFILL_EVENTS.some((name) => name === event);
+}
+
 export const ANALYTICS_EVENT_NAMES = [
+  ...WORK_PREFILL_EVENTS,
   'blog_article_view',
   'blog_cta_click',
   'seo_landing_view',
@@ -101,6 +108,7 @@ export type AnalyticsEventName = (typeof ANALYTICS_EVENT_NAMES)[number];
  * veřejná jen proto, že byla přidána do ANALYTICS_EVENT_NAMES.
  */
 export const BROWSER_ANALYTICS_EVENT_NAMES = [
+  ...WORK_PREFILL_EVENTS,
   'blog_article_view',
   'blog_cta_click',
   'seo_landing_view',
@@ -391,6 +399,8 @@ export function trackEvent(
   options?: AnalyticsTrackingOptions,
 ) {
   if (typeof window === 'undefined' || !isProductAnalyticsConsentGranted()) return false;
+  // The hand-off only needs a count. Never attach path, attribution or draft details.
+  if (isWorkPrefillEvent(event)) return sendAnalyticsPayload({ event });
 
   const pathname = params?.pathname ?? window.location.pathname;
   const attribution = options?.inheritAttribution === false ? null : trafficAttributionParams();
@@ -412,6 +422,10 @@ export function trackEvent(
     },
   };
 
+  return sendAnalyticsPayload(payload);
+}
+
+function sendAnalyticsPayload(payload: AnalyticsPayload) {
   try {
     const body = JSON.stringify(payload);
 

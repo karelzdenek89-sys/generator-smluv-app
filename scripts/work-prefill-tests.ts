@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { POST } from '../app/smlouva-o-dilo/predvyplnit/route';
 import { parseWorkPrefill } from '../lib/work-prefill';
+import { memoryRedis } from '../lib/redis-memory';
 
 const endpoint = 'https://www.smlouvahned.cz/smlouva-o-dilo/predvyplnit';
 const origin = 'https://www.majitel365.cz';
@@ -8,6 +9,32 @@ const form = 'application/x-www-form-urlencoded';
 
 function request(body: string, from = origin, contentType = form, url = endpoint) {
   return POST(new Request(url, { method: 'POST', headers: { origin: from, 'content-type': contentType }, body }));
+}
+
+async function checkAnalytics() {
+  assert.notEqual(process.env.NODE_ENV, 'production');
+  process.env.SMLOUVAHNED_FAKE_REDIS = '1';
+  memoryRedis.reset();
+  const { POST: record } = await import('../app/api/analytics/route');
+  const { getAnalyticsDashboardData } = await import('../lib/analytics-reporting');
+  const expected = { work_prefill_viewed: 2, work_prefill_applied: 1, work_prefill_declined: 1 };
+  for (const [event, count] of Object.entries(expected)) {
+    for (let i = 0; i < count; i++) {
+      const response = await record(new Request('https://www.smlouvahned.cz/api/analytics', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ event, params: { pathname: '/unexpected', traffic_label: 'discard', partner_id: 'discard' } }),
+      }));
+      assert.equal(response.status, 200);
+    }
+  }
+  const rows = await memoryRedis.lrange('analytics:events', 0, 9);
+  assert.equal(rows.length, 4);
+  for (const row of rows) assert.deepEqual(JSON.parse(String(row)).params, {});
+  const { overview } = await getAnalyticsDashboardData();
+  for (const [key, count] of Object.entries({ ...expected, builder_views: 0, builder_form_starts: 0 })) {
+    assert.equal(overview.find((item) => item.key === key)?.value, count, key);
+  }
 }
 
 async function main() {
@@ -55,7 +82,8 @@ async function main() {
   assert.equal((await request(valid, 'http://localhost:4782')).status, 403);
   delete process.env.VERCEL;
   assert.equal((await request(valid, 'http://localhost:4782')).status, 200);
-  console.log('Work prefill checks passed');
+  await checkAnalytics();
+  console.log('Work prefill and analytics checks passed');
 }
 
 main().catch((error) => { console.error(error); process.exitCode = 1; });

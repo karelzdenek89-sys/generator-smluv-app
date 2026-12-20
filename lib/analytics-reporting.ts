@@ -391,6 +391,9 @@ export async function getAnalyticsDashboardData(
   let situationToPackageClicks = 0;
   let packageViews = 0;
   let builderViews = 0;
+  let prefillViews = 0;
+  let prefillApplied = 0;
+  let prefillDeclined = 0;
   let builderFormStarts = 0;
   let builderRequiredReady = 0;
   let packageFlowEntries = 0;
@@ -783,6 +786,15 @@ export async function getAnalyticsDashboardData(
         }
         break;
 
+      case 'work_prefill_viewed':
+        prefillViews += 1;
+        break;
+      case 'work_prefill_applied':
+        prefillApplied += 1;
+        break;
+      case 'work_prefill_declined':
+        prefillDeclined += 1;
+        break;
       case 'builder_view':
         builderViews += 1;
         getMonetizationStat(params).builderStarts += 1;
@@ -1267,6 +1279,9 @@ export async function getAnalyticsDashboardData(
       { key: 'situation_views', label: 'Zobrazen\u00ed situa\u010dn\u00edch str\u00e1nek', value: situationViews },
       { key: 'package_views', label: 'Zobrazen\u00ed bal\u00ed\u010dk\u016f', value: packageViews },
       { key: 'builder_views', label: 'Vstupy do builderu', value: builderViews },
+      { key: 'work_prefill_viewed', label: 'Majitel365 · Zobrazené návrhy díla', value: prefillViews },
+      { key: 'work_prefill_applied', label: 'Majitel365 · Přijaté návrhy díla', value: prefillApplied },
+      { key: 'work_prefill_declined', label: 'Majitel365 · Odmítnuté návrhy díla', value: prefillDeclined },
       { key: 'builder_form_starts', label: 'Zahájené formuláře', value: builderFormStarts },
       { key: 'builder_required_ready', label: 'Nájem/auto: povinné údaje vyplněny', value: builderRequiredReady },
       { key: 'package_entries', label: 'Vstupy do package flow', value: packageFlowEntries },

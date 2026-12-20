@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, FilePenLine, X } from 'lucide-react';
+import { trackEvent } from '@/lib/analytics';
 import { parseWorkPrefill, PREFILL_KEY, PREFILL_TTL_MS, type WorkPrefill } from '@/lib/work-prefill';
 
 type Props = {
@@ -31,6 +32,7 @@ function readPreview() {
 
 export default function WorkPrefillDialog({ draft, onApply }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const countedView = useRef(false);
   // Mounted only after the client-side draft has been restored.
   const [preview, setPreview] = useState(readPreview);
   const [expired, setExpired] = useState(false);
@@ -47,6 +49,9 @@ export default function WorkPrefillDialog({ draft, onApply }: Props) {
   useEffect(() => {
     if (!preview) return;
     dialog.current?.showModal();
+    if (dialog.current?.open && !countedView.current && Date.now() < preview.expiresAt) {
+      countedView.current = trackEvent('work_prefill_viewed');
+    }
     const timeout = window.setTimeout(() => setExpired(true), Math.max(0, preview.expiresAt - Date.now()));
     return () => clearTimeout(timeout);
   }, [preview]);
@@ -63,7 +68,7 @@ export default function WorkPrefillDialog({ draft, onApply }: Props) {
     if (Date.now() >= expiresAt) return setExpired(true);
     if (overwritten.length && !replace) return;
     onApply(patch);
-    dialog.current?.close();
+    dialog.current?.close('applied');
     const description = document.querySelector<HTMLTextAreaElement>('textarea[name="workDescription"]');
     description?.focus({ preventScroll: true });
     description?.scrollIntoView({ block: 'center' });
@@ -74,7 +79,13 @@ export default function WorkPrefillDialog({ draft, onApply }: Props) {
       ref={dialog}
       aria-labelledby="prefill-heading"
       aria-describedby="prefill-info"
-      onClose={() => setPreview(null)}
+      onClose={(event) => {
+        if (countedView.current && Date.now() < expiresAt) {
+          countedView.current = false;
+          trackEvent(event.currentTarget.returnValue === 'applied' ? 'work_prefill_applied' : 'work_prefill_declined');
+        }
+        setPreview(null);
+      }}
       className="m-auto max-h-[92dvh] w-[calc(100%-2rem)] max-w-lg overscroll-contain rounded-[1.75rem] border border-white/20 bg-[#0b1628]/95 bg-linear-to-br from-white/8 to-transparent p-5 text-sm text-slate-200 shadow-2xl backdrop-blur-xl backdrop:bg-[#05080f]/70 backdrop:backdrop-blur-sm sm:p-8"
     >
       <div className="flex items-center justify-between gap-2">
