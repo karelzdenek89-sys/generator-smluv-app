@@ -50,7 +50,7 @@ export default function GdprPage() {
           Ochrana osobních <span className="text-amber-500">údajů</span>
         </h1>
         <p className="text-slate-400 text-xs font-bold uppercase tracking-[0.25em] mb-12">
-          Verze 2026-09-18 • Dle nařízení EU 2016/679 (GDPR)
+          Verze 2026-12-20 • Dle nařízení EU 2016/679 (GDPR)
         </p>
 
         <div className="space-y-10 text-sm leading-relaxed">
@@ -82,6 +82,7 @@ export default function GdprPage() {
               <div className="border border-white/8 rounded-2xl p-5">
                 <div className="font-bold text-white mb-2">Údaje zadané do formuláře smlouvy</div>
                 <p className="text-slate-400 text-xs mb-2">Jména, adresy, data narození, čísla OP a IČO smluvních stran, které do formuláře zadáte vy sami.</p>
+                <p className="text-slate-400 text-xs mb-2">Pokud v Majitel365 zvolíte předvyplnění smlouvy o dílo, přijmeme druh práce, případně počet výplní otvorů a vámi potvrzenou cenu s údajem o DPH. Jméno, kontakt, adresu ani identifikátor nemovitosti takto nepřenášíme. Přenos nepropojuje účty. Údaje přečteme z dočasného úložiště karty prohlížeče a po načtení je z něj odstraníme. Náhled platí pět minut. Až po potvrzení se údaje stanou součástí rozepsané smlouvy, kterou lze v dané kartě obnovit do 30 minut od poslední změny.</p>
                 <div className="text-xs text-slate-400"><span className="text-amber-400 font-bold">Účel:</span> Vygenerování standardizovaného smluvního dokumentu dle vašich zadaných dat.</div>
                 <div className="text-xs text-slate-400"><span className="text-amber-400 font-bold">Právní základ:</span> Plnění smlouvy (čl. 6 odst. 1 písm. b) GDPR).</div>
                 <div className="text-xs text-slate-400"><span className="text-amber-400 font-bold">Doba uchování:</span> U bezplatného experimentu nejvýše 24 hodin od vytvoření; e-mail pro tento tok nevyžadujeme. U placeného dokumentu 7–30 dní od zaplacení podle zakoupené varianty, případně 90 dní s doplňkem archivace. Poté jsou data automaticky smazána z dočasného úložiště.</div>

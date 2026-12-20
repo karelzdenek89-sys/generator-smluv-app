@@ -14,7 +14,7 @@
     "test:e2e:i18n": "tsx scripts/i18n-expat-tests.ts",
     "test:pdf:i18n": "tsx scripts/i18n-expat-tests.ts",
     "test:e2e": "playwright test",
-    "test:api-security": "tsx scripts/api-security-tests.ts",
+    "test:api-security": "tsx scripts/api-security-tests.ts && tsx scripts/work-prefill-tests.ts",
     "test:checkout-validation": "tsx scripts/checkout-validation-tests.ts",
     "test:secrets": "tsx scripts/secret-scan.ts",
     "test:source-integrity": "tsx scripts/source-integrity-check.ts",

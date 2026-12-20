@@ -21,6 +21,7 @@ import { getPackageUpsellCopy } from '@/lib/i18n/package-upsell';
 import BuilderUserRoleField from '@/app/components/partners/BuilderUserRoleField';
 import type { PartnerUserRole } from '@/lib/partners/types';
 import BuilderHeader from '@/app/components/BuilderHeader';
+import WorkPrefillDialog from './WorkPrefillDialog';
 
 type PaymentType = 'after_completion' | 'with_deposit' | 'milestones';
 
@@ -119,7 +120,7 @@ const defaultData: WorkContractData = {
 };
 
 export default function WorkContractPage() {
-  const [formData, setFormData] = useBuilderDraft<WorkContractData>(defaultData);
+  const [formData, setFormData, draftReady] = useBuilderDraft<WorkContractData>(defaultData);
   const [isProcessing, setIsProcessing] = useState(false);
   const [showPreviewModal, setShowPreviewModal] = useState(false);
   const [packageKeyFromUrl, setPackageKeyFromUrl] = useState<string | null>(null);
@@ -191,7 +192,7 @@ export default function WorkContractPage() {
         ? current
         : { ...current, tier: 'complete', notaryUpsell: true },
     );
-  }, [isWorkOrderPackage]);
+  }, [isWorkOrderPackage, setFormData]);
 
   const inputClass = 'w-full bg-[#111c31] border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/10 transition text-sm';
   const textareaClass = 'w-full min-h-[90px] resize-y bg-[#111c31] border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/10 transition text-sm';
@@ -335,6 +336,12 @@ export default function WorkContractPage() {
     <>
     <main className="min-h-screen bg-[#05080f] text-slate-200 font-sans pb-24">
       <BuilderHeader docType="Smlouva o dílo — § 2586 OZ" />
+      {draftReady && (
+        <WorkPrefillDialog
+          draft={formData}
+          onApply={(fields) => setFormData((current) => ({ ...current, ...fields }))}
+        />
+      )}
 
       <ContractLandingSection
         badge="§ 2586 a násl. občanského zákoníku"
