@@ -419,7 +419,7 @@ ${formData.knownDefects || 'Bez výslovně uvedených vad.'}`.trim();
   }) {
     return (
       <div className="mb-6">
-        <div className="text-[11px] font-black uppercase tracking-[0.22em] text-amber-400/90">
+        <div className="text-[11px] font-black uppercase tracking-[0.22em] text-[#e8d092]/90">
           {index}. {title}
         </div>
         {subtitle ? <p className="mt-2 text-sm text-slate-400">{subtitle}</p> : null}
@@ -446,10 +446,10 @@ ${formData.knownDefects || 'Bez výslovně uvedených vad.'}`.trim();
           danger
             ? checked
               ? 'border-red-500/70 bg-red-500/10'
-              : 'border-red-900/40 bg-[#111c31]'
+              : 'border-red-900/40 lg-field'
             : checked
-              ? 'border-amber-500/70 bg-amber-500/10'
-              : 'border-slate-700/80 bg-[#111c31]'
+              ? 'border-[#c9a852]/70 bg-[#c9a852]/[0.08] ring-1 ring-[#c9a852]/25'
+              : 'lg-card border-white/[0.1] hover:border-[#e8d092]/35'
         }`}
       >
         <div className="flex items-start gap-3">
@@ -499,7 +499,7 @@ ${formData.knownDefects || 'Bez výslovně uvedených vad.'}`.trim();
       {packageConfig ? (
         <div className="max-w-7xl mx-auto px-4 pt-8 lg:px-8">
           <div className="rounded-[1.75rem] border border-amber-500/20 bg-[rgba(255,255,255,0.04)] p-6">
-            <div className="text-[10px] font-black uppercase tracking-[0.18em] text-amber-400">
+            <div className="text-[10px] font-black uppercase tracking-[0.18em] text-[#e8d092]">
               {packageUpsell?.badge ?? packageConfig.badge}
             </div>
             <div className="mt-3 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
@@ -531,7 +531,7 @@ ${formData.knownDefects || 'Bez výslovně uvedených vad.'}`.trim();
       ) : packageUpsell ? (
         <div className="max-w-7xl mx-auto px-4 pt-8 lg:px-8">
           <div className="interactive-card block rounded-[1.75rem] border border-[rgba(197,160,89,0.18)] bg-[rgba(255,255,255,0.035)] p-6">
-            <div className="text-[10px] font-black uppercase tracking-[0.18em] text-amber-400">
+            <div className="text-[10px] font-black uppercase tracking-[0.18em] text-[#e8d092]">
               {packageUpsell.badge}
             </div>
             <div className="mt-3 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
@@ -568,7 +568,7 @@ ${formData.knownDefects || 'Bez výslovně uvedených vad.'}`.trim();
       ) : null}
 
       <div className="max-w-7xl mx-auto px-4 py-8 lg:px-8" id="formular">
-        <div className="mb-6 border-t border-slate-800/60 pt-8">
+        <div className="mb-6 border-t border-white/[0.08] pt-8">
           <h2 className="text-lg font-black text-white uppercase tracking-wide">{ui.form.title}</h2>
           <p className="text-sm text-slate-400 mt-1">{ui.form.requiredHint}</p>
         </div>
@@ -596,7 +596,7 @@ ${formData.knownDefects || 'Bez výslovně uvedených vad.'}`.trim();
                   className={inputClass} aria-label={fl('sellerName', 'Prodávající – celé jméno')} required
                 />
               </div>
-              <details className="rounded-2xl border border-slate-700/60 bg-slate-800/20 p-4">
+              <details className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4">
                 <summary className="cursor-pointer text-sm font-semibold text-slate-200">
                   {builderLocale === 'en' ? 'More seller details (optional)' : builderLocale === 'ua' ? 'Додаткові дані продавця (необов’язково)' : 'Další údaje prodávajícího (nepovinné)'}
                 </summary>
@@ -654,7 +654,7 @@ ${formData.knownDefects || 'Bez výslovně uvedených vad.'}`.trim();
                     className={inputClass} aria-label={fl('buyerName', 'Kupující – celé jméno')} required
                   />
                 </div>
-                <details className="rounded-2xl border border-slate-700/60 bg-slate-800/20 p-4">
+                <details className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4">
                   <summary className="cursor-pointer text-sm font-semibold text-slate-200">
                     {builderLocale === 'en' ? 'More buyer details (optional)' : builderLocale === 'ua' ? 'Додаткові дані покупця (необов’язково)' : 'Další údaje kupujícího (nepovinné)'}
                   </summary>
@@ -1128,7 +1128,7 @@ ${formData.knownDefects || 'Bez výslovně uvedených vad.'}`.trim();
                   <div
                     className={`shrink-0 rounded-2xl px-3 py-2 text-xs font-bold ${
                       completion === 0
-                        ? 'bg-slate-700/40 text-slate-300 border border-slate-600/40'
+                        ? 'bg-white/[0.05] text-slate-300 border border-white/[0.1]'
                         : completion >= 85
                         ? 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/20'
                         : completion >= 60
@@ -1140,7 +1140,7 @@ ${formData.knownDefects || 'Bez výslovně uvedených vad.'}`.trim();
                   </div>
                 </div>
 
-                <div className="mt-4 h-3 rounded-full bg-slate-800 overflow-hidden">
+                <div className="mt-4 h-3 rounded-full bg-white/[0.08] overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all ${
                       completion >= 85 ? 'bg-emerald-400' : completion >= 60 ? 'bg-amber-400' : 'bg-slate-400'
@@ -1189,7 +1189,7 @@ ${formData.knownDefects || 'Bez výslovně uvedených vad.'}`.trim();
               </div>
 
               <div className="bg-white rounded-3xl p-6 shadow-[0_20px_60px_rgba(0,0,0,0.28)] border border-slate-300 relative overflow-hidden">
-                <div className="absolute top-0 left-0 w-full h-1.5 bg-amber-500" />
+                <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-[#b38d44] via-[#c9a852] to-[#e8d092]" />
                 <div className="mb-3">
                   <div className="text-[10px] font-black uppercase tracking-[0.24em] text-slate-600">
                     Náhled výstupu
@@ -1215,7 +1215,7 @@ ${formData.knownDefects || 'Bez výslovně uvedených vad.'}`.trim();
                   </div>
                 </div>
 
-                <div className="rounded-2xl border border-slate-700/80 bg-[#111c31] p-4 max-h-56 overflow-auto">
+                <div className="rounded-2xl border border-white/[0.12] lg-field p-4 max-h-56 overflow-auto">
                   <pre className="whitespace-pre-wrap text-[11px] leading-relaxed text-slate-300">
                     {handoverProtocol}
                   </pre>
@@ -1235,7 +1235,7 @@ ${formData.knownDefects || 'Bez výslovně uvedených vad.'}`.trim();
                 </div>
                 {packageConfig ? (
                   <div className="rounded-2xl border border-amber-500/20 bg-amber-500/8 p-5">
-                    <div className="text-[10px] font-black uppercase tracking-[0.18em] text-amber-400">
+                    <div className="text-[10px] font-black uppercase tracking-[0.18em] text-[#e8d092]">
                       {packageFlowCopy?.selectedProductLabel}
                     </div>
                     <div className="mt-2 text-lg font-semibold text-white">
@@ -1289,7 +1289,7 @@ ${formData.knownDefects || 'Bez výslovně uvedených vad.'}`.trim();
                   onClick={() => setShowPreviewModal(true)}
                   disabled={requiredFieldsMissing.length > 0 || riskAnalysis.checkoutBlocked}
                   aria-disabled={requiredFieldsMissing.length > 0 || riskAnalysis.checkoutBlocked}
-                  className="w-full py-5 bg-gradient-to-r from-amber-500 to-amber-400 text-black font-black text-base rounded-2xl hover:brightness-110 transition-all shadow-[0_0_40px_rgba(245,158,11,0.25)] active:scale-[0.98] uppercase tracking-tight disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:brightness-100 disabled:active:scale-100"
+                  className="w-full py-5 bg-gradient-to-r from-[#b38d44] via-[#c9a852] to-[#e8d092] text-[#0a0c12] font-black text-base rounded-full hover:brightness-[1.06] transition-all shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_14px_36px_-12px_rgba(201,168,82,0.55)] active:scale-[0.98] uppercase tracking-tight disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:brightness-100 disabled:active:scale-100"
                 >
                   {ui.form.generate}
                 </button>

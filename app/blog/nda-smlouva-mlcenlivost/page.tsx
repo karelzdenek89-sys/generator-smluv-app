@@ -36,7 +36,7 @@ export default function NdaSmlouvaPage() {
       {/* Article header */}
       <header className="mb-10">
         <div className="mb-4 flex flex-wrap items-center gap-3">
-          <span className="rounded-full border border-amber-500/20 bg-amber-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-400">Podnikatelé a OSVČ</span>
+          <span className="lg-chip text-[11px] uppercase tracking-wider text-slate-200">Podnikatelé a OSVČ</span>
           <span className="text-xs text-slate-400">8 min čtení</span>
           <time className="text-xs text-slate-400" dateTime="2026-04-01">1. dubna 2026</time>
         </div>
@@ -62,7 +62,7 @@ export default function NdaSmlouvaPage() {
       </header>
 
       {/* Table of contents */}
-      <nav className="mb-10 rounded-2xl border border-white/8 bg-[#0c1426] p-6" aria-label="Obsah článku">
+      <nav className="mb-10 rounded-2xl border border-white/8 lg-card p-6" aria-label="Obsah článku">
         <div className="mb-3 text-xs font-black uppercase tracking-widest text-slate-400">Obsah článku</div>
         <ol className="space-y-1.5 text-sm text-slate-400">
           <li><a href="#co-chrani-nda" className="hover:text-amber-400 transition">1. Co NDA chrání — a co nechrání</a></li>
@@ -127,7 +127,7 @@ export default function NdaSmlouvaPage() {
             { t: 'Doba trvání', d: 'Jak dlouho trvá povinnost mlčenlivosti — typicky 2–5 let po ukončení spolupráce. Možná i na dobu neurčitou.' },
             { t: 'Sankce za porušení', d: 'Smluvní pokuta za každé porušení nebo za celkové porušení smlouvy. Bez sankce je vymáhání složitější.' },
           ].map(i => (
-            <div key={i.t} className="rounded-xl border border-white/8 bg-[#0c1426] p-4">
+            <div key={i.t} className="rounded-xl border border-white/8 lg-card p-4">
               <div className="mb-1 text-sm font-black text-white">{i.t}</div>
               <p className="text-xs text-slate-400 leading-relaxed">{i.d}</p>
             </div>
@@ -146,7 +146,7 @@ export default function NdaSmlouvaPage() {
         <h2 className="mb-4 text-2xl font-black tracking-tight text-white">3. Jednostranná vs. vzájemná NDA</h2>
 
         <div className="mb-5 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-2xl border border-white/8 lg-card p-5">
             <div className="mb-3 text-sm font-black text-white">Jednostranná NDA</div>
             <p className="text-sm text-slate-400 leading-relaxed mb-3">
               Chrání informace pouze jedné strany. Typicky: firma sdílí informace s dodavatelem,
@@ -154,7 +154,7 @@ export default function NdaSmlouvaPage() {
             </p>
             <div className="text-xs text-slate-400">Vhodná pro: zaměstnanecké smlouvy, oslovení dodavatele, demo produktu investorovi</div>
           </div>
-          <div className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-2xl border border-white/8 lg-card p-5">
             <div className="mb-3 text-sm font-black text-white">Vzájemná NDA</div>
             <p className="text-sm text-slate-400 leading-relaxed mb-3">
               Obě strany sdílejí důvěrné informace a obě se zavazují k mlčenlivosti. Typicky: M&A
@@ -205,7 +205,7 @@ export default function NdaSmlouvaPage() {
         </p>
 
         <div className="mb-5 space-y-4">
-          <div className="rounded-xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-xl border border-white/8 lg-card p-5">
             <div className="mb-2 text-sm font-black text-white">Smluvní pokuta za porušení</div>
             <p className="text-sm text-slate-400 leading-relaxed">
               Pevně stanovená částka za každé porušení (např. 50 000 Kč za každý prokázaný případ
@@ -213,7 +213,7 @@ export default function NdaSmlouvaPage() {
               bez prokazování výše škody — stačí prokázat porušení samotné.
             </p>
           </div>
-          <div className="rounded-xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-xl border border-white/8 lg-card p-5">
             <div className="mb-2 text-sm font-black text-white">Náhrada škody</div>
             <p className="text-sm text-slate-400 leading-relaxed">
               Vedle nebo místo smluvní pokuty lze požadovat náhradu skutečné škody a ušlého zisku.
@@ -221,7 +221,7 @@ export default function NdaSmlouvaPage() {
               ke konkurenci je to velmi obtížné.
             </p>
           </div>
-          <div className="rounded-xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-xl border border-white/8 lg-card p-5">
             <div className="mb-2 text-sm font-black text-white">Předběžné opatření</div>
             <p className="text-sm text-slate-400 leading-relaxed">
               Pokud hrozí bezprostřední zveřejnění, lze se obrátit na soud s žádostí o předběžné
@@ -244,7 +244,7 @@ export default function NdaSmlouvaPage() {
             { n: '4', title: 'NDA bez definice výjimek', body: 'Smlouva nezahrnuje standardní výjimky (veřejné informace, informace získané legálně od třetí strany). Příjemce pak může namítat, že konkrétní informace byly veřejně dostupné ještě před podpisem NDA — bez výjimek je pozice poskytovatele oslabena.' },
             { n: '5', title: 'Nepřiměřeně dlouhá nebo věčná mlčenlivost', body: 'NDA sjednána na dobu neurčitou nebo na 20 let. Soud může takovou dobu považovat za nepřiměřené omezení a smlouvu (nebo toto ujednání) neuznat. Pro běžnou spolupráci stačí 3–5 let po skončení.' },
           ].map(c => (
-            <div key={c.n} className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+            <div key={c.n} className="rounded-2xl border border-white/8 lg-card p-5">
               <div className="mb-2 flex items-center gap-3">
                 <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-red-500/10 text-xs font-black text-red-400 border border-red-500/20">{c.n}</span>
                 <h3 className="font-black text-white">{c.title}</h3>
@@ -314,7 +314,7 @@ export default function NdaSmlouvaPage() {
             { href: '/spoluprace', label: '🤝 Smlouva o spolupráci' },
             { href: '/', label: '📋 Všechny smlouvy' },
           ].map(l => (
-            <Link key={l.href} href={l.href} className="rounded-xl border border-white/8 bg-white/3 px-4 py-2 text-sm text-slate-400 transition hover:border-white/15 hover:text-white">{l.label}</Link>
+            <Link key={l.href} href={l.href} className="rounded-full border border-white/[0.1] bg-white/[0.04] px-4 py-2 text-sm text-slate-300 transition hover:border-[#c9a852]/40 hover:text-white">{l.label}</Link>
           ))}
         </div>
       </div>

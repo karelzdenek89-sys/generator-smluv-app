@@ -63,7 +63,7 @@ export default function SmlouvaODiloVsDpp2026Page() {
               'Občanskoprávní vztah — zhotovitel dodává konkrétní výsledek (dílo). Vztahuje se občanský zákoník, fakturace, autorská práva.',
             ],
           ].map(([title, text]) => (
-            <div key={title} className="rounded-xl border border-white/8 bg-[#0c1426] p-4">
+            <div key={title} className="rounded-xl border border-white/8 lg-card p-4">
               <div className="mb-1 text-sm font-black text-white">{title}</div>
               <p className="text-sm leading-7 text-slate-400">{text}</p>
             </div>

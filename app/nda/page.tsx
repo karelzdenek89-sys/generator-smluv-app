@@ -40,17 +40,17 @@ type NdaFormData = {
 };
 
 const inputClass =
-  'w-full bg-[#111c31] border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/10 transition text-sm';
+  'w-full lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-[#e8d092]/70 focus:ring-2 focus:ring-[#e8d092]/15 transition text-sm';
 const textareaClass =
-  'w-full min-h-[90px] resize-y bg-[#111c31] border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/10 transition text-sm';
+  'w-full min-h-[90px] resize-y lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-[#e8d092]/70 focus:ring-2 focus:ring-[#e8d092]/15 transition text-sm';
 const cardClass =
-  'bg-[#0c1426] border border-slate-800/90 rounded-3xl p-6 shadow-[0_10px_30px_rgba(0,0,0,0.25)]';
+  'lg-card border border-white/[0.1] rounded-3xl p-6';
 const labelClass = 'block text-xs font-bold uppercase tracking-[0.12em] text-slate-400 mb-1.5';
 
 function SectionTitle({ index, title, subtitle }: { index: string; title: string; subtitle?: string }) {
   return (
     <div className="mb-5">
-      <div className="text-[10px] font-black uppercase tracking-[0.22em] text-amber-400 mb-1">{index}</div>
+      <div className="text-[10px] font-black uppercase tracking-[0.22em] text-[#e8d092] mb-1">{index}</div>
       <h2 className="text-lg font-black text-white tracking-tight">{title}</h2>
       {subtitle && <p className="text-xs text-slate-400 mt-0.5">{subtitle}</p>}
     </div>
@@ -62,7 +62,7 @@ function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: 
     <button
       type="button"
       onClick={() => onChange(!checked)}
-      className={`flex items-center gap-3 w-full p-3 rounded-xl border transition text-left ${checked ? 'border-amber-500/40 bg-amber-500/5 text-white' : 'border-slate-700/60 bg-white/3 text-slate-400'}`}
+      className={`flex items-center gap-3 w-full p-3 rounded-xl border transition text-left ${checked ? 'border-[#c9a852]/50 bg-[#c9a852]/[0.06] text-white' : 'lg-card border-white/[0.1] text-slate-300 hover:border-[#e8d092]/35'}`}
     >
       <div className={`w-4 h-4 rounded border-2 flex items-center justify-center flex-shrink-0 ${checked ? 'border-amber-500 bg-amber-500' : 'border-slate-600'}`}>
         {checked && <span className="text-black text-[10px] font-black">✓</span>}
@@ -185,7 +185,7 @@ export default function NdaBuilderPage() {
 
   return (
     <>
-    <main className="min-h-screen bg-[#05080f] text-slate-200 pb-20">
+    <main className="min-h-screen bg-transparent text-slate-200 pb-20">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(245,158,11,0.07),transparent_30%)] pointer-events-none" />
 
       <BuilderHeader docType="NDA — § 1746 odst. 2 OZ" note="Platba zabezpečena přes Stripe" badge="od 99 Kč" />
@@ -241,7 +241,7 @@ export default function NdaBuilderPage() {
 
             {/* Form container */}
             <div id="formular">
-              <div className="mb-6 border-t border-slate-800/60 pt-8">
+              <div className="mb-6 border-t border-white/[0.08] pt-8">
                 <h2 className="text-lg font-black text-white uppercase tracking-wide">Vyplňte údaje dokumentu</h2>
                 <p className="text-sm text-slate-400 mt-1">Všechna povinná pole jsou označena *</p>
               </div>
@@ -252,7 +252,7 @@ export default function NdaBuilderPage() {
                 <div className="grid sm:grid-cols-2 gap-3">
                   {(['unilateral', 'bilateral'] as const).map(type => (
                     <button key={type} onClick={() => set('ndaType', type)}
-                      className={`p-4 rounded-2xl border text-left transition ${formData.ndaType === type ? 'border-amber-500/60 bg-amber-500/10' : 'border-slate-700 bg-white/3 hover:border-slate-600'}`}>
+                      className={`p-4 rounded-2xl border text-left transition ${formData.ndaType === type ? 'border-[#c9a852]/60 bg-[#c9a852]/[0.08]' : 'lg-card border-white/[0.1] hover:border-[#e8d092]/35'}`}>
                       <div className="font-bold text-white text-sm mb-1">{type === 'unilateral' ? 'Jednostranná' : 'Oboustranná'}</div>
                       <div className="text-xs text-slate-400">
                         {type === 'unilateral' ? 'Jedna strana sdílí informace druhé.' : 'Obě strany si vzájemně sdílejí informace.'}
@@ -421,7 +421,7 @@ export default function NdaBuilderPage() {
 
             {/* Risk analysis */}
             <div className={cardClass}>
-              <div className="text-[10px] font-black uppercase tracking-widest text-amber-400 mb-4">Analýza smlouvy</div>
+              <div className="text-[10px] font-black uppercase tracking-widest text-[#e8d092] mb-4">Analýza smlouvy</div>
               <div className="flex items-center gap-4 mb-4">
                 <div className={`text-5xl font-black ${scoreColor}`}>{riskAnalysis.score}</div>
                 <div>
@@ -453,7 +453,7 @@ export default function NdaBuilderPage() {
                 <button
                   data-builder-generate=""
                   onClick={() => setShowPreviewModal(true)}
-                  className="w-full py-5 bg-gradient-to-r from-amber-500 to-amber-400 text-black font-black text-base rounded-2xl hover:brightness-110 transition-all shadow-[0_0_40px_rgba(245,158,11,0.25)] active:scale-[0.98] uppercase tracking-tight"
+                  className="w-full py-5 bg-gradient-to-r from-[#b38d44] via-[#c9a852] to-[#e8d092] text-[#0a0c12] font-black text-base rounded-full hover:brightness-[1.06] transition-all shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_14px_36px_-12px_rgba(201,168,82,0.55)] active:scale-[0.98] uppercase tracking-tight"
                 >
                   Vygenerovat smlouvu →
                 </button>

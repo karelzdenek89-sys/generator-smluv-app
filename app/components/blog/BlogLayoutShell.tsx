@@ -30,7 +30,7 @@ export default function BlogLayoutShell({ children }: { children: ReactNode }) {
 
       <main className="relative z-10">{children}</main>
 
-      <footer className="border-t border-white/6 bg-[#05080f] px-6 py-10">
+      <footer className="border-t border-white/6 bg-transparent px-6 py-10">
         <div className="mx-auto max-w-5xl">
           <div className="rounded-2xl border border-amber-500/15 bg-amber-500/5 px-5 py-4 text-xs leading-relaxed text-slate-400">
             <span className="font-semibold text-amber-400">Upozornění:</span>{' '}

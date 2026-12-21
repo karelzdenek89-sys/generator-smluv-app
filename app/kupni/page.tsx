@@ -27,8 +27,8 @@ type FormData = {
   disputeResolution: 'court' | 'mediation';
 };
 
-const inputClass = 'w-full bg-[#111c31] border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/10 transition';
-const cardClass = 'bg-[#0c1426] border border-slate-800/90 rounded-3xl p-6 shadow-[0_10px_30px_rgba(0,0,0,0.25)]';
+const inputClass = 'w-full lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-[#e8d092]/70 focus:ring-2 focus:ring-[#e8d092]/15 transition';
+const cardClass = 'lg-card border border-white/[0.1] rounded-3xl p-6';
 
 function SectionTitle({ index, title, subtitle }: { index: string; title: string; subtitle?: string }) {
   return (
@@ -121,7 +121,7 @@ export default function KupniPage() {
 
   return (
     <>
-    <main className="min-h-screen bg-[#05080f] text-slate-200 font-sans pb-24">
+    <main className="min-h-screen bg-transparent text-slate-200 font-sans pb-24">
       <BuilderHeader docType="Kupní smlouva — § 2079 OZ" />
 
       {/* ═══════════════════════════════════════════════════
@@ -174,7 +174,7 @@ export default function KupniPage() {
           FORMULÁŘ + SIDEBAR
       ═══════════════════════════════════════════════════ */}
       <div id="formular" className="max-w-7xl mx-auto px-4 py-8 lg:px-8">
-        <div className="mb-6 border-t border-slate-800/60 pt-8">
+        <div className="mb-6 border-t border-white/[0.08] pt-8">
           <h2 className="text-lg font-black text-white uppercase tracking-wide">Vyplňte údaje smlouvy</h2>
           <p className="text-sm text-slate-400 mt-1">Všechna povinná pole jsou označena *</p>
         </div>
@@ -226,7 +226,7 @@ export default function KupniPage() {
                 </Field>
                 {form.itemType !== 'car' && (
                   <>
-                    <Field label="Popis předmětu *"><textarea className="w-full min-h-[90px] resize-y bg-[#111c31] border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 transition" name="itemDescription" value={form.itemDescription} onChange={set} placeholder="Např. Dřevěná zahradní lavička, hnědá, rozměry 180×60 cm, rok výroby 2022" required /></Field>
+                    <Field label="Popis předmětu *"><textarea className="w-full min-h-[90px] resize-y lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-[#e8d092]/70 transition" name="itemDescription" value={form.itemDescription} onChange={set} placeholder="Např. Dřevěná zahradní lavička, hnědá, rozměry 180×60 cm, rok výroby 2022" required /></Field>
                     {form.itemType === 'electronics' && <Field label="Výrobní / sériové číslo"><input className={inputClass} name="serialNumber" value={form.serialNumber} onChange={set} placeholder="SN1234567890" /></Field>}
                   </>
                 )}
@@ -251,7 +251,7 @@ export default function KupniPage() {
                   </select>
                 </Field>
                 <Field label="Známé vady (nebo 'bez vad')">
-                  <textarea className="w-full min-h-[70px] resize-y bg-[#111c31] border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 transition" name="knownDefects" value={form.knownDefects} onChange={set} placeholder="Např. Škrábance na levém boku, jinak bez vad" />
+                  <textarea className="w-full min-h-[70px] resize-y lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-[#e8d092]/70 transition" name="knownDefects" value={form.knownDefects} onChange={set} placeholder="Např. Škrábance na levém boku, jinak bez vad" />
                 </Field>
               </div>
             </section>
@@ -328,7 +328,7 @@ export default function KupniPage() {
               {risk.warnings.length === 0
                 ? <p className="text-sm text-emerald-400">✓ Smlouva je kompletní a silná.</p>
                 : <ul className="space-y-2">{risk.warnings.map((w, i) => (
-                    <li key={i} className={`text-xs rounded-lg px-3 py-2 ${w.level === 'high' ? 'bg-amber-500/10 text-amber-300' : w.level === 'medium' ? 'bg-slate-700/40 text-slate-400' : 'bg-slate-700/40 text-slate-400'}`}>
+                    <li key={i} className={`text-xs rounded-lg px-3 py-2 ${w.level === 'high' ? 'bg-amber-500/10 text-amber-300' : w.level === 'medium' ? 'bg-white/[0.05] text-slate-300' : 'bg-white/[0.05] text-slate-300'}`}>
                       {w.level === 'high' ? '○ ' : '○ '}{w.text}
                     </li>
                   ))}</ul>
@@ -345,7 +345,7 @@ export default function KupniPage() {
               />
 
               {(!form.sellerName || !form.buyerName || !form.price) && !isProcessing && (
-                <div className="mt-4 rounded-xl bg-slate-800/40 border border-slate-700/50 px-4 py-3 text-xs text-slate-400 space-y-1">
+                <div className="mt-4 rounded-xl bg-white/[0.03] border border-white/[0.08] px-4 py-3 text-xs text-slate-400 space-y-1">
                   <div className="font-semibold mb-1 text-slate-300">Před platbou vyplňte:</div>
                   {!form.sellerName && <div>• Jméno prodávajícího</div>}
                   {!form.buyerName && <div>• Jméno kupujícího</div>}
@@ -356,7 +356,7 @@ export default function KupniPage() {
                 <button
                   data-builder-generate=""
                   onClick={() => setShowPreviewModal(true)}
-                  className="w-full py-5 bg-gradient-to-r from-amber-500 to-amber-400 text-black font-black text-base rounded-2xl hover:brightness-110 transition-all shadow-[0_0_40px_rgba(245,158,11,0.25)] active:scale-[0.98] uppercase tracking-tight"
+                  className="w-full py-5 bg-gradient-to-r from-[#b38d44] via-[#c9a852] to-[#e8d092] text-[#0a0c12] font-black text-base rounded-full hover:brightness-[1.06] transition-all shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_14px_36px_-12px_rgba(201,168,82,0.55)] active:scale-[0.98] uppercase tracking-tight"
                 >
                   Vygenerovat smlouvu →
                 </button>

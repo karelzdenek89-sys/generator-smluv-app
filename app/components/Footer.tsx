@@ -123,12 +123,12 @@ function FooterContent({
   const showCzechSeoColumns = locale === 'cs';
 
   return (
-    <footer data-site-footer={placement} className="border-t border-[#c9a852]/10 bg-[#040c1a] text-slate-300 mt-20 md:mt-24">
+    <footer data-site-footer={placement} className="relative mt-20 border-t border-white/[0.08] bg-[linear-gradient(180deg,rgba(255,255,255,0.03),rgba(0,0,0,0.25))] text-slate-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] md:mt-24">
       <div className="mx-auto max-w-7xl px-6 pt-12 pb-8 md:px-10">
         <div className="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
           <div className="max-w-xs">
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#c9a852]/40 bg-[#07111e] text-xs font-bold text-[#c9a852]">SH</div>
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[linear-gradient(180deg,rgba(255,255,255,0.45),rgba(255,255,255,0)_52%),linear-gradient(145deg,#b38d44,#c9a852_50%,#e8d092)] text-xs font-black text-[#0a0c12] shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]">SH</div>
               <div>
                 <div className="font-serif text-sm font-semibold text-white">SmlouvaHned</div>
                 <div className="text-[10px] uppercase tracking-[0.18em] text-slate-400">{t.softwareTool}</div>
@@ -258,7 +258,7 @@ function FooterContent({
         </div>
 
         <div className="mt-5 border-t border-[#c9a852]/8 pt-5">
-          <div className="mb-3 rounded-xl border border-white/5 bg-[#07111e] px-4 py-3 text-xs leading-relaxed text-slate-400">
+          <div className="mb-3 lg-card rounded-xl border border-white/[0.08] px-4 py-3 text-xs leading-relaxed text-slate-400">
             <span className="font-semibold text-slate-400">{t.disclaimerLabel}</span>{' '}
             {t.disclaimer}{' '}
             <a

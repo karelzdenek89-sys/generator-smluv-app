@@ -200,7 +200,7 @@ export default function KratkodobyPronajemAirbnb2026Page() {
               d: 'Stanovy nebo nájem družstevního bytu mohou podnájem omezovat ještě přísněji než občanský zákoník — bez jejich kontroly hrozí porušení vnitřních pravidel.',
             },
           ].map((item) => (
-            <div key={item.t} className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+            <div key={item.t} className="rounded-2xl border border-white/8 lg-card p-5">
               <div className="mb-2 text-sm font-black text-white">{item.t}</div>
               <p className="text-sm leading-relaxed text-slate-400">{item.d}</p>
             </div>

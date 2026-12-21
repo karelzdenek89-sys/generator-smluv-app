@@ -513,10 +513,10 @@ function LeaseBuilderContent() {
           danger
             ? checked
               ? 'border-red-500/70 bg-red-500/10'
-              : 'border-red-900/40 bg-[#111c31]'
+              : 'border-red-900/40 lg-field'
             : checked
-              ? 'border-amber-500/70 bg-amber-500/10'
-              : 'border-slate-700/80 bg-[#111c31]'
+              ? 'border-[#c9a852]/70 bg-[#c9a852]/[0.08] ring-1 ring-[#c9a852]/25'
+              : 'lg-card border-white/[0.1] hover:border-[#e8d092]/35'
         }`}
       >
         <div className="flex items-start gap-3">
@@ -547,7 +547,7 @@ function LeaseBuilderContent() {
   }) {
     return (
       <div className="mb-6">
-        <div className="text-[11px] font-black uppercase tracking-[0.22em] text-amber-400/90">
+        <div className="text-[11px] font-black uppercase tracking-[0.22em] text-[#e8d092]/90">
           {index}. {title}
         </div>
         {subtitle ? <p className="mt-2 text-sm text-slate-400">{subtitle}</p> : null}
@@ -586,7 +586,7 @@ function LeaseBuilderContent() {
 
       {packageConfig ? (
         <section className="mx-auto max-w-7xl px-4 pb-2 lg:px-8">
-          <div className="builder-card border-[rgba(214,172,96,0.22)] bg-[rgba(18,14,11,0.74)] p-6">
+          <div className="builder-card border-[rgba(214,172,96,0.22)] p-6">
             <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
               <div className="max-w-3xl">
                 <div className="site-kicker">{packageConfig.badge}</div>
@@ -611,7 +611,7 @@ function LeaseBuilderContent() {
         <section className="mx-auto max-w-7xl px-4 pb-2 lg:px-8">
           <Link
             href="/balicek-pronajimatel"
-            className="builder-card group block border-[rgba(214,172,96,0.16)] bg-[rgba(18,14,11,0.58)] p-6 transition hover:border-[rgba(214,172,96,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(214,172,96,0.45)]"
+            className="builder-card group block border-[rgba(214,172,96,0.16)] p-6 transition hover:border-[rgba(214,172,96,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(214,172,96,0.45)]"
           >
             <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
               <div className="max-w-3xl">
@@ -643,7 +643,7 @@ function LeaseBuilderContent() {
       <div className="max-w-7xl mx-auto px-4 py-8 lg:px-8">
         <div className="grid lg:grid-cols-12 gap-8 items-start">
           <div id="formular" className="lg:col-span-7 space-y-6">
-            <div className="mb-6 border-t border-slate-800/60 pt-8"><h2 className="text-lg font-black text-white uppercase tracking-wide">{ui.form.title}</h2><p className="text-sm text-slate-400 mt-1">{ui.form.requiredHint}</p></div>
+            <div className="mb-6 border-t border-white/[0.08] pt-8"><h2 className="text-lg font-black text-white uppercase tracking-wide">{ui.form.title}</h2><p className="text-sm text-slate-400 mt-1">{ui.form.requiredHint}</p></div>
             <BuilderUserRoleField
               contractType="lease"
               locale={builderLocale}
@@ -668,7 +668,7 @@ function LeaseBuilderContent() {
                   required
                 />
               </div>
-              <details className="rounded-2xl border border-slate-700/60 bg-slate-800/20 p-4">
+              <details className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4">
                 <summary className="cursor-pointer text-sm font-semibold text-slate-200">
                   {builderLocale === 'en' ? 'More landlord details (optional)' : builderLocale === 'ua' ? 'Додаткові дані орендодавця (необов’язково)' : 'Další údaje pronajímatele (nepovinné)'}
                 </summary>
@@ -735,7 +735,7 @@ function LeaseBuilderContent() {
                   required
                 />
               </div>
-              <details className="rounded-2xl border border-slate-700/60 bg-slate-800/20 p-4">
+              <details className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4">
                 <summary className="cursor-pointer text-sm font-semibold text-slate-200">
                   {builderLocale === 'en' ? 'More tenant details (optional)' : builderLocale === 'ua' ? 'Додаткові дані орендаря (необов’язково)' : 'Další údaje nájemce (nepovinné)'}
                 </summary>
@@ -925,7 +925,7 @@ function LeaseBuilderContent() {
                     />
                   </div>
                 ) : (
-                  <div className="rounded-xl border border-dashed border-slate-700 px-4 py-3 text-sm text-slate-400 bg-[#111c31]">
+                  <div className="rounded-xl border border-dashed border-white/15 px-4 py-3 text-sm text-slate-400 lg-field">
                     {ui.form.duration.indefiniteHint}
                   </div>
                 )}
@@ -1257,7 +1257,7 @@ function LeaseBuilderContent() {
                 />
               </div>
 
-              <div className="rounded-2xl border border-slate-700/80 bg-[#111c31] p-4 w-fit">
+              <div className="rounded-2xl border border-white/[0.12] lg-field p-4 w-fit">
                 <label htmlFor="f-lease-max-occupants" className="block text-xs uppercase tracking-widest text-slate-400 mb-2">
                   {ui.form.labels.maxOccupants}
                 </label>
@@ -1391,7 +1391,7 @@ function LeaseBuilderContent() {
                   <div
                     className={`shrink-0 rounded-2xl px-3 py-2 text-xs font-bold ${
                       completion === 0
-                        ? 'bg-slate-700/40 text-slate-300 border border-slate-600/40'
+                        ? 'bg-white/[0.05] text-slate-300 border border-white/[0.1]'
                         : completion >= 85
                         ? 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/20'
                         : completion >= 60
@@ -1403,7 +1403,7 @@ function LeaseBuilderContent() {
                   </div>
                 </div>
 
-                <div className="mt-4 h-3 rounded-full bg-slate-800 overflow-hidden">
+                <div className="mt-4 h-3 rounded-full bg-white/[0.08] overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all ${
                       completion >= 85 ? 'bg-emerald-400' : completion >= 60 ? 'bg-amber-400' : 'bg-slate-400'
@@ -1455,7 +1455,7 @@ function LeaseBuilderContent() {
               </div>
 
               <div className="bg-white rounded-3xl p-6 shadow-[0_20px_60px_rgba(0,0,0,0.28)] border border-slate-300 relative overflow-hidden">
-                <div className="absolute top-0 left-0 w-full h-1.5 bg-amber-500" />
+                <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-[#b38d44] via-[#c9a852] to-[#e8d092]" />
                 <div className="mb-3">
                   <div className="text-[10px] font-black uppercase tracking-[0.24em] text-slate-600">
                     {ui.sidebar.previewTitle}
@@ -1487,7 +1487,7 @@ function LeaseBuilderContent() {
                   </div>
                 </div>
 
-                <div className="max-h-56 overflow-auto rounded-2xl border border-slate-700/80 bg-[#111c31] p-4">
+                <div className="max-h-56 overflow-auto rounded-2xl border border-white/[0.12] lg-field p-4">
                   <div className="space-y-1 text-[11px] leading-relaxed text-slate-300 break-words">
                     {handoverProtocol.split('\n').map((line, index) => (
                       <p key={`${index}-${line.slice(0, 12)}`} className={line.trim() ? '' : 'h-2'}>
@@ -1517,7 +1517,7 @@ function LeaseBuilderContent() {
                   onClick={openCheckout}
                   disabled={!canOpenCheckout || isLoadingPreview}
                   aria-busy={isLoadingPreview}
-                  className="w-full py-5 bg-gradient-to-r from-amber-500 to-amber-400 text-black font-black text-base rounded-2xl hover:brightness-110 transition-all shadow-[0_0_40px_rgba(245,158,11,0.25)] active:scale-[0.98] uppercase tracking-tight disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:brightness-100 disabled:active:scale-100"
+                  className="w-full py-5 bg-gradient-to-r from-[#b38d44] via-[#c9a852] to-[#e8d092] text-[#0a0c12] font-black text-base rounded-full hover:brightness-[1.06] transition-all shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_14px_36px_-12px_rgba(201,168,82,0.55)] active:scale-[0.98] uppercase tracking-tight disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:brightness-100 disabled:active:scale-100"
                 >
                   {ui.sidebar.generateCta}
                 </button>

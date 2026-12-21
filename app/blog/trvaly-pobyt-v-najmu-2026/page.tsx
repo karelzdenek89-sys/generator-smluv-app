@@ -78,7 +78,7 @@ export default function TrvalyPobytVNajmuPage() {
           ještě samostatný souhlas pronajímatele. Oficiální průvodce MMR a gov.cz uvádějí, že zákaz
           přihlášení trvalého pobytu v nájemní smlouvě je neúčinný a ohlašovna k němu nepřihlíží.
         </p>
-        <div className="rounded-2xl border border-white/8 bg-[#0c1426] p-5 text-sm leading-7 text-slate-400">
+        <div className="rounded-2xl border border-white/8 lg-card p-5 text-sm leading-7 text-slate-400">
           <ul className="space-y-2">
             <li>• Trvalý pobyt má evidenční význam.</li>
             <li>• Nezakládá vlastnické právo ani nové právo byt užívat.</li>

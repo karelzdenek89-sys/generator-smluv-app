@@ -82,7 +82,7 @@ export default function SlovnikPage() {
   const grouped = groupByCategory(GLOSSARY);
 
   return (
-    <main className="min-h-screen bg-[#05080f] text-slate-200 px-6 py-16">
+    <main className="min-h-screen bg-transparent text-slate-200 px-6 py-16">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdScript(definedTermSetSchema) }}
@@ -118,7 +118,7 @@ export default function SlovnikPage() {
 
         <InformativeDisclaimer className="mb-10" />
 
-        <nav className="mb-12 rounded-2xl border border-white/8 bg-[#0c1426] p-6" aria-label="Kategorie">
+        <nav className="mb-12 rounded-2xl border border-white/8 lg-card p-6" aria-label="Kategorie">
           <div className="mb-3 text-xs font-black uppercase tracking-widest text-slate-400">
             Kategorie
           </div>
@@ -161,7 +161,7 @@ export default function SlovnikPage() {
                     <div
                       key={entry.slug}
                       id={entry.slug}
-                      className="scroll-mt-8 rounded-2xl border border-white/8 bg-[#0c1426] p-6"
+                      className="scroll-mt-8 rounded-2xl border border-white/8 lg-card p-6"
                     >
                       <dt className="mb-2 flex flex-wrap items-baseline gap-3">
                         <a

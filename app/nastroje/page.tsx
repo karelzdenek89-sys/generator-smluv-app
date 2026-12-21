@@ -43,7 +43,7 @@ export default function ToolsIndexPage() {
                   <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
                     {tool.kind === 'wizard' ? 'Rozhodovací průvodce' : 'Checklist'}
                   </span>
-                  <span className="mt-2 font-serif italic text-lg font-bold text-white group-hover:text-[#e2c77b]">{tool.title}</span>
+                  <span className="mt-2 font-serif text-lg font-bold text-white group-hover:text-[#e2c77b]">{tool.title}</span>
                   <span className="mt-2 flex-grow text-sm leading-7 text-slate-400">{tool.description}</span>
                   <span className="mt-4 text-xs font-semibold text-[#c9a852]">Otevřít nástroj →</span>
                 </Link>

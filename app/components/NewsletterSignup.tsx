@@ -70,7 +70,7 @@ export default function NewsletterSignup() {
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         placeholder="vas@email.cz"
-        className="w-full rounded-lg border border-white/10 bg-[#07111e] px-3 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-[#c9a852]/50 focus:outline-none transition"
+        className="w-full lg-field rounded-xl border px-3 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-[#c9a852]/50 focus:outline-none transition"
       />
       <input
         type="text"
@@ -88,7 +88,7 @@ export default function NewsletterSignup() {
           checked={consent}
           onChange={(e) => setConsent(e.target.checked)}
           required
-          className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded border border-white/20 bg-[#07111e] accent-[#c9a852]"
+          className="mt-0.5 h-3.5 w-3.5 shrink-0 lg-field rounded border accent-[#c9a852]"
         />
         <span>
           Souhlasím se zasíláním e-mailů s tipy a novinkami. Podrobnosti v{' '}

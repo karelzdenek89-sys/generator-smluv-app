@@ -66,7 +66,7 @@ export default function ElektronickyPodpisElegalizace2026Page() {
               'Má účinky obdobné vlastnoručnímu podpisu dle nařízení eIDAS. Používá se tam, kde zákon nebo protistrana vyžaduje nejvyšší úroveň.',
             ],
           ].map(([title, text]) => (
-            <div key={title} className="rounded-xl border border-white/8 bg-[#0c1426] p-4">
+            <div key={title} className="rounded-xl border border-white/8 lg-card p-4">
               <div className="mb-1 text-sm font-black text-white">{title}</div>
               <p className="text-sm leading-7 text-slate-400">{text}</p>
             </div>

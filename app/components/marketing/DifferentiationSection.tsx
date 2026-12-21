@@ -30,17 +30,17 @@ export default function DifferentiationSection() {
         {DIFFERENTIATION_PILLARS.map((item, index) => (
           <article
             key={item.title}
-            className="group relative min-h-[220px] overflow-hidden rounded-[1.6rem] border border-white/9 bg-[linear-gradient(145deg,rgba(12,20,38,.88),rgba(7,12,23,.95))] p-6 shadow-[0_20px_55px_rgba(0,0,0,.28)] md:p-7"
+            className="group relative min-h-[220px] overflow-hidden rounded-3xl border border-white/[0.08] lg-card p-6 md:p-7"
           >
             <div className="pointer-events-none absolute -right-5 -top-8 font-serif text-[110px] font-semibold leading-none text-white/[0.025]" aria-hidden="true">
               {item.icon}
             </div>
             <div className="relative">
               <div className="flex items-center justify-between gap-4">
-                <span className="rounded-full border border-[#c9a852]/20 bg-[#c9a852]/7 px-3 py-1 text-[9px] font-black uppercase tracking-[0.18em] text-[#d9bf79]">
+                <span className="lg-chip px-3 py-1 text-[9px] font-black uppercase tracking-[0.18em] text-slate-200">
                   {CARD_LABELS[index]}
                 </span>
-                <span className="font-mono text-[11px] text-slate-600">0{index + 1}</span>
+                <span className="font-mono text-[11px] tabular-nums text-slate-400">0{index + 1}</span>
               </div>
               <div className="mt-7 flex h-12 w-12 items-center justify-center rounded-2xl border border-[#c9a852]/25 bg-[#c9a852]/8 font-serif text-xl font-semibold text-[#d8bd73] shadow-[0_0_30px_rgba(201,168,82,.08)]">
                 {item.icon}
@@ -76,7 +76,7 @@ export default function DifferentiationSection() {
         </div>
       </div>
 
-      <aside className="mt-6 flex flex-col gap-4 rounded-2xl border border-white/8 bg-[#0c1426]/55 px-5 py-5 md:flex-row md:items-center md:justify-between md:px-6">
+      <aside className="mt-6 flex flex-col gap-4 rounded-2xl border border-white/8 lg-card px-5 py-5 md:flex-row md:items-center md:justify-between md:px-6">
         <div>
           <p className="text-sm font-semibold text-white">Kdy už je lepší advokát</p>
           <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-400">

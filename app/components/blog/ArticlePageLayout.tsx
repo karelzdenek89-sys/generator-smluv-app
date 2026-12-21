@@ -146,7 +146,7 @@ export default function ArticlePageLayout({
 
       <header className="mb-10">
         <div className="mb-4 flex flex-wrap items-center gap-3">
-          <span className="rounded-full border border-amber-500/20 bg-amber-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-400">
+          <span className="lg-chip text-[11px] uppercase tracking-wider text-slate-200">
             {category}
           </span>
           <span className="text-xs text-slate-400">{readTime}</span>
@@ -205,7 +205,7 @@ export default function ArticlePageLayout({
         ) : null}
       </header>
 
-      <nav className="mb-10 rounded-2xl border border-white/8 bg-[#0c1426] p-6" aria-label={ui.tocAria}>
+      <nav className="mb-10 rounded-2xl border border-white/8 lg-card p-6" aria-label={ui.tocAria}>
         <div className="mb-3 text-xs font-black uppercase tracking-widest text-slate-400">
           {ui.toc}
         </div>
@@ -278,7 +278,7 @@ export default function ArticlePageLayout({
                 article_slug: slug,
                 cta_type: 'related_link',
               }}
-              className="rounded-xl border border-white/8 bg-white/3 px-4 py-2 text-sm text-slate-400 transition hover:border-white/15 hover:text-white"
+              className="rounded-full border border-white/[0.1] bg-white/[0.04] px-4 py-2 text-sm text-slate-300 transition hover:border-[#c9a852]/40 hover:text-white"
             >
               {link.label}
             </TrackedLink>

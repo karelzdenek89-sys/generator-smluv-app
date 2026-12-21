@@ -148,10 +148,10 @@ export default function CaseWorkspace() {
   if (state === 'unauthorized') {
     return (
       <Shell title="Odkaz k případu je neplatný nebo vypršel">
-        <p className="text-sm leading-7 text-slate-400">Otevřete případ z bezpečného odkazu v e-mailu, nebo si na stránce Moje případy nechte poslat nový.</p>
+        <p className="text-[15px] leading-7 text-slate-300">Otevřete případ z bezpečného odkazu v e-mailu, nebo si na stránce Moje případy nechte poslat nový.</p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Link href="/moje-pripady" className="site-button-primary">Otevřít Moje případy</Link>
-          <Link href="/" className="site-button-secondary">Zpět na SmlouvaHned</Link>
+          <Link href="/" className="site-button-secondary justify-center disabled:cursor-not-allowed disabled:opacity-60">Zpět na SmlouvaHned</Link>
         </div>
       </Shell>
     );
@@ -160,7 +160,7 @@ export default function CaseWorkspace() {
   if (state === 'deleted') {
     return (
       <Shell title="Případ byl smazán">
-        <p className="text-sm leading-7 text-slate-400">Pracovní stav, úkoly, připomínky a návratové odkazy byly odstraněny. Samostatně zakoupené dokumenty zůstávají dostupné podle podmínek objednávky.</p>
+        <p className="text-[15px] leading-7 text-slate-300">Pracovní stav, úkoly, připomínky a návratové odkazy byly odstraněny. Samostatně zakoupené dokumenty zůstávají dostupné podle podmínek objednávky.</p>
         <Link href="/moje-pripady" className="site-button-secondary mt-6">Zpět na Moje případy</Link>
       </Shell>
     );
@@ -169,7 +169,7 @@ export default function CaseWorkspace() {
   if (state === 'error') {
     return (
       <Shell title="Případ se nepodařilo načíst">
-        <p className="text-sm leading-7 text-slate-400">Zkuste stránku obnovit. Pokud problém přetrvává, napište na info@smlouvahned.cz.</p>
+        <p className="text-[15px] leading-7 text-slate-300">Zkuste stránku obnovit. Pokud problém přetrvává, napište na info@smlouvahned.cz.</p>
         <button type="button" onClick={() => setState('loading')} className="site-button-primary mt-6">Zkusit znovu</button>
       </Shell>
     );
@@ -182,7 +182,7 @@ export default function CaseWorkspace() {
   if (record.kind === 'work_order') {
     return (
       <Shell title="Tato zakázka používá rozšířené pracovní prostředí">
-        <p className="text-sm leading-7 text-slate-400">Moje zakázka obsahuje navazující dokumenty a vlastní workflow. Otevřete ji v původním pracovním prostředí.</p>
+        <p className="text-[15px] leading-7 text-slate-300">Moje zakázka obsahuje navazující dokumenty a vlastní workflow. Otevřete ji v původním pracovním prostředí.</p>
         <a href={`/moje-zakazka?id=${encodeURIComponent(caseId)}#access=${encodeURIComponent(token)}`} className="site-button-primary mt-6">Otevřít Moje zakázka</a>
       </Shell>
     );
@@ -235,17 +235,17 @@ export default function CaseWorkspace() {
     <main className="site-page">
       <div className="mx-auto max-w-6xl px-6 py-10 md:py-14">
         <nav className="mb-6 text-xs text-slate-400" aria-label="Drobečková navigace">
-          <Link href="/" className="transition hover:text-slate-300">SmlouvaHned</Link>
-          <span className="mx-2 text-slate-700">›</span>
-          <Link href="/moje-pripady" className="transition hover:text-slate-300">Moje případy</Link>
-          <span className="mx-2 text-slate-700">›</span>
+          <Link href="/" className="transition hover:text-[#e8d092]">SmlouvaHned</Link>
+          <span className="mx-2 text-slate-500">›</span>
+          <Link href="/moje-pripady" className="transition hover:text-[#e8d092]">Moje případy</Link>
+          <span className="mx-2 text-slate-500">›</span>
           <span>{record.title}</span>
         </nav>
 
         <header className="mb-8">
           <p className="site-kicker mb-3">{KIND_LABEL[record.kind]} · {ROLE_LABEL[record.ownerRole] ?? ROLE_LABEL.unknown}</p>
-          <h1 className="font-serif text-3xl font-bold italic text-white md:text-4xl">{record.title}</h1>
-          <dl className="mt-5 grid gap-3 sm:grid-cols-3">
+          <h1 className="font-serif text-3xl font-semibold tracking-tight text-[#f4ecd6] [text-wrap:balance] md:text-4xl">{record.title}</h1>
+          <dl className="mt-6 grid gap-2 sm:grid-cols-3">
             <Info label="Stav" value={stage?.label ?? 'Aktivní'} />
             <Info label="Důležitý termín" value={record.deadline ? `${formatCzechDate(record.deadline)}${days !== null ? days > 0 ? ` · za ${days} dní` : days === 0 ? ' · dnes' : ` · před ${Math.abs(days)} dny` : ''}` : 'Nenastaven'} />
             <Info label="Další krok" value={nextTask?.label ?? stage?.nextSteps[0] ?? 'Případ je uzavřený'} />
@@ -254,43 +254,43 @@ export default function CaseWorkspace() {
 
         {message ? <Status message={message} /> : null}
 
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-          <div className="space-y-8">
-            <section className="site-content-card rounded-2xl p-6" aria-labelledby="progress-title">
-              <h2 id="progress-title" className="font-serif text-xl font-bold italic text-white">Průběh případu</h2>
-              <ol className="mt-4 flex flex-wrap gap-2" aria-label="Fáze případu">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+          <div className="space-y-6">
+            <section className="lg-card rounded-3xl border border-white/[0.1] p-6" aria-labelledby="progress-title">
+              <h2 id="progress-title" className="font-serif text-xl font-semibold tracking-tight text-[#f4ecd6]">Průběh případu</h2>
+              <ol className="mt-4 flex flex-wrap gap-1.5" aria-label="Fáze případu">
                 {stages.map((item) => {
                   const definition = getStageDefinition(record.kind, item);
                   const active = item === record.stage;
                   return (
                     <li key={item}>
-                      <button type="button" disabled={busy || active} onClick={() => void applyAction({ type: 'set_stage', stage: item }, `Fáze změněna: ${definition?.label ?? item}.`)} aria-current={active ? 'step' : undefined} className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${active ? 'border-[#c9a852] bg-[#c9a852] text-[#040c1a]' : 'border-white/10 text-slate-400 hover:border-[#c9a852]/50 hover:text-white'}`}>
+                      <button type="button" disabled={busy || active} onClick={() => void applyAction({ type: 'set_stage', stage: item }, `Fáze změněna: ${definition?.label ?? item}.`)} aria-current={active ? 'step' : undefined} className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-[border-color,background-color,color] duration-200 ${active ? 'border-[#e8d092]/60 bg-gradient-to-b from-[#e8d092] to-[#c9a852] text-[#0a0c12] shadow-[inset_0_1px_0_rgba(255,255,255,0.5)]' : 'border-white/[0.1] bg-white/[0.03] text-slate-400 hover:border-[#c9a852]/50 hover:text-white disabled:cursor-not-allowed disabled:opacity-60'}`}>
                         {definition?.short ?? item}
                       </button>
                     </li>
                   );
                 })}
               </ol>
-              <p className="mt-4 text-sm leading-7 text-slate-400">{stage?.description}</p>
+              <p className="mt-4 text-sm leading-7 text-slate-300">{stage?.description}</p>
               <div className="mt-4">
-                <div className="text-[10px] font-black uppercase tracking-widest text-[#c9a852]">Co dál</div>
+                <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#e3c57d]">Co dál</div>
                 <ul className="mt-2 space-y-2 text-sm leading-7 text-slate-300">
-                  {stage?.nextSteps.map((step) => <li key={step} className="flex gap-2"><span className="text-[#c9a852]">→</span><span>{step}</span></li>)}
+                  {stage?.nextSteps.map((step) => <li key={step} className="flex gap-2"><span className="text-[#e3c57d]">→</span><span>{step}</span></li>)}
                 </ul>
               </div>
-              {stage?.escalation ? <p className="mt-4 rounded-xl border border-amber-500/25 bg-amber-500/[0.06] p-3 text-xs leading-6 text-slate-300">{stage.escalation}</p> : null}
+              {stage?.escalation ? <p className="mt-4 rounded-xl border border-amber-400/25 bg-amber-400/[0.06] px-3.5 py-3 text-xs leading-6 text-amber-100">{stage.escalation}</p> : null}
             </section>
 
-            <section className="site-content-card rounded-2xl p-6" aria-labelledby="tasks-title">
-              <h2 id="tasks-title" className="font-serif text-xl font-bold italic text-white">Praktické kroky</h2>
+            <section className="lg-card rounded-3xl border border-white/[0.1] p-6" aria-labelledby="tasks-title">
+              <h2 id="tasks-title" className="font-serif text-xl font-semibold tracking-tight text-[#f4ecd6]">Praktické kroky</h2>
               <ul className="mt-4 space-y-2">
                 {record.tasks.map((task) => (
-                  <li key={task.key} className={`rounded-xl border p-3 ${task.done ? 'border-emerald-500/25 bg-emerald-500/[0.04]' : 'border-white/10 bg-white/[0.02]'}`}>
+                  <li key={task.key} className={`rounded-xl border px-3.5 py-3 transition-colors duration-200 ${task.done ? 'border-emerald-400/25 bg-emerald-400/[0.05]' : 'border-white/[0.08] bg-white/[0.025] hover:border-white/[0.14]'}`}>
                     <label className="flex cursor-pointer items-start gap-3">
                       <input type="checkbox" checked={task.done} disabled={busy} onChange={(event) => void applyAction({ type: 'toggle_task', taskKey: task.key, done: event.target.checked })} className="mt-1 h-4 w-4 accent-[#c9a852]" />
                       <span className="min-w-0 flex-1">
-                        <span className={`block text-sm ${task.done ? 'text-slate-400 line-through decoration-slate-600' : 'text-white'}`}>{task.label}</span>
-                        {task.href ? <Link href={task.href} className="mt-1 inline-block text-xs font-semibold text-[#e2c77b] transition hover:text-white">Otevřít související krok →</Link> : null}
+                        <span className={`block text-sm ${task.done ? 'text-slate-400 line-through decoration-slate-500' : 'text-slate-100'}`}>{task.label}</span>
+                        {task.href ? <Link href={task.href} className="mt-1 inline-block text-xs font-semibold text-[#e3c57d] transition hover:text-[#e8d092]">Otevřít související krok →</Link> : null}
                       </span>
                     </label>
                   </li>
@@ -298,17 +298,17 @@ export default function CaseWorkspace() {
               </ul>
             </section>
 
-            <section className="site-content-card rounded-2xl p-6" aria-labelledby="history-title">
-              <h2 id="history-title" className="font-serif text-xl font-bold italic text-white">Historie a poznámky</h2>
+            <section className="lg-card rounded-3xl border border-white/[0.1] p-6" aria-labelledby="history-title">
+              <h2 id="history-title" className="font-serif text-xl font-semibold tracking-tight text-[#f4ecd6]">Historie a poznámky</h2>
               <form onSubmit={saveNote} className="mt-4 flex flex-col gap-2 sm:flex-row">
                 <label className="sr-only" htmlFor="case-note">Poznámka</label>
                 <input id="case-note" value={note} onChange={(event) => setNote(event.target.value)} maxLength={500} placeholder="Krátká poznámka k průběhu" className="site-input flex-1" />
-                <button type="submit" disabled={busy || !note.trim()} className="site-button-secondary">Uložit poznámku</button>
+                <button type="submit" disabled={busy || !note.trim()} className="site-button-secondary justify-center disabled:cursor-not-allowed disabled:opacity-60">Uložit poznámku</button>
               </form>
               <ol className="mt-5 space-y-2 text-sm">
                 {[...record.events].reverse().slice(0, 30).map((event) => (
-                  <li key={event.id} className="flex gap-3 border-l border-white/10 pl-3">
-                    <time dateTime={event.at} className="w-32 flex-shrink-0 text-xs text-slate-400">{formatDateTime(event.at)}</time>
+                  <li key={event.id} className="flex gap-3 border-l border-[#c9a852]/25 py-0.5 pl-3">
+                    <time dateTime={event.at} className="w-32 flex-shrink-0 pt-0.5 text-xs tabular-nums text-slate-400">{formatDateTime(event.at)}</time>
                     <span className={event.type === 'note' ? 'text-slate-200' : 'text-slate-400'}>{event.label}</span>
                   </li>
                 ))}
@@ -317,30 +317,30 @@ export default function CaseWorkspace() {
           </div>
 
           <aside className="space-y-6">
-            <section className="site-content-card rounded-2xl p-6" aria-labelledby="deadline-title">
-              <h2 id="deadline-title" className="font-serif text-xl font-bold italic text-white">Termín a připomínky</h2>
+            <section className="lg-card rounded-3xl border border-white/[0.1] p-6" aria-labelledby="deadline-title">
+              <h2 id="deadline-title" className="font-serif text-xl font-semibold tracking-tight text-[#f4ecd6]">Termín a připomínky</h2>
               <form onSubmit={saveDeadline} className="mt-4">
-                <label htmlFor="case-deadline" className="mb-2 block text-xs font-bold text-slate-300">Nejbližší důležitý termín</label>
+                <label htmlFor="case-deadline" className="site-form-label">Nejbližší důležitý termín</label>
                 <input id="case-deadline" name="deadline" type="date" defaultValue={record.deadline ?? ''} className="site-input w-full" />
-                <button type="submit" disabled={busy} className="site-button-secondary mt-3 w-full">Uložit termín</button>
+                <button type="submit" disabled={busy} className="site-button-secondary mt-3 w-full justify-center">Uložit termín</button>
               </form>
               <label className="mt-5 flex cursor-pointer items-start gap-3">
                 <input type="checkbox" checked={record.remindersEnabled} disabled={busy || !record.deadline || record.stage === 'closed'} onChange={(event) => void applyAction({ type: 'set_reminders', enabled: event.target.checked }, event.target.checked ? 'Připomínky zapnuty.' : 'Připomínky vypnuty.')} className="mt-1 h-4 w-4 accent-[#c9a852]" />
-                <span><span className="block text-sm font-semibold text-white">E-mailové připomínky</span><span className="mt-1 block text-xs leading-5 text-slate-400">Funkční upozornění před nastaveným termínem, nikoli newsletter.</span></span>
+                <span><span className="block text-sm font-semibold text-slate-100">E-mailové připomínky</span><span className="mt-1 block text-xs leading-5 text-slate-400">Funkční upozornění před nastaveným termínem, nikoli newsletter.</span></span>
               </label>
             </section>
 
-            <section className="site-content-card rounded-2xl p-6">
-              <div className="text-[10px] font-black uppercase tracking-widest text-[#c9a852]">Související informace</div>
-              <p className="mt-2 text-sm leading-7 text-slate-400">Veřejný rozcestník zůstává oddělený od soukromých dat případu.</p>
-              <Link href={PUBLIC_HUB[record.kind]} className="site-button-secondary mt-4 w-full">Otevřít rozcestník</Link>
+            <section className="lg-card rounded-3xl border border-white/[0.1] p-6">
+              <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#e3c57d]">Související informace</div>
+              <p className="mt-2 text-sm leading-7 text-slate-300">Veřejný rozcestník zůstává oddělený od soukromých dat případu.</p>
+              <Link href={PUBLIC_HUB[record.kind]} className="site-button-secondary mt-4 w-full justify-center">Otevřít rozcestník</Link>
             </section>
 
-            <section className="site-content-card rounded-2xl p-6" aria-labelledby="data-title">
-              <h2 id="data-title" className="font-serif text-xl font-bold italic text-white">Vaše data</h2>
+            <section className="lg-card rounded-3xl border border-white/[0.1] p-6" aria-labelledby="data-title">
+              <h2 id="data-title" className="font-serif text-xl font-semibold tracking-tight text-[#f4ecd6]">Vaše data</h2>
               <p className="mt-2 text-xs leading-6 text-slate-400">Case Engine ukládá pracovní stav a minimum údajů nutných pro pokračování. Obsah původní smlouvy sem automaticky nekopírujeme.</p>
               <div className="mt-4 grid gap-2">
-                <button type="button" disabled={busy} onClick={() => void exportCase()} className="site-button-secondary">Exportovat případ</button>
+                <button type="button" disabled={busy} onClick={() => void exportCase()} className="site-button-secondary justify-center disabled:cursor-not-allowed disabled:opacity-60">Exportovat případ</button>
                 <button type="button" disabled={busy} onClick={async () => {
                   if (!window.confirm('Zneplatnit všechny odkazy ke všem vašim případům včetně přehledu Moje případy? Přístup se uzavře. Nový odkaz si vyžádáte e-mailem.')) return;
                   if (await applyAction({ type: 'revoke_links' }, 'Odkazy byly zneplatněny.')) {
@@ -348,10 +348,10 @@ export default function CaseWorkspace() {
                     forgetCaseHubAccess();
                     setState('unauthorized');
                   }
-                }} className="site-button-secondary">Zneplatnit všechny moje odkazy</button>
+                }} className="site-button-secondary justify-center disabled:cursor-not-allowed disabled:opacity-60">Zneplatnit všechny moje odkazy</button>
                 <button type="button" disabled={busy} onClick={() => {
                   if (window.confirm('Opravdu chcete tento případ smazat? Tuto akci nelze vrátit.')) void applyAction({ type: 'delete' });
-                }} className="rounded-xl border border-red-500/30 px-4 py-3 text-sm font-semibold text-red-200 transition hover:bg-red-500/10">Smazat případ</button>
+                }} className="rounded-full border border-rose-400/35 bg-rose-500/[0.06] px-4 py-3 text-sm font-semibold text-rose-200 transition hover:border-rose-400/55 hover:bg-rose-500/[0.12]">Smazat případ</button>
               </div>
             </section>
           </aside>
@@ -362,18 +362,18 @@ export default function CaseWorkspace() {
 }
 
 function Info({ label, value }: { label: string; value: string }) {
-  return <div className="site-content-card rounded-2xl p-4"><dt className="text-[10px] font-black uppercase tracking-widest text-slate-400">{label}</dt><dd className="mt-1 text-sm font-semibold text-white">{value}</dd></div>;
+  return <div className="lg-card rounded-2xl border border-white/[0.1] px-4 py-3.5"><dt className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">{label}</dt><dd className="mt-1 text-sm font-semibold tabular-nums text-slate-100">{value}</dd></div>;
 }
 
 function Status({ message }: { message: Message }) {
   const classes = message.tone === 'error'
-    ? 'border-red-500/30 bg-red-500/10 text-red-200'
+    ? 'border-rose-400/30 bg-rose-500/[0.08] text-rose-200'
     : message.tone === 'success'
-      ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200'
-      : 'border-white/10 bg-white/[0.03] text-slate-300';
-  return <div role="status" className={`mb-6 rounded-2xl border p-4 text-sm ${classes}`}>{message.text}</div>;
+      ? 'border-emerald-400/30 bg-emerald-400/[0.08] text-emerald-200'
+      : 'border-sky-400/25 bg-sky-400/[0.06] text-sky-100';
+  return <div role="status" className={`mb-6 rounded-2xl border px-4 py-3.5 text-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ${classes}`}>{message.text}</div>;
 }
 
 function Shell({ title, children }: { title: string; children: React.ReactNode }) {
-  return <main className="site-page"><div className="mx-auto max-w-2xl px-6 py-20"><Link href="/" className="text-xs font-bold uppercase tracking-widest text-slate-400 transition hover:text-[#e2c77b]">← SmlouvaHned</Link><h1 className="mt-6 font-serif text-3xl font-bold italic text-white">{title}</h1><div className="mt-5">{children}</div></div></main>;
+  return <main className="site-page"><div className="mx-auto max-w-2xl px-6 py-20"><Link href="/" className="lg-chip transition hover:border-[#e8d092]/40 hover:text-[#e8d092]">← SmlouvaHned</Link><h1 className="mt-6 font-serif text-3xl font-semibold tracking-tight text-[#f4ecd6] [text-wrap:balance]">{title}</h1><div className="lg-card mt-6 rounded-3xl border border-white/[0.1] p-6 sm:p-7">{children}</div></div></main>;
 }

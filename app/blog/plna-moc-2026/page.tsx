@@ -35,7 +35,7 @@ export default function PlnaMoc2026Page() {
       {/* Article header */}
       <header className="mb-10">
         <div className="mb-4 flex flex-wrap items-center gap-3">
-          <span className="rounded-full border border-amber-500/20 bg-amber-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-400">Osobní a právní</span>
+          <span className="lg-chip text-[11px] uppercase tracking-wider text-slate-200">Osobní a právní</span>
           <span className="text-xs text-slate-400">7 min čtení</span>
           <time className="text-xs text-slate-400" dateTime="2026-04-02">2. dubna 2026</time>
         </div>
@@ -61,7 +61,7 @@ export default function PlnaMoc2026Page() {
       </header>
 
       {/* Table of contents */}
-      <nav className="mb-10 rounded-2xl border border-white/8 bg-[#0c1426] p-6" aria-label="Obsah článku">
+      <nav className="mb-10 rounded-2xl border border-white/8 lg-card p-6" aria-label="Obsah článku">
         <div className="mb-3 text-xs font-black uppercase tracking-widest text-slate-400">Obsah článku</div>
         <ol className="space-y-1.5 text-sm text-slate-400">
           <li><a href="#co-je-plna-moc" className="hover:text-amber-400 transition">1. Co je plná moc a jak funguje</a></li>
@@ -94,7 +94,7 @@ export default function PlnaMoc2026Page() {
             { t: 'Zastoupení při podpisu', d: 'Podpis smlouvy o koupi bytu, nájemní smlouvy nebo obchodní smlouvy jménem zmocnitele.' },
             { t: 'Správa majetku', d: 'Spravování nemovitosti, vybírání nájmu nebo jednání se správcem domu po dobu nepřítomnosti.' },
           ].map(i => (
-            <div key={i.t} className="rounded-xl border border-white/8 bg-[#0c1426] p-4">
+            <div key={i.t} className="rounded-xl border border-white/8 lg-card p-4">
               <div className="mb-1 text-sm font-black text-white">{i.t}</div>
               <p className="text-xs text-slate-400 leading-relaxed">{i.d}</p>
             </div>
@@ -107,7 +107,7 @@ export default function PlnaMoc2026Page() {
         <h2 className="mb-4 text-2xl font-black tracking-tight text-white">2. Generální vs. speciální plná moc</h2>
 
         <div className="mb-5 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-2xl border border-white/8 lg-card p-5">
             <div className="mb-3 text-sm font-black text-amber-400">Speciální plná moc</div>
             <p className="text-sm text-slate-400 leading-relaxed mb-3">
               Opravňuje zmocněnce k jedné konkrétní věci nebo skupině věcí — podpis konkrétní
@@ -115,7 +115,7 @@ export default function PlnaMoc2026Page() {
             </p>
             <div className="text-xs text-slate-400">Doporučená forma pro většinu situací — omezuje riziko zneužití.</div>
           </div>
-          <div className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-2xl border border-white/8 lg-card p-5">
             <div className="mb-3 text-sm font-black text-amber-400">Generální plná moc</div>
             <p className="text-sm text-slate-400 leading-relaxed mb-3">
               Opravňuje zmocněnce jednat ve všech věcech zmocnitele — komplexní správa majetku,
@@ -146,7 +146,7 @@ export default function PlnaMoc2026Page() {
             { t: 'Datum a podpis zmocnitele', d: 'Plná moc musí být datována a podepsána zmocnitelem. Bez podpisu je neplatná.' },
             { t: 'Ověření podpisu', d: 'Kde to vyžaduje zákon nebo protistrany — úředně ověřený podpis nebo notářsky ověřená plná moc.' },
           ].map(i => (
-            <div key={i.t} className="rounded-xl border border-white/8 bg-[#0c1426] p-4">
+            <div key={i.t} className="rounded-xl border border-white/8 lg-card p-4">
               <div className="mb-1 text-sm font-black text-white">{i.t}</div>
               <p className="text-xs text-slate-400 leading-relaxed">{i.d}</p>
             </div>
@@ -242,7 +242,7 @@ export default function PlnaMoc2026Page() {
             { n: '4', title: 'Generální plná moc bez notáře', body: 'Zmocnitel vystaví generální plnou moc bez notářského ověření. Tato forma je pro mnohé účely (dispozice s nemovitostmi) nedostačující a zmocněnec ji nebude moci použít.' },
             { n: '5', title: 'Zapomenutá plná moc stále platí', body: 'Zmocnitel vystaví plnou moc pro jednorázový úkon, ale po jeho splnění ji výslovně neodvolá. Plná moc nadále platí a zmocněnec může jednat dál — s reálnými důsledky pro zmocnitele.' },
           ].map(c => (
-            <div key={c.n} className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+            <div key={c.n} className="rounded-2xl border border-white/8 lg-card p-5">
               <div className="mb-2 flex items-center gap-3">
                 <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-red-500/10 text-xs font-black text-red-400 border border-red-500/20">{c.n}</span>
                 <h3 className="font-black text-white">{c.title}</h3>
@@ -306,7 +306,7 @@ export default function PlnaMoc2026Page() {
             { href: '/blog/smlouva-o-zapujcce-2026', label: '💰 Smlouva o půjčce' },
             { href: '/', label: '📋 Všechny smlouvy' },
           ].map(l => (
-            <Link key={l.href} href={l.href} className="rounded-xl border border-white/8 bg-white/3 px-4 py-2 text-sm text-slate-400 transition hover:border-white/15 hover:text-white">{l.label}</Link>
+            <Link key={l.href} href={l.href} className="rounded-full border border-white/[0.1] bg-white/[0.04] px-4 py-2 text-sm text-slate-300 transition hover:border-[#c9a852]/40 hover:text-white">{l.label}</Link>
           ))}
         </div>
       </div>

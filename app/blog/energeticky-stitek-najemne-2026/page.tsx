@@ -121,7 +121,7 @@ export default function EnergetickyStitekNajemne2026Page() {
           ].map((t) => (
             <div
               key={t.c}
-              className="flex items-start gap-4 rounded-2xl border border-white/8 bg-[#0c1426] p-4"
+              className="flex items-start gap-4 rounded-2xl border border-white/8 lg-card p-4"
             >
               <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-2xl font-black text-amber-400">
                 {t.c}
@@ -275,7 +275,7 @@ export default function EnergetickyStitekNajemne2026Page() {
               a: 'Seznam vede Ministerstvo průmyslu a obchodu. Zpracování PENB pro byt v bytovém domě stojí v praxi řádově nižší tisíce korun, pro rodinný dům vyšší.',
             },
           ].map((c) => (
-            <div key={c.q} className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+            <div key={c.q} className="rounded-2xl border border-white/8 lg-card p-5">
               <div className="mb-2 text-sm font-black text-white">{c.q}</div>
               <p className="text-sm leading-relaxed text-slate-400">{c.a}</p>
             </div>

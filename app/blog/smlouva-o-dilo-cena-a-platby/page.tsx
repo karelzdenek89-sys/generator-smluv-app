@@ -201,7 +201,7 @@ export default function SmlouvaODiloCenaAPlatbyPage() {
             Představte si zakázku na rekonstrukci bytu za pevnou cenu 240 000 Kč. Ve smlouvě o dílo
             můžete platební podmínky nastavit takto:
           </p>
-          <div className="mb-4 rounded-2xl border border-white/8 bg-[#0c1426] p-5 text-sm leading-7 text-slate-400">
+          <div className="mb-4 rounded-2xl border border-white/8 lg-card p-5 text-sm leading-7 text-slate-400">
             <ul className="space-y-2">
               <li>• záloha 30 % (72 000 Kč) splatná do 5 dnů od podpisu smlouvy</li>
               <li>• 40 % (96 000 Kč) po dokončení hrubých stavebních prací a písemném odsouhlasení objednatelem</li>
@@ -241,7 +241,7 @@ export default function SmlouvaODiloCenaAPlatbyPage() {
             {faq.map((item) => (
               <details
                 key={item.q}
-                className="group rounded-2xl border border-white/8 bg-[#0c1426] p-5 open:border-amber-500/30"
+                className="group rounded-2xl border border-white/8 lg-card p-5 open:border-amber-500/30"
               >
                 <summary className="cursor-pointer list-none font-bold text-white text-sm flex items-center justify-between gap-4">
                   <span>{item.q}</span>

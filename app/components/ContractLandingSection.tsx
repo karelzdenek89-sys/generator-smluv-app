@@ -202,7 +202,7 @@ export default function ContractLandingSection({
       </section>
 
       <details id="obsah" className="group mx-auto max-w-7xl scroll-mt-24 px-4 pb-5 lg:px-8">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl border border-[rgba(166,134,91,0.18)] bg-[rgba(20,15,12,0.35)] px-5 py-4 text-left transition hover:border-[rgba(214,172,96,0.32)] [&::-webkit-details-marker]:hidden">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 lg-card lg-interactive rounded-2xl border border-white/[0.1] px-5 py-4 text-left [&::-webkit-details-marker]:hidden">
           <span>
             <span className="block text-sm font-semibold text-[#f2e7c8]">{chromeCopy.detailsTitle}</span>
             <span className="mt-1 block text-xs leading-5 text-[#9f9584]">{chromeCopy.detailsDescription}</span>
@@ -218,7 +218,7 @@ export default function ContractLandingSection({
             monetizationMode={monetizationMode}
           />
 
-          <section className="mt-6 border-t border-[rgba(166,134,91,0.12)] pt-8">
+          <section className="mt-6 border-t border-white/[0.08] pt-8">
             <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr]">
               <div className="site-content-card rounded-[1.75rem] p-7">
                 <div className="site-kicker">{chromeCopy.documentContents}</div>
@@ -241,7 +241,7 @@ export default function ContractLandingSection({
                   <ul className="mt-6 space-y-4">
                     {whenSuitable.map((item) => (
                       <li key={item} className="flex items-start gap-3 text-base leading-8 text-[#ddd5c7]">
-                        <span className="mt-2 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[rgba(166,134,91,0.18)] text-xs text-[#d6ac60]">→</span>
+                        <span className="mt-2 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-white/[0.12] text-xs text-[#d6ac60]">→</span>
                         <span>{item}</span>
                       </li>
                     ))}
@@ -254,7 +254,7 @@ export default function ContractLandingSection({
                     <h3 className="mt-4 text-2xl font-semibold tracking-[-0.03em] text-[#f2e7c8]">{chromeCopy.whenOther}</h3>
                     <div className="mt-6 space-y-3">
                       {whenOther.map((item) => (
-                        <Link key={item.href} href={item.href} className="block rounded-[1.25rem] border border-[rgba(166,134,91,0.12)] bg-[rgba(20,15,12,0.3)] px-5 py-4 transition hover:border-[rgba(214,172,96,0.28)]">
+                        <Link key={item.href} href={item.href} className="lg-card lg-interactive block rounded-2xl border border-white/[0.08] px-5 py-4">
                           <div className="text-sm font-semibold text-[#d6ac60]">{item.label}</div>
                           <p className="mt-1 text-sm leading-7 text-[#d2c8b9]">{item.text}</p>
                         </Link>
@@ -266,7 +266,7 @@ export default function ContractLandingSection({
             </div>
           </section>
 
-          <section className="mt-8 border-t border-[rgba(166,134,91,0.12)] pt-8">
+          <section className="mt-8 border-t border-white/[0.08] pt-8">
             <div className="max-w-3xl">
               <div className="site-kicker">{chromeCopy.faq}</div>
               <h2 className="site-heading-lg mt-4 text-[#f2e7c8]">{chromeCopy.commonQuestions}</h2>
@@ -279,7 +279,7 @@ export default function ContractLandingSection({
                     <span className="text-xl text-[#d6ac60]">{openFaq === index ? '−' : '+'}</span>
                   </button>
                   {openFaq === index ? (
-                    <div className="border-t border-[rgba(166,134,91,0.12)] px-6 pb-5 pt-4 text-base leading-8 text-[#d2c8b9]">{item.a}</div>
+                    <div className="border-t border-white/[0.08] px-6 pb-5 pt-4 text-base leading-8 text-[#d2c8b9]">{item.a}</div>
                   ) : null}
                 </div>
               ))}

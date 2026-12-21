@@ -21,7 +21,7 @@ export default function GlobalError({
 
   return (
     <html lang="cs">
-      <body className="bg-[#04070E] text-slate-200">
+      <body className="bg-[#070b14] text-slate-200 antialiased">
         <main className="min-h-screen flex items-center justify-center px-6">
           {/* Ambient */}
           <div
@@ -35,26 +35,26 @@ export default function GlobalError({
           <div className="w-full max-w-lg text-center">
             {/* Logo */}
             <Link href="/" className="inline-flex items-center gap-2.5 mb-12">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500 text-xs font-black text-black">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#e8d092] to-[#b38d44] text-xs font-black text-[#0a0c12] shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_6px_18px_-8px_rgba(201,168,82,0.6)]">
                 SH
               </div>
-              <span className="font-black tracking-tight text-white text-sm">SmlouvaHned</span>
+              <span className="text-sm font-semibold tracking-tight text-[#f4ecd6]">SmlouvaHned</span>
             </Link>
 
             {/* Icon */}
-            <div className="w-16 h-16 rounded-2xl border border-red-500/20 bg-red-500/8 flex items-center justify-center text-2xl mx-auto mb-6">
+            <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl border border-rose-400/25 bg-rose-400/[0.08] text-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]">
               ⚠️
             </div>
 
-            <h1 className="text-2xl md:text-3xl font-black tracking-tight text-white mb-3">
+            <h1 className="mb-3 font-serif text-3xl font-semibold tracking-tight text-[#f4ecd6] [text-wrap:balance] md:text-4xl">
               Něco se pokazilo
             </h1>
-            <p className="text-slate-400 text-sm leading-relaxed mb-8 max-w-md mx-auto">
+            <p className="mx-auto mb-8 max-w-md text-[15px] leading-7 text-slate-300 [text-wrap:pretty]">
               Nastala neočekávaná chyba. Vaše data ani platba nejsou ohroženy. Zkuste stránku
               obnovit, nebo nás kontaktujte na{' '}
               <a
                 href="mailto:info@smlouvahned.cz"
-                className="text-amber-400/80 hover:text-amber-400 transition underline underline-offset-2"
+                className="font-medium text-[#e3c57d] underline decoration-[#e3c57d]/40 underline-offset-4 transition hover:text-[#e8d092]"
               >
                 info@smlouvahned.cz
               </a>
@@ -62,7 +62,7 @@ export default function GlobalError({
             </p>
 
             {error.digest && (
-              <div className="mb-6 rounded-xl border border-white/6 bg-white/[0.025] px-4 py-2 text-xs text-slate-400 font-mono">
+              <div className="lg-card mx-auto mb-6 w-fit rounded-full border border-white/[0.1] px-4 py-1.5 font-mono text-xs tabular-nums text-slate-400">
                 Kód chyby: {error.digest}
               </div>
             )}
@@ -70,14 +70,14 @@ export default function GlobalError({
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <button
                 onClick={reset}
-                className="inline-flex items-center rounded-[14px] bg-amber-500 px-6 py-3 text-sm font-black uppercase tracking-tight text-black transition hover:bg-amber-400"
+                className="site-button-primary justify-center"
                 style={{ boxShadow: '0 0 0 1px rgba(245,158,11,0.4), 0 4px 20px rgba(245,158,11,0.22)' }}
               >
                 Zkusit znovu
               </button>
               <Link
                 href="/"
-                className="inline-flex items-center rounded-[14px] border border-white/10 bg-white/[0.03] px-6 py-3 text-sm text-slate-400 transition hover:text-slate-200"
+                className="site-button-secondary justify-center"
               >
                 Zpět na úvod
               </Link>

@@ -63,7 +63,7 @@ export default function LegalRadarPage() {
           <h2 id="statuses-title" className="sr-only">Jak číst statusy</h2>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {LEGAL_CHANGE_STATUSES.map((status) => (
-              <div key={status} className="rounded-2xl border border-white/8 bg-white/[0.02] p-4">
+              <div key={status} className="lg-card rounded-2xl border border-white/[0.08] p-4">
                 <div className="flex items-center justify-between gap-2">
                   <LegalStatusBadge status={status} />
                   <span className="text-xs text-slate-400">{counts[status]}</span>
@@ -81,7 +81,7 @@ export default function LegalRadarPage() {
               return (
                 <Link key={hub.key} href={hub.href} className="site-content-card group flex h-full flex-col rounded-2xl p-5 transition hover:border-[#c9a852]/40">
                   <span className="text-[10px] font-black uppercase tracking-widest text-[#c9a852]">{hub.shortTitle}</span>
-                  <span className="mt-2 font-serif italic text-lg font-bold text-white group-hover:text-[#e2c77b]">{hub.title}</span>
+                  <span className="mt-2 font-serif text-lg font-bold text-white group-hover:text-[#e2c77b]">{hub.title}</span>
                   <span className="mt-2 flex-grow text-sm leading-7 text-slate-400">{hub.description}</span>
                   <span className="mt-4 text-xs text-slate-400">{formatItemsCountCz(hubChanges.length)} · otevřít →</span>
                 </Link>
@@ -98,8 +98,8 @@ export default function LegalRadarPage() {
           </div>
         </PortalSection>
 
-        <section className="rounded-2xl border border-white/8 bg-[#0c1426] p-6" aria-labelledby="method-title">
-          <h2 id="method-title" className="font-serif italic text-xl font-bold text-white">Jak radar vzniká</h2>
+        <section className="rounded-2xl border border-white/8 lg-card p-6" aria-labelledby="method-title">
+          <h2 id="method-title" className="font-serif text-xl font-bold text-white">Jak radar vzniká</h2>
           <ul className="mt-3 space-y-2 text-sm leading-7 text-slate-400">
             <li>• Zdrojem jsou výhradně oficiální předpisy a úřady: e-Sbírka, Poslanecká sněmovna, MPSV, ČSSZ, Finanční správa, MPO, EUR-Lex.</li>
             <li>• Každá položka nese datum poslední ruční kontroly (naposledy {formatIsoDateCz(verifiedAt)}). Položky po 90 dnech označujeme interně k revizi.</li>

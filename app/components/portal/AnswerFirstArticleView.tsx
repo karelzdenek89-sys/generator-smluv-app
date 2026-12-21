@@ -92,7 +92,7 @@ export default function AnswerFirstArticleView({ article }: { article: AnswerFir
         ) : null}
 
         <section aria-labelledby="steps-title">
-          <h2 id="steps-title" className="font-serif italic text-2xl font-bold text-white">Co máte udělat</h2>
+          <h2 id="steps-title" className="font-serif text-2xl font-bold text-white">Co máte udělat</h2>
           <ol className="mt-5 space-y-4">
             {article.steps.map((step, index) => (
               <li key={step.title} className="site-content-card flex gap-4 rounded-2xl p-5">
@@ -109,10 +109,10 @@ export default function AnswerFirstArticleView({ article }: { article: AnswerFir
         </section>
 
         <section aria-labelledby="risks-title">
-          <h2 id="risks-title" className="font-serif italic text-2xl font-bold text-white">Na co si dát pozor</h2>
+          <h2 id="risks-title" className="font-serif text-2xl font-bold text-white">Na co si dát pozor</h2>
           <ul className="mt-5 space-y-3">
             {article.risks.map((risk) => (
-              <li key={risk.title} className="rounded-2xl border border-white/8 bg-white/[0.02] p-5">
+              <li key={risk.title} className="lg-card rounded-2xl border border-white/[0.08] p-5">
                 <h3 className="font-semibold text-white">{risk.title}</h3>
                 <p className="mt-1 text-sm leading-7 text-slate-400">{risk.text}</p>
               </li>
@@ -124,10 +124,10 @@ export default function AnswerFirstArticleView({ article }: { article: AnswerFir
 
         {article.faq?.length ? (
           <section aria-labelledby="faq-title">
-            <h2 id="faq-title" className="font-serif italic text-2xl font-bold text-white">Časté otázky</h2>
+            <h2 id="faq-title" className="font-serif text-2xl font-bold text-white">Časté otázky</h2>
             <dl className="mt-5 space-y-4">
               {article.faq.map((item) => (
-                <div key={item.q} className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+                <div key={item.q} className="rounded-2xl border border-white/8 lg-card p-5">
                   <dt className="font-semibold text-white">{item.q}</dt>
                   <dd className="mt-2 text-sm leading-7 text-slate-400">{item.a}</dd>
                 </div>
@@ -138,8 +138,8 @@ export default function AnswerFirstArticleView({ article }: { article: AnswerFir
 
         <OfficialSourceList sources={article.sources} />
 
-        <section aria-labelledby="next-title" className="rounded-2xl border border-[#c9a852]/25 bg-[#0c1426] p-6">
-          <h2 id="next-title" className="font-serif italic text-2xl font-bold text-white">Vytvořit dokument nebo pokračovat</h2>
+        <section aria-labelledby="next-title" className="rounded-2xl border border-[#c9a852]/25 lg-card p-6">
+          <h2 id="next-title" className="font-serif text-2xl font-bold text-white">Vytvořit dokument nebo pokračovat</h2>
           <div className="mt-5 grid gap-6 sm:grid-cols-2">
             <LinkList eyebrow="Dokumenty" items={article.documents} />
             <LinkList eyebrow="Nástroje zdarma" items={article.tools} />

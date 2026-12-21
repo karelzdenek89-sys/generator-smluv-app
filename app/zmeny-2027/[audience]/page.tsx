@@ -72,7 +72,7 @@ export default async function LegalRadarAudiencePage({ params }: RouteProps) {
           <div className="site-content-card rounded-2xl p-5">
             <LinkList eyebrow="Další krok" items={hub.nextSteps} />
           </div>
-          <div className="rounded-2xl border border-white/8 bg-white/[0.02] p-5">
+          <div className="lg-card rounded-2xl border border-white/[0.08] p-5">
             <LinkList
               eyebrow="Ostatní přehledy"
               items={LEGAL_AUDIENCE_LIST.filter((item) => item.key !== key).map((item) => ({ href: item.href, label: item.shortTitle }))}

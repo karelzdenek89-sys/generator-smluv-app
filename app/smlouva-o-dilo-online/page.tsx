@@ -53,7 +53,7 @@ const faq = [
 
 export default function SmlouvaODiloOnlinePage() {
   return (
-    <main className="min-h-screen bg-[#05080f] text-slate-200">
+    <main className="min-h-screen bg-transparent text-slate-200">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify({
@@ -86,12 +86,12 @@ export default function SmlouvaODiloOnlinePage() {
         </header>
 
         <div className="mb-12">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1.5 text-[11px] font-black uppercase tracking-[0.2em] text-emerald-400">
+          <div className="mb-4 lg-chip px-3 py-1.5 text-[11px] font-black uppercase tracking-[0.2em] text-emerald-400">
             § 2586 a násl. Občanského zákoníku
           </div>
           <h1 className="text-4xl font-black tracking-tight text-white md:text-5xl leading-tight mb-4">
             Smlouva o dílo online<br />
-            <span className="text-amber-500 italic">vzor 2026</span>
+            <span className="text-slate-400">vzor 2026</span>
           </h1>
           <p className="text-lg text-slate-400 leading-relaxed max-w-2xl mb-8">
             Řemeslníci, freelanceři, stavební firmy i objednatelé. Smlouva o dílo s jasnými termíny,
@@ -104,7 +104,7 @@ export default function SmlouvaODiloOnlinePage() {
           <div className="mt-4 text-sm text-slate-400">Od 99 Kč · PDF ihned · Dle § 2586 OZ</div>
         </div>
 
-        <section className="mb-12 rounded-3xl border border-white/8 bg-[#0c1426] p-8">
+        <section className="mb-12 rounded-3xl border border-white/8 lg-card p-8">
           <h2 className="text-2xl font-black text-white mb-6">Pro koho je smlouva o dílo</h2>
           <div className="grid gap-4 md:grid-cols-2">
             {[
@@ -151,7 +151,7 @@ export default function SmlouvaODiloOnlinePage() {
           <h2 className="text-2xl font-black text-white mb-6">Časté otázky ke smlouvě o dílo</h2>
           <div className="space-y-3">
             {faq.map(item => (
-              <details key={item.q} className="group rounded-2xl border border-white/8 bg-[#0c1426] p-5 open:border-amber-500/30">
+              <details key={item.q} className="group rounded-2xl border border-white/8 lg-card p-5 open:border-amber-500/30">
                 <summary className="cursor-pointer list-none font-bold text-white text-sm flex items-center justify-between gap-4">
                   <span>{item.q}</span>
                   <span className="text-slate-400 group-open:rotate-45 transition flex-shrink-0">+</span>

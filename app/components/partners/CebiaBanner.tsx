@@ -4,7 +4,7 @@ import { CEBIA_AFFILIATE_URL } from '@/lib/partners/cebia';
 
 export default function CebiaBanner({ sourcePage }: { sourcePage: 'auto' | 'prodej-vozidla' }) {
   return (
-    <aside aria-label="Prověření vozidla u Cebia" className="my-8 rounded-2xl border border-white/10 bg-white/5 p-4 sm:p-6">
+    <aside aria-label="Prověření vozidla u Cebia" className="my-8 lg-card rounded-2xl border border-white/[0.1] p-4 sm:p-6">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-semibold text-[#f2e7c8]">Před koupí si prověřte historii auta</h2>
         <span className="text-xs text-slate-400">Partnerská reklama · Cebia</span>
@@ -16,7 +16,7 @@ export default function CebiaBanner({ sourcePage }: { sourcePage: 'auto' | 'prod
         prefetch={false}
         eventName="partner_offer_clicked"
         eventParams={{ source: sourcePage, source_page: sourcePage, surface: 'vehicle_banner', offer_type: 'partner', product_id: 'cebia_vehicle_history', partner_id: 'cebia', provider: 'Cebia', offer_category: 'vehicle_history', contract_type: 'car_sale', locale: 'cs' }}
-        className="mx-auto block max-w-[728px] overflow-hidden rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-400"
+        className="mx-auto block max-w-[728px] overflow-hidden rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e8d092]"
       >
         <Image
           src="/images/partners/cebia-728x100.png"

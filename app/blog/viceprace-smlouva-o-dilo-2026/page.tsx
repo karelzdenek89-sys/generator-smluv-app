@@ -79,7 +79,7 @@ export default function VicepraceSmlouvaODilo2026Page() {
               d: 'Objednatel poskytl podklady, ze kterých nešel plný rozsah práce odhadnout (např. neúplná dokumentace stavu, nejasný brief). Zhotovitel musel během práce řešit věci nad rámec původního plánu.',
             },
           ].map((i) => (
-            <div key={i.t} className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+            <div key={i.t} className="rounded-2xl border border-white/8 lg-card p-5">
               <div className="mb-1 text-sm font-black text-white">{i.t}</div>
               <p className="text-sm leading-relaxed text-slate-400">{i.d}</p>
             </div>
@@ -99,7 +99,7 @@ export default function VicepraceSmlouvaODilo2026Page() {
           Občanský zákoník pro cenu díla rozeznává tři základní režimy:
         </p>
         <div className="space-y-3">
-          <div className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-2xl border border-white/8 lg-card p-5">
             <div className="mb-1 text-sm font-black text-white">Pevná (paušální) cena</div>
             <p className="text-sm leading-relaxed text-slate-400">
               Strany se dohodnou na konečné částce za celé dílo. Zhotovitel nese riziko
@@ -108,7 +108,7 @@ export default function VicepraceSmlouvaODilo2026Page() {
               změny podmínek).
             </p>
           </div>
-          <div className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-2xl border border-white/8 lg-card p-5">
             <div className="mb-1 text-sm font-black text-white">Cena podle rozpočtu</div>
             <p className="text-sm leading-relaxed text-slate-400">
               Cena je určena rozpočtem — položkovým seznamem. Občanský zákoník rozlišuje
@@ -120,7 +120,7 @@ export default function VicepraceSmlouvaODilo2026Page() {
               ceny.
             </p>
           </div>
-          <div className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-2xl border border-white/8 lg-card p-5">
             <div className="mb-1 text-sm font-black text-white">Hodinová (denní) sazba</div>
             <p className="text-sm leading-relaxed text-slate-400">
               Cena se účtuje za skutečně odpracovaný čas. Pro objednatele je tato cesta
@@ -188,7 +188,7 @@ export default function VicepraceSmlouvaODilo2026Page() {
           písemně potvrzeno. Praxe se osvědčila se dvěma dokumenty:
         </p>
         <div className="space-y-3">
-          <div className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-2xl border border-white/8 lg-card p-5">
             <div className="mb-1 text-sm font-black text-white">Změnový list (Change Order)</div>
             <p className="text-sm leading-relaxed text-slate-400">
               Jednoduchý dokument zachycující: popis víceprác, důvod, dopad na cenu,
@@ -198,7 +198,7 @@ export default function VicepraceSmlouvaODilo2026Page() {
               ticketovacím systému, podepsaný PDF dokument).
             </p>
           </div>
-          <div className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-2xl border border-white/8 lg-card p-5">
             <div className="mb-1 text-sm font-black text-white">Předávací protokol</div>
             <p className="text-sm leading-relaxed text-slate-400">
               Dokumentuje stav díla v okamžiku předání — funkční rozsah, případné vady,
@@ -291,7 +291,7 @@ export default function VicepraceSmlouvaODilo2026Page() {
               d: 'Délka záruční doby, postup reklamace, povinnost odstranění vad v určité lhůtě.',
             },
           ].map((c) => (
-            <div key={c.t} className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+            <div key={c.t} className="rounded-2xl border border-white/8 lg-card p-5">
               <div className="mb-1 text-sm font-black text-white">{c.t}</div>
               <p className="text-sm leading-relaxed text-slate-400">{c.d}</p>
             </div>

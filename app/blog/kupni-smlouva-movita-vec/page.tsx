@@ -35,7 +35,7 @@ export default function KupniSmlouvaMovitaVecPage() {
       {/* Article header */}
       <header className="mb-10">
         <div className="mb-4 flex flex-wrap items-center gap-3">
-          <span className="rounded-full border border-amber-500/20 bg-amber-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-400">Prodej a koupě</span>
+          <span className="lg-chip text-[11px] uppercase tracking-wider text-slate-200">Prodej a koupě</span>
           <span className="text-xs text-slate-400">7 min čtení</span>
           <time className="text-xs text-slate-400" dateTime="2026-03-25">25. března 2026</time>
         </div>
@@ -61,7 +61,7 @@ export default function KupniSmlouvaMovitaVecPage() {
       </header>
 
       {/* Table of contents */}
-      <nav className="mb-10 rounded-2xl border border-white/8 bg-[#0c1426] p-6" aria-label="Obsah článku">
+      <nav className="mb-10 rounded-2xl border border-white/8 lg-card p-6" aria-label="Obsah článku">
         <div className="mb-3 text-xs font-black uppercase tracking-widest text-slate-400">Obsah článku</div>
         <ol className="space-y-1.5 text-sm text-slate-400">
           <li><a href="#co-musi-obsahovat" className="hover:text-amber-400 transition">1. Co musí kupní smlouva obsahovat</a></li>
@@ -91,7 +91,7 @@ export default function KupniSmlouvaMovitaVecPage() {
             { t: 'Datum a místo předání', d: 'Kdy a kde dojde k fyzickému předání věci. Od tohoto okamžiku přechází nebezpečí škody na kupujícím.' },
             { t: 'Prohlášení o stavu věci', d: 'Zda věc nemá vady, jaký je její stav, zda je zaplacena (bez zástavního práva, nelegálního původu).' },
           ].map(i => (
-            <div key={i.t} className="rounded-xl border border-white/8 bg-[#0c1426] p-4">
+            <div key={i.t} className="rounded-xl border border-white/8 lg-card p-4">
               <div className="mb-1 text-sm font-black text-white">{i.t}</div>
               <p className="text-xs text-slate-400 leading-relaxed">{i.d}</p>
             </div>
@@ -228,7 +228,7 @@ export default function KupniSmlouvaMovitaVecPage() {
               body: 'Strany si věc předají a peníze zaplatí, smlouvu podepíší až druhý den. To může vytvářet nejistotu o tom, kdy přešlo nebezpečí škody a kdy nastaly záruční povinnosti. Smlouvu ideálně podepisujte při fyzickém předání.',
             },
           ].map(c => (
-            <div key={c.n} className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+            <div key={c.n} className="rounded-2xl border border-white/8 lg-card p-5">
               <div className="mb-2 flex items-center gap-3">
                 <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-red-500/10 text-xs font-black text-red-400 border border-red-500/20">{c.n}</span>
                 <h3 className="font-black text-white">{c.title}</h3>
@@ -300,7 +300,7 @@ export default function KupniSmlouvaMovitaVecPage() {
             { href: '/blog/smlouva-o-zapujcce-2026', label: '💰 Smlouva o zápůjčce' },
             { href: '/', label: '📋 Všechny smlouvy' },
           ].map(l => (
-            <Link key={l.href} href={l.href} className="rounded-xl border border-white/8 bg-white/3 px-4 py-2 text-sm text-slate-400 transition hover:border-white/15 hover:text-white">{l.label}</Link>
+            <Link key={l.href} href={l.href} className="rounded-full border border-white/[0.1] bg-white/[0.04] px-4 py-2 text-sm text-slate-300 transition hover:border-[#c9a852]/40 hover:text-white">{l.label}</Link>
           ))}
         </div>
       </div>

@@ -40,9 +40,9 @@ type FormData = {
   disputeResolution: 'court' | 'mediation';
 };
 
-const inputClass = 'w-full bg-[#111c31] border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/10 transition';
-const textareaClass = 'w-full min-h-[100px] resize-y bg-[#111c31] border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/10 transition';
-const cardClass = 'bg-[#0c1426] border border-slate-800/90 rounded-3xl p-6 shadow-[0_10px_30px_rgba(0,0,0,0.25)]';
+const inputClass = 'w-full lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-[#e8d092]/70 focus:ring-2 focus:ring-[#e8d092]/15 transition';
+const textareaClass = 'w-full min-h-[100px] resize-y lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-[#e8d092]/70 focus:ring-2 focus:ring-[#e8d092]/15 transition';
+const cardClass = 'lg-card border border-white/[0.1] rounded-3xl p-6';
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   const autoId = useId();
@@ -53,11 +53,11 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   return (<label htmlFor={targetId} className="block"><span className="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wide">{label}</span>{child}</label>);
 }
 function SectionTitle({ index, title, subtitle }: { index: string; title: string; subtitle?: string }) {
-  return (<div className="mb-6"><div className="text-[11px] font-black uppercase tracking-[0.22em] text-amber-400/90">{index}. {title}</div>{subtitle && <p className="mt-2 text-sm text-slate-400">{subtitle}</p>}</div>);
+  return (<div className="mb-6"><div className="text-[11px] font-black uppercase tracking-[0.22em] text-[#e8d092]/90">{index}. {title}</div>{subtitle && <p className="mt-2 text-sm text-slate-400">{subtitle}</p>}</div>);
 }
 function Toggle({ name, checked, label, hint, onChange }: { name: string; checked: boolean; label: string; hint?: string; onChange: (e: React.ChangeEvent<HTMLInputElement>) => void }) {
   return (
-    <label className={`block rounded-2xl border p-4 cursor-pointer transition ${checked ? 'border-amber-500/70 bg-amber-500/10' : 'border-slate-700/80 bg-[#111c31]'}`}>
+    <label className={`block rounded-2xl border p-4 cursor-pointer transition ${checked ? 'border-[#c9a852]/70 bg-[#c9a852]/[0.08] ring-1 ring-[#c9a852]/25' : 'lg-card border-white/[0.1] hover:border-[#e8d092]/35'}`}>
       <div className="flex items-start gap-3">
         <input type="checkbox" name={name} checked={checked} onChange={onChange} className="mt-1 h-5 w-5 accent-amber-500" />
         <div>
@@ -197,7 +197,7 @@ function PodnajemuPageContent() {
 
   return (
     <>
-    <main className="min-h-screen bg-[#080f1e] text-white pb-20">
+    <main className="min-h-screen bg-transparent text-white pb-20">
       <BuilderHeader docType={ui.header.docType} brand={ui.header.brand} locale={builderLocale} badge={getPriceRevealCopy(builderLocale).short} />
 
       <ContractLandingSection
@@ -220,7 +220,7 @@ function PodnajemuPageContent() {
         <div className="grid lg:grid-cols-12 gap-8">
           {/* Left column – form */}
           <div id="formular" className="lg:col-span-7 space-y-6">
-            <div className="mb-6 border-t border-slate-800/60 pt-8"><h2 className="text-lg font-black text-white uppercase tracking-wide">{ui.form.title}</h2><p className="text-sm text-slate-400 mt-1">{ui.form.requiredHint}</p></div>
+            <div className="mb-6 border-t border-white/[0.08] pt-8"><h2 className="text-lg font-black text-white uppercase tracking-wide">{ui.form.title}</h2><p className="text-sm text-slate-400 mt-1">{ui.form.requiredHint}</p></div>
 
             {/* 01 Podnajímatel */}
             <section className={cardClass}>
@@ -319,7 +319,7 @@ function PodnajemuPageContent() {
                 <Field label={fl('bankAccount', 'Číslo účtu pronajímatele (IBAN/CZ)')}><input name="bankAccount" value={form.bankAccount} onChange={handleChange} placeholder="CZ65 0800 0000 1920 0014 5399" className={inputClass} /></Field>
               </div>
               {form.tier === 'complete' && (
-                <div className="mt-4 pt-4 border-t border-slate-800/60">
+                <div className="mt-4 pt-4 border-t border-white/[0.08]">
                   <div className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-3">Smluvní pokuty (Rozšířený dokument)</div>
                   <div className="grid sm:grid-cols-3 gap-4">
                     <Field label={fl('minLatePenalty', 'Min. pokuta za den prodlení (Kč)')}><input name="minLatePenalty" type="number" value={form.minLatePenalty} onChange={handleChange} placeholder="200" className={inputClass} /></Field>
@@ -386,7 +386,7 @@ function PodnajemuPageContent() {
 
             {/* Risk analysis */}
             <div className={cardClass}>
-              <div className="text-[11px] font-black uppercase tracking-[0.22em] text-amber-400/90 mb-4">{ui.form.analysisTitle}</div>
+              <div className="text-[11px] font-black uppercase tracking-[0.22em] text-[#e8d092]/90 mb-4">{ui.form.analysisTitle}</div>
               <div className="flex items-center gap-4 mb-4">
                 <div className={`text-5xl font-black ${scoreColor}`}>{risk.score}</div>
                 <div>
@@ -418,7 +418,7 @@ function PodnajemuPageContent() {
                 <button
                   data-builder-generate=""
                   onClick={() => setShowPreviewModal(true)}
-                  className="w-full py-5 bg-gradient-to-r from-amber-500 to-amber-400 text-black font-black text-base rounded-2xl hover:brightness-110 transition-all shadow-[0_0_40px_rgba(245,158,11,0.25)] active:scale-[0.98] uppercase tracking-tight"
+                  className="w-full py-5 bg-gradient-to-r from-[#b38d44] via-[#c9a852] to-[#e8d092] text-[#0a0c12] font-black text-base rounded-full hover:brightness-[1.06] transition-all shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_14px_36px_-12px_rgba(201,168,82,0.55)] active:scale-[0.98] uppercase tracking-tight"
                 >
                   {ui.form.generate}
                 </button>

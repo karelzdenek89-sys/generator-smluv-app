@@ -125,12 +125,12 @@ export default function PartnerNextSteps({
             if (element) cardRefs.current.set(offer.id, element);
             else cardRefs.current.delete(offer.id);
           }}
-          className="rounded-2xl border border-slate-800/90 bg-[#0c1426] p-5 sm:p-6"
+          className="rounded-2xl border border-white/[0.08] lg-card p-5 sm:p-6"
         >
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <h3 className="text-base font-semibold text-white sm:text-lg">{offer.title}</h3>
             {offer.isAffiliate ? (
-              <span className="rounded-full border border-slate-700 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              <span className="rounded-full border border-white/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                 {copy.affiliate}
               </span>
             ) : null}
@@ -146,7 +146,7 @@ export default function PartnerNextSteps({
               ...analyticsParams(offer, context, sourcePage, attributionId, analyticsAttribution),
               partner_click_id: createPartnerClickId(),
             }, ORDER_SCOPED_TRACKING)}
-            className="mt-5 inline-flex w-full items-center justify-center rounded-xl border border-slate-700 px-5 py-3 text-center text-sm font-semibold text-slate-100 transition hover:border-amber-500/60 hover:text-white sm:w-auto"
+            className="mt-5 inline-flex w-full items-center justify-center rounded-full border border-white/15 bg-white/[0.04] px-5 py-3 text-center text-sm font-semibold text-slate-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition hover:border-[#e8d092]/50 hover:bg-white/[0.07] hover:text-white sm:w-auto"
           >
             {offer.cta}
           </a>

@@ -3,6 +3,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
 import SiteHeader from '@/app/components/SiteHeader';
+import type { SearchItem } from '@/lib/search-index';
 import {
   getLocaleFromPathname,
   LOCALIZED_QUERY_PATHS,
@@ -26,7 +27,7 @@ function getQueryLocaleSnapshot(): 'en' | 'ua' | null {
   return normalized === 'en' || normalized === 'ua' ? normalized : null;
 }
 
-export default function RouteChrome() {
+export default function RouteChrome({ searchItems = [] }: { searchItems?: readonly SearchItem[] }) {
   const pathname = usePathname();
   const queryLocale = useSyncExternalStore(subscribeToLocation, getQueryLocaleSnapshot, () => null);
   const locale = getLocaleFromPathname(pathname, queryLocale ?? 'cs');
@@ -39,7 +40,13 @@ export default function RouteChrome() {
   // header. This prevents a foreign-language customer from landing under Czech
   // navigation even when an older purchase e-mail did not carry ?lang=.
   const privateSurface = pathname === '/zakaznicka-zona' || pathname.startsWith('/success');
-  const showSiteHeader = pathname !== '/' && locale === 'cs' && !privateSurface;
+  // Od redesignu 2026-12 nese i homepage sdílený levý panel — jediná navigace webu.
+  const showSiteHeader = locale === 'cs' && !privateSurface;
 
-  return showSiteHeader ? <SiteHeader /> : null;
+  return showSiteHeader ? (
+    <>
+      <a href="#hlavni-obsah" className="skip-link">Přeskočit na obsah</a>
+      <SiteHeader searchItems={searchItems} />
+    </>
+  ) : null;
 }

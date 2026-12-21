@@ -88,7 +88,7 @@ export default function ProcSmlouvahnedMistoVzoru2026Page() {
 
       <header className="mb-10">
         <div className="mb-4 flex flex-wrap items-center gap-3">
-          <span className="rounded-full border border-amber-500/20 bg-amber-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-400">
+          <span className="lg-chip text-[11px] uppercase tracking-wider text-slate-200">
             Obecné a praktické
           </span>
           <span className="text-xs text-slate-400">9 min čtení</span>
@@ -132,7 +132,7 @@ export default function ProcSmlouvahnedMistoVzoru2026Page() {
         />
       </header>
 
-      <nav className="mb-10 rounded-2xl border border-white/8 bg-[#0c1426] p-6" aria-label="Obsah článku">
+      <nav className="mb-10 rounded-2xl border border-white/8 lg-card p-6" aria-label="Obsah článku">
         <div className="mb-3 text-xs font-black uppercase tracking-widest text-slate-400">Obsah článku</div>
         <ol className="space-y-1.5 text-sm text-slate-400">
           <li>
@@ -267,7 +267,7 @@ export default function ProcSmlouvahnedMistoVzoru2026Page() {
               d: 'Nájem, prodej auta, práce, DPP, NDA, plná moc a další v jednom nástroji.',
             },
           ].map((item) => (
-            <div key={item.t} className="rounded-xl border border-white/8 bg-[#0c1426] p-4">
+            <div key={item.t} className="rounded-xl border border-white/8 lg-card p-4">
               <div className="mb-1 text-sm font-black text-white">{item.t}</div>
               <p className="text-sm leading-relaxed text-slate-400">{item.d}</p>
             </div>
@@ -284,10 +284,10 @@ export default function ProcSmlouvahnedMistoVzoru2026Page() {
 
       <section id="srovnani" className="mb-12 scroll-mt-6">
         <h2 className="mb-4 text-2xl font-black tracking-tight text-white">5. Praktické srovnání</h2>
-        <div className="overflow-hidden rounded-2xl border border-white/8">
-          <table className="w-full text-left text-sm">
+        <div className="lg-card overflow-hidden rounded-2xl border border-white/[0.08]">
+          <table className="w-full tabular-nums text-left text-sm">
             <thead>
-              <tr className="border-b border-white/8 bg-[#0c1426]">
+              <tr className="border-b border-white/[0.08] bg-white/[0.04]">
                 <th className="px-4 py-3 font-black text-slate-400">Kritérium</th>
                 <th className="px-4 py-3 font-black text-slate-400">Vzor z webu</th>
                 <th className="px-4 py-3 font-black text-amber-400">SmlouvaHned</th>
@@ -301,7 +301,7 @@ export default function ProcSmlouvahnedMistoVzoru2026Page() {
                 ['Náhled před stažením', 'Ne', 'Ano'],
                 ['EN/UA vedení formuláře', 'Ne', 'U vybraných typů'],
               ].map(([k, a, b]) => (
-                <tr key={k} className="border-b border-white/5">
+                <tr key={k} className="border-b border-white/[0.06]">
                   <td className="px-4 py-3 font-medium text-slate-300">{k}</td>
                   <td className="px-4 py-3">{a}</td>
                   <td className="px-4 py-3 text-slate-200">{b}</td>
@@ -355,7 +355,7 @@ export default function ProcSmlouvahnedMistoVzoru2026Page() {
           {faq.map((item) => (
             <details
               key={item.q}
-              className="group rounded-2xl border border-white/8 bg-[#0c1426] p-5"
+              className="group rounded-2xl border border-white/8 lg-card p-5"
             >
               <summary className="cursor-pointer list-none font-bold text-white marker:content-none">
                 {item.q}
@@ -390,7 +390,7 @@ export default function ProcSmlouvahnedMistoVzoru2026Page() {
             <Link
               key={l.href}
               href={l.href}
-              className="rounded-xl border border-white/8 bg-white/3 px-4 py-2 text-sm text-slate-400 transition hover:border-white/15 hover:text-white"
+              className="rounded-full border border-white/[0.1] bg-white/[0.04] px-4 py-2 text-sm text-slate-300 transition hover:border-[#c9a852]/40 hover:text-white"
             >
               {l.label}
             </Link>

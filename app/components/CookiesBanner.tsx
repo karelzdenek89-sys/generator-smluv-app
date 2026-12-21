@@ -97,9 +97,9 @@ export default function CookiesBanner() {
       role="dialog"
       aria-live="polite"
       aria-label={copy.ariaLabel}
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-50 px-3 py-3 sm:px-4"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-50 px-3 py-3 sm:px-4 lg:left-[var(--shell-offset)]"
     >
-      <div className="pointer-events-auto mx-auto flex max-w-4xl flex-col gap-3 rounded-2xl border border-white/12 bg-[#111723] px-4 py-3 shadow-[0_-4px_24px_rgba(0,0,0,.35)] sm:flex-row sm:items-center sm:gap-5 sm:px-5">
+      <div className="pointer-events-auto mx-auto flex max-w-4xl flex-col gap-3 lg-panel rounded-[22px] px-4 py-3 sm:flex-row sm:items-center sm:gap-5 sm:px-5">
         <p className="flex-1 text-[11px] leading-5 text-slate-300 sm:text-xs">
           {text}{' '}
           <Link

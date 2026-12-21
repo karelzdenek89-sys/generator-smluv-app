@@ -116,32 +116,32 @@ export default function DppDpcPorovnani2026Page() {
           <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
             3. Klíčové rozdíly přehledně
           </h2>
-          <div className="mb-6 overflow-x-auto rounded-2xl border border-white/8">
-            <table className="w-full text-sm">
+          <div className="mb-6 lg-card overflow-x-auto rounded-2xl border border-white/[0.08]">
+            <table className="w-full tabular-nums text-sm">
               <thead>
-                <tr className="border-b border-white/8 bg-white/3">
+                <tr className="border-b border-white/[0.08] bg-white/[0.04]">
                   <th className="px-4 py-3 text-left font-bold text-white">Parametr</th>
                   <th className="px-4 py-3 text-left font-bold text-amber-400">DPP</th>
                   <th className="px-4 py-3 text-left font-bold text-slate-300">DPČ</th>
                 </tr>
               </thead>
               <tbody className="text-slate-400">
-                <tr className="border-b border-white/5">
+                <tr className="border-b border-white/[0.06]">
                   <td className="px-4 py-3">Hodinový limit</td>
                   <td className="px-4 py-3">300 hod./rok u jednoho zaměstnavatele</td>
                   <td className="px-4 py-3">Max. 20 hod./týden průměrně</td>
                 </tr>
-                <tr className="border-b border-white/5">
+                <tr className="border-b border-white/[0.06]">
                   <td className="px-4 py-3">Zákonný paragraf</td>
                   <td className="px-4 py-3">§ 75 ZP</td>
                   <td className="px-4 py-3">§ 76 ZP</td>
                 </tr>
-                <tr className="border-b border-white/5">
+                <tr className="border-b border-white/[0.06]">
                   <td className="px-4 py-3">Písemná forma</td>
                   <td className="px-4 py-3">Povinná</td>
                   <td className="px-4 py-3">Povinná</td>
                 </tr>
-                <tr className="border-b border-white/5">
+                <tr className="border-b border-white/[0.06]">
                   <td className="px-4 py-3">Limit bez odvodů SP/ZP (2026)</td>
                   <td className="px-4 py-3">Do 11 999 Kč/měs.; účast od 12 000 Kč</td>
                   <td className="px-4 py-3">Do 4 499 Kč/měs.; účast od 4 500 Kč</td>

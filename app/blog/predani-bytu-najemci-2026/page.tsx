@@ -74,7 +74,7 @@ export default function PredaniBytuNajemci2026Page() {
               ['Odečty měřidel', 'Elektřina, plyn, voda a další odečty, které mají význam pro následné vyúčtování.'],
               ['Předané klíče', 'Počet klíčů, čipy, dálková ovládání, klíče od schránky, sklepa nebo garáže.'],
             ].map(([title, text]) => (
-              <div key={title} className="rounded-xl border border-white/8 bg-[#0c1426] p-4">
+              <div key={title} className="rounded-xl border border-white/8 lg-card p-4">
                 <div className="mb-1 text-sm font-black text-white">{title}</div>
                 <p className="text-sm leading-7 text-slate-400">{text}</p>
               </div>

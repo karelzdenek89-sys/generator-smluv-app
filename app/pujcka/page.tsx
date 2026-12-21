@@ -59,17 +59,17 @@ type LoanFormData = {
 };
 
 const inputClass =
-  'w-full bg-[#111c31] border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/10 transition text-sm';
+  'w-full lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-[#e8d092]/70 focus:ring-2 focus:ring-[#e8d092]/15 transition text-sm';
 const textareaClass =
-  'w-full min-h-[90px] resize-y bg-[#111c31] border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/10 transition text-sm';
+  'w-full min-h-[90px] resize-y lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-[#e8d092]/70 focus:ring-2 focus:ring-[#e8d092]/15 transition text-sm';
 const cardClass =
-  'bg-[#0c1426] border border-slate-800/90 rounded-3xl p-6 shadow-[0_10px_30px_rgba(0,0,0,0.25)]';
+  'lg-card border border-white/[0.1] rounded-3xl p-6';
 const labelClass = 'block text-xs font-bold uppercase tracking-[0.12em] text-slate-400 mb-1.5';
 
 function SectionTitle({ index, title, subtitle }: { index: string; title: string; subtitle?: string }) {
   return (
     <div className="mb-5">
-      <div className="text-[10px] font-black uppercase tracking-[0.22em] text-amber-400 mb-1">{index}</div>
+      <div className="text-[10px] font-black uppercase tracking-[0.22em] text-[#e8d092] mb-1">{index}</div>
       <h2 className="text-lg font-black text-white tracking-tight">{title}</h2>
       {subtitle && <p className="text-xs text-slate-400 mt-0.5">{subtitle}</p>}
     </div>
@@ -211,7 +211,7 @@ export default function LoanBuilderPage() {
 
   return (
     <>
-    <main className="min-h-screen bg-[#05080f] text-slate-200 pb-20">
+    <main className="min-h-screen bg-transparent text-slate-200 pb-20">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(245,158,11,0.07),transparent_30%)] pointer-events-none" />
 
       <BuilderHeader docType="Smlouva o zápůjčce — § 2390 OZ" note="Platba zabezpečena přes Stripe" badge={formData.tier === 'complete' ? '199 Kč' : '99 Kč'} />
@@ -266,7 +266,7 @@ export default function LoanBuilderPage() {
 
             {/* Form container */}
             <div id="formular">
-              <div className="mb-6 border-t border-slate-800/60 pt-8">
+              <div className="mb-6 border-t border-white/[0.08] pt-8">
                 <h2 className="text-lg font-black text-white uppercase tracking-wide">Vyplňte údaje dokumentu</h2>
                 <p className="text-sm text-slate-400 mt-1">Všechna povinná pole jsou označena *</p>
               </div>
@@ -398,7 +398,7 @@ export default function LoanBuilderPage() {
                         data-field-name="repaymentType"
                         data-field-value={type}
                         onClick={() => set('repaymentType', type)}
-                        className={`p-4 rounded-2xl border text-left transition ${formData.repaymentType === type ? 'border-amber-500/60 bg-amber-500/10' : 'border-slate-700 bg-white/3 hover:border-slate-600'}`}>
+                        className={`p-4 rounded-2xl border text-left transition ${formData.repaymentType === type ? 'border-[#c9a852]/60 bg-[#c9a852]/[0.08]' : 'lg-card border-white/[0.1] hover:border-[#e8d092]/35'}`}>
                         <div className="font-bold text-white text-sm mb-1">{type === 'lump_sum' ? 'Jednorázově' : 'Ve splátkách'}</div>
                         <div className="text-xs text-slate-400">
                           {type === 'lump_sum' ? 'Celá částka splatná k jednomu datu.' : 'Pravidelné měsíční splátky.'}
@@ -466,7 +466,7 @@ export default function LoanBuilderPage() {
                         data-field-name="securityType"
                         data-field-value={type}
                         onClick={() => set('securityType', type)}
-                        className={`p-3 rounded-xl border text-sm font-semibold transition ${formData.securityType === type ? 'border-amber-500 bg-amber-500/10 text-white' : 'border-slate-700 text-slate-400 hover:border-slate-500'}`}>
+                        className={`p-3 rounded-xl border text-sm font-semibold transition ${formData.securityType === type ? 'border-[#c9a852] bg-[#c9a852]/[0.08] text-white' : 'lg-card border-white/[0.1] text-slate-300 hover:border-[#e8d092]/35'}`}>
                         {labels[type]}
                       </button>
                     );
@@ -536,7 +536,7 @@ export default function LoanBuilderPage() {
 
             {/* Risk analysis */}
             <div className={cardClass}>
-              <div className="text-[10px] font-black uppercase tracking-widest text-amber-400 mb-4">Analýza smlouvy</div>
+              <div className="text-[10px] font-black uppercase tracking-widest text-[#e8d092] mb-4">Analýza smlouvy</div>
               <div className="flex items-center gap-4 mb-4">
                 <div className={`text-5xl font-black ${scoreColor}`}>{riskScore.score}</div>
                 <div>
@@ -568,7 +568,7 @@ export default function LoanBuilderPage() {
                 <button
                   data-builder-generate=""
                   onClick={() => setShowPreviewModal(true)}
-                  className="w-full py-5 bg-gradient-to-r from-amber-500 to-amber-400 text-black font-black text-base rounded-2xl hover:brightness-110 transition-all shadow-[0_0_40px_rgba(245,158,11,0.25)] active:scale-[0.98] uppercase tracking-tight"
+                  className="w-full py-5 bg-gradient-to-r from-[#b38d44] via-[#c9a852] to-[#e8d092] text-[#0a0c12] font-black text-base rounded-full hover:brightness-[1.06] transition-all shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_14px_36px_-12px_rgba(201,168,82,0.55)] active:scale-[0.98] uppercase tracking-tight"
                 >
                   Vygenerovat smlouvu →
                 </button>

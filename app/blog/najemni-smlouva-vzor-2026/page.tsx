@@ -38,7 +38,7 @@ export default function NajemniSmlouvaVzor2026Page() {
       {/* Article header */}
       <header className="mb-10">
         <div className="mb-4 flex flex-wrap items-center gap-3">
-          <span className="rounded-full border border-amber-500/20 bg-amber-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-400">Bydlení</span>
+          <span className="lg-chip text-[11px] uppercase tracking-wider text-slate-200">Bydlení</span>
           <span className="text-xs text-slate-400">8 min čtení</span>
           <time className="text-xs text-slate-400" dateTime="2026-03-01">1. března 2026</time>
         </div>
@@ -60,7 +60,7 @@ export default function NajemniSmlouvaVzor2026Page() {
       </header>
 
       {/* Table of contents */}
-      <nav className="mb-10 rounded-2xl border border-white/8 bg-[#0c1426] p-6" aria-label="Obsah článku">
+      <nav className="mb-10 rounded-2xl border border-white/8 lg-card p-6" aria-label="Obsah článku">
         <div className="mb-3 text-xs font-black uppercase tracking-widest text-slate-400">Obsah článku</div>
         <ol className="space-y-1.5 text-sm text-slate-400">
           <li><a href="#co-je-najemni-smlouva" className="hover:text-amber-400 transition">1. Co je nájemní smlouva a kdy je povinná</a></li>
@@ -118,7 +118,7 @@ export default function NajemniSmlouvaVzor2026Page() {
             { t: 'Výše nájemného', d: 'Konkrétní částka v Kč, den splatnosti, způsob platby (bankovní převod, číslo účtu, VS).' },
             { t: 'Doba nájmu', d: 'Na dobu určitou (s datem ukončení) nebo neurčitou (s podmínkami výpovědi).' },
           ].map(i => (
-            <div key={i.t} className="rounded-xl border border-white/8 bg-[#0c1426] p-4">
+            <div key={i.t} className="rounded-xl border border-white/8 lg-card p-4">
               <div className="mb-1 text-sm font-black text-white">{i.t}</div>
               <p className="text-xs text-slate-400 leading-relaxed">{i.d}</p>
             </div>
@@ -218,7 +218,7 @@ export default function NajemniSmlouvaVzor2026Page() {
               body: 'Formulace jako „nájemce uhradí přiměřené náklady" nebo „po dohodě stran" jsou v praxi nevymahatelné. Vždy uvádějte konkrétní čísla: výši pokut, lhůty, peněžní limity.',
             },
           ].map(c => (
-            <div key={c.n} className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+            <div key={c.n} className="rounded-2xl border border-white/8 lg-card p-5">
               <div className="mb-2 flex items-center gap-3">
                 <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-red-500/10 text-xs font-black text-red-400 border border-red-500/20">
                   {c.n}
@@ -409,7 +409,7 @@ export default function NajemniSmlouvaVzor2026Page() {
             <Link
               key={l.href}
               href={l.href}
-              className="rounded-xl border border-white/8 bg-white/3 px-4 py-2 text-sm text-slate-400 transition hover:border-white/15 hover:text-white"
+              className="rounded-full border border-white/[0.1] bg-white/[0.04] px-4 py-2 text-sm text-slate-300 transition hover:border-[#c9a852]/40 hover:text-white"
             >
               {l.label}
             </Link>

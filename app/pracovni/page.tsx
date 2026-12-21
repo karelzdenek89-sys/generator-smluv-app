@@ -52,13 +52,13 @@ type FormData = {
   tier: 'basic' | 'complete';
 };
 
-const inputClass = 'w-full bg-[#111c31] border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/10 transition';
-const cardClass = 'bg-[#0c1426] border border-slate-800/90 rounded-3xl p-6 shadow-[0_10px_30px_rgba(0,0,0,0.25)]';
+const inputClass = 'w-full lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-[#e8d092]/70 focus:ring-2 focus:ring-[#e8d092]/15 transition';
+const cardClass = 'lg-card border border-white/[0.1] rounded-3xl p-6';
 
 function SectionTitle({ index, title, subtitle }: { index: string; title: string; subtitle?: string }) {
   return (
     <div className="mb-6">
-      <div className="text-[11px] font-black uppercase tracking-[0.22em] text-amber-400/90">{index}. {title}</div>
+      <div className="text-[11px] font-black uppercase tracking-[0.22em] text-[#e8d092]/90">{index}. {title}</div>
       {subtitle && <p className="mt-2 text-sm text-slate-400">{subtitle}</p>}
     </div>
   );
@@ -246,7 +246,7 @@ function PracovniPageContent() {
 
   return (
     <>
-    <main className="min-h-screen bg-[#05080f] text-slate-200 font-sans pb-24">
+    <main className="min-h-screen bg-transparent text-slate-200 font-sans pb-24">
       <BuilderHeader docType={ui.header.docType} brand={ui.header.brand} locale={builderLocale} />
 
       <ContractLandingSection
@@ -268,7 +268,7 @@ function PracovniPageContent() {
       {isEmployerStart ? (
         <div className="max-w-7xl mx-auto px-4 pt-8 lg:px-8">
           <div className="rounded-[1.75rem] border border-amber-500/25 bg-[rgba(255,255,255,0.04)] p-6">
-            <div className="text-[10px] font-black uppercase tracking-[0.18em] text-amber-400">
+            <div className="text-[10px] font-black uppercase tracking-[0.18em] text-[#e8d092]">
               {packageUpsell?.badge ?? packageConfig.badge}
             </div>
             <div className="mt-3 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
@@ -292,8 +292,8 @@ function PracovniPageContent() {
         </div>
       ) : packageUpsell ? (
         <div className="max-w-7xl mx-auto px-4 pt-8 lg:px-8">
-          <Link href="/balicek-zamestnavatel" className="interactive-card block rounded-[1.75rem] border border-[rgba(197,160,89,0.18)] bg-[rgba(255,255,255,0.035)] p-6">
-            <div className="text-[10px] font-black uppercase tracking-[0.18em] text-amber-400">{packageUpsell.badge}</div>
+          <Link href="/balicek-zamestnavatel" className="interactive-card lg-card block rounded-[1.75rem] border border-[rgba(197,160,89,0.18)] p-6">
+            <div className="text-[10px] font-black uppercase tracking-[0.18em] text-[#e8d092]">{packageUpsell.badge}</div>
             <div className="mt-3 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
               <div className="max-w-3xl">
                 <h2 className="text-2xl font-semibold tracking-tight text-white">{packageUpsell.title}</h2>
@@ -315,7 +315,7 @@ function PracovniPageContent() {
           <div className="lg:col-span-7 space-y-6">
 
             <div id="formular" className="space-y-6">
-              <div className="mb-6 border-t border-slate-800/60 pt-8">
+              <div className="mb-6 border-t border-white/[0.08] pt-8">
                 <h2 className="text-lg font-black text-white uppercase tracking-wide">{ui.form.title}</h2>
                 <p className="text-sm text-slate-400 mt-1">{ui.form.requiredHint}</p>
               </div>
@@ -353,7 +353,7 @@ function PracovniPageContent() {
                   <Field label={ui.fields.workPlace}><input className={inputClass} name="workPlace" value={form.workPlace} onChange={set} placeholder={ui.page.placeholders.workPlace} required /></Field>
                   <div className="sm:col-span-2">
                     <Field label={ui.fields.jobDescription}>
-                      <textarea className="w-full min-h-[80px] resize-y bg-[#111c31] border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 transition" name="jobDescription" value={form.jobDescription} onChange={set} placeholder={ui.page.placeholders.jobDescription} />
+                      <textarea className="w-full min-h-[80px] resize-y lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-[#e8d092]/70 transition" name="jobDescription" value={form.jobDescription} onChange={set} placeholder={ui.page.placeholders.jobDescription} />
                     </Field>
                   </div>
                   <Field label={ui.fields.remoteWork}>
@@ -387,7 +387,7 @@ function PracovniPageContent() {
                     )}
                   </div>
                   <Field label={ui.fields.noticePeriod}><input className={inputClass} name="noticePeriod" value={form.noticePeriod} onChange={set} type="number" min="2" max="6" /></Field>
-                  <label className={`col-span-2 flex items-start gap-3 rounded-2xl border p-4 cursor-pointer transition ${form.isManager ? 'border-amber-500/70 bg-amber-500/10' : 'border-slate-700/80 bg-[#111c31]'}`}>
+                  <label className={`col-span-2 flex items-start gap-3 rounded-2xl border p-4 cursor-pointer transition ${form.isManager ? 'border-[#c9a852]/70 bg-[#c9a852]/[0.08] ring-1 ring-[#c9a852]/25' : 'lg-card border-white/[0.1] hover:border-[#e8d092]/35'}`}>
                     <input type="checkbox" name="isManager" checked={form.isManager} onChange={set} className="mt-1 h-5 w-5 accent-amber-500" />
                     <div>
                       <div className="text-sm font-semibold text-white">{ui.fields.isManager}</div>
@@ -445,12 +445,12 @@ function PracovniPageContent() {
                     </Field>
                     <div className="sm:col-span-2">
                       <Field label={ui.fields.professionalDevelopment}>
-                        <textarea className="w-full min-h-[76px] resize-y bg-[#111c31] border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none focus:border-amber-500/60" name="professionalDevelopment" value={form.professionalDevelopment} onChange={set} required />
+                        <textarea className="w-full min-h-[76px] resize-y lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none focus:border-[#e8d092]/70" name="professionalDevelopment" value={form.professionalDevelopment} onChange={set} required />
                       </Field>
                     </div>
                     <div className="sm:col-span-2">
                       <Field label={ui.fields.overtimeRules}>
-                        <textarea className="w-full min-h-[76px] resize-y bg-[#111c31] border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none focus:border-amber-500/60" name="overtimeRules" value={form.overtimeRules} onChange={set} required />
+                        <textarea className="w-full min-h-[76px] resize-y lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none focus:border-[#e8d092]/70" name="overtimeRules" value={form.overtimeRules} onChange={set} required />
                       </Field>
                     </div>
                     <div className="sm:col-span-2">
@@ -460,7 +460,7 @@ function PracovniPageContent() {
                     </div>
                     <div className="sm:col-span-2">
                       <Field label={ui.fields.workEquipment}>
-                        <textarea className="w-full min-h-[90px] resize-y bg-[#111c31] border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none focus:border-amber-500/60" name="workEquipment" value={form.workEquipment} onChange={set} placeholder="Uveďte vybavení, nebo napište „Bez předávaného vybavení“" required />
+                        <textarea className="w-full min-h-[90px] resize-y lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none focus:border-[#e8d092]/70" name="workEquipment" value={form.workEquipment} onChange={set} placeholder="Uveďte vybavení, nebo napište „Bez předávaného vybavení“" required />
                       </Field>
                     </div>
                     <div className="sm:col-span-2">
@@ -508,7 +508,7 @@ function PracovniPageContent() {
                 </div> : null}
                 {form.notaryUpsell && (
                   <div className="mt-4 grid sm:grid-cols-2 gap-4">
-                    <label htmlFor="nonCompete" className={`flex items-start gap-3 cursor-pointer rounded-xl border p-4 transition ${form.nonCompete ? 'border-amber-500/70 bg-amber-500/10' : 'border-slate-700/60 bg-[#111c31]'}`}>
+                    <label htmlFor="nonCompete" className={`flex items-start gap-3 cursor-pointer rounded-xl border p-4 transition ${form.nonCompete ? 'border-[#c9a852]/70 bg-[#c9a852]/[0.08] ring-1 ring-[#c9a852]/25' : 'lg-card border-white/[0.1] hover:border-[#e8d092]/35'}`}>
                       <input id="nonCompete" type="checkbox" name="nonCompete" checked={form.nonCompete} onChange={set} className="mt-0.5 h-4 w-4 accent-amber-500" />
                       <div className="text-sm text-white">{ui.fields.nonCompete}</div>
                     </label>
@@ -544,7 +544,7 @@ function PracovniPageContent() {
               />
             )}
             <div className={cardClass}>
-              <div className="text-[11px] font-black uppercase tracking-[0.22em] text-amber-400/90 mb-4">{ui.form.analysisTitle}</div>
+              <div className="text-[11px] font-black uppercase tracking-[0.22em] text-[#e8d092]/90 mb-4">{ui.form.analysisTitle}</div>
               <div className="flex items-center gap-4 mb-4">
                 <div className={`text-5xl font-black ${scoreColor}`}>{risk.score}</div>
                 <div><div className={`font-bold ${scoreColor}`}>{risk.label}</div><div className="text-xs text-slate-400">{ui.form.scoreOf}</div></div>
@@ -552,7 +552,7 @@ function PracovniPageContent() {
               {risk.warnings.length === 0
                 ? <p className="text-sm text-emerald-400">{ui.page.hints.contractCompliant}</p>
                 : <ul className="space-y-2">{risk.warnings.map((w, i) => (
-                    <li key={i} className={`text-xs rounded-lg px-3 py-2 ${w.level === 'high' ? 'bg-red-500/10 text-red-300' : w.level === 'medium' ? 'bg-amber-500/10 text-amber-300' : 'bg-slate-700/40 text-slate-400'}`}>
+                    <li key={i} className={`text-xs rounded-lg px-3 py-2 ${w.level === 'high' ? 'bg-red-500/10 text-red-300' : w.level === 'medium' ? 'bg-amber-500/10 text-amber-300' : 'bg-white/[0.05] text-slate-300'}`}>
                       {w.level === 'high' ? '⚠ ' : '▲ '}{w.text}
                     </li>
                   ))}</ul>
@@ -569,7 +569,7 @@ function PracovniPageContent() {
                 onUpgrade={() => setForm((prev) => ({ ...prev, tier: 'complete', notaryUpsell: true }))}
               />
               {(!form.employerName || !form.employeeName || !form.jobTitle) && !isProcessing && (
-                <div className="mt-4 rounded-xl bg-slate-800/40 border border-slate-700/50 px-4 py-3 text-xs text-slate-400 space-y-1">
+                <div className="mt-4 rounded-xl bg-white/[0.03] border border-white/[0.08] px-4 py-3 text-xs text-slate-400 space-y-1">
                   <div className="font-semibold mb-1">{ui.form.fillToContinue}</div>
                   {!form.employerName && <div>• {ui.page.sidebarMissing.employerName}</div>}
                   {!form.employeeName && <div>• {ui.page.sidebarMissing.employeeName}</div>}
@@ -583,7 +583,7 @@ function PracovniPageContent() {
                 <button
                   data-builder-generate=""
                   onClick={openPreview}
-                  className="w-full py-5 bg-gradient-to-r from-amber-500 to-amber-400 text-black font-black text-base rounded-2xl hover:brightness-110 transition-all shadow-[0_0_40px_rgba(245,158,11,0.25)] active:scale-[0.98] uppercase tracking-tight"
+                  className="w-full py-5 bg-gradient-to-r from-[#b38d44] via-[#c9a852] to-[#e8d092] text-[#0a0c12] font-black text-base rounded-full hover:brightness-[1.06] transition-all shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_14px_36px_-12px_rgba(201,168,82,0.55)] active:scale-[0.98] uppercase tracking-tight"
                 >
                   {ui.form.generate}
                 </button>

@@ -71,7 +71,7 @@ export default function LanguageSuggestion() {
       lang={copy.lang}
       role="region"
       aria-label={copy.title}
-      className={`${styles.toast} fixed inset-x-3 top-[76px] z-[60] mx-auto max-w-md rounded-2xl border border-sky-300/30 bg-[#07111e]/95 px-4 py-3 text-slate-200 sm:p-4 shadow-[0_20px_60px_rgba(0,0,0,.5)] backdrop-blur-md sm:left-auto sm:right-5 sm:top-[88px]`}
+      className={`${styles.toast} fixed inset-x-3 top-[76px] z-[60] mx-auto max-w-md lg-panel rounded-2xl border border-sky-300/30 px-4 py-3 text-slate-200 sm:p-4 sm:left-auto sm:right-5 sm:top-[88px]`}
     >
       <div className="flex items-start gap-3">
         <span aria-hidden="true" className="text-xl leading-none">{copy.flag}</span>

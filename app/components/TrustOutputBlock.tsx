@@ -28,7 +28,7 @@ export default function TrustOutputBlock({
           {items.map((item) => (
             <div
               key={item}
-              className={`rounded-[1.15rem] border border-[#a6865b22] bg-[rgba(16,13,11,0.26)] ${compact ? 'p-4' : 'p-5'}`}
+              className={`rounded-2xl border border-white/[0.07] bg-white/[0.03] ${compact ? 'p-4' : 'p-5'}`}
             >
               <div className="flex items-start gap-3">
                 <span className="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-[#d6ac60]" />

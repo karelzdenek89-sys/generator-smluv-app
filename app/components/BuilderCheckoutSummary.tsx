@@ -109,24 +109,24 @@ export default function BuilderCheckoutSummary({
           {resolvedTitle}
         </div>
 
-        <div className="mb-4 rounded-2xl border border-white/8 bg-white/3 p-4">
+        <div className="mb-4 lg-card rounded-2xl border border-white/[0.1] p-4">
           <div className="flex items-start justify-between gap-4">
             <div className="text-base font-semibold text-white">{localizedPackage?.title ?? packageConfig.title}</div>
-            <div className="max-w-32 text-right text-xs font-semibold text-amber-300">{priceLabel}</div>
+            <div className="max-w-32 text-right text-xs font-semibold tabular-nums text-[#e8d092]">{priceLabel}</div>
           </div>
           <div className="mt-2 text-sm leading-relaxed text-slate-400">
             {localizedPackage?.checkoutDescription ?? packageConfig.checkoutDescription}
           </div>
         </div>
 
-        <div className="mt-4 rounded-xl border border-slate-700/50 bg-slate-800/40 px-4 py-3">
+        <div className="mt-4 rounded-xl border border-white/[0.08] bg-white/[0.03] px-4 py-3">
           <div className="mb-2 text-[10px] font-black uppercase tracking-widest text-slate-400">
             {copy?.packageIncludes ?? localizedCheckout.packageIncludesHeading}
           </div>
           <ul className="space-y-1.5">
             {includedItems.map((item) => (
               <li key={item} className="flex items-start gap-2 text-xs text-slate-400">
-                <span className="mt-0.5 text-amber-500">•</span>
+                <span className="mt-0.5 text-[#c9a852]">•</span>
                 <span>{item}</span>
               </li>
             ))}
@@ -147,7 +147,7 @@ export default function BuilderCheckoutSummary({
           <div className="rounded-xl border border-emerald-400/15 bg-emerald-400/8 px-3 py-2 text-emerald-100">
             {paidSummaryCopy.download}
           </div>
-          <div className="rounded-xl border border-slate-700/50 bg-slate-900/40 px-3 py-2">
+          <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2">
             {paidSummaryCopy.security}
           </div>
         </div>
@@ -161,7 +161,7 @@ export default function BuilderCheckoutSummary({
         {resolvedTitle}
       </div>
 
-      <div className="mb-4 rounded-2xl border border-white/8 bg-white/3 p-4">
+      <div className="mb-4 lg-card rounded-2xl border border-white/[0.1] p-4">
         <div className="flex items-start justify-between gap-4">
           <div>
             <div className="text-sm font-semibold text-white">{documentLabel}</div>
@@ -169,7 +169,7 @@ export default function BuilderCheckoutSummary({
               {getLocalizedPricingTier(isComplete ? 'complete' : 'basic', locale).title}
             </div>
           </div>
-          <div className="max-w-32 text-right text-xs font-semibold text-amber-300">{priceLabel}</div>
+          <div className="max-w-32 text-right text-xs font-semibold tabular-nums text-[#e8d092]">{priceLabel}</div>
         </div>
         {isComplete ? (
           <div className="mt-3 rounded-xl border border-amber-400/15 bg-amber-400/8 px-3 py-2 text-xs leading-5 text-amber-100">
@@ -194,28 +194,28 @@ export default function BuilderCheckoutSummary({
             });
             onUpgrade();
           }}
-          className="mb-4 w-full rounded-2xl border border-amber-500/20 bg-amber-500/8 px-4 py-3 text-left transition hover:border-amber-500/35 hover:bg-amber-500/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60"
+          className="mb-4 w-full rounded-2xl border border-[#c9a852]/25 bg-[#c9a852]/[0.06] px-4 py-3 text-left transition hover:border-[#e8d092]/45 hover:bg-[#c9a852]/[0.1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8d092]/60"
         >
-          <div className="mb-1 text-xs font-black uppercase tracking-widest text-amber-400">
+          <div className="mb-1 text-xs font-black uppercase tracking-widest text-[#e8d092]">
             {copy?.upgradeTitle ?? localizedCheckout.upsellTitle ?? PRICING_UPSELL_COPY.title}
           </div>
           <div className="text-sm leading-relaxed text-slate-300">
             {copy?.upgradeDescription ?? localizedCheckout.upsellDescription ?? PRICING_UPSELL_COPY.description}
           </div>
-          <div className="mt-3 inline-flex rounded-full border border-amber-500/25 px-3 py-1 text-[11px] font-semibold text-amber-300">
+          <div className="mt-3 inline-flex rounded-full border border-[#c9a852]/30 px-3 py-1 text-[11px] font-semibold text-[#e8d092]">
             {copy?.upgradeButton ?? copy?.upgradeCta ?? localizedCheckout.upsellCta ?? PRICING_UPSELL_COPY.cta}
           </div>
         </button>
       ) : null}
 
-      <div className="mt-4 rounded-xl border border-slate-700/50 bg-slate-800/40 px-4 py-3">
+      <div className="mt-4 rounded-xl border border-white/[0.08] bg-white/[0.03] px-4 py-3">
         <div className="mb-2 text-[10px] font-black uppercase tracking-widest text-slate-400">
           {copy?.variantIncludes ?? localizedCheckout.variantIncludesHeading}
         </div>
         <ul className="space-y-1.5">
           {includedItems.map((item) => (
             <li key={item} className="flex items-start gap-2 text-xs text-slate-400">
-              <span className="mt-0.5 text-amber-500">•</span>
+              <span className="mt-0.5 text-[#c9a852]">•</span>
               <span>{item}</span>
             </li>
           ))}
@@ -241,7 +241,7 @@ export default function BuilderCheckoutSummary({
             ? freeCopy.summaryDownload
             : paidSummaryCopy.download}
         </div>
-        <div className="rounded-xl border border-slate-700/50 bg-slate-900/40 px-3 py-2">
+        <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2">
           {isFreeBasic
             ? freeCopy.summaryRetention
             : paidSummaryCopy.security}

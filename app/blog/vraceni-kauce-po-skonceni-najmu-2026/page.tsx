@@ -69,7 +69,7 @@ export default function VraceniKaucePage() {
           složí pronajímateli k zajištění nájemného a dalších povinností z nájmu. Nejde o platbu předem, ale
           o zádržnou částku, kterou pronajímatel po skončení nájmu vrací.
         </p>
-        <div className="rounded-2xl border border-white/8 bg-[#0c1426] p-5 text-sm leading-7 text-slate-400">
+        <div className="rounded-2xl border border-white/8 lg-card p-5 text-sm leading-7 text-slate-400">
           <ul className="space-y-2">
             <li>• jistota se sjednává písemně v nájemní smlouvě,</li>
             <li>• jistota a případná smluvní pokuta nesmí dohromady přesáhnout trojnásobek měsíčního nájemného,</li>

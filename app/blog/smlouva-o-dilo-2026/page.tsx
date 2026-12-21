@@ -39,7 +39,7 @@ export default function SmlouvaODiloPage() {
       {/* Article header */}
       <header className="mb-10">
         <div className="mb-4 flex flex-wrap items-center gap-3">
-          <span className="rounded-full border border-amber-500/20 bg-amber-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-400">Podnikání</span>
+          <span className="lg-chip text-[11px] uppercase tracking-wider text-slate-200">Podnikání</span>
           <span className="text-xs text-slate-400">10 min čtení</span>
           <time className="text-xs text-slate-400" dateTime="2026-03-20">20. března 2026</time>
         </div>
@@ -62,7 +62,7 @@ export default function SmlouvaODiloPage() {
       </header>
 
       {/* Table of contents */}
-      <nav className="mb-10 rounded-2xl border border-white/8 bg-[#0c1426] p-6" aria-label="Obsah článku">
+      <nav className="mb-10 rounded-2xl border border-white/8 lg-card p-6" aria-label="Obsah článku">
         <div className="mb-3 text-xs font-black uppercase tracking-widest text-slate-400">Obsah článku</div>
         <ol className="space-y-1.5 text-sm text-slate-400">
           <li><a href="#co-je-smlouva-o-dilo" className="hover:text-amber-400 transition">1. Co je smlouva o dílo a kdy ji použít</a></li>
@@ -122,7 +122,7 @@ export default function SmlouvaODiloPage() {
             { t: 'Cena díla', d: 'Buď pevná cena, nebo způsob jejího určení (rozpočet, hodinová sazba, nákladová základna + zisk). Bez ceny je smlouva neúplná.' },
             { t: 'Čas provedení', d: 'Termín dokončení nebo dílčí milníky. Bez termínu nelze uplatnit sankce za prodlení.' },
           ].map(i => (
-            <div key={i.t} className="rounded-xl border border-white/8 bg-[#0c1426] p-4">
+            <div key={i.t} className="rounded-xl border border-white/8 lg-card p-4">
               <div className="mb-1 text-sm font-black text-white">{i.t}</div>
               <p className="text-xs text-slate-400 leading-relaxed">{i.d}</p>
             </div>
@@ -207,7 +207,7 @@ export default function SmlouvaODiloPage() {
               cons: 'Objednatel nemá předem jistotu celkové ceny. Vyžaduje přesné výkaznictví odpracovaných hodin.',
             },
           ].map(c => (
-            <div key={c.type} className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+            <div key={c.type} className="rounded-2xl border border-white/8 lg-card p-5">
               <div className="mb-2 text-sm font-black text-white">{c.type}</div>
               <div className="grid sm:grid-cols-2 gap-3">
                 <div className="text-xs text-slate-400"><span className="text-emerald-400">✓</span> {c.pros}</div>
@@ -315,7 +315,7 @@ export default function SmlouvaODiloPage() {
               body: 'Objednatel vyplatí zálohu, zhotovitel nezačne nebo projekt opustí. Bez smluvního ujednání o vrácení zálohy při nesplnění díla se peníze obtížně vracejí. Sjednejte explicitně podmínky vrácení zálohy.',
             },
           ].map(c => (
-            <div key={c.n} className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+            <div key={c.n} className="rounded-2xl border border-white/8 lg-card p-5">
               <div className="mb-2 flex items-center gap-3">
                 <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-red-500/10 text-xs font-black text-red-400 border border-red-500/20">
                   {c.n}
@@ -425,7 +425,7 @@ export default function SmlouvaODiloPage() {
             <Link
               key={l.href}
               href={l.href}
-              className="rounded-xl border border-white/8 bg-white/3 px-4 py-2 text-sm text-slate-400 transition hover:border-white/15 hover:text-white"
+              className="rounded-full border border-white/[0.1] bg-white/[0.04] px-4 py-2 text-sm text-slate-300 transition hover:border-[#c9a852]/40 hover:text-white"
             >
               {l.label}
             </Link>

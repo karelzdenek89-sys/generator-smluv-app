@@ -53,7 +53,7 @@ export default function ExpatContractSeoPage({ locale, content }: Props) {
   };
 
   return (
-    <main className="min-h-screen bg-[#040c1a] text-slate-200">
+    <main className="min-h-screen bg-transparent text-slate-200">
       <SeoLandingTracker pathname={landingPathname} label={content.breadcrumbLabel} />
       <script
         type="application/ld+json"
@@ -130,7 +130,7 @@ export default function ExpatContractSeoPage({ locale, content }: Props) {
           {content.faq.map((item) => (
             <details
               key={item.q}
-              className="group rounded-2xl border border-white/10 bg-white/5 p-5 open:border-amber-500/30"
+              className="group rounded-2xl border border-white/[0.08] lg-card p-5 open:border-amber-500/30"
             >
               <summary className="cursor-pointer font-semibold text-white">{item.q}</summary>
               <p className="mt-3 text-sm leading-7 text-slate-400">{item.a}</p>

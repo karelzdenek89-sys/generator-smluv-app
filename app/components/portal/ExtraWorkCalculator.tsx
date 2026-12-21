@@ -83,14 +83,14 @@ export default function ExtraWorkCalculator() {
 
   return (
     <section
-      className="rounded-2xl border border-[#c9a852]/25 bg-[#0c1426] p-6"
+      className="rounded-2xl border border-[#c9a852]/25 lg-card p-6"
       aria-labelledby="extra-work-calc-title"
       data-testid="extra-work-calculator"
     >
       <div className="mb-2 text-[10px] font-black uppercase tracking-widest text-[#c9a852]">
         Interaktivní kalkulačka pro stavebníky a řemeslníky
       </div>
-      <h2 id="extra-work-calc-title" className="font-serif italic text-2xl font-bold text-white">
+      <h2 id="extra-work-calc-title" className="font-serif text-2xl font-bold text-white">
         Kalkulačka víceprací, překročení rozpočtu a DPH ve stavebnictví
       </h2>
       <p className="mt-2 text-sm leading-7 text-slate-400">

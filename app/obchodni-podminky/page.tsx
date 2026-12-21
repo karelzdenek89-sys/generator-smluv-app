@@ -42,53 +42,53 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <main className="min-h-screen bg-[#05080f] text-slate-300 py-16 px-6 font-sans">
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-64 bg-amber-500/4 blur-[120px] pointer-events-none" />
+    <main className="relative min-h-screen bg-transparent px-6 py-16 font-sans text-slate-300">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(ellipse_60%_100%_at_50%_0%,rgba(201,168,82,0.07),transparent_70%)]" />
 
       <div className="max-w-3xl mx-auto relative z-10">
         <div className="mb-3">
-          <Link href="/" className="text-xs font-bold uppercase tracking-widest text-slate-400 hover:text-amber-400 transition">
+          <Link href="/" className="lg-chip transition hover:border-[#e8d092]/40 hover:text-[#e8d092]">
             ← SmlouvaHned
           </Link>
         </div>
 
-        <h1 className="text-4xl md:text-5xl font-black text-white mb-3 uppercase italic tracking-tighter">
-          Obchodní <span className="text-amber-500">podmínky</span>
+        <h1 className="mb-3 mt-6 font-serif text-4xl font-semibold tracking-tight text-[#f4ecd6] [text-wrap:balance] md:text-5xl">
+          Obchodní <span className="text-[#e8d092]">podmínky</span>
         </h1>
-        <p className="text-slate-400 text-xs font-bold uppercase tracking-[0.25em] mb-12">
+        <p className="mb-10 text-[11px] font-semibold uppercase tracking-[0.2em] tabular-nums text-slate-400">
           Verze 2026-09-18 • SmlouvaHned.cz
         </p>
 
-        <div className="space-y-10 text-sm leading-relaxed">
+        <div className="space-y-5 text-[15px] leading-7">
 
-          <section className="bg-[#0c1426]/60 border border-white/8 p-6 rounded-[24px]">
-            <div className="text-[10px] font-black uppercase tracking-widest text-amber-400/80 mb-3">Charakter služby</div>
-            <p className="text-slate-300 text-sm leading-relaxed">
-              SmlouvaHned.cz je <strong className="text-white">automatizovaný softwarový nástroj</strong> (SaaS) pro tvorbu standardizovaných smluvních dokumentů. Provozovatelem je fyzická osoba — podnikatel Karel Zdeněk (IČO 23660295). Platforma není advokátní kanceláří a neposkytuje právní služby ve smyslu zákona č. 85/1996 Sb., o advokacii. Pro složité, sporné nebo nestandardní situace doporučujeme konzultaci s advokátem (seznam na <a href="https://www.cak.cz" target="_blank" rel="noopener noreferrer" className="text-amber-400 hover:underline">cak.cz</a>).
+          <section className="lg-card rounded-3xl border border-[#c9a852]/20 p-6 sm:p-8">
+            <div className="mb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#e3c57d]">Charakter služby</div>
+            <p className="text-[15px] leading-7 text-slate-300">
+              SmlouvaHned.cz je <strong className="text-white">automatizovaný softwarový nástroj</strong> (SaaS) pro tvorbu standardizovaných smluvních dokumentů. Provozovatelem je fyzická osoba — podnikatel Karel Zdeněk (IČO 23660295). Platforma není advokátní kanceláří a neposkytuje právní služby ve smyslu zákona č. 85/1996 Sb., o advokacii. Pro složité, sporné nebo nestandardní situace doporučujeme konzultaci s advokátem (seznam na <a href="https://www.cak.cz" target="_blank" rel="noopener noreferrer" className="text-[#e3c57d] underline decoration-[#e3c57d]/40 underline-offset-4 transition hover:text-[#e8d092]">cak.cz</a>).
             </p>
           </section>
 
-          <section>
-            <h2 className="text-amber-500 font-black uppercase text-xs tracking-widest mb-4">
+          <section className="lg-card rounded-3xl border border-white/[0.08] p-6 sm:p-8">
+            <h2 className="mb-4 font-serif text-xl font-semibold tracking-tight text-[#f4ecd6]">
               01. Provozovatel a identifikační údaje
             </h2>
             <p className="mb-3 text-slate-300">
-              Provozovatelem webu, prodávajícím a poskytovatelem služby je <strong className="text-white">Karel Zdeněk</strong>, IČO 23660295, s místem podnikání Plzeňská 189, 345 61 Staňkov, kontaktní e-mail: <a href="mailto:info@smlouvahned.cz" className="text-amber-400 hover:underline">info@smlouvahned.cz</a>. Web SmlouvaHned.cz je obchodní označení online platformy provozované touto osobou.
+              Provozovatelem webu, prodávajícím a poskytovatelem služby je <strong className="text-white">Karel Zdeněk</strong>, IČO 23660295, s místem podnikání Plzeňská 189, 345 61 Staňkov, kontaktní e-mail: <a href="mailto:info@smlouvahned.cz" className="text-[#e3c57d] underline decoration-[#e3c57d]/40 underline-offset-4 transition hover:text-[#e8d092]">info@smlouvahned.cz</a>. Web SmlouvaHned.cz je obchodní označení online platformy provozované touto osobou.
             </p>
-            <div className="bg-[#0c1426]/60 border border-white/5 rounded-2xl p-5 text-sm space-y-1">
+            <div className="space-y-1 rounded-2xl border border-white/[0.08] bg-white/[0.025] p-5 text-sm">
               <p><strong className="text-white">Provozovatel:</strong> Karel Zdeněk</p>
               <p><strong className="text-white">IČO:</strong> 23660295</p>
               <p><strong className="text-white">Místo podnikání:</strong> Plzeňská 189, 345 61 Staňkov</p>
               <p><strong className="text-white">Obchodní označení platformy:</strong> SmlouvaHned.cz</p>
-              <p><strong className="text-white">Kontaktní e-mail:</strong> <a href="mailto:info@smlouvahned.cz" className="text-amber-400 hover:underline">info@smlouvahned.cz</a></p>
+              <p><strong className="text-white">Kontaktní e-mail:</strong> <a href="mailto:info@smlouvahned.cz" className="text-[#e3c57d] underline decoration-[#e3c57d]/40 underline-offset-4 transition hover:text-[#e8d092]">info@smlouvahned.cz</a></p>
             </div>
-            <p className="mt-3 text-slate-400 text-xs">
+            <p className="mt-3 text-xs leading-6 text-slate-400">
               Tyto obchodní podmínky (dále jen „OP“) upravují práva a povinnosti mezi Poskytovatelem (Karel Zdeněk, IČO 23660295, dále jen „Poskytovatel“) a uživatelem (dále jen „Zákazník“).
             </p>
           </section>
 
-          <section>
-            <h2 className="text-amber-500 font-black uppercase text-xs tracking-widest mb-4">
+          <section className="lg-card rounded-3xl border border-white/[0.08] p-6 sm:p-8">
+            <h2 className="mb-4 font-serif text-xl font-semibold tracking-tight text-[#f4ecd6]">
               02. Předmět služby
             </h2>
             <p className="mb-3">
@@ -97,16 +97,16 @@ export default function TermsPage() {
             <p>
               Aktuálně dostupné typy dokumentů: Nájemní smlouva, Podnájemní smlouva, Kupní smlouva, Kupní smlouva na vozidlo, Darovací smlouva, Smlouva o dílo, Smlouva o zápůjčce, Smlouva o mlčenlivosti (NDA), Pracovní smlouva, Dohoda o provedení práce (DPP), Smlouva o poskytování služeb, Smlouva o spolupráci, Plná moc, Uznání dluhu.
             </p>
-            <p className="mt-3 text-slate-400 text-xs">
+            <p className="mt-3 text-xs leading-6 text-slate-400">
               PDF lze otevřít v běžné aktuální čtečce PDF a vytisknout na formát A4. Volitelný DOCX je určen pro aktuální Microsoft Word, LibreOffice nebo jiný editor podporující formát Office Open XML; vzhled se může mezi editory nepatrně lišit. Soubory nejsou chráněny DRM a k jejich použití není potřeba účet ani předplatné.
             </p>
-            <p className="mt-3 text-slate-400 text-xs">
+            <p className="mt-3 text-xs leading-6 text-slate-400">
               Zákaznický účet je dobrovolná doplňková funkce. Umožňuje přihlášení uživatelským jménem nebo e-mailem a heslem, správu profilu a po ověření e-mailu bezpečné propojení s dokumenty a případy vedenými pod stejnou adresou. Uživatel odpovídá za utajení přihlašovacích údajů a nesmí účet zpřístupnit třetí osobě. Účet lze kdykoli smazat; smazání účtu samo o sobě nemaže samostatné objednávky a případy, které se řídí vlastní dobou dostupnosti a retence. Původní přístup přes bezpečný e-mailový odkaz zůstává dostupný i bez účtu.
             </p>
           </section>
 
-          <section>
-            <h2 className="text-amber-500 font-black uppercase text-xs tracking-widest mb-4">
+          <section className="lg-card rounded-3xl border border-white/[0.08] p-6 sm:p-8">
+            <h2 className="mb-4 font-serif text-xl font-semibold tracking-tight text-[#f4ecd6]">
               03. Uzavření smlouvy a objednávka
             </h2>
             <p className="mb-3">
@@ -122,33 +122,33 @@ export default function TermsPage() {
             </p>
           </section>
 
-          <section id="ceny" className="scroll-mt-24">
-            <h2 className="text-amber-500 font-black uppercase text-xs tracking-widest mb-4">
+          <section id="ceny" className="scroll-mt-24 lg-card rounded-3xl border border-white/[0.08] p-6 sm:p-8">
+            <h2 className="mb-4 font-serif text-xl font-semibold tracking-tight text-[#f4ecd6]">
               04. Ceny a platební podmínky
             </h2>
-            <div className="bg-[#0c1426]/60 border border-white/5 rounded-2xl p-5 space-y-2 text-sm mb-3">
-              <div className="flex justify-between"><span className="text-slate-400">{PRICING_TIER_CONFIG.basic.title}</span><span className="font-bold text-white">{PRICING_TIER_CONFIG.basic.priceLabel}</span></div>
-              <div className="flex justify-between"><span className="text-slate-400">{PRICING_TIER_CONFIG.complete.title}</span><span className="font-bold text-white">{PRICING_TIER_CONFIG.complete.priceLabel}</span></div>
+            <div className="mb-3 divide-y divide-white/[0.06] rounded-2xl border border-white/[0.08] bg-white/[0.025] px-5 py-2 text-sm">
+              <div className="flex justify-between gap-4 py-2"><span className="text-slate-400">{PRICING_TIER_CONFIG.basic.title}</span><span className="font-semibold tabular-nums text-slate-100">{PRICING_TIER_CONFIG.basic.priceLabel}</span></div>
+              <div className="flex justify-between gap-4 py-2"><span className="text-slate-400">{PRICING_TIER_CONFIG.complete.title}</span><span className="font-semibold tabular-nums text-slate-100">{PRICING_TIER_CONFIG.complete.priceLabel}</span></div>
               {FREE_BASIC_DPP ? (
-                <div className="flex justify-between"><span className="text-slate-400">Základní DPP v aktivním experimentu</span><span className="font-bold text-white">0 Kč</span></div>
+                <div className="flex justify-between gap-4 py-2"><span className="text-slate-400">Základní DPP v aktivním experimentu</span><span className="font-semibold tabular-nums text-slate-100">0 Kč</span></div>
               ) : null}
-              <div className="flex justify-between"><span className="text-slate-400">Tematický balíček</span><span className="font-bold text-white">{THEMATIC_PACKAGE_CONFIG.landlord.priceLabel}</span></div>
-              <div className="flex justify-between"><span className="text-slate-400">Zaměstnavatel Start 2026</span><span className="font-bold text-white">{THEMATIC_PACKAGE_CONFIG.employer_start.priceLabel}</span></div>
+              <div className="flex justify-between gap-4 py-2"><span className="text-slate-400">Tematický balíček</span><span className="font-semibold tabular-nums text-slate-100">{THEMATIC_PACKAGE_CONFIG.landlord.priceLabel}</span></div>
+              <div className="flex justify-between gap-4 py-2"><span className="text-slate-400">Zaměstnavatel Start 2026</span><span className="font-semibold tabular-nums text-slate-100">{THEMATIC_PACKAGE_CONFIG.employer_start.priceLabel}</span></div>
               {/* Ceník musí odpovídat tomu, co si zákazník může skutečně koupit,
                   proto se položka objeví teprve s dostupností balíčku. */}
               {isThematicPackageAvailable('work_order') && (
-                <div className="flex justify-between"><span className="text-slate-400">{THEMATIC_PACKAGE_CONFIG.work_order.title}</span><span className="font-bold text-white">{THEMATIC_PACKAGE_CONFIG.work_order.priceLabel}</span></div>
+                <div className="flex justify-between gap-4 py-2"><span className="text-slate-400">{THEMATIC_PACKAGE_CONFIG.work_order.title}</span><span className="font-semibold tabular-nums text-slate-100">{THEMATIC_PACKAGE_CONFIG.work_order.priceLabel}</span></div>
               )}
               {isFeatureEnabled('caseEngine') && (
-                <div className="flex justify-between"><span className="text-slate-400">Navazující dokument v Moje zakázka (mimo balíček Zakázka Plus)</span><span className="font-bold text-white">{CASE_DOCUMENT_PRICE_LABEL}</span></div>
+                <div className="flex justify-between gap-4 py-2"><span className="text-slate-400">Navazující dokument v Moje zakázka (mimo balíček Zakázka Plus)</span><span className="font-semibold tabular-nums text-slate-100">{CASE_DOCUMENT_PRICE_LABEL}</span></div>
               )}
             </div>
-            <div className="bg-[#0c1426]/60 border border-white/5 rounded-2xl p-5 space-y-2 text-sm mb-3">
-              <p className="text-xs font-black uppercase tracking-widest text-slate-400">Volitelné doplňky v checkoutu</p>
+            <div className="mb-3 divide-y divide-white/[0.06] rounded-2xl border border-white/[0.08] bg-white/[0.025] px-5 py-2 text-sm">
+              <p className="pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">Volitelné doplňky v checkoutu</p>
               {Object.values(CHECKOUT_ADDON_CONFIG).map((addon) => (
-                <div key={addon.key} className="flex justify-between gap-4">
+                <div key={addon.key} className="flex justify-between gap-4 py-2">
                   <span className="text-slate-400">{addon.title}</span>
-                  <span className="font-bold text-white">{addon.priceLabel}</span>
+                  <span className="font-semibold tabular-nums text-slate-100">{addon.priceLabel}</span>
                 </div>
               ))}
             </div>
@@ -158,17 +158,17 @@ export default function TermsPage() {
             <p className="mb-3">
               Platba probíhá prostřednictvím zabezpečené platební brány <strong className="text-white">Stripe</strong> (kartou). Ihned po potvrzení platby je Zákazníkovi zpřístupněn odkaz ke stažení dokumentu na stránce a zaslán na povinně uvedený doručovací e-mail.
             </p>
-            <div id="odstoupeni" className="scroll-mt-24 bg-[#0c1426]/60 border border-white/8 rounded-xl p-4 text-slate-300 text-xs leading-relaxed">
+            <div id="odstoupeni" className="scroll-mt-24 rounded-2xl border border-amber-400/20 bg-amber-400/[0.05] p-4 text-xs leading-6 text-slate-300">
               <strong className="text-white">Digitální obsah a právo na odstoupení:</strong> Předmětem plnění je digitální obsah (vygenerovaný PDF, případně DOCX dokument) doručovaný ihned po potvrzení platby. V souladu s § 1837 písm. l) OZ zákazník před dokončením objednávky výslovně potvrzuje, že souhlasí s okamžitým zahájením plnění, a bere na vědomí, že úplným dodáním digitálního obsahu ztrácí právo na odstoupení od smlouvy ve lhůtě 14 dnů dle § 1829 OZ. Čas a verze tohoto potvrzení se evidují u objednávky a zákazník je obdrží v potvrzovacím e-mailu na trvalém nosiči.
             </div>
           </section>
 
-          <section>
-            <h2 className="text-amber-500 font-black uppercase text-xs tracking-widest mb-4">
+          <section className="lg-card rounded-3xl border border-white/[0.08] p-6 sm:p-8">
+            <h2 className="mb-4 font-serif text-xl font-semibold tracking-tight text-[#f4ecd6]">
               05. Dostupnost dokumentu ke stažení
             </h2>
             <p>
-              Odkaz ke stažení dokumentu a objednaných doplňků je aktivní po dobu <strong className="text-white">{BASIC_ARCHIVE_DAYS} dní</strong> ({PRICING_TIER_CONFIG.basic.title}) nebo <strong className="text-white">{COMPLETE_ARCHIVE_DAYS} dní</strong> ({PRICING_TIER_CONFIG.complete.title} a tematický balíček) od okamžiku zaplacení. Pokud si Zákazník zakoupí doplněk Dostupnost 90 dní, je odkaz dostupný <strong className="text-white">90 dní</strong> od zaplacení. Po uplynutí této doby může být dokument nedostupný z důvodu automatického mazání dočasného úložiště. Zákazníkovi doporučujeme dokument ihned po stažení uložit na bezpečném místě. V případě problémů nás kontaktujte na <a href="mailto:info@smlouvahned.cz" className="text-amber-400 hover:underline">info@smlouvahned.cz</a>.
+              Odkaz ke stažení dokumentu a objednaných doplňků je aktivní po dobu <strong className="text-white">{BASIC_ARCHIVE_DAYS} dní</strong> ({PRICING_TIER_CONFIG.basic.title}) nebo <strong className="text-white">{COMPLETE_ARCHIVE_DAYS} dní</strong> ({PRICING_TIER_CONFIG.complete.title} a tematický balíček) od okamžiku zaplacení. Pokud si Zákazník zakoupí doplněk Dostupnost 90 dní, je odkaz dostupný <strong className="text-white">90 dní</strong> od zaplacení. Po uplynutí této doby může být dokument nedostupný z důvodu automatického mazání dočasného úložiště. Zákazníkovi doporučujeme dokument ihned po stažení uložit na bezpečném místě. V případě problémů nás kontaktujte na <a href="mailto:info@smlouvahned.cz" className="text-[#e3c57d] underline decoration-[#e3c57d]/40 underline-offset-4 transition hover:text-[#e8d092]">info@smlouvahned.cz</a>.
             </p>
             {FREE_BASIC_DPP ? (
               <p className="mt-3">
@@ -177,8 +177,8 @@ export default function TermsPage() {
             ) : null}
           </section>
 
-          <section>
-            <h2 className="text-amber-500 font-black uppercase text-xs tracking-widest mb-4">
+          <section className="lg-card rounded-3xl border border-white/[0.08] p-6 sm:p-8">
+            <h2 className="mb-4 font-serif text-xl font-semibold tracking-tight text-[#f4ecd6]">
               06. Odpovědnost poskytovatele
             </h2>
             <p className="mb-3">
@@ -192,19 +192,19 @@ export default function TermsPage() {
             </p>
           </section>
 
-          <section id="reklamace" className="scroll-mt-24">
-            <h2 className="text-amber-500 font-black uppercase text-xs tracking-widest mb-4">
+          <section id="reklamace" className="scroll-mt-24 lg-card rounded-3xl border border-white/[0.08] p-6 sm:p-8">
+            <h2 className="mb-4 font-serif text-xl font-semibold tracking-tight text-[#f4ecd6]">
               07. Reklamace a stížnosti
             </h2>
             <p className="mb-3">
-              Reklamaci nebo stížnost podávejte na <a href="mailto:info@smlouvahned.cz" className="text-amber-400 hover:underline">info@smlouvahned.cz</a>. Reklamaci vyřídíme do 30 dnů od jejího doručení.
+              Reklamaci nebo stížnost podávejte na <a href="mailto:info@smlouvahned.cz" className="text-[#e3c57d] underline decoration-[#e3c57d]/40 underline-offset-4 transition hover:text-[#e8d092]">info@smlouvahned.cz</a>. Reklamaci vyřídíme do 30 dnů od jejího doručení.
             </p>
             <p className="mb-3">
               Reklamaci lze uplatnit zejména v případě, kdy vygenerovaný dokument neodpovídá zadaným údajům (technická chyba systému). Reklamace se nevztahuje na nevhodné použití dokumentu nebo chyby vzniklé nesprávným vyplněním ze strany Zákazníka.
             </p>
             <p className="mb-3">
               Zákazník je oprávněn obrátit se na <strong className="text-white">Českou obchodní inspekci (ČOI)</strong> jako subjekt mimosoudního řešení spotřebitelských sporů. Návrh na mimosoudní řešení sporu lze podat na adrese:{' '}
-              <a href="https://adr.coi.cz" target="_blank" rel="noopener noreferrer" className="text-amber-400 hover:underline">adr.coi.cz</a>.
+              <a href="https://adr.coi.cz" target="_blank" rel="noopener noreferrer" className="text-[#e3c57d] underline decoration-[#e3c57d]/40 underline-offset-4 transition hover:text-[#e8d092]">adr.coi.cz</a>.
             </p>
             <p className="mb-3">
               Evropská platforma pro online řešení spotřebitelských sporů (ODR) byla k 20. červenci 2025 ukončena. Pro mimosoudní řešení spotřebitelského sporu proto použijte výše uvedený portál České obchodní inspekce.
@@ -213,7 +213,7 @@ export default function TermsPage() {
 
           {isFeatureEnabled('caseEngine') ? (
             <section>
-              <h2 className="text-amber-500 font-black uppercase text-xs tracking-widest mb-4">
+              <h2 className="mb-4 font-serif text-xl font-semibold tracking-tight text-[#f4ecd6]">
                 07a. Moje zakázka — pokračování případu
               </h2>
               <p className="mb-3">
@@ -228,8 +228,8 @@ export default function TermsPage() {
             </section>
           ) : null}
 
-          <section>
-            <h2 className="text-amber-500 font-black uppercase text-xs tracking-widest mb-4">
+          <section className="lg-card rounded-3xl border border-white/[0.08] p-6 sm:p-8">
+            <h2 className="mb-4 font-serif text-xl font-semibold tracking-tight text-[#f4ecd6]">
               08. Duševní vlastnictví
             </h2>
             <p>
@@ -237,8 +237,8 @@ export default function TermsPage() {
             </p>
           </section>
 
-          <section>
-            <h2 className="text-amber-500 font-black uppercase text-xs tracking-widest mb-4">
+          <section className="lg-card rounded-3xl border border-white/[0.08] p-6 sm:p-8">
+            <h2 className="mb-4 font-serif text-xl font-semibold tracking-tight text-[#f4ecd6]">
               09. Závěrečná ustanovení
             </h2>
             <p className="mb-3">
@@ -249,9 +249,9 @@ export default function TermsPage() {
             </p>
           </section>
 
-          <section className="pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4">
-            <p className="text-[10px] text-slate-400 uppercase tracking-widest">Karel Zdeněk · IČO 23660295 · SmlouvaHned.cz © 2026</p>
-            <Link href="/" className="px-8 py-3 bg-white/5 border border-white/10 rounded-full text-white text-[10px] font-black uppercase hover:bg-amber-500 hover:text-black transition">
+          <section className="flex flex-col items-center justify-between gap-4 border-t border-white/[0.08] pt-8 md:flex-row">
+            <p className="text-[10px] uppercase tracking-[0.18em] text-slate-400">Karel Zdeněk · IČO 23660295 · SmlouvaHned.cz © 2026</p>
+            <Link href="/" className="site-button-secondary justify-center">
               Zpět na úvodní stránku
             </Link>
           </section>

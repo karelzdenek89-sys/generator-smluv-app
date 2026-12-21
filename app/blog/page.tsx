@@ -162,7 +162,7 @@ export default function BlogIndexPage() {
             className="blog-card block rounded-[1.75rem] p-7 transition duration-200 hover:-translate-y-0.5 hover:border-[rgba(214,172,96,0.28)]"
           >
             <div className="flex flex-wrap items-center gap-3">
-              <span className="rounded-full border border-[rgba(166,134,91,0.18)] bg-[rgba(21,16,13,0.32)] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#d6ac60]">
+              <span className="lg-chip uppercase tracking-[0.14em] text-slate-200">
                 {article.category}
               </span>
               <span className="text-xs text-[#bba98c]">{article.readTime}</span>

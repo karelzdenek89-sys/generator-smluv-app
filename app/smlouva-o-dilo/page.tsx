@@ -194,9 +194,9 @@ export default function WorkContractPage() {
     );
   }, [isWorkOrderPackage, setFormData]);
 
-  const inputClass = 'w-full bg-[#111c31] border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/10 transition text-sm';
-  const textareaClass = 'w-full min-h-[90px] resize-y bg-[#111c31] border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/10 transition text-sm';
-  const cardClass = 'bg-[#0c1426] border border-slate-800/90 rounded-3xl p-6 shadow-[0_10px_30px_rgba(0,0,0,0.25)]';
+  const inputClass = 'w-full lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-[#e8d092]/70 focus:ring-2 focus:ring-[#e8d092]/15 transition text-sm';
+  const textareaClass = 'w-full min-h-[90px] resize-y lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-[#e8d092]/70 focus:ring-2 focus:ring-[#e8d092]/15 transition text-sm';
+  const cardClass = 'lg-card border border-white/[0.1] rounded-3xl p-6';
 
   const riskAnalysis = useMemo(() => {
     let score = 100;
@@ -334,7 +334,7 @@ export default function WorkContractPage() {
 
   return (
     <>
-    <main className="min-h-screen bg-[#05080f] text-slate-200 font-sans pb-24">
+    <main className="min-h-screen bg-transparent text-slate-200 font-sans pb-24">
       <BuilderHeader docType="Smlouva o dílo — § 2586 OZ" />
       {draftReady && (
         <WorkPrefillDialog
@@ -390,8 +390,8 @@ export default function WorkContractPage() {
           zůstalo na mobilu na stejném místě jako u samostatného dokumentu. */}
       {!packageConfig && isFeatureEnabled('zakazkaPlus') && workOrderUpsell && (
         <div className="max-w-7xl mx-auto px-4 pt-8 lg:px-8">
-          <Link href="/balicek-zakazka" className="interactive-card block rounded-[1.75rem] border border-[rgba(197,160,89,0.18)] bg-[rgba(255,255,255,0.035)] p-6">
-            <div className="text-[10px] font-black uppercase tracking-[0.18em] text-amber-400">{workOrderUpsell.badge}</div>
+          <Link href="/balicek-zakazka" className="interactive-card lg-card block rounded-[1.75rem] border border-[rgba(197,160,89,0.18)] p-6">
+            <div className="text-[10px] font-black uppercase tracking-[0.18em] text-[#e8d092]">{workOrderUpsell.badge}</div>
             <div className="mt-3 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
               <div className="max-w-3xl">
                 <h2 className="text-2xl font-semibold tracking-tight text-white">Řešíte celou zakázku?</h2>
@@ -406,7 +406,7 @@ export default function WorkContractPage() {
       {packageConfig && (
         <div className="max-w-7xl mx-auto px-4 pt-8 lg:px-8">
           <div className="rounded-[1.75rem] border border-amber-500/25 bg-[rgba(255,255,255,0.04)] p-6">
-            <div className="text-[10px] font-black uppercase tracking-[0.18em] text-amber-400">
+            <div className="text-[10px] font-black uppercase tracking-[0.18em] text-[#e8d092]">
               {packageConfig.badge}
             </div>
             <div className="mt-3 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
@@ -435,14 +435,14 @@ export default function WorkContractPage() {
           <div className="lg:col-span-7 space-y-8">
 
             <div id="formular" className="space-y-8">
-              <div className="mb-6 border-t border-slate-800/60 pt-8">
+              <div className="mb-6 border-t border-white/[0.08] pt-8">
                 <h2 className="text-lg font-black text-white uppercase tracking-wide">Vyplňte údaje dokumentu</h2>
                 <p className="text-sm text-slate-400 mt-1">Všechna povinná pole jsou označena *</p>
               </div>
 
               <div className="grid md:grid-cols-2 gap-8">
                 <section className={cardClass}>
-                  <h3 className="text-amber-400 uppercase text-xs tracking-widest font-bold mb-6">
+                  <h3 className="text-[#e8d092] uppercase text-xs tracking-widest font-bold mb-6">
                     1. Objednatel
                   </h3>
                   <div className="space-y-4">
@@ -476,7 +476,7 @@ export default function WorkContractPage() {
                             type="button"
                             onClick={() => handleAresLookup('client')}
                             disabled={aresLoading.client}
-                            className="shrink-0 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-300 transition hover:bg-amber-500/20"
+                            className="shrink-0 rounded-xl border border-[#c9a852]/40 bg-[#c9a852]/10 px-3 py-2 text-xs font-semibold text-[#e8d092] transition hover:bg-[#c9a852]/20"
                           >
                             {aresLoading.client ? 'Ověřuji…' : 'Načíst z ARES'}
                           </button>
@@ -516,7 +516,7 @@ export default function WorkContractPage() {
                 </section>
 
                 <section className={cardClass}>
-                  <h3 className="text-amber-400 uppercase text-xs tracking-widest font-bold mb-6">
+                  <h3 className="text-[#e8d092] uppercase text-xs tracking-widest font-bold mb-6">
                     2. Zhotovitel
                   </h3>
                   <div className="space-y-4">
@@ -550,7 +550,7 @@ export default function WorkContractPage() {
                             type="button"
                             onClick={() => handleAresLookup('contractor')}
                             disabled={aresLoading.contractor}
-                            className="shrink-0 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-300 transition hover:bg-amber-500/20"
+                            className="shrink-0 rounded-xl border border-[#c9a852]/40 bg-[#c9a852]/10 px-3 py-2 text-xs font-semibold text-[#e8d092] transition hover:bg-[#c9a852]/20"
                           >
                             {aresLoading.contractor ? 'Ověřuji…' : 'Načíst z ARES'}
                           </button>
@@ -597,7 +597,7 @@ export default function WorkContractPage() {
               />
 
               <section className={cardClass}>
-                <h3 className="text-amber-400 uppercase text-xs tracking-widest font-bold mb-6">
+                <h3 className="text-[#e8d092] uppercase text-xs tracking-widest font-bold mb-6">
                   3. Předmět díla
                 </h3>
                 <div className="space-y-5">
@@ -653,8 +653,8 @@ export default function WorkContractPage() {
                           onClick={() => updateField('materialBy', opt)}
                           className={`flex-1 py-3 rounded-2xl border transition-all ${
                             formData.materialBy === opt
-                              ? 'border-amber-500 bg-amber-500/10 text-amber-500'
-                              : 'border-slate-700 text-slate-300'
+                              ? 'border-[#c9a852] bg-[#c9a852]/[0.08] text-[#e8d092]'
+                              : 'lg-card border-white/[0.1] text-slate-300 hover:border-[#e8d092]/35'
                           }`}
                         >
                           {opt === 'contractor' && 'Zhotovitel'}
@@ -668,7 +668,7 @@ export default function WorkContractPage() {
               </section>
 
               <section className={cardClass}>
-                <h3 className="text-amber-400 uppercase text-xs tracking-widest font-bold mb-6">
+                <h3 className="text-[#e8d092] uppercase text-xs tracking-widest font-bold mb-6">
                   4. Cena a platební podmínky
                 </h3>
                 <div className="grid md:grid-cols-2 gap-6">
@@ -682,7 +682,7 @@ export default function WorkContractPage() {
                         min="1"
                         placeholder="0"
                         aria-label="Celková cena díla (Kč)"
-                        className="flex-1 bg-[#111c31] border border-slate-700/80 text-white px-4 py-3 rounded-l-xl outline-none focus:border-amber-500/60 transition text-sm"
+                        className="flex-1 lg-field border border-white/[0.12] text-white px-4 py-3 rounded-l-xl outline-none focus:border-[#e8d092]/70 transition text-sm"
                         value={formData.priceAmount}
                         onChange={(e) => updateField('priceAmount', e.target.value)}
                       />
@@ -690,7 +690,7 @@ export default function WorkContractPage() {
                         id="f-dilo-currency"
                         type="text"
                         aria-label="Měna"
-                        className="w-20 bg-[#111c31] border border-l-0 border-slate-700/80 text-white px-4 py-3 rounded-r-xl text-center outline-none text-sm"
+                        className="w-20 lg-field border border-l-0 border-white/[0.12] text-white px-4 py-3 rounded-r-xl text-center outline-none text-sm"
                         value={formData.currency}
                         onChange={(e) => updateField('currency', e.target.value)}
                       />
@@ -828,7 +828,7 @@ export default function WorkContractPage() {
               </section>
 
               <section className={cardClass}>
-                <h3 className="text-amber-400 uppercase text-xs tracking-widest font-bold mb-6">
+                <h3 className="text-[#e8d092] uppercase text-xs tracking-widest font-bold mb-6">
                   5. Záruka, sankce a další ujednání
                 </h3>
                 <div className="grid md:grid-cols-2 gap-6">
@@ -950,8 +950,8 @@ export default function WorkContractPage() {
                           onClick={() => updateField('ipAssignment', opt)}
                           className={`rounded-xl border px-4 py-3 text-sm text-left transition ${
                             formData.ipAssignment === opt
-                              ? 'border-amber-500/70 bg-amber-500/10 text-white'
-                              : 'border-slate-700/80 bg-[#111c31] text-slate-300 hover:border-slate-500'
+                              ? 'border-[#c9a852]/70 bg-[#c9a852]/[0.08] text-white'
+                              : 'lg-card border-white/[0.1] text-slate-300 hover:border-[#e8d092]/35'
                           }`}
                         >
                           {opt === 'client' ? 'Objednatel (dílo patří klientovi)' : 'Zhotovitel (licence klientovi)'}
@@ -975,7 +975,7 @@ export default function WorkContractPage() {
               {/* Tier selection — u balíčku je rozsah dán, výběr varianty se nezobrazuje */}
               {!packageConfig && (
                 <section className={cardClass}>
-                  <h3 className="text-amber-400 uppercase text-xs tracking-widest font-bold mb-6">6. Vyberte úroveň zpracování dokumentu</h3>
+                  <h3 className="text-[#e8d092] uppercase text-xs tracking-widest font-bold mb-6">6. Vyberte úroveň zpracování dokumentu</h3>
                   <BuilderTierSelector
                     contractType="work_contract"
                     tier={formData.tier}
@@ -997,8 +997,8 @@ export default function WorkContractPage() {
             )}
 
             {/* Risk analysis */}
-            <div className="bg-[#0c1426] border border-slate-800/90 rounded-3xl p-6 shadow-[0_10px_30px_rgba(0,0,0,0.25)]">
-              <div className="text-[10px] font-black uppercase tracking-widest text-amber-400 mb-4">Analýza smlouvy</div>
+            <div className="lg-card border border-white/[0.1] rounded-3xl p-6">
+              <div className="text-[10px] font-black uppercase tracking-widest text-[#e8d092] mb-4">Analýza smlouvy</div>
               <div className="flex items-center gap-4 mb-4">
                 <div className={`text-5xl font-black ${scoreColor}`}>
                   {riskAnalysis.score}
@@ -1017,7 +1017,7 @@ export default function WorkContractPage() {
             </div>
 
             {/* Payment card */}
-            <div className="bg-[#0c1426] border border-slate-800/90 rounded-3xl p-6 shadow-[0_10px_30px_rgba(0,0,0,0.25)]">
+            <div className="lg-card border border-white/[0.1] rounded-3xl p-6">
               <BuilderCheckoutSummary
                 contractType="work_contract"
                 tier={formData.tier}
@@ -1031,7 +1031,7 @@ export default function WorkContractPage() {
                 <button
                   data-builder-generate=""
                   onClick={() => setShowPreviewModal(true)}
-                  className="w-full py-5 bg-gradient-to-r from-amber-500 to-amber-400 text-black font-black text-base rounded-2xl hover:brightness-110 transition-all shadow-[0_0_40px_rgba(245,158,11,0.25)] active:scale-[0.98] uppercase tracking-tight"
+                  className="w-full py-5 bg-gradient-to-r from-[#b38d44] via-[#c9a852] to-[#e8d092] text-[#0a0c12] font-black text-base rounded-full hover:brightness-[1.06] transition-all shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_14px_36px_-12px_rgba(201,168,82,0.55)] active:scale-[0.98] uppercase tracking-tight"
                 >
                   Vygenerovat smlouvu →
                 </button>

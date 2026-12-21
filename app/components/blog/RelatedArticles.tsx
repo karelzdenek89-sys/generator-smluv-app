@@ -50,10 +50,10 @@ export default function RelatedArticles({ currentSlug, limit = 3 }: Props) {
           <Link
             key={article.slug}
             href={article.href}
-            className="group block rounded-2xl border border-white/8 bg-[#0c1426] p-5 transition hover:-translate-y-0.5 hover:border-amber-500/30"
+            className="group block rounded-2xl border border-white/8 lg-card p-5 transition hover:-translate-y-0.5 hover:border-amber-500/30"
           >
             <div className="mb-3 flex flex-wrap items-center gap-2">
-              <span className="rounded-full border border-amber-500/20 bg-amber-500/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-400">
+              <span className="lg-chip text-[10px] uppercase tracking-wider text-slate-200">
                 {article.category}
               </span>
               <span className="text-[11px] text-slate-400">{article.readTime}</span>

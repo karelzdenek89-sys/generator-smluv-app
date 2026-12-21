@@ -77,7 +77,7 @@ export default function UrokZProdleniPage() {
           sazbě stanovené Českou národní bankou pro první den kalendářního pololetí, v němž došlo k prodlení,
           zvýšené o 8 procentních bodů.
         </p>
-        <div className="rounded-2xl border border-white/8 bg-[#0c1426] p-5 text-sm leading-7 text-slate-400">
+        <div className="rounded-2xl border border-white/8 lg-card p-5 text-sm leading-7 text-slate-400">
           <ul className="space-y-2">
             <li>• sazba se určí podle repo sazby ČNB k 1. lednu nebo 1. červenci (podle toho, kdy prodlení začalo), + 8 procentních bodů,</li>
             <li>• jednou určená sazba se po celou dobu prodlení nemění — pozdější změny repo sazby na ni nemají vliv,</li>

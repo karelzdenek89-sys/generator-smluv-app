@@ -14,7 +14,7 @@ export default function LeaseBuilderSeoSection() {
       aria-label="Průvodce nájemní smlouvou"
       className="group mx-auto max-w-7xl px-4 pb-4 lg:px-8"
     >
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl border border-[rgba(166,134,91,0.18)] bg-[rgba(20,15,12,0.35)] px-5 py-4 text-left transition hover:border-[rgba(214,172,96,0.32)] [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 lg-card lg-interactive rounded-2xl border border-white/[0.1] px-5 py-4 text-left [&::-webkit-details-marker]:hidden">
         <span>
           <span className="site-kicker">Praktický průvodce</span>
           <span className="mt-1 block text-sm font-semibold text-[#f2e7c8]">Co by měla nájemní smlouva řešit</span>
@@ -23,7 +23,7 @@ export default function LeaseBuilderSeoSection() {
         <span className="shrink-0 text-lg text-[#d6ac60] transition-transform group-open:rotate-45">+</span>
       </summary>
 
-      <section className="border-t border-[rgba(166,134,91,0.12)] py-10" aria-labelledby="lease-guide-heading">
+      <section className="border-t border-white/[0.08] py-10" aria-labelledby="lease-guide-heading">
         <div className="max-w-3xl">
           <div className="site-kicker">Praktický přehled</div>
           <h2 id="lease-guide-heading" className="site-heading-lg mt-4 text-[#f2e7c8]">
@@ -65,7 +65,7 @@ export default function LeaseBuilderSeoSection() {
           ))}
         </div>
 
-        <div className="mt-10 rounded-[1.75rem] border border-[rgba(166,134,91,0.14)] bg-[rgba(20,15,12,0.35)] p-7">
+        <div className="mt-10 lg-card rounded-3xl border border-white/[0.08] p-7">
           <div className="site-kicker">Související průvodce</div>
           <p className="mt-3 text-sm leading-7 text-[#d2c8b9]">
             Detailnější články k jednotlivým tématům — bez nutnosti opakovat celý obsah na této
@@ -76,7 +76,7 @@ export default function LeaseBuilderSeoSection() {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="inline-flex rounded-full border border-[rgba(166,134,91,0.2)] bg-[rgba(255,255,255,0.03)] px-4 py-2 text-sm text-[#ddd5c7] transition hover:border-[rgba(214,172,96,0.35)] hover:text-[#f2e7c8]"
+                  className="inline-flex rounded-full border border-white/[0.12] bg-white/[0.04] px-4 py-2 text-sm text-[#ddd5c7] transition hover:border-[#c9a852]/40 hover:text-[#f2e7c8]"
                 >
                   {item.label}
                 </Link>

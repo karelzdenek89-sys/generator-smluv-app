@@ -52,7 +52,7 @@ export default function DppVzorZdarmaPage() {
       {/* Header */}
       <header className="mb-10">
         <div className="mb-4 flex flex-wrap items-center gap-3">
-          <span className="rounded-full border border-amber-500/20 bg-amber-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-400">Práce a zaměstnání</span>
+          <span className="lg-chip text-[11px] uppercase tracking-wider text-slate-200">Práce a zaměstnání</span>
           <span className="text-xs text-slate-400">7 min čtení</span>
           <time className="text-xs text-slate-400" dateTime="2026-05-20">20. května 2026</time>
         </div>
@@ -81,7 +81,7 @@ export default function DppVzorZdarmaPage() {
       </header>
 
       {/* TOC */}
-      <nav className="mb-10 rounded-2xl border border-white/8 bg-[#0c1426] p-6" aria-label="Obsah článku">
+      <nav className="mb-10 rounded-2xl border border-white/8 lg-card p-6" aria-label="Obsah článku">
         <div className="mb-3 text-xs font-black uppercase tracking-widest text-slate-400">Obsah článku</div>
         <ol className="space-y-1.5 text-sm text-slate-400">
           <li><a href="#vzory-zdarma" className="hover:text-amber-400 transition">1. Kde vzory DPP zdarma najdete</a></li>
@@ -157,15 +157,15 @@ export default function DppVzorZdarmaPage() {
           Od roku 2024 platí pro dohody o provedení práce nová pravidla, která zůstávají v platnosti i v roce 2026:
         </p>
 
-        <div className="mb-6 overflow-hidden rounded-2xl border border-white/8">
-          <table className="w-full text-sm">
+        <div className="mb-6 lg-card overflow-hidden rounded-2xl border border-white/[0.08]">
+          <table className="w-full tabular-nums text-sm">
             <thead>
-              <tr className="border-b border-white/8 bg-[#0c1426]">
+              <tr className="border-b border-white/[0.08] bg-white/[0.04]">
                 <th className="px-5 py-3 text-left text-xs font-black uppercase tracking-widest text-slate-400">Oblast</th>
                 <th className="px-5 py-3 text-left text-xs font-black uppercase tracking-widest text-slate-400">Pravidlo 2026</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-white/[0.06]">
               {[
                 ['Limit hodin', '300 hodin ročně u jednoho zaměstnavatele (§ 75 ZP)'],
                 ['Pojistné a daň', `Pro rok 2026 sledujte rozhodný příjem ${dppThreshold2026} Kč/měsíc; daňový režim závisí na prohlášení poplatníka a konkrétní situaci`],
@@ -173,7 +173,7 @@ export default function DppVzorZdarmaPage() {
                 ['Oznamovací povinnost', 'Od 1. 7. 2026 registrace nebo předregistrace před zahájením práce; úplná registrace do 8 dnů od nástupu'],
                 ['Minimální odměna', `Hodinová odměna nesmí být nižší než minimální mzda pro rok 2026 (${minimumMonthlyWage2026} Kč/měs. → ${minimumHourlyWage2026} Kč/hod.)`],
               ].map(([oblast, pravidlo]) => (
-                <tr key={oblast} className="bg-[#080f1e]">
+                <tr key={oblast} className="align-top">
                   <td className="px-5 py-3 text-xs font-bold text-white">{oblast}</td>
                   <td className="px-5 py-3 text-xs leading-relaxed text-slate-400">{pravidlo}</td>
                 </tr>
@@ -192,7 +192,7 @@ export default function DppVzorZdarmaPage() {
         <h2 className="mb-4 text-2xl font-black tracking-tight text-white">4. Vzor zdarma vs. generátor — srovnání</h2>
 
         <div className="mb-6 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/40 p-6">
+          <div className="lg-card rounded-2xl border border-white/[0.08] p-6">
             <p className="mb-4 text-xs font-black uppercase tracking-widest text-slate-400">Vzor ke stažení zdarma</p>
             {[
               'Blanketní text — nevyplní se automaticky',
@@ -255,7 +255,7 @@ export default function DppVzorZdarmaPage() {
         <p className="mb-5 text-slate-400 leading-relaxed">
           Ať použijete jakýkoliv vzor, zkontrolujte před podpisem těchto 8 bodů:
         </p>
-        <div className="rounded-2xl border border-white/8 bg-[#0c1426] p-6">
+        <div className="rounded-2xl border border-white/8 lg-card p-6">
           <ol className="space-y-3">
             {[
               'Jméno, adresa a rodné číslo / datum narození obou stran',
@@ -300,7 +300,7 @@ export default function DppVzorZdarmaPage() {
             { href: '/blog/dpp-dohoda-provedeni-prace', title: 'DPP 2026 — limity, odvody a jak ji správně napsat' },
             { href: '/blog/dpp-dpc-porovnani-2026', title: 'DPP vs. DPČ — kdy použít kterou dohodu' },
           ].map(a => (
-            <Link key={a.href} href={a.href} className="rounded-2xl border border-white/8 bg-[#0c1426] p-4 text-sm font-semibold text-slate-300 transition hover:border-amber-500/30 hover:text-white">
+            <Link key={a.href} href={a.href} className="rounded-2xl border border-white/8 lg-card p-4 text-sm font-semibold text-slate-300 transition hover:border-amber-500/30 hover:text-white">
               {a.title} →
             </Link>
           ))}

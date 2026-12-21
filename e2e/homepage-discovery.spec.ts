@@ -39,12 +39,15 @@ test('mobile homepage exposes the main action and a working menu without overflo
   expect(box).not.toBeNull();
   expect(box!.y + box!.height).toBeLessThan(812);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  await page.locator('nav summary').filter({ hasText: 'Menu' }).click();
-  await expect(page.locator('nav details[open]').getByRole('link', { name: 'Nástroje', exact: true })).toBeVisible();
+  // Homepage používá od redesignu globální panel; na mobilu je to horní lišta se zásuvkou.
+  await page.locator('summary[aria-label="Otevřít menu"]').click();
+  await expect(page.locator('details[data-shell-drawer][open]').getByRole('link', { name: 'Nástroje', exact: true })).toBeVisible();
 });
 
 test('service preview explains each stage and supports reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  // CI prohlížeč má anglické locale; návrh jazyka (zavíratelný toast) by ležel přes ukázku.
+  await page.addInitScript(() => localStorage.setItem('sh-language-suggestion', 'dismissed'));
   await page.goto('/');
   const preview = page.locator('[aria-label="Interaktivní ukázka služby Moje zakázka"]');
   await expect(preview).toContainText('PŘÍKLAD: ZAKÁZKA');

@@ -155,7 +155,7 @@ type SuccessStatusResponse = {
   lang?: AppLocale;
 };
 
-const pageShell = 'min-h-screen bg-[#05080f] px-6 py-16 text-slate-200';
+const pageShell = 'relative min-h-screen bg-transparent px-5 py-14 text-slate-200 sm:px-6 sm:py-16';
 
 function SuccessContent() {
   const searchParams = useSearchParams();
@@ -284,7 +284,7 @@ function SuccessContent() {
     return (
       <main lang={lang === 'ua' ? 'uk' : lang} className={pageShell}>
         <div className="mx-auto max-w-xl pt-20 text-center">
-          <h1 className="mb-4 text-3xl font-black uppercase tracking-tight text-white">
+          <h1 className="mb-4 text-3xl font-semibold tracking-tight text-[#f4ecd6] [text-wrap:balance]">
             {copy.missingTitle}
           </h1>
           <p className="mb-8 text-sm text-slate-400">
@@ -292,11 +292,11 @@ function SuccessContent() {
           </p>
           <Link
             href={withLocale('/', lang)}
-            className="inline-block rounded-2xl bg-amber-500 px-8 py-4 text-sm font-black uppercase text-black transition hover:bg-amber-400"
+            className="site-button-primary justify-center"
           >
             {copy.chooseDocument}
           </Link>
-          <Link href={withLocale('/zakaznicka-zona', lang)} className="mt-5 block text-sm text-amber-400 underline">{copy.myDocuments}</Link>
+          <Link href={withLocale('/zakaznicka-zona', lang)} className="mt-5 block text-sm font-medium text-[#e3c57d] underline decoration-[#e3c57d]/40 underline-offset-4 transition hover:text-[#e8d092]">{copy.myDocuments}</Link>
         </div>
       </main>
     );
@@ -304,82 +304,82 @@ function SuccessContent() {
 
   return (
     <main lang={lang === 'ua' ? 'uk' : lang} className={pageShell}>
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_10%,rgba(34,197,94,0.06),transparent_35%)]" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_8%,rgba(52,211,153,0.07),transparent_38%)]" />
 
       <div className="relative z-10 mx-auto max-w-xl">
         <div className="mb-10 text-center">
           <div
             className={`mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full text-4xl transition-all duration-500 ${
               dlState === 'ready'
-                ? 'border-2 border-emerald-500/30 bg-emerald-500/10'
+                ? 'border border-emerald-400/30 bg-emerald-400/10 text-emerald-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_0_0_8px_rgba(52,211,153,0.06)]'
                 : dlState === 'error'
-                  ? 'border-2 border-red-500/30 bg-red-500/10'
-                  : 'border-2 border-amber-500/20 bg-amber-500/10'
+                  ? 'border border-rose-400/30 bg-rose-400/10 text-rose-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
+                  : 'border border-white/[0.12] bg-white/[0.05] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
             }`}
           >
             {dlState === 'checking' ? (
-              <div className="h-9 w-9 animate-spin rounded-full border-[3px] border-amber-400 border-t-transparent" />
+              <div className="h-9 w-9 animate-spin rounded-full border-[3px] border-[#e8d092] border-t-transparent motion-reduce:animate-none" />
             ) : dlState === 'ready' ? (
               '✓'
             ) : (
               '⚠'
             )}
           </div>
-          <h1 className="mb-3 text-4xl font-black uppercase tracking-tighter text-white md:text-5xl">
+          <h1 className="mb-3 text-4xl font-semibold tracking-tight text-[#f4ecd6] [text-wrap:balance] md:text-5xl">
             {dlState === 'checking' ? copy.checkingTitle : dlState === 'ready' ? copy.paidTitle : copy.pendingTitle}
           </h1>
           {dlState === 'checking' && (
             <div className="mb-4 px-4">
-              <div className="mb-2 text-sm text-slate-400">
+              <div className="mb-2 text-sm text-slate-300">
                 {copy.checkingBody}
               </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/5">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06] shadow-[inset_0_1px_2px_rgba(0,0,0,0.35)]">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-amber-500 to-amber-400 transition-all duration-700 ease-out"
+                  className="h-full rounded-full bg-gradient-to-r from-[#c9a852] to-[#e8d092] transition-[width] duration-700 ease-out"
                   style={{ width: `${Math.max(5, progress)}%` }}
                 />
               </div>
             </div>
           )}
           {dlState === 'ready' && (
-            <p className="text-sm text-slate-400">{copy.readyBody}</p>
+            <p className="text-sm text-slate-300">{copy.readyBody}</p>
           )}
         </div>
 
-        <div className="mb-6 rounded-3xl border border-emerald-500/20 bg-[#0c1426] p-8 shadow-[0_20px_60px_rgba(0,0,0,0.3)]">
-          <div className="mb-6 flex items-center gap-4 rounded-2xl border border-white/5 bg-white/3 p-5">
+        <div className="mb-6 rounded-3xl border border-white/[0.1] lg-card p-6 sm:p-8">
+          <div className="mb-6 flex items-center gap-4 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-5">
             <div className="flex-shrink-0 text-4xl">📄</div>
             <div>
-              <div className="text-base font-bold text-white">{purchaseTitle}</div>
-              <div className="mt-0.5 text-xs uppercase tracking-wider text-slate-400">
+              <div className="text-base font-semibold text-[#f4ecd6]">{purchaseTitle}</div>
+              <div className="mt-1 text-xs font-medium uppercase tracking-[0.14em] text-slate-400">
                 {copy.generated}
               </div>
             </div>
           </div>
 
           {orderMeta?.tierLabel && orderMeta?.priceLabel && (
-            <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="rounded-2xl border border-white/5 bg-white/3 p-4">
-                <div className="mb-1 text-[10px] font-black uppercase tracking-widest text-slate-400">
+            <div className="mb-6 grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-4">
+                <div className="mb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
                   {copy.purchasedVariant}
                 </div>
-                <div className="text-sm font-semibold text-white">
+                <div className="text-sm font-semibold tabular-nums text-slate-100">
                   {orderMeta.packageLabel ?? orderMeta.tierLabel}
                 </div>
               </div>
-              <div className="rounded-2xl border border-white/5 bg-white/3 p-4">
-                <div className="mb-1 text-[10px] font-black uppercase tracking-widest text-slate-400">
+              <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-4">
+                <div className="mb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
                   {copy.paidAmount}
                 </div>
-                <div className="text-sm font-semibold text-white">
+                <div className="text-sm font-semibold tabular-nums text-slate-100">
                   {orderMeta.priceLabel}
                 </div>
               </div>
-              <div className="rounded-2xl border border-white/5 bg-white/3 p-4">
-                <div className="mb-1 text-[10px] font-black uppercase tracking-widest text-slate-400">
+              <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-4">
+                <div className="mb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
                   {copy.linkAvailability}
                 </div>
-                <div className="text-sm font-semibold text-white">
+                <div className="text-sm font-semibold tabular-nums text-slate-100">
                   {copy.days(orderMeta.archiveDays ?? 0)}
                 </div>
               </div>
@@ -388,7 +388,7 @@ function SuccessContent() {
 
           {dlState === 'checking' && (
             <div className="flex flex-col items-center justify-center gap-3 py-5">
-              <p className="text-sm italic text-slate-400">
+              <p className="text-sm text-slate-300">
                 {copy.preparing}
               </p>
             </div>
@@ -398,14 +398,14 @@ function SuccessContent() {
             <div className="space-y-3">
               <a
                 href={downloadUrl ?? '#'}
-                className="block w-full rounded-2xl bg-gradient-to-r from-amber-500 to-amber-400 py-5 text-center text-xl font-black tracking-tight text-black shadow-[0_0_40px_rgba(245,158,11,0.25)] transition-all hover:brightness-110 active:scale-[0.98]"
+                className="site-button-primary w-full justify-center"
               >
                 {copy.downloadPdf}
               </a>
               {orderMeta?.addOns?.includes('docx') && docxDownloadUrl ? (
                 <a
                   href={docxDownloadUrl}
-                  className="block w-full rounded-2xl border border-amber-500/25 bg-amber-500/10 py-4 text-center text-sm font-black uppercase tracking-wide text-amber-300 transition hover:border-amber-500/45 hover:bg-amber-500/15"
+                  className="site-button-secondary w-full justify-center"
                 >
                   {copy.downloadDocx}
                 </a>
@@ -414,11 +414,11 @@ function SuccessContent() {
           )}
 
           {dlState === 'error' && (
-            <div className="rounded-2xl border border-red-500/20 bg-red-500/10 p-5 text-center">
-              <p className="mb-1 text-sm font-bold text-red-300">
+            <div className="rounded-2xl border border-rose-400/25 bg-rose-500/[0.08] p-5 text-center">
+              <p className="mb-1 text-sm font-semibold text-rose-200">
                 {copy.pendingTitle}
               </p>
-              <p className="mb-3 text-xs text-slate-400">
+              <p className="mb-4 text-xs leading-5 text-slate-300">
                 {copy.pendingBody}
               </p>
               <div className="flex flex-col justify-center gap-2 sm:flex-row">
@@ -428,13 +428,13 @@ function SuccessContent() {
                     setProgress(0);
                     setRetryCount((current) => current + 1);
                   }}
-                  className="rounded-xl bg-amber-500 px-5 py-2 text-sm font-bold text-black transition hover:bg-amber-400"
+                  className="site-button-primary justify-center"
                 >
                   {copy.retry}
                 </button>
                 <a
                   href="mailto:info@smlouvahned.cz"
-                  className="rounded-xl border border-white/10 bg-white/5 px-5 py-2 text-sm font-bold text-slate-300 transition hover:bg-white/10"
+                  className="site-button-secondary justify-center"
                 >
                   {copy.support}
                 </a>
@@ -470,14 +470,14 @@ function SuccessContent() {
           ) : null}
 
           {orderMeta?.includedItems && orderMeta.includedItems.length > 0 && (
-            <div className="mt-5 rounded-2xl border border-white/5 bg-white/3 p-4">
-              <div className="mb-2 text-[10px] font-black uppercase tracking-widest text-amber-400">
+            <div className="mt-5 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4">
+              <div className="mb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#e3c57d]">
                 {copy.included}
               </div>
               <ul className="space-y-1.5 text-sm text-slate-300">
                 {orderMeta.includedItems.map((item) => (
                   <li key={item} className="flex items-start gap-2">
-                    <span className="mt-0.5 text-amber-400">•</span>
+                    <span className="mt-0.5 text-[#e3c57d]">•</span>
                     <span>{item}</span>
                   </li>
                 ))}
@@ -485,19 +485,19 @@ function SuccessContent() {
             </div>
           )}
 
-          <div className="mt-5 grid grid-cols-2 gap-3 text-center">
-            <div className="rounded-xl bg-white/3 p-3">
-              <div className="mb-0.5 text-xs font-bold text-emerald-400">
+          <div className="mt-5 grid grid-cols-2 gap-2 text-center">
+            <div className="rounded-xl border border-emerald-400/15 bg-emerald-400/[0.05] p-3">
+              <div className="mb-0.5 text-xs font-semibold text-emerald-300">
                 {copy.downloadLink}
               </div>
-              <div className="text-xs text-slate-400">
+              <div className="text-xs tabular-nums text-slate-400">
                 {orderMeta?.archiveDays
                   ? copy.daysFromPayment(orderMeta.archiveDays)
                   : copy.archiveFallback}
               </div>
             </div>
-            <div className="rounded-xl bg-white/3 p-3">
-              <div className="mb-0.5 text-xs font-bold text-emerald-400">
+            <div className="rounded-xl border border-emerald-400/15 bg-emerald-400/[0.05] p-3">
+              <div className="mb-0.5 text-xs font-semibold text-emerald-300">
                 {copy.redownload}
               </div>
               <div className="text-xs text-slate-400">{copy.untilExpiry}</div>
@@ -508,21 +508,21 @@ function SuccessContent() {
         <div className={`grid gap-3 ${lang === 'cs' ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
           <Link
             href={withLocale('/zakaznicka-zona', lang)}
-            className="rounded-2xl border border-white/8 bg-white/3 px-6 py-4 text-center text-sm font-semibold text-white transition hover:bg-white/6"
+            className="lg-card lg-interactive rounded-2xl border border-white/[0.1] px-6 py-4 text-center text-sm font-semibold text-slate-100"
           >
             {copy.myDocuments}
           </Link>
           {lang === 'cs' ? (
             <Link
               href="/moje"
-              className="rounded-2xl border border-white/8 bg-white/3 px-6 py-4 text-center text-sm font-semibold text-white transition hover:bg-white/6"
+              className="lg-card lg-interactive rounded-2xl border border-white/[0.1] px-6 py-4 text-center text-sm font-semibold text-slate-100"
             >
               Můj účet
             </Link>
           ) : null}
           <Link
             href={withLocale('/', lang)}
-            className="rounded-2xl border border-white/8 bg-white/3 px-6 py-4 text-center text-sm font-semibold text-white transition hover:bg-white/6"
+            className="lg-card lg-interactive rounded-2xl border border-white/[0.1] px-6 py-4 text-center text-sm font-semibold text-slate-100"
           >
             {copy.home}
           </Link>

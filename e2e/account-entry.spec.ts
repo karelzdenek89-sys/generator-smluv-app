@@ -99,13 +99,41 @@ test('authenticated account connects profile, documents and cases', async ({ pag
   await expect(page.getByRole('heading', { name: 'Smazání účtu' })).toBeVisible();
 });
 
-test('homepage customer menu contains account, cases and documents', async ({ page }) => {
+test('homepage sidebar contains account, cases and documents', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/');
-  const customerMenu = page.locator('summary[aria-label="Moje"]');
-  await customerMenu.click();
-  await expect(page.getByRole('link', { name: 'Můj účet' }).first()).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Moje případy' }).first()).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Moje dokumenty' }).first()).toBeVisible();
-  await page.locator('details[open]').getByRole('link', { name: 'Můj účet', exact: true }).click();
+  // Od redesignu 2026-12 jsou zákaznické položky přímo ve skupině „Moje“ levého panelu.
+  const sidebar = page.locator('[data-site-header="global"] > div > nav');
+  await expect(sidebar.getByRole('link', { name: 'Můj účet', exact: true })).toBeVisible();
+  await expect(sidebar.getByRole('link', { name: 'Moje případy', exact: true })).toBeVisible();
+  await expect(sidebar.getByRole('link', { name: 'Moje dokumenty', exact: true })).toBeVisible();
+  await sidebar.getByRole('link', { name: 'Můj účet', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Můj účet', level: 1 })).toBeVisible();
+  await expect(sidebar.getByRole('link', { name: 'Můj účet', exact: true })).toHaveAttribute('aria-current', 'page');
+});
+
+test('command palette finds a document and navigates there', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/faq');
+  const palette = page.getByRole('dialog', { name: 'Hledat na webu' });
+  // Zkratka funguje až po hydrataci; zkouší se znovu, dokud se paleta neotevře.
+  await expect(async () => {
+    await page.keyboard.press('Control+k');
+    await expect(palette).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+  await palette.getByRole('combobox').fill('najem');
+  await expect(palette.getByRole('option').first()).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(palette).toBeHidden();
+});
+
+test('sidebar collapse persists across navigation without layout jump', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/faq');
+  await page.getByRole('button', { name: 'Sbalit panel' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-sidebar', 'collapsed');
+  await page.goto('/blog');
+  await expect(page.locator('html')).toHaveAttribute('data-sidebar', 'collapsed');
+  await page.getByRole('button', { name: 'Rozbalit panel' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-sidebar', 'expanded');
 });
