@@ -115,9 +115,12 @@ test('homepage sidebar contains account, cases and documents', async ({ page }) 
 test('command palette finds a document and navigates there', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/faq');
-  await page.keyboard.press('Control+k');
   const palette = page.getByRole('dialog', { name: 'Hledat na webu' });
-  await expect(palette).toBeVisible();
+  // Zkratka funguje až po hydrataci; zkouší se znovu, dokud se paleta neotevře.
+  await expect(async () => {
+    await page.keyboard.press('Control+k');
+    await expect(palette).toBeVisible({ timeout: 1_000 });
+  }).toPass();
   await palette.getByRole('combobox').fill('najem');
   await expect(palette.getByRole('option').first()).toBeVisible();
   await page.keyboard.press('Escape');

@@ -118,15 +118,15 @@ export default function BuilderTierSelector({
         return (
         <label
           key={opt.value}
-          className={`relative block cursor-pointer rounded-2xl border-2 p-4 transition ${
+          className={`relative block cursor-pointer rounded-2xl border p-4 transition duration-200 ${
             tier === opt.value
-              ? 'border-amber-500 bg-amber-500/10'
-              : 'border-slate-700/60 lg-card hover:border-slate-600'
+              ? 'border-[#c9a852]/70 bg-[#c9a852]/[0.08] ring-1 ring-[#c9a852]/35 shadow-[0_12px_32px_-14px_rgba(201,168,82,0.45)]'
+              : 'lg-card border-white/[0.1] hover:border-[#e8d092]/35'
           }`}
         >
           {localizedBadge && tier !== 'complete' ? (
             <div className="absolute -top-2.5 left-4">
-              <span className="rounded-full bg-amber-500 px-3 py-0.5 text-[10px] font-black uppercase tracking-widest text-black">
+              <span className="rounded-full bg-gradient-to-r from-[#c9a852] to-[#e8d092] px-3 py-0.5 text-[10px] font-black uppercase tracking-widest text-[#0a0c12] shadow-[inset_0_1px_0_rgba(255,255,255,0.5)]">
                 {localizedBadge}
               </span>
             </div>
@@ -139,11 +139,11 @@ export default function BuilderTierSelector({
               value={opt.value}
               checked={tier === opt.value}
               onChange={() => handleTierChange(opt.value)}
-              className="mt-1 h-5 w-5 accent-amber-500"
+              className="mt-1 h-5 w-5 accent-[#c9a852]"
             />
             <div className="flex-1">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-sm font-black uppercase tracking-wide text-amber-400">
+                <span className="text-sm font-black uppercase tracking-wide text-[#e8d092]">
                   {localizedLabel}
                 </span>
                 <span className="max-w-28 text-right text-xs font-semibold text-white">
@@ -158,7 +158,7 @@ export default function BuilderTierSelector({
                   {resolvedCompleteHighlights.map((item) => (
                     <span
                       key={item}
-                      className="rounded-full bg-amber-500/10 px-2 py-0.5 text-[10px] font-bold text-amber-500/80"
+                      className="rounded-full border border-[#c9a852]/20 bg-[#c9a852]/10 px-2 py-0.5 text-[10px] font-bold text-[#e8d092]/90"
                     >
                       {item}
                     </span>

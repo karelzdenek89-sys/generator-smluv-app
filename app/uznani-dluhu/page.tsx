@@ -277,7 +277,7 @@ export default function UznanidluhuPage() {
                 onUpgrade={() => setForm((prev) => ({ ...prev, tier: 'complete', notaryUpsell: true }))}
               />
               {(!form.creditorName || !form.debtorName || !form.debtAmount) && !isProcessing && (
-                <div className="mt-4 rounded-xl bg-slate-800/40 border border-slate-700/50 px-4 py-3 text-xs text-slate-400 space-y-1">
+                <div className="mt-4 rounded-xl bg-white/[0.03] border border-white/[0.08] px-4 py-3 text-xs text-slate-400 space-y-1">
                   <div className="font-semibold mb-1">Před platbou vyplňte:</div>
                   {!form.creditorName && <div>• Jméno věřitele</div>}
                   {!form.debtorName && <div>• Jméno dlužníka</div>}
@@ -288,7 +288,7 @@ export default function UznanidluhuPage() {
                 <button
                   data-builder-generate=""
                   onClick={() => setShowPreviewModal(true)}
-                  className="w-full py-5 bg-gradient-to-r from-amber-500 to-amber-400 text-black font-black text-base rounded-2xl hover:brightness-110 transition-all shadow-[0_0_40px_rgba(245,158,11,0.25)] active:scale-[0.98] uppercase tracking-tight"
+                  className="w-full py-5 bg-gradient-to-r from-[#b38d44] via-[#c9a852] to-[#e8d092] text-[#0a0c12] font-black text-base rounded-full hover:brightness-[1.06] transition-all shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_14px_36px_-12px_rgba(201,168,82,0.55)] active:scale-[0.98] uppercase tracking-tight"
                 >
                   Vygenerovat uznání dluhu →
                 </button>

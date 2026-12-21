@@ -87,12 +87,12 @@ export default function NajemniSmlouvaBytPage() {
         </header>
 
         <div className="mb-12">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-amber-500/20 bg-amber-500/10 px-3 py-1.5 text-[11px] font-black uppercase tracking-[0.2em] text-amber-400">
+          <div className="mb-4 lg-chip px-3 py-1.5 text-[11px] font-black uppercase tracking-[0.2em] text-amber-400">
             § 2235 a násl. Občanského zákoníku
           </div>
           <h1 className="text-4xl font-black tracking-tight text-white md:text-5xl leading-tight mb-4">
             Nájem bytu 2026<br />
-            <span className="text-amber-500 italic">kauce, zvířata a předání</span>
+            <span className="text-slate-400">kauce, zvířata a předání</span>
           </h1>
           <p className="text-lg text-slate-400 leading-relaxed max-w-2xl mb-8">
             Pronajímáte nebo si pronajímáte byt nebo dům? Nájemní smlouva pomůže přehledně zachytit kauci, pravidla, předání bytu a podmínky ukončení.

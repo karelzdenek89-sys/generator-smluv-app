@@ -99,7 +99,7 @@ export default function ExpatBlogLocalePanel({ locale, hub, articles }: Props) {
             cta_type: `hub_${locale}`,
             destination: hub.href,
           }}
-          className="mt-6 block min-w-0 break-words rounded-xl border border-white/10 bg-black/20 p-4 transition hover:border-[#d6ac60]/30"
+          className="mt-6 block min-w-0 break-words lg-card lg-interactive rounded-2xl border border-white/[0.1] p-4"
         >
           <p className="text-xs font-semibold uppercase tracking-wider text-[#d6ac60]">{copy.hubLabel}</p>
           <p className="mt-2 font-semibold text-[#f2e7c8]">{hub.title}</p>

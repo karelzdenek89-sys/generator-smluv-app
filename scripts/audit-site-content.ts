@@ -282,7 +282,7 @@ function main() {
   const siteNav = read('lib/site-nav.ts');
   const homePage = read('app/page.tsx');
   assert.doesNotMatch(rootLayout, /alternates:\s*\{[\s\S]*canonical:\s*BASE_URL/, 'Root layout must not force homepage canonical on child pages');
-  assert.match(rootLayout, /<RouteChrome \/>/, 'Root layout must render route-aware shared chrome');
+  assert.match(rootLayout, /<RouteChrome\b[^>]*\/>/, 'Root layout must render route-aware shared chrome');
   assert.match(routeChrome, /<SiteHeader\b/, 'Czech public pages (homepage included) should use the shared site shell');
   assert.doesNotMatch(routeChrome, /pathname !== '\/'/, 'Homepage must share the global navigation shell instead of a second header');
   // IA 2.0 (2026-09): hlavní vstup je situace, dokumenty zůstávají přímou cestou,

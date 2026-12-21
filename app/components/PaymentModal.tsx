@@ -459,12 +459,12 @@ export default function PaymentModal({
       style={{ background: 'rgba(5, 8, 15, 0.92)', backdropFilter: 'blur(8px)' }}
       onClick={(e) => { if (e.target === e.currentTarget) closeModal('backdrop'); }}
     >
-      <div className="relative flex w-full max-w-5xl rounded-[2rem] overflow-hidden shadow-[0_40px_120px_rgba(0,0,0,0.8)] max-h-[92vh]">
+      <div className="relative flex w-full max-w-5xl rounded-[2rem] overflow-hidden ring-1 ring-white/10 shadow-[0_40px_120px_rgba(0,0,0,0.8)] max-h-[92vh]">
 
         {/* Zavřít */}
         <button
           onClick={() => closeModal('button')}
-          className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/8 text-slate-400 hover:bg-white/14 hover:text-white transition"
+          className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-slate-300 hover:bg-white/[0.12] hover:text-white transition"
           aria-label={copy?.close ?? genericCopy.close}
         >
           ✕
@@ -531,8 +531,8 @@ export default function PaymentModal({
           {/* Zamčený overlay */}
           <div className="absolute inset-0 flex flex-col items-center justify-center" style={{ background: 'linear-gradient(180deg, rgba(5,8,15,0.3) 0%, rgba(5,8,15,0.7) 60%, rgba(5,8,15,0.95) 100%)' }}>
             <div className="flex flex-col items-center gap-4 px-8 text-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-full border border-amber-500/30 bg-amber-500/10">
-                <svg className="h-8 w-8 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+              <div className="flex h-16 w-16 items-center justify-center rounded-full border border-[#c9a852]/35 bg-[#c9a852]/10">
+                <svg className="h-8 w-8 text-[#e8d092]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
                 </svg>
               </div>
@@ -550,7 +550,7 @@ export default function PaymentModal({
 
             {/* Hlavička */}
             <div className="mb-6">
-              <div className="text-[11px] font-black uppercase tracking-[0.2em] text-amber-400/80">{copy?.unlockHeading ?? genericCopy.unlockHeading}</div>
+              <div className="text-[11px] font-black uppercase tracking-[0.2em] text-[#e8d092]/85">{copy?.unlockHeading ?? genericCopy.unlockHeading}</div>
               <h2 id="checkout-modal-title" className="mt-2 text-2xl font-black leading-tight text-white">{title}</h2>
               <p id="checkout-modal-description" className="mt-2 text-sm leading-6 text-slate-400">
                 {isFreeBasic
@@ -595,14 +595,14 @@ export default function PaymentModal({
                       }}
                       className={`w-full rounded-2xl border p-4 text-left transition ${
                         isSelected
-                          ? 'border-amber-500/60 bg-amber-500/10'
-                          : 'border-slate-700/60 bg-white/2 hover:border-slate-600'
+                          ? 'border-[#c9a852]/60 bg-[#c9a852]/[0.08] ring-1 ring-[#c9a852]/30'
+                          : 'lg-card border-white/[0.1] hover:border-[#e8d092]/35'
                       }`}
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <div className={`h-4 w-4 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${isSelected ? 'border-amber-400' : 'border-slate-600'}`}>
-                            {isSelected && <div className="h-2 w-2 rounded-full bg-amber-400" />}
+                          <div className={`h-4 w-4 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${isSelected ? 'border-[#e8d092]' : 'border-slate-500'}`}>
+                            {isSelected && <div className="h-2 w-2 rounded-full bg-[#e8d092]" />}
                           </div>
                           <span className="font-bold text-white text-sm">
                             {copy
@@ -612,12 +612,12 @@ export default function PaymentModal({
                               : getLocalizedPricingTier(t, locale).title}
                           </span>
                           {getLocalizedPricingTier(t, locale).badge && (
-                            <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-400">
+                            <span className="rounded-full bg-[#c9a852]/15 px-2 py-0.5 text-[10px] font-bold text-[#e8d092]">
                               {getLocalizedPricingTier(t, locale).badge}
                             </span>
                           )}
                         </div>
-                        <span className={`font-black text-base ${isSelected ? 'text-amber-400' : 'text-slate-400'}`}>
+                        <span className={`font-black text-base ${isSelected ? 'text-[#e8d092]' : 'text-slate-400'}`}>
                           {t === 'basic' && monetizationPolicy?.mode === 'free_experiment'
                             ? freeCopy.priceLabel
                             : cfg.priceLabel}
@@ -638,10 +638,10 @@ export default function PaymentModal({
 
             {/* Package info */}
             {packageConfig && (
-              <div className="mb-5 rounded-2xl border border-amber-500/20 bg-amber-500/8 p-4">
+              <div className="mb-5 rounded-2xl border border-[#c9a852]/25 bg-[#c9a852]/[0.06] p-4">
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-white">{localizedPackage?.title ?? packageConfig.title}</span>
-                  <span className="font-black text-amber-400 text-xl">{packageConfig.priceLabel}</span>
+                  <span className="font-black tabular-nums text-[#e8d092] text-xl">{packageConfig.priceLabel}</span>
                 </div>
                 <p className="mt-1 text-xs text-slate-400">
                   {localizedPackage?.checkoutDescription ?? packageConfig.checkoutDescription}
@@ -655,12 +655,12 @@ export default function PaymentModal({
             )}
 
             {/* Co je součástí */}
-            <div className="mb-5 rounded-xl border border-slate-700/50 bg-slate-800/40 px-4 py-3">
+            <div className="mb-5 rounded-xl border border-white/[0.08] bg-white/[0.03] px-4 py-3">
               <div className="mb-2 text-[10px] font-black uppercase tracking-widest text-slate-400">{copy?.includedHeading ?? genericCopy.includedHeading}</div>
               <ul className="space-y-1.5">
                 {[...includedItems, ...selectedAddonItems].map((item) => (
                   <li key={item} className="flex items-start gap-2 text-xs text-slate-300">
-                    <span className="mt-0.5 text-amber-500 flex-shrink-0">✓</span>
+                    <span className="mt-0.5 text-[#c9a852] flex-shrink-0">✓</span>
                     <span>{item}</span>
                   </li>
                 ))}
@@ -668,7 +668,7 @@ export default function PaymentModal({
             </div>
 
             {availableAddOns.length > 0 && (
-              <details className="group mb-5 rounded-2xl border border-slate-700/60 bg-white/2 p-4">
+              <details className="group mb-5 lg-card rounded-2xl border border-white/[0.1] p-4">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60">
                   <span>{genericCopy.addonsHeading} ({availableAddOns.length})</span>
                   <span className="text-xs text-slate-400 group-open:hidden" aria-hidden="true">+</span>
@@ -689,15 +689,15 @@ export default function PaymentModal({
                       onClick={() => toggleAddOn(addon.key)}
                       className={`w-full rounded-2xl border p-4 text-left transition ${
                         isSelected
-                          ? 'border-amber-500/60 bg-amber-500/10'
-                          : 'border-slate-700/60 bg-white/2 hover:border-slate-600'
+                          ? 'border-[#c9a852]/60 bg-[#c9a852]/[0.08] ring-1 ring-[#c9a852]/30'
+                          : 'lg-card border-white/[0.1] hover:border-[#e8d092]/35'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex min-w-0 items-start gap-3">
                           <span
                             className={`mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md border ${
-                              isSelected ? 'border-amber-400 bg-amber-400 text-black' : 'border-slate-600 text-transparent'
+                              isSelected ? 'border-[#e8d092] bg-[#e8d092] text-[#0a0c12]' : 'border-slate-500 text-transparent'
                             }`}
                             aria-hidden="true"
                           >
@@ -712,7 +712,7 @@ export default function PaymentModal({
                             </span>
                           </span>
                         </div>
-                        <span className={`flex-shrink-0 text-sm font-black ${isSelected ? 'text-amber-400' : 'text-slate-400'}`}>
+                        <span className={`flex-shrink-0 text-sm font-black ${isSelected ? 'text-[#e8d092]' : 'text-slate-400'}`}>
                           {CHECKOUT_ADDON_CONFIG[addon.key].priceLabel}
                         </span>
                       </div>
@@ -742,7 +742,7 @@ export default function PaymentModal({
               </details>
             )}
 
-            <div className="mb-5 rounded-xl border border-white/8 bg-white/3 px-4 py-3">
+            <div className="mb-5 lg-card rounded-xl border border-white/[0.1] px-4 py-3">
               <div className="flex items-center justify-between text-sm">
                 <span className="text-slate-400">{genericCopy.document}</span>
                 <span className="font-semibold text-white">{basePriceCzk.toLocaleString('cs-CZ')} Kč</span>
@@ -755,7 +755,7 @@ export default function PaymentModal({
               ) : null}
               <div className="mt-3 flex items-center justify-between border-t border-white/8 pt-3">
                 <span className="text-xs font-black uppercase tracking-widest text-slate-400">{genericCopy.total}</span>
-                <span className="text-xl font-black text-amber-400">{checkoutPrice}</span>
+                <span className="text-xl font-black tabular-nums text-[#e8d092]">{checkoutPrice}</span>
               </div>
               {!isFreeBasic ? (
                 <p data-testid="checkout-price-final" className="mt-2 text-[11px] leading-5 text-slate-400">
@@ -801,7 +801,7 @@ export default function PaymentModal({
                   required
                   value={deliveryEmail}
                   onChange={(event) => setCheckoutDraft((current) => ({ ...current, deliveryEmail: event.target.value }))}
-                  className="w-full rounded-xl border border-white/10 lg-field px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-400 focus:border-amber-400/70 focus:ring-2 focus:ring-amber-400/20"
+                  className="w-full rounded-xl border border-white/10 lg-field px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-400 focus:border-[#e8d092]/70 focus:ring-2 focus:ring-[#e8d092]/20"
                   placeholder={locale === 'cs' ? 'vas@email.cz' : 'you@email.com'}
                 />
                 <p className="mt-1.5 text-[11px] leading-5 text-slate-400">
@@ -820,26 +820,26 @@ export default function PaymentModal({
                   data-testid="lease-checkout-consent"
                   checked={gdprConsent}
                   onChange={(e) => setGdprConsent(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 flex-shrink-0 accent-amber-500"
+                  className="mt-0.5 h-4 w-4 flex-shrink-0 accent-[#c9a852]"
                 />
                 <span className="text-xs leading-relaxed text-slate-400 group-hover:text-slate-300 transition">
                   {copy?.consentLabel ? (
                     <>
                       {copy.consentLabel}{' '}
-                      <a href={termsHref(locale)} target="_blank" rel="noopener noreferrer" className="text-amber-400 underline hover:text-amber-300">
+                      <a href={termsHref(locale)} target="_blank" rel="noopener noreferrer" className="text-[#e8d092] underline hover:text-[#f4e4b8]">
                         {locale === 'en' ? 'Terms' : locale === 'ua' ? 'Умови' : 'Obchodní podmínky'}
                       </a>
                       {' · '}
-                      <a href={privacyHref(locale)} target="_blank" rel="noopener noreferrer" className="text-amber-400 underline hover:text-amber-300">
+                      <a href={privacyHref(locale)} target="_blank" rel="noopener noreferrer" className="text-[#e8d092] underline hover:text-[#f4e4b8]">
                         {locale === 'en' ? 'Privacy Policy' : locale === 'ua' ? 'Політика конфіденційності' : 'Ochrana osobních údajů'}
                       </a>
                     </>
                   ) : (
                     <>
                       {genericCopy.consentStart}{' '}
-                      <a href={termsHref(locale)} target="_blank" rel="noopener noreferrer" className="text-amber-400 underline hover:text-amber-300">{genericCopy.terms}</a>
+                      <a href={termsHref(locale)} target="_blank" rel="noopener noreferrer" className="text-[#e8d092] underline hover:text-[#f4e4b8]">{genericCopy.terms}</a>
                       {' '}{genericCopy.consentMiddle}{' '}
-                      <a href={privacyHref(locale)} target="_blank" rel="noopener noreferrer" className="text-amber-400 underline hover:text-amber-300">{genericCopy.privacy}</a>.{' '}
+                      <a href={privacyHref(locale)} target="_blank" rel="noopener noreferrer" className="text-[#e8d092] underline hover:text-[#f4e4b8]">{genericCopy.privacy}</a>.{' '}
                       {genericCopy.consentDelivery}{' '}
                       <strong className="text-slate-300">{genericCopy.consentLoss}</strong>{' '}
                       {genericCopy.consentLegal}
@@ -913,7 +913,7 @@ export default function PaymentModal({
                   );
                 }}
                 disabled={isProcessing}
-                className="w-full py-5 bg-gradient-to-r from-amber-500 to-amber-400 text-black font-black text-base rounded-2xl hover:brightness-110 transition-all shadow-[0_0_40px_rgba(245,158,11,0.25)] active:scale-[0.98] uppercase tracking-tight disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full py-5 bg-gradient-to-r from-[#b38d44] via-[#c9a852] to-[#e8d092] text-[#0a0c12] font-black text-base rounded-full hover:brightness-[1.06] transition-all shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_14px_36px_-12px_rgba(201,168,82,0.55)] active:scale-[0.98] uppercase tracking-tight disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isProcessing ? (
                   <span className="flex items-center justify-center gap-2">

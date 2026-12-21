@@ -36,7 +36,7 @@ export default function SmlouvaOZapujcce2026Page() {
       {/* Article header */}
       <header className="mb-10">
         <div className="mb-4 flex flex-wrap items-center gap-3">
-          <span className="rounded-full border border-amber-500/20 bg-amber-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-400">Osobní a finanční</span>
+          <span className="lg-chip text-[11px] uppercase tracking-wider text-slate-200">Osobní a finanční</span>
           <span className="text-xs text-slate-400">8 min čtení</span>
           <time className="text-xs text-slate-400" dateTime="2026-03-28">28. března 2026</time>
         </div>
@@ -338,7 +338,7 @@ export default function SmlouvaOZapujcce2026Page() {
             { href: '/blog/nda-smlouva-mlcenlivost', label: '🔒 NDA smlouva' },
             { href: '/', label: '📋 Všechny smlouvy' },
           ].map(l => (
-            <Link key={l.href} href={l.href} className="rounded-xl border border-white/8 bg-white/3 px-4 py-2 text-sm text-slate-400 transition hover:border-white/15 hover:text-white">{l.label}</Link>
+            <Link key={l.href} href={l.href} className="rounded-full border border-white/[0.1] bg-white/[0.04] px-4 py-2 text-sm text-slate-300 transition hover:border-[#c9a852]/40 hover:text-white">{l.label}</Link>
           ))}
         </div>
       </div>

@@ -149,7 +149,9 @@ function testLocalePropagation() {
   assert.match(suggestion, /startsWith\('cs'\) \|\| primary\.startsWith\('sk'\)/);
   assert.match(suggestion, /localStorage/);
   assert.match(landing, /<BilingualAdvantageSection locale=\{locale === 'ua' \? 'ua' : 'en'\}/);
-  assert.match(homepage, /LanguageSwitcher current="cs"/);
+  // Přepínač jazyka je od redesignu v globálním levém panelu, který se vykresluje i na homepage.
+  assert.match(read('app/components/SiteHeader.tsx'), /LanguageSwitcher current="cs"/);
+  assert.match(read('app/components/RouteChrome.tsx'), /<SiteHeader\b/);
   assert.match(homepage, /ExpatEntryLinks/);
   assert.match(read('lib/i18n/locales.ts'), /nativeName/);
   assert.match(read('app/components/LanguageSwitcher.tsx'), /m\.flag/);

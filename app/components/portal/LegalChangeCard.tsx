@@ -10,15 +10,15 @@ import {
 } from '@/lib/legal/radar';
 
 const STATUS_STYLES: Record<LegalChangeStatus, string> = {
-  in_force: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300',
-  approved_pending: 'border-sky-500/40 bg-sky-500/10 text-sky-300',
-  in_progress: 'border-amber-500/40 bg-amber-500/10 text-amber-300',
-  proposal: 'border-slate-500/40 bg-slate-500/10 text-slate-300',
+  in_force: 'text-emerald-300 before:bg-emerald-400',
+  approved_pending: 'text-sky-300 before:bg-sky-400',
+  in_progress: 'text-amber-300 before:bg-amber-400',
+  proposal: 'text-slate-300 before:bg-slate-400',
 };
 
 export function LegalStatusBadge({ status }: { status: LegalChangeStatus }) {
   return (
-    <span className={`inline-flex items-center rounded-full border px-3 py-1 text-[10px] font-black uppercase tracking-widest ${STATUS_STYLES[status]}`} title={LEGAL_CHANGE_STATUS_DESCRIPTIONS[status]}>
+    <span className={`lg-chip px-3 py-1 text-[10px] font-black uppercase tracking-widest leading-tight before:h-1.5 before:w-1.5 before:shrink-0 before:rounded-full before:content-[''] ${STATUS_STYLES[status]}`} title={LEGAL_CHANGE_STATUS_DESCRIPTIONS[status]}>
       {LEGAL_CHANGE_STATUS_LABELS[status]}
     </span>
   );
@@ -33,7 +33,7 @@ export default function LegalChangeCard({ change, compact = false }: { change: L
         <LegalStatusBadge status={display.status} />
         <span className="text-xs text-slate-400">{display.dateLabel}</span>
       </div>
-      <h3 id={`${display.key}-title`} className="mt-3 font-serif text-xl font-bold italic text-white md:text-2xl">{display.title}</h3>
+      <h3 id={`${display.key}-title`} className="mt-3 font-serif text-xl font-bold text-white md:text-2xl">{display.title}</h3>
       <p className="mt-3 text-sm leading-7 text-slate-300">{display.summary}</p>
 
       {!compact ? (

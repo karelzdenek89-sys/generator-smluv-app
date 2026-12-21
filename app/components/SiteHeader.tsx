@@ -153,9 +153,16 @@ export default function SiteHeader({ searchItems = [] }: { searchItems?: readonl
         indicator.style.opacity = '0';
         return;
       }
+      // Ze skrytého stavu se pilulka objeví rovnou na místě; přelévá se jen mezi položkami.
+      const wasHidden = indicator.style.opacity !== '1';
+      if (wasHidden) indicator.style.transition = 'none';
       indicator.style.opacity = '1';
       indicator.style.transform = `translate3d(0, ${active.offsetTop}px, 0)`;
       indicator.style.height = `${active.offsetHeight}px`;
+      if (wasHidden) {
+        void indicator.offsetHeight;
+        indicator.style.transition = '';
+      }
     };
     place();
     const observer = new ResizeObserver(place);

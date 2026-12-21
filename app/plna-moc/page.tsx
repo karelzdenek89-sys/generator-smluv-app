@@ -188,7 +188,7 @@ function PlnaMocPageContent() {
               <SectionTitle index="01" title={sec('s01', 'Typ plné moci').title} subtitle={sec('s01', 'Typ plné moci', 'Vyberte typ — podle toho se přizpůsobí text zmocnění.').subtitle} />
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {Object.entries(poaTypeLabels).map(([key, label]) => (
-                  <label key={key} className={`cursor-pointer rounded-xl border p-3 text-center text-sm transition ${form.poaType === key ? 'border-amber-500 bg-amber-500/10 text-white font-bold' : 'border-slate-700/60 text-slate-400 hover:border-slate-500'}`}>
+                  <label key={key} className={`cursor-pointer rounded-xl border p-3 text-center text-sm transition ${form.poaType === key ? 'border-[#c9a852] bg-[#c9a852]/[0.08] text-white font-bold' : 'lg-card border-white/[0.1] text-slate-300 hover:border-[#e8d092]/35'}`}>
                     <input type="radio" name="poaType" value={key} checked={form.poaType === key} onChange={set} className="hidden" />
                     {label}
                   </label>
@@ -241,7 +241,7 @@ function PlnaMocPageContent() {
                 )}
                 {form.poaType === 'general' && (
                   <Field label={fl('scopeDescription', 'Rozsah zmocnění (popište) *')}>
-                    <textarea className="w-full min-h-[100px] resize-y lg-field border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 transition" name="customScope" value={form.customScope} onChange={set} placeholder="Zastupování při přebírání zásilek, podpis smluv týkajících se…" />
+                    <textarea className="w-full min-h-[100px] resize-y lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-[#e8d092]/70 transition" name="customScope" value={form.customScope} onChange={set} placeholder="Zastupování při přebírání zásilek, podpis smluv týkajících se…" />
                   </Field>
                 )}
               </div>
@@ -253,7 +253,7 @@ function PlnaMocPageContent() {
                 <Field label={fl('validUntil', 'Platná do (prázdné = do odvolání)')}><input className={inputClass} name="validUntil" value={form.validUntil} onChange={set} type="date" /></Field>
               </div>
               <div className="grid sm:grid-cols-2 gap-3">
-                <label className={`cursor-pointer rounded-xl border p-3 text-sm transition ${form.singleUse ? 'border-amber-500/60 bg-amber-500/8 text-white' : 'border-slate-700/60 text-slate-400 hover:border-slate-500'}`}>
+                <label className={`cursor-pointer rounded-xl border p-3 text-sm transition ${form.singleUse ? 'border-[#c9a852]/60 bg-[#c9a852]/[0.08] text-white' : 'lg-card border-white/[0.1] text-slate-300 hover:border-[#e8d092]/35'}`}>
                   <div className="flex items-center gap-2">
                     <input type="checkbox" name="singleUse" checked={form.singleUse} onChange={set} className="h-4 w-4 accent-amber-500" />
                     <div>
@@ -262,7 +262,7 @@ function PlnaMocPageContent() {
                     </div>
                   </div>
                 </label>
-                <label className={`cursor-pointer rounded-xl border p-3 text-sm transition ${form.allowSubstitution ? 'border-amber-500/60 bg-amber-500/8 text-white' : 'border-slate-700/60 text-slate-400 hover:border-slate-500'}`}>
+                <label className={`cursor-pointer rounded-xl border p-3 text-sm transition ${form.allowSubstitution ? 'border-[#c9a852]/60 bg-[#c9a852]/[0.08] text-white' : 'lg-card border-white/[0.1] text-slate-300 hover:border-[#e8d092]/35'}`}>
                   <div className="flex items-center gap-2">
                     <input type="checkbox" name="allowSubstitution" checked={form.allowSubstitution} onChange={set} className="h-4 w-4 accent-amber-500" />
                     <div>
@@ -306,7 +306,7 @@ function PlnaMocPageContent() {
                 <div><div className={`font-bold ${scoreColor}`}>{risk.label}</div><div className="text-xs text-slate-400">ze 100 bodů</div></div>
               </div>
               {risk.warnings.length === 0 ? <p className="text-sm text-emerald-400">✓ Plná moc je kompletní.</p>
-                : <ul className="space-y-2">{risk.warnings.map((w, i) => (<li key={i} className={`text-xs rounded-lg px-3 py-2 ${w.level === 'high' ? 'bg-amber-500/10 text-amber-300' : w.level === 'medium' ? 'bg-amber-500/10 text-amber-300' : 'bg-slate-700/40 text-slate-400'}`}>{w.level === 'high' ? '⚠ ' : w.level === 'medium' ? '▲ ' : '○ '}{w.text}</li>))}</ul>}
+                : <ul className="space-y-2">{risk.warnings.map((w, i) => (<li key={i} className={`text-xs rounded-lg px-3 py-2 ${w.level === 'high' ? 'bg-amber-500/10 text-amber-300' : w.level === 'medium' ? 'bg-amber-500/10 text-amber-300' : 'bg-white/[0.05] text-slate-300'}`}>{w.level === 'high' ? '⚠ ' : w.level === 'medium' ? '▲ ' : '○ '}{w.text}</li>))}</ul>}
             </div>
             <div className={cardClass}>
               <BuilderCheckoutSummary
@@ -316,7 +316,7 @@ function PlnaMocPageContent() {
                 onUpgrade={() => setForm((prev) => ({ ...prev, tier: 'complete', notaryUpsell: true }))}
               />
               {(!form.principalName || !form.agentName) && !isProcessing && (
-                <div className="mt-4 rounded-xl bg-slate-800/40 border border-slate-700/50 px-4 py-3 text-xs text-slate-400 space-y-1">
+                <div className="mt-4 rounded-xl bg-white/[0.03] border border-white/[0.08] px-4 py-3 text-xs text-slate-400 space-y-1">
                   <div className="font-semibold mb-1">Před platbou vyplňte:</div>
                   {!form.principalName && <div>• Jméno zmocnitele</div>}
                   {!form.agentName && <div>• Jméno zmocněnce</div>}
@@ -326,7 +326,7 @@ function PlnaMocPageContent() {
                 <button
                   data-builder-generate=""
                   onClick={() => setShowPreviewModal(true)}
-                  className="w-full py-5 bg-gradient-to-r from-amber-500 to-amber-400 text-black font-black text-base rounded-2xl hover:brightness-110 transition-all shadow-[0_0_40px_rgba(245,158,11,0.25)] active:scale-[0.98] uppercase tracking-tight"
+                  className="w-full py-5 bg-gradient-to-r from-[#b38d44] via-[#c9a852] to-[#e8d092] text-[#0a0c12] font-black text-base rounded-full hover:brightness-[1.06] transition-all shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_14px_36px_-12px_rgba(201,168,82,0.55)] active:scale-[0.98] uppercase tracking-tight"
                 >
                   {ui.form.generate}
                 </button>

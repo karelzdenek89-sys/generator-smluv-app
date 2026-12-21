@@ -100,10 +100,10 @@ export default function ProductPathGuide({
                     }
                   : undefined
               }
-              className={`interactive-card flex flex-col rounded-[1.35rem] border p-5 no-underline ${
+              className={`interactive-card flex flex-col rounded-2xl border p-5 no-underline ${
                 item.highlight
                   ? 'border-[rgba(214,172,96,0.28)] bg-[rgba(214,172,96,0.09)]'
-                  : 'border-[rgba(255,255,255,0.08)] bg-[rgba(255,255,255,0.035)]'
+                  : 'lg-card lg-interactive border-white/[0.08]'
               }`}
             >
               <div className="mb-4 flex items-start justify-between gap-4">
@@ -111,12 +111,12 @@ export default function ProductPathGuide({
                   <div className="text-[10px] font-black uppercase tracking-[0.18em] text-[#b6bece]">
                     {item.title}
                   </div>
-                  <div className="mt-2 text-[2rem] font-black tracking-tight text-white">
+                  <div className="mt-2 text-[2rem] font-black tabular-nums tracking-tight text-white">
                     {item.priceLabel}
                   </div>
                 </div>
                 {item.badge ? (
-                  <span className="rounded-full border border-[rgba(214,172,96,0.26)] bg-[rgba(214,172,96,0.08)] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--gold-light)]">
+                  <span className="lg-chip border-[#c9a852]/30 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--gold-light)]">
                     {item.badge}
                   </span>
                 ) : null}

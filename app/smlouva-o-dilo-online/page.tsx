@@ -86,12 +86,12 @@ export default function SmlouvaODiloOnlinePage() {
         </header>
 
         <div className="mb-12">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1.5 text-[11px] font-black uppercase tracking-[0.2em] text-emerald-400">
+          <div className="mb-4 lg-chip px-3 py-1.5 text-[11px] font-black uppercase tracking-[0.2em] text-emerald-400">
             § 2586 a násl. Občanského zákoníku
           </div>
           <h1 className="text-4xl font-black tracking-tight text-white md:text-5xl leading-tight mb-4">
             Smlouva o dílo online<br />
-            <span className="text-amber-500 italic">vzor 2026</span>
+            <span className="text-slate-400">vzor 2026</span>
           </h1>
           <p className="text-lg text-slate-400 leading-relaxed max-w-2xl mb-8">
             Řemeslníci, freelanceři, stavební firmy i objednatelé. Smlouva o dílo s jasnými termíny,

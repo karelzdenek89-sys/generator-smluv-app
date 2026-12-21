@@ -53,7 +53,7 @@ export default function ExpatBlogArticleView({ article }: Props) {
 
       <header className="mb-10">
         <div className="mb-4 flex flex-wrap items-center gap-3">
-          <span className="rounded-full border border-[rgba(166,134,91,0.22)] bg-[rgba(21,16,13,0.32)] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#d6ac60]">
+          <span className="lg-chip uppercase tracking-[0.14em] text-slate-200">
             {article.category}
           </span>
           <span className="text-xs text-[#bba98c]">
@@ -104,7 +104,7 @@ export default function ExpatBlogArticleView({ article }: Props) {
               return (
               <li
                 key={item.contract}
-                className="flex flex-col gap-2 border-b border-[rgba(166,134,91,0.12)] pb-4 last:border-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-2 border-b border-white/[0.08] pb-4 last:border-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div>
                   <div className="font-semibold text-[#f2e7c8]">
@@ -235,7 +235,7 @@ export default function ExpatBlogArticleView({ article }: Props) {
       <InformativeDisclaimer locale={locale} className="mt-10" />
 
       {article.relatedSlugs.length > 0 ? (
-        <section className="mt-12 border-t border-[rgba(166,134,91,0.15)] pt-10">
+        <section className="mt-12 border-t border-white/[0.08] pt-10">
           <h2 className="site-kicker">{article.ui.relatedHub}</h2>
           <ul className="mt-4 space-y-3">
             <li>

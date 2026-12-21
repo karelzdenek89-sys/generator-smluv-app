@@ -169,28 +169,28 @@ export default function FaqPage() {
 
       <div className="mx-auto max-w-3xl">
         <nav className="mb-8 text-xs text-slate-400" aria-label="Breadcrumb">
-          <Link href="/" className="transition hover:text-slate-300">
+          <Link href="/" className="transition hover:text-[#e8d092]">
             SmlouvaHned
           </Link>
-          <span className="mx-2 text-slate-700">›</span>
+          <span className="mx-2 text-slate-500">›</span>
           <span className="text-slate-400">Časté dotazy</span>
         </nav>
 
         <header className="mb-12">
-          <div className="mb-3 text-[11px] font-black uppercase tracking-[0.22em] text-amber-400">
+          <div className="site-kicker mb-3">
             FAQ
           </div>
-          <h1 className="text-4xl md:text-5xl font-black tracking-tighter text-white mb-4">
+          <h1 className="mb-4 font-serif text-4xl font-semibold tracking-tight text-[#f4ecd6] [text-wrap:balance] md:text-5xl">
             Časté dotazy 2026
           </h1>
-          <p className="text-slate-400 text-base leading-relaxed max-w-2xl">
+          <p className="max-w-2xl text-base leading-7 text-slate-300 [text-wrap:pretty]">
             Odpovědi na nejčastější otázky o SmlouvaHned — ceny, právní platnost, technika i GDPR.
             Obsah je aktuální pro rok 2026. Všechny ceny přehledně najdete v{' '}
-            <Link href="/cenik" className="text-amber-400 hover:text-amber-300 underline underline-offset-2">
+            <Link href="/cenik" className="text-[#e3c57d] underline decoration-[#e3c57d]/40 underline-offset-4 transition hover:text-[#e8d092]">
               ceníku
             </Link>.
             Pokud nenajdete odpověď, napište na{' '}
-            <a href="mailto:info@smlouvahned.cz" className="text-amber-400 hover:text-amber-300 underline underline-offset-2">
+            <a href="mailto:info@smlouvahned.cz" className="text-[#e3c57d] underline decoration-[#e3c57d]/40 underline-offset-4 transition hover:text-[#e8d092]">
               info@smlouvahned.cz
             </a>.
           </p>
@@ -199,22 +199,22 @@ export default function FaqPage() {
         <div className="space-y-10">
           {FAQ_GROUPS.map((group) => (
             <section key={group.title}>
-              <h2 className="text-xs font-black uppercase tracking-[0.18em] text-amber-400 mb-5">
+              <h2 className="mb-5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#e3c57d]">
                 {group.title}
               </h2>
-              <div className="space-y-3">
+              <div className="space-y-2">
                 {group.items.map((item) => (
                   <details
                     key={item.question}
-                    className="group rounded-2xl border border-white/8 lg-card p-5 transition hover:border-amber-500/20"
+                    className="group lg-card lg-interactive rounded-2xl border border-white/[0.1] p-5 open:border-white/[0.16]"
                   >
                     <summary className="flex cursor-pointer items-start justify-between gap-4 list-none">
-                      <span className="text-base font-semibold text-white">{item.question}</span>
-                      <span className="mt-1 flex-shrink-0 text-amber-400 transition group-open:rotate-45">
+                      <span className="text-base font-semibold text-[#f4ecd6]">{item.question}</span>
+                      <span className="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full border border-[#c9a852]/30 text-[#e3c57d] transition-transform duration-300 group-open:rotate-45">
                         +
                       </span>
                     </summary>
-                    <p className="mt-4 text-sm leading-relaxed text-slate-400">{item.answer}</p>
+                    <p className="mt-4 text-sm leading-7 text-slate-300 [text-wrap:pretty]">{item.answer}</p>
                   </details>
                 ))}
               </div>
@@ -222,23 +222,23 @@ export default function FaqPage() {
           ))}
         </div>
 
-        <div className="mt-14 rounded-3xl border border-amber-500/20 bg-amber-500/5 p-8 text-center">
-          <h2 className="text-xl font-black tracking-tight text-white mb-3">
+        <div className="mt-14 rounded-3xl border border-[#c9a852]/20 bg-[linear-gradient(160deg,rgba(232,208,146,0.08),rgba(255,255,255,0.02))] p-8 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_18px_44px_-20px_rgba(0,0,0,0.65)]">
+          <h2 className="mb-3 font-serif text-2xl font-semibold tracking-tight text-[#f4ecd6]">
             Nenašli jste odpověď?
           </h2>
-          <p className="mx-auto mb-6 max-w-sm text-sm leading-relaxed text-slate-400">
+          <p className="mx-auto mb-6 max-w-sm text-sm leading-7 text-slate-300">
             Napište nám — odpovídáme zpravidla do 2 pracovních dnů.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link
               href="/kontakt"
-              className="inline-flex items-center gap-2 rounded-2xl bg-amber-500 px-6 py-3 text-sm font-black uppercase tracking-tight text-black transition hover:bg-amber-400"
+              className="site-button-primary justify-center"
             >
               Kontakt →
             </Link>
             <Link
               href="/"
-              className="inline-flex items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-6 py-3 text-sm font-bold text-white transition hover:bg-white/10"
+              className="site-button-secondary justify-center"
             >
               Vybrat dokument
             </Link>

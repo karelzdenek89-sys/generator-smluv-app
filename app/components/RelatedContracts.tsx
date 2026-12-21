@@ -30,7 +30,7 @@ export default function RelatedContracts({
           <Link
             key={link.href}
             href={link.href}
-            className="group rounded-xl border border-white/10 bg-white/[0.02] p-5 hover:border-white/30 hover:bg-white/[0.04] transition-colors"
+            className="group lg-card lg-interactive rounded-2xl border border-white/[0.1] p-5"
           >
             <h3 className="text-base font-semibold text-white group-hover:text-white">
               {link.label}

@@ -197,25 +197,25 @@ export default function SecureDownloadPage() {
   const copy = DOWNLOAD_COPY[locale];
 
   return (
-    <main lang={locale === 'ua' ? 'uk' : locale} className="min-h-screen bg-transparent px-6 py-20 text-slate-200">
-      <div className="mx-auto max-w-lg rounded-3xl border border-white/10 lg-card p-8 text-center">
-        <h1 className="text-3xl font-black text-white">{copy.title}</h1>
-        {state === 'preparing' ? <p className="mt-4 text-slate-400">{copy.preparing}</p> : null}
+    <main lang={locale === 'ua' ? 'uk' : locale} className="min-h-screen bg-transparent px-5 py-16 text-slate-200 sm:px-6 sm:py-20">
+      <div className="mx-auto max-w-lg rounded-3xl border border-white/[0.1] lg-card p-7 text-center sm:p-9">
+        <h1 className="font-serif text-3xl font-semibold tracking-tight text-[#f4ecd6] [text-wrap:balance]">{copy.title}</h1>
+        {state === 'preparing' ? <p className="mt-4 text-[15px] leading-7 text-slate-300">{copy.preparing}</p> : null}
         {state === 'ready' ? (
-          <p className="mt-4 text-emerald-300">{copy.ready}</p>
+          <p className="mx-auto mt-4 w-fit rounded-full border border-emerald-400/25 bg-emerald-400/[0.08] px-4 py-1.5 text-sm font-medium text-emerald-200">{copy.ready}</p>
         ) : null}
-        {state === 'error' ? <p role="alert" className="mt-4 text-red-300">{error}</p> : null}
+        {state === 'error' ? <p role="alert" className="mt-4 rounded-xl border border-rose-400/20 bg-rose-500/[0.07] px-4 py-3 text-sm text-rose-200">{error}</p> : null}
         {request ? (
           <button
             type="button"
             onClick={() => void startDownload()}
             disabled={state === 'preparing'}
-            className="mt-6 w-full rounded-xl bg-amber-500 px-5 py-3 font-black text-black hover:bg-amber-400"
+            className="site-button-primary mt-6 w-full justify-center disabled:cursor-not-allowed disabled:opacity-60"
           >
             {copy.retry}
           </button>
         ) : null}
-        <Link href={withLocale('/zakaznicka-zona', locale)} className="mt-5 inline-block text-sm text-amber-400 underline">
+        <Link href={withLocale('/zakaznicka-zona', locale)} className="mt-5 inline-block text-sm font-medium text-[#e3c57d] underline decoration-[#e3c57d]/40 underline-offset-4 transition hover:text-[#e8d092]">
           {copy.customerZone}
         </Link>
       </div>

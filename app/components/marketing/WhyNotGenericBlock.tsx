@@ -48,13 +48,13 @@ export default function WhyNotGenericBlock({
 
   return (
     <aside
-      className={`rounded-[1.5rem] border border-[#a6865b22] bg-[rgba(16,13,11,0.28)] ${compact ? 'p-5 md:p-6' : 'p-7 md:p-8'} ${className}`}
+      className={`lg-card rounded-3xl border border-white/[0.08] ${compact ? 'p-5 md:p-6' : 'p-7 md:p-8'} ${className}`}
       aria-labelledby="why-not-generic-title"
     >
       <p className="site-kicker">{copy.kicker}</p>
       <h2
         id="why-not-generic-title"
-        className={`mt-3 font-serif italic font-bold text-[#f2e7c8] ${compact ? 'text-xl' : 'text-2xl md:text-3xl'}`}
+        className={`mt-3 font-serif font-bold text-[#f2e7c8] ${compact ? 'text-xl' : 'text-2xl md:text-3xl'}`}
       >
         {copy.title}
       </h2>
@@ -64,7 +64,7 @@ export default function WhyNotGenericBlock({
 
       {showComparison ? (
         <div className="mt-5 grid gap-3 sm:grid-cols-2 text-sm">
-          <div className="rounded-xl border border-[#a6865b18] bg-[rgba(8,6,5,0.35)] px-4 py-4">
+          <div className="rounded-2xl border border-white/[0.06] bg-white/[0.02] px-4 py-4">
             <p className="text-[10px] font-black uppercase tracking-widest text-[#8f8472]">
               {copy.generic.label}
             </p>
@@ -79,7 +79,7 @@ export default function WhyNotGenericBlock({
               ))}
             </ul>
           </div>
-          <div className="rounded-xl border border-[#d6ac6044] bg-[rgba(214,172,96,0.06)] px-4 py-4">
+          <div className="rounded-2xl border border-[#c9a852]/25 bg-[#c9a852]/[0.06] px-4 py-4">
             <p className="text-[10px] font-black uppercase tracking-widest text-[#d6ac60]">
               {copy.ours.label}
             </p>

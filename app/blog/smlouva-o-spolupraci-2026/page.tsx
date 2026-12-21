@@ -36,7 +36,7 @@ export default function SmlouvaOSpolupraci2026Page() {
       {/* Article header */}
       <header className="mb-10">
         <div className="mb-4 flex flex-wrap items-center gap-3">
-          <span className="rounded-full border border-amber-500/20 bg-amber-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-400">Podnikání a OSVČ</span>
+          <span className="lg-chip text-[11px] uppercase tracking-wider text-slate-200">Podnikání a OSVČ</span>
           <span className="text-xs text-slate-400">9 min čtení</span>
           <time className="text-xs text-slate-400" dateTime="2026-04-02">2. dubna 2026</time>
         </div>
@@ -314,7 +314,7 @@ export default function SmlouvaOSpolupraci2026Page() {
             { href: '/smlouva-o-sluzbach', label: '📋 Smlouva o službách' },
             { href: '/', label: '📋 Všechny smlouvy' },
           ].map(l => (
-            <Link key={l.href} href={l.href} className="rounded-xl border border-white/8 bg-white/3 px-4 py-2 text-sm text-slate-400 transition hover:border-white/15 hover:text-white">{l.label}</Link>
+            <Link key={l.href} href={l.href} className="rounded-full border border-white/[0.1] bg-white/[0.04] px-4 py-2 text-sm text-slate-300 transition hover:border-[#c9a852]/40 hover:text-white">{l.label}</Link>
           ))}
         </div>
       </div>

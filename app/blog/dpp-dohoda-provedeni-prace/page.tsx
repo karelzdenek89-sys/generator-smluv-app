@@ -49,7 +49,7 @@ export default function DppPage() {
       {/* Article header */}
       <header className="mb-10">
         <div className="mb-4 flex flex-wrap items-center gap-3">
-          <span className="rounded-full border border-amber-500/20 bg-amber-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-400">Práce a zaměstnání</span>
+          <span className="lg-chip text-[11px] uppercase tracking-wider text-slate-200">Práce a zaměstnání</span>
           <span className="text-xs text-slate-400">9 min čtení</span>
           <time className="text-xs text-slate-400" dateTime="2026-03-18">18. března 2026</time>
         </div>
@@ -151,16 +151,16 @@ export default function DppPage() {
           Daňový a odvodový režim DPP závisí na výši měsíční odměny. Klíčová hranice pro rok 2026:
         </p>
 
-        <div className="mb-6 overflow-hidden rounded-2xl border border-white/8">
-          <table className="w-full text-sm">
+        <div className="mb-6 lg-card overflow-hidden rounded-2xl border border-white/[0.08]">
+          <table className="w-full tabular-nums text-sm">
             <thead>
-              <tr className="border-b border-white/8 bg-white/3">
+              <tr className="border-b border-white/[0.08] bg-white/[0.04]">
                 <th className="px-4 py-3 text-left font-black text-white">Měsíční odměna</th>
                 <th className="px-4 py-3 text-left font-black text-white">Daň</th>
                 <th className="px-4 py-3 text-left font-black text-white">SP + ZP</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-white/[0.06]">
               <tr className="bg-emerald-500/5">
                 <td className="px-4 py-3 text-slate-300">Do 11 999 Kč</td>
                 <td className="px-4 py-3 text-emerald-400">Srážková 15 % (bez podpisu prohlášení)</td>
@@ -351,7 +351,7 @@ export default function DppPage() {
             { href: '/blog/zkusebni-doba-2026', label: 'Délka a prodloužení zkušební doby' },
             { href: '/', label: '📋 Všechny smlouvy' },
           ].map(l => (
-            <Link key={l.href} href={l.href} className="rounded-xl border border-white/8 bg-white/3 px-4 py-2 text-sm text-slate-400 transition hover:border-white/15 hover:text-white">{l.label}</Link>
+            <Link key={l.href} href={l.href} className="rounded-full border border-white/[0.1] bg-white/[0.04] px-4 py-2 text-sm text-slate-300 transition hover:border-[#c9a852]/40 hover:text-white">{l.label}</Link>
           ))}
         </div>
       </div>

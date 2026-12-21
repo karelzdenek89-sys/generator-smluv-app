@@ -36,7 +36,7 @@ export default function SmlouvaOSluzbach2026Page() {
       {/* Article header */}
       <header className="mb-10">
         <div className="mb-4 flex flex-wrap items-center gap-3">
-          <span className="rounded-full border border-amber-500/20 bg-amber-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-400">Podnikání a OSVČ</span>
+          <span className="lg-chip text-[11px] uppercase tracking-wider text-slate-200">Podnikání a OSVČ</span>
           <span className="text-xs text-slate-400">8 min čtení</span>
           <time className="text-xs text-slate-400" dateTime="2026-04-02">2. dubna 2026</time>
         </div>
@@ -85,16 +85,16 @@ export default function SmlouvaOSluzbach2026Page() {
           (§ 2586 OZ) jsou si podobné, ale mají zásadní rozdíl v předmětu plnění.
         </p>
 
-        <div className="mb-5 overflow-hidden rounded-2xl border border-white/8">
-          <table className="w-full text-sm">
+        <div className="mb-5 lg-card overflow-hidden rounded-2xl border border-white/[0.08]">
+          <table className="w-full tabular-nums text-sm">
             <thead>
-              <tr className="border-b border-white/8 bg-white/3">
+              <tr className="border-b border-white/[0.08] bg-white/[0.04]">
                 <th className="px-4 py-3 text-left font-black text-white">Vlastnost</th>
                 <th className="px-4 py-3 text-left font-black text-white">Smlouva o službách</th>
                 <th className="px-4 py-3 text-left font-black text-white">Smlouva o dílo</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5 text-slate-400">
+            <tbody className="divide-y divide-white/[0.06] text-slate-400">
               <tr>
                 <td className="px-4 py-3 font-semibold text-slate-300">Předmět</td>
                 <td className="px-4 py-3">Proces (výkon činnosti)</td>
@@ -322,7 +322,7 @@ export default function SmlouvaOSluzbach2026Page() {
             { href: '/blog/nda-smlouva-mlcenlivost', label: '🔒 NDA smlouva' },
             { href: '/', label: '📋 Všechny smlouvy' },
           ].map(l => (
-            <Link key={l.href} href={l.href} className="rounded-xl border border-white/8 bg-white/3 px-4 py-2 text-sm text-slate-400 transition hover:border-white/15 hover:text-white">{l.label}</Link>
+            <Link key={l.href} href={l.href} className="rounded-full border border-white/[0.1] bg-white/[0.04] px-4 py-2 text-sm text-slate-300 transition hover:border-[#c9a852]/40 hover:text-white">{l.label}</Link>
           ))}
         </div>
       </div>

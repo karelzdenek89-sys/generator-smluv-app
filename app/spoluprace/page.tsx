@@ -202,7 +202,7 @@ export default function SpolupraceePage() {
                     <input className={inputClass} name="cooperationScope" value={form.cooperationScope} onChange={set} placeholder="Společný vývoj softwaru, marketingová kampaň, e-shop…" required />
                   </Field>
                   <Field label="Podrobný popis (nepovinné)">
-                    <textarea className="w-full min-h-[80px] resize-y lg-field border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 transition" name="cooperationDetails" value={form.cooperationDetails} onChange={set} placeholder="Strana A dodá technologické řešení, Strana B zajistí obchodní kanály…" />
+                    <textarea className="w-full min-h-[80px] resize-y lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-[#e8d092]/70 transition" name="cooperationDetails" value={form.cooperationDetails} onChange={set} placeholder="Strana A dodá technologické řešení, Strana B zajistí obchodní kanály…" />
                   </Field>
                   <Field label="Cíl spolupráce"><input className={inputClass} name="cooperationGoal" value={form.cooperationGoal} onChange={set} placeholder="Uvedení produktu na trh do Q3 2026" /></Field>
                   <Field label="Začátek spolupráce"><input className={inputClass} name="startDate" value={form.startDate} onChange={set} type="date" /></Field>
@@ -213,10 +213,10 @@ export default function SpolupraceePage() {
                 <SectionTitle index="04" title="Příspěvky stran" subtitle="Co každá strana přináší — know-how, práce, peníze, kontakty." />
                 <div className="grid sm:grid-cols-2 gap-4">
                   <Field label={`${form.partyAName || 'Strana A'} přispívá`}>
-                    <textarea className="w-full min-h-[70px] resize-y lg-field border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 transition" name="partyAContribution" value={form.partyAContribution} onChange={set} placeholder="Technologie, vývoj, pracovní kapacita…" />
+                    <textarea className="w-full min-h-[70px] resize-y lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-[#e8d092]/70 transition" name="partyAContribution" value={form.partyAContribution} onChange={set} placeholder="Technologie, vývoj, pracovní kapacita…" />
                   </Field>
                   <Field label={`${form.partyBName || 'Strana B'} přispívá`}>
-                    <textarea className="w-full min-h-[70px] resize-y lg-field border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 transition" name="partyBContribution" value={form.partyBContribution} onChange={set} placeholder="Obchodní kanály, klientela, finance…" />
+                    <textarea className="w-full min-h-[70px] resize-y lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-[#e8d092]/70 transition" name="partyBContribution" value={form.partyBContribution} onChange={set} placeholder="Obchodní kanály, klientela, finance…" />
                   </Field>
                 </div>
               </section>
@@ -239,7 +239,7 @@ export default function SpolupraceePage() {
                     </>
                   )}
                   {form.revenueModel === 'fixed_fee' && <Field label={`Pevná odměna ${form.partyBName || 'Straně B'} (Kč/měsíc)`}><input className={inputClass} name="fixedFee" value={form.fixedFee} onChange={set} type="number" placeholder="20000" /></Field>}
-                  {form.revenueModel === 'custom' && <div className="sm:col-span-2"><Field label="Popis odměňování"><textarea className="w-full min-h-[70px] resize-y lg-field border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 transition" name="revenueDesc" value={form.revenueDesc} onChange={set} placeholder="Popište způsob odměňování…" /></Field></div>}
+                  {form.revenueModel === 'custom' && <div className="sm:col-span-2"><Field label="Popis odměňování"><textarea className="w-full min-h-[70px] resize-y lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-[#e8d092]/70 transition" name="revenueDesc" value={form.revenueDesc} onChange={set} placeholder="Popište způsob odměňování…" /></Field></div>}
                 </div>
               </section>
 
@@ -270,7 +270,7 @@ export default function SpolupraceePage() {
                   <Field label="Pokuta za porušení mlčenlivosti (Kč)">
                     <input className={inputClass} name="ndaPenalty" value={form.ndaPenalty} onChange={set} type="number" placeholder="100000" />
                   </Field>
-                  <label className="flex min-h-[54px] items-center gap-3 rounded-xl border border-slate-700/80 lg-field px-4 py-3 text-sm text-slate-200">
+                  <label className="flex min-h-[54px] items-center gap-3 rounded-xl border border-white/[0.12] lg-field px-4 py-3 text-sm text-slate-200">
                     <input type="checkbox" name="nonCompete" checked={form.nonCompete} onChange={set} className="h-4 w-4 accent-amber-500" />
                     Zákaz přetahování zákazníků a klíčových lidí
                   </label>
@@ -327,7 +327,7 @@ export default function SpolupraceePage() {
                 onUpgrade={() => setForm((prev) => ({ ...prev, tier: 'complete', notaryUpsell: true }))}
               />
               {(!form.partyAName || !form.partyBName || !form.cooperationScope) && !isProcessing && (
-                <div className="mt-4 rounded-xl bg-slate-800/40 border border-slate-700/50 px-4 py-3">
+                <div className="mt-4 rounded-xl bg-white/[0.03] border border-white/[0.08] px-4 py-3">
                   <div className="font-semibold mb-1 text-slate-400">Před platbou vyplňte:</div>
                   {!form.partyAName && <div className="text-slate-400 text-sm">• Jméno strany A</div>}
                   {!form.partyBName && <div className="text-slate-400 text-sm">• Jméno strany B</div>}
@@ -338,7 +338,7 @@ export default function SpolupraceePage() {
                 <button
                   data-builder-generate=""
                   onClick={() => setShowPreviewModal(true)}
-                  className="w-full py-5 bg-gradient-to-r from-amber-500 to-amber-400 text-black font-black text-base rounded-2xl hover:brightness-110 transition-all shadow-[0_0_40px_rgba(245,158,11,0.25)] active:scale-[0.98] uppercase tracking-tight"
+                  className="w-full py-5 bg-gradient-to-r from-[#b38d44] via-[#c9a852] to-[#e8d092] text-[#0a0c12] font-black text-base rounded-full hover:brightness-[1.06] transition-all shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_14px_36px_-12px_rgba(201,168,82,0.55)] active:scale-[0.98] uppercase tracking-tight"
                 >
                   Vygenerovat smlouvu →
                 </button>

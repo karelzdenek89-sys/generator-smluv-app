@@ -76,7 +76,7 @@ export default function PlnaMocOnlinePage() {
           </div>
           <h1 className="text-4xl font-black tracking-tight text-white md:text-5xl leading-tight mb-4">
             Plná moc online<br />
-            <span className="text-amber-500 italic">vzor 2026</span>
+            <span className="text-slate-400">vzor 2026</span>
           </h1>
           <p className="text-lg text-slate-400 leading-relaxed max-w-2xl mb-8">
             Potřebujete pověřit jinou osobu jednáním za vás? Plná moc vymezí rozsah oprávnění — co zmocněnec může udělat a co nikoli.

@@ -96,7 +96,7 @@ export default function PartnerEditorialOffer({ offer, sourcePage }: PartnerEdit
           ...analyticsParams(offer, sourcePage),
           partner_click_id: createPartnerClickId(),
         })}
-        className="mt-5 inline-flex w-full items-center justify-center rounded-xl border border-sky-400/30 px-5 py-3 text-center text-sm font-semibold text-sky-100 transition hover:border-sky-300 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 sm:w-auto"
+        className="mt-5 inline-flex w-full items-center justify-center rounded-full border border-sky-400/30 bg-sky-400/[0.06] px-5 py-3 text-center text-sm font-semibold text-sky-100 transition hover:border-sky-300 hover:bg-sky-400/[0.1] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 sm:w-auto"
       >
         {offer.cta}
         <span aria-hidden="true" className="ml-2">↗</span>

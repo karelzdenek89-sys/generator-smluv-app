@@ -52,7 +52,7 @@ export default function BuilderHeader({
       <header className="contract-builder-header" data-builder-header="branded">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 lg:px-8">
           <Link href={backHref} className="flex min-w-0 items-center gap-3">
-            <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg border border-[#c9a852]/40 bg-[#07111e] text-xs font-black text-[#c9a852]">
+            <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center lg-card rounded-xl border border-[#c9a852]/40 text-xs font-black text-[#c9a852]">
               SH
             </span>
             <span className="min-w-0">

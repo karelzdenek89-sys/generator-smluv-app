@@ -100,7 +100,7 @@ export default function RootLayout({
       >
         <RouteChrome searchItems={SEARCH_INDEX} />
         <GlassLight />
-        <div id="obsah" tabIndex={-1} className="outline-none">{children}</div>
+        <div id="hlavni-obsah" tabIndex={-1} className="outline-none">{children}</div>
         <Footer />
         <CookiesBanner />
         <SiteAnalytics />

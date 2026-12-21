@@ -67,7 +67,7 @@ export default function PortalShell({
 
         <header className="mb-10 max-w-3xl">
           {kicker ? <p className="site-kicker mb-3">{kicker}</p> : null}
-          <h1 className="font-serif italic text-3xl font-bold leading-tight text-white md:text-5xl">{title}</h1>
+          <h1 className="font-serif text-3xl font-bold leading-tight text-white md:text-5xl">{title}</h1>
           {lead ? <p className="mt-5 text-lg leading-relaxed text-slate-400">{lead}</p> : null}
           {updatedAt || verifiedAt ? (
             <dl className="mt-5 flex flex-wrap gap-x-6 gap-y-1 text-xs text-slate-400">
@@ -116,7 +116,7 @@ export function PortalSection({
   return (
     <section id={id} className={`scroll-mt-24 ${className}`} aria-labelledby={id ? `${id}-title` : undefined}>
       {kicker ? <p className="site-kicker mb-2">{kicker}</p> : null}
-      <h2 id={id ? `${id}-title` : undefined} className="font-serif italic text-2xl font-bold text-white md:text-3xl">
+      <h2 id={id ? `${id}-title` : undefined} className="font-serif text-2xl font-bold text-white md:text-3xl">
         {title}
       </h2>
       <div className="mt-5">{children}</div>
@@ -180,7 +180,7 @@ export function OfficialSourceList({ sources }: { sources: readonly { label: str
 
 export function PortalDisclaimer({ className = '' }: { className?: string }) {
   return (
-    <aside className={`rounded-2xl border border-white/8 bg-white/[0.02] p-5 text-xs leading-6 text-slate-400 ${className}`} aria-label="Právní upozornění">
+    <aside className={`lg-card rounded-2xl border border-white/[0.08] p-5 text-xs leading-6 text-slate-400 ${className}`} aria-label="Právní upozornění">
       <strong className="text-slate-400">Informativní obsah.</strong> SmlouvaHned je softwarový nástroj pro tvorbu
       standardizovaných dokumentů. Není advokátní kanceláří a neposkytuje právní poradenství ve smyslu zákona
       č. 85/1996 Sb. Pro nestandardní, sporné nebo hodnotově významné situace doporučujeme konzultaci s advokátem

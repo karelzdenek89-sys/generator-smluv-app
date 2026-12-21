@@ -89,6 +89,16 @@ export default function CommandPalette({
   }, [items, words]);
 
   const flat = useMemo(() => groups.flatMap((group) => group.entries), [groups]);
+  // Index každé skupiny v plochém seznamu (pro aria-activedescendant a šipky).
+  const groupOffsets = useMemo(() => {
+    const offsets: number[] = [];
+    let offset = 0;
+    for (const group of groups) {
+      offsets.push(offset);
+      offset += group.entries.length;
+    }
+    return offsets;
+  }, [groups]);
   const safeIndex = Math.min(activeIndex, Math.max(flat.length - 1, 0));
 
   useEffect(() => {
@@ -114,10 +124,13 @@ export default function CommandPalette({
     } else if (event.key === 'Enter') {
       event.preventDefault();
       go(flat[safeIndex]);
+    } else if (event.key === 'Escape') {
+      // Vyhledávací pole by jinak prvním Escapem jen smazalo text a paleta by zůstala otevřená.
+      event.preventDefault();
+      onOpenChange(false);
     }
   }
 
-  let runningIndex = -1;
   const optionId = (index: number) => `${baseId}-option-${index}`;
 
   return (
@@ -157,13 +170,12 @@ export default function CommandPalette({
         </div>
 
         <ul ref={listRef} id={`${baseId}-list`} role="listbox" aria-label="Výsledky" className="command-palette__list">
-          {groups.map((group) => (
+          {groups.map((group, groupIndex) => (
             <li key={group.kind} role="presentation">
               <p className="command-palette__group" aria-hidden="true">{group.kind}</p>
               <ul role="presentation">
-                {group.entries.map((item) => {
-                  runningIndex += 1;
-                  const index = runningIndex;
+                {group.entries.map((item, itemIndex) => {
+                  const index = groupOffsets[groupIndex] + itemIndex;
                   const active = index === safeIndex;
                   return (
                     <li

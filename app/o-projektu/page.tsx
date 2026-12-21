@@ -45,40 +45,40 @@ const organizationSchema = {
 
 export default function OProjektuPage() {
   return (
-    <main className="min-h-screen bg-transparent text-slate-200 py-16 px-6">
+    <main className="relative min-h-screen bg-transparent px-6 py-16 text-slate-200">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdScript(organizationSchema) }}
       />
 
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_10%,rgba(245,158,11,0.06),transparent_40%)] pointer-events-none" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_8%,rgba(201,168,82,0.06),transparent_40%)]" />
 
       <div className="relative z-10 max-w-3xl mx-auto">
 
         {/* Breadcrumb */}
         <div className="mb-8">
-          <Link href="/" className="text-xs font-bold uppercase tracking-widest text-slate-400 hover:text-amber-400 transition">
+          <Link href="/" className="lg-chip transition hover:border-[#e8d092]/40 hover:text-[#e8d092]">
             ← SmlouvaHned
           </Link>
         </div>
 
         {/* Heading */}
         <div className="mb-12">
-          <div className="text-[11px] font-black uppercase tracking-[0.22em] text-amber-400 mb-3">Transparentnost</div>
-          <h1 className="text-4xl md:text-5xl font-black italic uppercase tracking-tighter text-white mb-4">
+          <div className="site-kicker mb-3">Transparentnost</div>
+          <h1 className="mb-4 font-serif text-4xl font-semibold tracking-tight text-[#f4ecd6] [text-wrap:balance] md:text-5xl">
             Proč SmlouvaHned.cz<br />
-            <span className="text-amber-500">vzniklo a jak funguje</span>
+            <span className="text-[#e8d092]">vzniklo a jak funguje</span>
           </h1>
-          <p className="text-slate-400 text-base leading-relaxed max-w-2xl">
+          <p className="max-w-2xl text-base leading-7 text-slate-300 [text-wrap:pretty]">
             Věříme, že poctivý digitální produkt se nemusí schovávat za vágní firemní jazyk. Tato stránka říká přesně, co SmlouvaHned.cz je — a co není.
           </p>
         </div>
 
         {/* Identifikace */}
         <section className="mb-10">
-          <div className="lg-card border border-white/8 rounded-3xl p-7">
-            <div className="text-xs font-black uppercase tracking-[0.18em] text-amber-400 mb-5">Provozovatel</div>
-            <div className="grid sm:grid-cols-2 gap-4 text-sm">
+          <div className="lg-card rounded-3xl border border-white/[0.1] p-6 sm:p-7">
+            <div className="mb-5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#e3c57d]">Provozovatel</div>
+            <div className="grid gap-2 text-sm sm:grid-cols-2">
               {[
                 { label: 'Provozovatel', value: 'Karel Zdeněk' },
                 { label: 'IČO', value: '23660295' },
@@ -87,9 +87,9 @@ export default function OProjektuPage() {
                 { label: 'Povaha subjektu', value: 'Fyzická osoba — podnikatel (OSVČ)' },
                 { label: 'Povaha nástroje', value: 'SaaS — document automation software' },
               ].map(item => (
-                <div key={item.label} className="flex flex-col gap-0.5">
-                  <span className="text-[10px] font-black uppercase tracking-[0.15em] text-slate-400">{item.label}</span>
-                  <span className="text-white font-semibold">{item.value}</span>
+                <div key={item.label} className="flex flex-col gap-0.5 rounded-xl border border-white/[0.07] bg-white/[0.025] px-4 py-3">
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">{item.label}</span>
+                  <span className="font-semibold tabular-nums text-slate-100">{item.value}</span>
                 </div>
               ))}
             </div>
@@ -98,13 +98,13 @@ export default function OProjektuPage() {
 
         {/* Srovnání s běžnými alternativami */}
         <section className="mb-10">
-          <div className="text-xs font-black uppercase tracking-[0.18em] text-amber-400 mb-5">
+          <div className="mb-5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#e3c57d]">
             Proč ne stažený vzor
           </div>
-          <h2 className="text-2xl font-black text-white mb-4">
+          <h2 className="mb-4 font-serif text-2xl font-semibold tracking-tight text-[#f4ecd6]">
             Kde je rozdíl oproti běžným alternativám
           </h2>
-          <p className="text-sm text-slate-400 leading-relaxed mb-6 max-w-2xl">
+          <p className="mb-6 max-w-2xl text-sm leading-7 text-slate-300">
             Lidé často začínají u souboru z internetu nebo u generátoru, který jen vypíše text.
             SmlouvaHned stojí mezi tím a cestou k advokátovi — pokrývá typické případy, kde
             strany chtějí podmínky zachytit písemně sami.
@@ -113,14 +113,14 @@ export default function OProjektuPage() {
             {O_PROJEKTU_COMPARISON_ROWS.map((row) => (
               <div
                 key={row.source}
-                className="rounded-2xl border border-white/8 lg-card p-5 md:p-6"
+                className="rounded-2xl border border-white/[0.1] lg-card p-5 md:p-6"
               >
-                <p className="text-xs font-black uppercase tracking-widest text-slate-400">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
                   {row.source}
                 </p>
-                <p className="mt-2 text-sm text-slate-400 leading-relaxed">{row.problem}</p>
-                <p className="mt-3 text-sm text-slate-300 leading-relaxed">
-                  <span className="text-amber-400 font-semibold">SmlouvaHned: </span>
+                <p className="mt-2 text-sm leading-7 text-slate-300">{row.problem}</p>
+                <p className="mt-3 border-t border-white/[0.07] pt-3 text-sm leading-7 text-slate-200">
+                  <span className="font-semibold text-[#e3c57d]">SmlouvaHned: </span>
                   {row.ours}
                 </p>
               </div>
@@ -129,9 +129,9 @@ export default function OProjektuPage() {
         </section>
 
         {/* Co to je */}
-        <section className="mb-10 space-y-6 text-sm leading-relaxed text-slate-300">
+        <section className="mb-10 space-y-8 text-[15px] leading-7 text-slate-300">
           <div>
-            <h2 className="text-xl font-black text-white mb-3">Co SmlouvaHned.cz je</h2>
+            <h2 className="mb-3 font-serif text-xl font-semibold tracking-tight text-[#f4ecd6]">Co SmlouvaHned.cz je</h2>
             <p>
               SmlouvaHned.cz je <strong className="text-white">softwarový nástroj kategorie „document automation“</strong> — interaktivní generátor smluvních dokumentů. Funguje tak, že uživatel vyplní formulář s konkrétními podmínkami a systém na základě těchto vstupů sestaví strukturovaný PDF dokument.
             </p>
@@ -141,7 +141,7 @@ export default function OProjektuPage() {
           </div>
 
           <div>
-            <h2 className="text-xl font-black text-white mb-3">Jak šablony vznikají</h2>
+            <h2 className="mb-3 font-serif text-xl font-semibold tracking-tight text-[#f4ecd6]">Jak šablony vznikají</h2>
             <p>
               Každý typ dokumentu prošel při tvorbě strukturální analýzou: jaké náležitosti zákon pro daný typ smlouvy vyžaduje, jaká ujednání jsou obvyklá v praxi a kde jsou nejčastější mezery v ručně přepisovaných vzorech. Výsledkem je modulární šablona — algoritmus sestavuje konkrétní dokument na základě toho, co uživatel do formuláře zadá.
             </p>
@@ -151,8 +151,8 @@ export default function OProjektuPage() {
           </div>
 
           <div>
-            <h2 className="text-xl font-black text-white mb-3">Co SmlouvaHned.cz není</h2>
-            <div className="rounded-2xl border border-white/8 lg-card p-6 space-y-3">
+            <h2 className="mb-3 font-serif text-xl font-semibold tracking-tight text-[#f4ecd6]">Co SmlouvaHned.cz není</h2>
+            <div className="space-y-3 rounded-2xl border border-white/[0.1] lg-card p-6">
               {[
                 {
                   title: 'Není advokátní kanceláří',
@@ -168,10 +168,10 @@ export default function OProjektuPage() {
                 },
               ].map(item => (
                 <div key={item.title} className="flex items-start gap-3">
-                  <span className="text-slate-400 font-black mt-0.5 flex-shrink-0">—</span>
+                  <span className="mt-0.5 flex-shrink-0 font-semibold text-slate-400">—</span>
                   <div>
-                    <div className="font-bold text-white text-sm mb-1">{item.title}</div>
-                    <p className="text-xs text-slate-400 leading-relaxed">{item.desc}</p>
+                    <div className="mb-1 text-sm font-semibold text-slate-100">{item.title}</div>
+                    <p className="text-xs leading-6 text-slate-400">{item.desc}</p>
                   </div>
                 </div>
               ))}
@@ -179,7 +179,7 @@ export default function OProjektuPage() {
           </div>
 
           <div>
-            <h2 className="text-xl font-black text-white mb-3">Kdy doporučujeme advokáta</h2>
+            <h2 className="mb-3 font-serif text-xl font-semibold tracking-tight text-[#f4ecd6]">Kdy doporučujeme advokáta</h2>
             <p>
               Generátor je vhodný pro standardní situace, kde se strany shodly na podmínkách a potřebují je správně zachytit písemně. Pokud vaše situace zahrnuje tyto faktory, doporučujeme konzultaci s advokátem:
             </p>
@@ -191,19 +191,19 @@ export default function OProjektuPage() {
                 'Nestandardní podmínky, které formulář neumožňuje zachytit',
                 'Potřeba notářského zápisu nebo úřední ověření',
               ].map(item => (
-                <li key={item} className="flex items-start gap-2 text-sm text-slate-400">
-                  <span className="text-amber-500 font-black mt-0.5 flex-shrink-0">→</span>
+                <li key={item} className="flex items-start gap-2 text-sm text-slate-300">
+                  <span className="mt-0.5 flex-shrink-0 font-semibold text-[#e3c57d]">→</span>
                   <span>{item}</span>
                 </li>
               ))}
             </ul>
-            <p className="mt-4 text-slate-400">
+            <p className="mt-4 text-slate-300">
               Seznam advokátů ve vašem regionu najdete na webu České advokátní komory:{' '}
               <a
                 href="https://www.cak.cz"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-amber-400 hover:text-amber-300 underline underline-offset-2 transition"
+                className="text-[#e3c57d] underline decoration-[#e3c57d]/40 underline-offset-4 transition hover:text-[#e8d092]"
               >
                 cak.cz
               </a>.
@@ -211,7 +211,7 @@ export default function OProjektuPage() {
           </div>
 
           <div>
-            <h2 className="text-xl font-black text-white mb-3">Zodpovědnost za obsah dokumentu</h2>
+            <h2 className="mb-3 font-serif text-xl font-semibold tracking-tight text-[#f4ecd6]">Zodpovědnost za obsah dokumentu</h2>
             <p>
               Obsah každého vygenerovaného dokumentu je dán vstupy uživatele. Provozovatel odpovídá za funkčnost nástroje a správnost struktury šablony — nikoliv za obsahovou správnost konkrétního dokumentu, který závisí na tom, co uživatel do formuláře zadal.
             </p>
@@ -223,12 +223,12 @@ export default function OProjektuPage() {
 
         {/* Aktuálnost */}
         <section className="mb-10">
-          <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-6">
+          <div className="rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.05] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
             <div className="flex items-start gap-3">
               <span className="text-xl flex-shrink-0">🔄</span>
               <div>
-                <div className="font-black text-white text-sm mb-2">Sledujeme legislativní vývoj</div>
-                <p className="text-xs text-slate-400 leading-relaxed">
+                <div className="mb-2 text-sm font-semibold text-emerald-100">Sledujeme legislativní vývoj</div>
+                <p className="text-xs leading-6 text-slate-300">
                   Při relevantní změně zákona aktualizujeme dotčené šablony. Tento nástroj byl připraven pro českou legislativu platnou v roce 2026 a je průběžně udržován.
                 </p>
               </div>
@@ -240,20 +240,20 @@ export default function OProjektuPage() {
         <div className="flex flex-col sm:flex-row gap-4">
           <Link
             href="/"
-            className="flex-1 py-4 bg-amber-500 hover:bg-amber-400 text-black font-black uppercase text-sm text-center rounded-2xl transition shadow-[0_0_30px_rgba(245,158,11,0.2)]"
+            className="site-button-primary flex-1 justify-center"
           >
             Vybrat typ smlouvy →
           </Link>
           <Link
             href="/kontakt"
-            className="flex-1 py-4 bg-white/5 border border-white/10 hover:bg-white/10 text-white font-bold text-sm text-center rounded-2xl transition uppercase tracking-wider"
+            className="site-button-secondary flex-1 justify-center"
           >
             Kontakt
           </Link>
         </div>
 
         {/* Legal note */}
-        <div className="mt-10 pt-8 border-t border-white/8 text-xs text-slate-400 leading-relaxed">
+        <div className="mt-10 border-t border-white/[0.08] pt-8 text-xs leading-6 text-slate-400">
           <p>Provozovatel: Karel Zdeněk · IČO: 23660295 · smlouvahned.cz</p>
           <p className="mt-1">SmlouvaHned.cz je softwarový nástroj pro tvorbu standardizovaných dokumentů. Neposkytuje právní poradenství a není advokátní kanceláří ve smyslu zákona č. 85/1996 Sb.</p>
         </div>

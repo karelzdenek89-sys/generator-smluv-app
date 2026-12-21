@@ -18,9 +18,19 @@ export function buildSearchIndex(): SearchItem[] {
     kind: 'Stránka',
     keywords: '',
   }));
-  const documents: SearchItem[] = Array.from(
-    new Map(HOMEPAGE_SITUATIONS.flatMap((situation) => situation.documents).map((document) => [document.href, document])).values(),
-  ).map((document) => ({ title: document.label, href: document.href, kind: 'Dokument', keywords: 'smlouva vzor pdf' }));
+  // Klíčová slova dokumentu = situace, ve kterých se objevuje („auto“ najde
+  // kupní smlouvu na vozidlo, „byt“ nájemní smlouvu).
+  const documentMap = new Map<string, SearchItem>();
+  for (const situation of HOMEPAGE_SITUATIONS) {
+    for (const document of situation.documents) {
+      const context = `${situation.area} ${situation.label} ${situation.title}`;
+      const existing = documentMap.get(document.href);
+      documentMap.set(document.href, existing
+        ? { ...existing, keywords: `${existing.keywords} ${context}` }
+        : { title: document.label, href: document.href, kind: 'Dokument', keywords: `smlouva vzor pdf ${context}` });
+    }
+  }
+  const documents = Array.from(documentMap.values());
   const tools: SearchItem[] = PORTAL_TOOLS.map((tool) => ({
     title: tool.title,
     href: `/nastroje/${tool.slug}`,

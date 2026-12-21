@@ -81,12 +81,12 @@ export default function SmlouvaOSluzbach() {
         </header>
 
         <div className="mb-12">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-sky-500/20 bg-sky-500/10 px-3 py-1.5 text-[11px] font-black uppercase tracking-[0.2em] text-sky-400">
+          <div className="mb-4 lg-chip px-3 py-1.5 text-[11px] font-black uppercase tracking-[0.2em] text-sky-400">
             § 1746 odst. 2 Občanského zákoníku
           </div>
           <h1 className="text-4xl font-black tracking-tight text-white md:text-5xl leading-tight mb-4">
             Smlouva o poskytování služeb<br />
-            <span className="text-amber-500 italic">vzor 2026</span>
+            <span className="text-slate-400">vzor 2026</span>
           </h1>
           <p className="text-lg text-slate-400 leading-relaxed max-w-2xl mb-8">
             Freelancer, konzultant nebo agentura poskytuje opakované nebo projektové služby. Jasná smlouva zachytí cenu, SLA, IP práva a ochrání obě strany.

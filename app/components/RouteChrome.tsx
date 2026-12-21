@@ -45,7 +45,7 @@ export default function RouteChrome({ searchItems = [] }: { searchItems?: readon
 
   return showSiteHeader ? (
     <>
-      <a href="#obsah" className="skip-link">Přeskočit na obsah</a>
+      <a href="#hlavni-obsah" className="skip-link">Přeskočit na obsah</a>
       <SiteHeader searchItems={searchItems} />
     </>
   ) : null;

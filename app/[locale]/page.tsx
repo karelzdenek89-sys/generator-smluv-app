@@ -212,7 +212,7 @@ export default async function LocaleLandingPage({ params }: LocalePageProps) {
 
         <div className="max-w-3xl">
           <p className="site-kicker mb-4">{copy.eyebrow}</p>
-          <h1 className="font-serif italic text-5xl font-bold tracking-tight text-white md:text-7xl">
+          <h1 className="font-serif text-5xl font-bold tracking-tight text-white md:text-7xl">
             {copy.title}
           </h1>
           <p className="mt-7 max-w-2xl text-lg leading-8 text-slate-300">
@@ -232,7 +232,7 @@ export default async function LocaleLandingPage({ params }: LocalePageProps) {
       <section className="mx-auto max-w-7xl px-6 pb-12 md:px-10">
         <div className="mb-8">
           <p className="site-kicker mb-2">{locale === 'ua' ? 'Для іноземців' : 'Foreigner / Expat Pack'}</p>
-          <h2 className="font-serif italic text-4xl font-bold text-white">{copy.coreHeading}</h2>
+          <h2 className="font-serif text-4xl font-bold text-white">{copy.coreHeading}</h2>
           <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-400">{copy.coreSub}</p>
         </div>
 
@@ -274,7 +274,7 @@ export default async function LocaleLandingPage({ params }: LocalePageProps) {
       </section>
 
       <section className="mx-auto max-w-7xl px-6 pb-10 md:px-10">
-        <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
+        <div className="lg-card rounded-2xl border border-white/[0.1] p-6">
           <h2 className="text-lg font-bold text-white">
             {locale === 'en' ? 'Blog guides for foreigners' : 'Блог для іноземців'}
           </h2>
@@ -298,7 +298,7 @@ export default async function LocaleLandingPage({ params }: LocalePageProps) {
 
       <section className="mx-auto max-w-7xl px-6 pb-20 md:px-10">
         <div className="mb-6">
-          <h2 className="font-serif italic text-3xl font-bold text-white">{copy.otherHeading}</h2>
+          <h2 className="font-serif text-3xl font-bold text-white">{copy.otherHeading}</h2>
           <p className="mt-2 text-sm leading-7 text-slate-400">{otherContractsHint}</p>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -306,7 +306,7 @@ export default async function LocaleLandingPage({ params }: LocalePageProps) {
             <Link
               key={href}
               href={withLocale(href, locale)}
-              className="rounded-xl border border-white/10 bg-white/5 p-4 text-sm text-slate-300 transition hover:border-white/20 hover:text-white"
+              className="lg-card lg-interactive rounded-2xl border border-white/[0.1] p-4 text-sm text-slate-300 hover:text-white"
             >
               <div className="mb-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">
                 {copy.czechBadge}

@@ -220,11 +220,11 @@ function ContractCard({ contract, dppPriceLabel }: { contract: ContractItem; dpp
   return (
     <Link
       href={contract.href}
-      className="group relative flex flex-col overflow-hidden rounded-3xl border border-white/[0.08] lg-card p-6 transition duration-300 hover:-translate-y-1 hover:border-white/15 hover:shadow-[0_20px_60px_rgba(0,0,0,0.35)]"
+      className="group relative flex flex-col overflow-hidden rounded-3xl border border-white/[0.08] lg-card lg-interactive p-6 hover:-translate-y-1 hover:shadow-[0_20px_60px_rgba(0,0,0,0.35)]"
     >
       {/* Popular badge */}
       {contract.popular && (
-        <div className="absolute right-4 top-4 rounded-full bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 text-[9px] font-black uppercase tracking-[0.18em] text-amber-400">
+        <div className="lg-chip absolute right-4 top-4 px-2.5 py-0.5 text-[9px] font-black uppercase tracking-[0.18em] text-amber-400">
           Nejčastější
         </div>
       )}
@@ -249,7 +249,7 @@ function ContractCard({ contract, dppPriceLabel }: { contract: ContractItem; dpp
         </p>
 
         <div className="mt-auto border-t border-white/8 pt-3 flex items-center justify-between gap-3">
-          <span className="text-xs font-black text-white">
+          <span className="text-xs font-black tabular-nums text-white">
             {contract.href === '/dpp' ? dppPriceLabel : contract.price}
           </span>
           <span className="text-xs font-bold uppercase tracking-[0.12em] text-amber-400 transition group-hover:text-amber-300 flex items-center gap-1">

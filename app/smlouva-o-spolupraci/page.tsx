@@ -135,12 +135,12 @@ export default function SmlouvaOSpolupraci() {
         </header>
 
         <div className="mb-12">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1.5 text-[11px] font-black uppercase tracking-[0.2em] text-emerald-400">
+          <div className="mb-4 lg-chip px-3 py-1.5 text-[11px] font-black uppercase tracking-[0.2em] text-emerald-400">
             § 1746 odst. 2 Občanského zákoníku
           </div>
           <h1 className="text-4xl font-black tracking-tight text-white md:text-5xl leading-tight mb-4">
             Smlouva o spolupráci<br />
-            <span className="text-amber-500 italic">vzor 2026</span>
+            <span className="text-slate-400">vzor 2026</span>
           </h1>
           <p className="text-lg text-slate-400 leading-relaxed max-w-2xl mb-4">
             Spolupracujete s jinou OSVČ nebo firmou na společném projektu, sdílíte zákazníky nebo
@@ -187,17 +187,17 @@ export default function SmlouvaOSpolupraci() {
             službách. Každý typ dokumentu řeší jiný vztah — výběr závisí na tom, zda jde o
             zaměstnání, dodání výsledku, průběžné služby nebo partnerskou spolupráci dvou subjektů.
           </p>
-          <div className="overflow-hidden rounded-2xl border border-white/8">
-            <table className="w-full text-left text-sm">
+          <div className="lg-card overflow-hidden rounded-2xl border border-white/[0.08]">
+            <table className="w-full tabular-nums text-left text-sm">
               <thead>
-                <tr className="border-b border-white/8 lg-card text-xs uppercase tracking-wider text-slate-400">
+                <tr className="border-b border-white/[0.08] bg-white/[0.04] text-xs uppercase tracking-wider text-slate-400">
                   <th className="px-4 py-3 font-bold">Dokument</th>
                   <th className="px-4 py-3 font-bold">Typická situace</th>
                 </tr>
               </thead>
               <tbody>
                 {comparisonRows.map((row) => (
-                  <tr key={row.href} className="border-b border-white/5 last:border-0">
+                  <tr key={row.href} className="border-b border-white/[0.06] last:border-0">
                     <td className="px-4 py-3 font-semibold text-slate-200">
                       <Link href={row.href} className="text-amber-400 hover:text-amber-300 transition">
                         {row.document}

@@ -95,7 +95,7 @@ export default function ChecklistToolView({ tool }: { tool: ChecklistTool }) {
 
       {tool.sections.map((section) => (
         <section key={section.title} aria-labelledby={`section-${section.title}`}>
-          <h2 id={`section-${section.title}`} className="mb-4 font-serif italic text-xl font-bold text-white">
+          <h2 id={`section-${section.title}`} className="mb-4 font-serif text-xl font-bold text-white">
             {section.title}
           </h2>
           <ul className="space-y-2">
@@ -103,7 +103,7 @@ export default function ChecklistToolView({ tool }: { tool: ChecklistTool }) {
               const done = Boolean(checked[item.key]);
               const inputId = `${tool.slug}-${item.key}`;
               return (
-                <li key={item.key} className={`rounded-2xl border p-4 transition ${done ? 'border-emerald-500/30 bg-emerald-500/[0.05]' : 'border-white/8 bg-white/[0.02]'}`}>
+                <li key={item.key} className={`rounded-2xl border p-4 transition ${done ? 'border-emerald-500/30 bg-emerald-500/[0.05]' : 'lg-card border-white/[0.08]'}`}>
                   <label htmlFor={inputId} className="flex cursor-pointer items-start gap-3">
                     <input
                       id={inputId}

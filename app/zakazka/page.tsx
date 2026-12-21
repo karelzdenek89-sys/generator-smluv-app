@@ -78,7 +78,7 @@ export default function ZakazkaHubPage() {
       <div className="space-y-16">
         <section className="grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]" aria-labelledby="start-title">
           <PortalCard highlighted>
-            <h2 id="start-title" className="font-serif italic text-2xl font-bold text-white">Začít zakázku</h2>
+            <h2 id="start-title" className="font-serif text-2xl font-bold text-white">Začít zakázku</h2>
             <p className="mt-3 text-sm leading-7 text-slate-300">
               Vyplníte údaje o stranách, díle, ceně a termínu. Před platbou vidíte přesnou cenu a vyberete variantu.
               Po zaplacení {caseEngine ? 'můžete pokračovat jako zakázka s termíny a připomínkami.' : 'stáhnete hotové PDF.'}
@@ -112,7 +112,7 @@ export default function ZakazkaHubPage() {
             </div>
           </PortalCard>
           <PortalCard>
-            <h2 className="font-serif italic text-xl font-bold text-white">Máte už zakázku?</h2>
+            <h2 className="font-serif text-xl font-bold text-white">Máte už zakázku?</h2>
             <p className="mt-3 text-sm leading-7 text-slate-400">
               Otevřete ji odkazem z e-mailu, nebo si nechte poslat nový návratový odkaz. Bez hesla, bez registrace.
             </p>
@@ -183,9 +183,9 @@ export default function ZakazkaHubPage() {
         <PortalSection id="nastroje" kicker="Zdarma" title="Nástroje k zakázce">
           <div className="grid gap-4 md:grid-cols-2">
             {tools.map((tool) => (
-              <Link key={tool.slug} href={`/nastroje/${tool.slug}`} className="site-content-card group rounded-2xl p-5 transition hover:border-[#c9a852]/40">
+              <Link key={tool.slug} href={`/nastroje/${tool.slug}`} className="site-content-card interactive-card group rounded-2xl p-5 transition hover:border-[#c9a852]/40">
                 <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">{tool.kind === 'wizard' ? 'Průvodce' : 'Checklist'}</span>
-                <span className="mt-2 block font-serif italic text-lg font-bold text-white group-hover:text-[#e2c77b]">{tool.title}</span>
+                <span className="mt-2 block font-serif text-lg font-bold text-white group-hover:text-[#e2c77b]">{tool.title}</span>
                 <span className="mt-2 block text-sm leading-7 text-slate-400">{tool.description}</span>
               </Link>
             ))}
@@ -211,10 +211,10 @@ export default function ZakazkaHubPage() {
         </PortalSection>
 
         <section aria-labelledby="faq-title">
-          <h2 id="faq-title" className="font-serif italic text-2xl font-bold text-white md:text-3xl">Časté otázky</h2>
+          <h2 id="faq-title" className="font-serif text-2xl font-bold text-white md:text-3xl">Časté otázky</h2>
           <dl className="mt-5 grid gap-4 md:grid-cols-2">
             {faq.map((item) => (
-              <div key={item.question} className="rounded-2xl border border-white/8 lg-card p-5">
+              <div key={item.question} className="rounded-2xl border border-white/[0.1] lg-card p-5">
                 <dt className="font-semibold text-white">{item.question}</dt>
                 <dd className="mt-2 text-sm leading-7 text-slate-400">{item.answer}</dd>
               </div>

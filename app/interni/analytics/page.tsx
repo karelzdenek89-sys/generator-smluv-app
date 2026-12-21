@@ -77,7 +77,7 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-[28px] border border-white/10 bg-white/[0.03] p-6 shadow-[0_24px_80px_rgba(0,0,0,0.24)]">
+    <section className="lg-card rounded-[28px] border border-white/[0.1] p-6">
       <div className="mb-5">
         <h2 className="text-2xl font-semibold tracking-tight text-[#f7f0de]">{title}</h2>
         {description ? (
@@ -97,10 +97,10 @@ function Table({
   rows: Array<Array<ReactNode>>;
 }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/8 lg-card">
+    <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-black/[0.12] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
       <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-white/8 text-sm">
-          <thead className="bg-white/[0.03]">
+        <table className="min-w-full divide-y divide-white/[0.08] text-sm">
+          <thead className="bg-white/[0.04]">
             <tr>
               {headers.map((header) => (
                 <th
@@ -113,7 +113,7 @@ function Table({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/8">
+          <tbody className="divide-y divide-white/[0.06]">
             {rows.length === 0 ? (
               <tr>
                 <td colSpan={headers.length} className="px-4 py-6 text-center text-sm text-slate-400">
@@ -122,9 +122,9 @@ function Table({
               </tr>
             ) : (
               rows.map((row, index) => (
-                <tr key={index} className="bg-transparent">
+                <tr key={index} className="bg-transparent transition-colors hover:bg-white/[0.03]">
                   {row.map((cell, cellIndex) => (
-                    <td key={cellIndex} className="px-4 py-3 align-top text-slate-200">
+                    <td key={cellIndex} className="px-4 py-3 align-top tabular-nums text-slate-200">
                       {cell}
                     </td>
                   ))}
@@ -141,7 +141,7 @@ function Table({
 function DashboardContent({ data }: { data: AnalyticsDashboardData }) {
   return (
     <>
-      <section className="rounded-[32px] border border-[#caa45a]/20 bg-[linear-gradient(180deg,rgba(202,164,90,0.08),rgba(255,255,255,0.02))] p-8 shadow-[0_30px_100px_rgba(0,0,0,0.3)]">
+      <section className="rounded-[32px] border border-[#caa45a]/20 bg-[linear-gradient(160deg,rgba(202,164,90,0.1),rgba(255,255,255,0.025)_55%,rgba(255,255,255,0.015))] p-8 shadow-[inset_0_1px_0_rgba(255,255,255,0.11),0_30px_80px_-24px_rgba(0,0,0,0.75)]">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <div className="mb-3 inline-flex rounded-full border border-[#caa45a]/30 bg-[#caa45a]/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#dcb872]">
@@ -161,17 +161,17 @@ function DashboardContent({ data }: { data: AnalyticsDashboardData }) {
             </p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <div className="rounded-2xl border border-white/8 bg-white/[0.03] px-4 py-3">
+            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.035] px-4 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
               <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
                 {'Posledn\u00ed aktualizace'}
               </div>
-              <div className="mt-1 text-sm text-[#f7f0de]">{formatDate(data.generatedAt)}</div>
+              <div className="mt-1 text-sm tabular-nums text-[#f7f0de]">{formatDate(data.generatedAt)}</div>
             </div>
-            <div className="rounded-2xl border border-white/8 bg-white/[0.03] px-4 py-3">
+            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.035] px-4 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
               <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
                 {'Analyzovan\u00e9 eventy'}
               </div>
-              <div className="mt-1 text-sm text-[#f7f0de]">{formatNumber(data.analyzedEvents)}</div>
+              <div className="mt-1 text-sm tabular-nums text-[#f7f0de]">{formatNumber(data.analyzedEvents)}</div>
             </div>
           </div>
         </div>
@@ -183,11 +183,11 @@ function DashboardContent({ data }: { data: AnalyticsDashboardData }) {
       >
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {data.recentOverview.map((item) => (
-            <div key={item.key} className="rounded-2xl border border-[#caa45a]/15 bg-[#caa45a]/5 p-5">
+            <div key={item.key} className="rounded-2xl border border-[#caa45a]/20 bg-[linear-gradient(160deg,rgba(202,164,90,0.09),rgba(202,164,90,0.02))] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
               <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
                 {item.label}
               </div>
-              <div className="mt-3 text-3xl font-semibold tracking-tight text-[#f7f0de]">
+              <div className="mt-3 text-3xl font-semibold tracking-tight tabular-nums text-[#f7f0de]">
                 {item.key === 'recent_revenue'
                   ? formatCurrency(item.value)
                   : formatNumber(item.value)}
@@ -205,12 +205,12 @@ function DashboardContent({ data }: { data: AnalyticsDashboardData }) {
           {data.insights.map((item) => (
             <div
               key={item.label}
-              className="rounded-2xl border border-white/8 lg-card p-5"
+              className="rounded-2xl border border-white/[0.08] lg-card p-5"
             >
               <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
                 {item.label}
               </div>
-              <div className="mt-3 text-2xl font-semibold tracking-tight text-[#f7f0de]">
+              <div className="mt-3 text-2xl font-semibold tracking-tight tabular-nums text-[#f7f0de]">
                 {item.value}
               </div>
               {item.hint ? (
@@ -227,11 +227,11 @@ function DashboardContent({ data }: { data: AnalyticsDashboardData }) {
       >
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {data.overview.map((item) => (
-            <div key={item.key} className="rounded-2xl border border-white/8 lg-card p-5">
+            <div key={item.key} className="rounded-2xl border border-white/[0.08] lg-card p-5">
               <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
                 {item.label}
               </div>
-              <div className="mt-3 text-3xl font-semibold tracking-tight text-[#f7f0de]">
+              <div className="mt-3 text-3xl font-semibold tracking-tight tabular-nums text-[#f7f0de]">
                 {formatNumber(item.value)}
               </div>
             </div>
@@ -533,10 +533,10 @@ function DashboardContent({ data }: { data: AnalyticsDashboardData }) {
             {data.funnel.map((item) => (
               <div
                 key={item.key}
-                className="flex items-center justify-between rounded-2xl border border-white/8 lg-card px-4 py-3"
+                className="flex items-center justify-between rounded-xl border border-white/[0.08] lg-card px-4 py-3"
               >
                 <div className="text-sm text-slate-300">{item.label}</div>
-                <div className="text-lg font-semibold text-[#f7f0de]">{formatNumber(item.value)}</div>
+                <div className="text-lg font-semibold tabular-nums text-[#f7f0de]">{formatNumber(item.value)}</div>
               </div>
             ))}
           </div>
@@ -560,7 +560,7 @@ function DashboardContent({ data }: { data: AnalyticsDashboardData }) {
 
 function DashboardError() {
   return (
-    <section className="rounded-[28px] border border-amber-500/20 bg-amber-500/5 p-8">
+    <section className="rounded-[28px] border border-amber-400/20 bg-amber-400/[0.05] p-8 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
       <h1 className="text-3xl font-semibold tracking-tight text-[#f7f0de]">{'Intern\u00ed reporting'}</h1>
       <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-300">
         {
@@ -667,9 +667,9 @@ function PortalContent({ portal }: { portal: PortalDashboardData }) {
             ['Commercial intent vytvořen', c.commercial_intent_created],
             ['Zájem o předplatné', c.subscription_interest],
           ].map(([label, value]) => (
-            <div key={String(label)} className="rounded-2xl border border-white/8 lg-card p-4">
-              <div className="text-[11px] uppercase tracking-[0.18em] text-slate-400">{label}</div>
-              <div className="mt-1 text-2xl font-semibold text-[#f7f0de]">{formatNumber(Number(value))}</div>
+            <div key={String(label)} className="rounded-2xl border border-white/[0.08] lg-card p-4">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">{label}</div>
+              <div className="mt-1 text-2xl font-semibold tabular-nums text-[#f7f0de]">{formatNumber(Number(value))}</div>
             </div>
           ))}
         </div>
@@ -709,9 +709,9 @@ function PortalContent({ portal }: { portal: PortalDashboardData }) {
             ['Leady odeslané', portal.intents.leadsSent],
             ['Leady přijaté', portal.intents.leadsAccepted],
           ].map(([label, value]) => (
-            <div key={String(label)} className="rounded-2xl border border-white/8 lg-card p-4">
-              <div className="text-[11px] uppercase tracking-[0.18em] text-slate-400">{label}</div>
-              <div className="mt-1 text-2xl font-semibold text-[#f7f0de]">{formatNumber(Number(value))}</div>
+            <div key={String(label)} className="rounded-2xl border border-white/[0.08] lg-card p-4">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">{label}</div>
+              <div className="mt-1 text-2xl font-semibold tabular-nums text-[#f7f0de]">{formatNumber(Number(value))}</div>
             </div>
           ))}
         </div>

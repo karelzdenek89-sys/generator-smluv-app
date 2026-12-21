@@ -198,7 +198,7 @@ export default function GuideLandingPage({
               {summary.slice(0, 4).map((item) => (
                 <div
                   key={item}
-                  className="rounded-[1.1rem] border border-[#a6865b22] bg-[rgba(16,13,11,0.22)] px-4 py-4"
+                  className="rounded-2xl border border-white/[0.07] bg-white/[0.03] px-4 py-4"
                 >
                   <div className="flex items-start gap-3">
                     <span className="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-[#d6ac60]" />
@@ -284,11 +284,11 @@ export default function GuideLandingPage({
           <div className="site-content-card p-7 md:p-8">
             <div className="site-kicker">{contentsSectionLabel}</div>
             <h2 className="site-heading-lg mt-4">{contentsSectionTitle}</h2>
-            <div className="mt-6 space-y-4">
+            <div className="mt-6 divide-y divide-white/[0.07]">
               {contents.map((item) => (
                 <div
                   key={item.title}
-                  className="rounded-[1.15rem] border border-[#a6865b22] bg-[rgba(16,13,11,0.24)] p-5"
+                  className="py-5 first:pt-0 last:pb-0"
                 >
                   <h3 className="text-base font-semibold text-[#f2e7c8]">{item.title}</h3>
                   <p className="mt-2 text-sm leading-7 text-[#d7d0c3]">{item.text}</p>
@@ -301,11 +301,11 @@ export default function GuideLandingPage({
             <div className="site-content-card p-7 md:p-8">
               <div className="site-kicker">{suitableSectionLabel}</div>
               <h2 className="site-heading-lg mt-4">{suitableSectionTitle}</h2>
-              <div className="mt-6 space-y-4">
+              <div className="mt-6 divide-y divide-white/[0.07]">
                 {suitableFor.map((item) => (
                   <div
                     key={item.title}
-                    className="rounded-[1.15rem] border border-[#a6865b22] bg-[rgba(16,13,11,0.24)] p-5"
+                    className="py-5 first:pt-0 last:pb-0"
                   >
                     <h3 className="text-base font-semibold text-[#f2e7c8]">{item.title}</h3>
                     <p className="mt-2 text-sm leading-7 text-[#d7d0c3]">{item.text}</p>

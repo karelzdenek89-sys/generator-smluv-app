@@ -357,85 +357,85 @@ export default function CustomerZone() {
   };
 
   return (
-    <main lang={locale === 'ua' ? 'uk' : locale} className="min-h-screen bg-transparent px-6 py-16 text-slate-200">
+    <main lang={locale === 'ua' ? 'uk' : locale} className="relative min-h-screen bg-transparent px-5 py-14 text-slate-200 sm:px-6 sm:py-16">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_10%,rgba(201,168,82,0.06),transparent_35%)]" />
       <div className="relative z-10 mx-auto max-w-2xl">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <Link href={withLocale('/', locale)} className="text-xs font-bold uppercase tracking-widest text-slate-400 transition hover:text-[#e2c77b]">← {copy.home}</Link>
+          <Link href={withLocale('/', locale)} className="lg-chip transition hover:border-[#e8d092]/40 hover:text-[#e8d092]">← {copy.home}</Link>
           {locale === 'cs' ? (
             <div className="flex flex-wrap items-center gap-4">
-              <Link href="/moje" className="text-xs font-semibold text-[#e2c77b] transition hover:text-white">Můj účet →</Link>
-              <Link href="/moje-pripady" className="text-xs font-semibold text-[#e2c77b] transition hover:text-white">{copy.myCases} →</Link>
+              <Link href="/moje" className="lg-chip text-[#e3c57d] transition hover:border-[#e8d092]/40 hover:text-[#e8d092]">Můj účet →</Link>
+              <Link href="/moje-pripady" className="lg-chip text-[#e3c57d] transition hover:border-[#e8d092]/40 hover:text-[#e8d092]">{copy.myCases} →</Link>
             </div>
           ) : null}
         </div>
 
         <header className="mb-8">
           <p className="site-kicker mb-3">SmlouvaHned</p>
-          <h1 className="font-serif text-4xl font-bold italic text-white">{copy.title}</h1>
-          <p className="mt-3 text-sm leading-7 text-slate-400">{copy.intro}</p>
+          <h1 className="font-serif text-4xl font-semibold tracking-tight text-[#f4ecd6] [text-wrap:balance] sm:text-5xl">{copy.title}</h1>
+          <p className="mt-3 max-w-xl text-[15px] leading-7 text-slate-300 [text-wrap:pretty]">{copy.intro}</p>
         </header>
 
-        <section className="mb-6 rounded-3xl border border-white/8 lg-card p-6" aria-labelledby="portal-recovery-title">
-          <h2 id="portal-recovery-title" className="font-serif text-xl font-bold italic text-white">{copy.recoveryTitle}</h2>
-          <p className="mt-2 text-sm leading-7 text-slate-400">{copy.recoveryBody}</p>
+        <section className="mb-4 rounded-3xl border border-white/[0.1] lg-card p-6 sm:p-7" aria-labelledby="portal-recovery-title">
+          <h2 id="portal-recovery-title" className="font-serif text-xl font-semibold tracking-tight text-[#f4ecd6]">{copy.recoveryTitle}</h2>
+          <p className="mt-2 text-sm leading-7 text-slate-300">{copy.recoveryBody}</p>
           {linkState === 'sent' ? (
-            <div role="status" className="mt-4 rounded-xl border border-emerald-500/25 bg-emerald-500/[0.06] p-4 text-sm leading-6 text-emerald-100">{copy.linkSent}</div>
+            <div role="status" className="mt-4 rounded-xl border border-emerald-400/25 bg-emerald-400/[0.07] p-4 text-sm leading-6 text-emerald-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">{copy.linkSent}</div>
           ) : (
             <form onSubmit={requestLink} className="mt-4 space-y-3">
               <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" placeholder={copy.email} className="site-input w-full" />
               <input type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
-              <button type="submit" disabled={linkState === 'sending'} className="site-button-primary w-full disabled:opacity-60">{linkState === 'sending' ? copy.sendingLink : copy.sendLink}</button>
-              {linkState === 'error' ? <p role="alert" className="text-xs text-red-300">{linkError}</p> : null}
+              <button type="submit" disabled={linkState === 'sending'} className="site-button-primary w-full justify-center disabled:cursor-not-allowed disabled:opacity-60">{linkState === 'sending' ? copy.sendingLink : copy.sendLink}</button>
+              {linkState === 'error' ? <p role="alert" className="rounded-lg border border-rose-400/20 bg-rose-500/[0.07] px-3 py-2 text-xs text-rose-200">{linkError}</p> : null}
             </form>
           )}
         </section>
 
-        <details className="mb-6 rounded-2xl border border-white/8 lg-card p-5">
-          <summary className="cursor-pointer text-sm font-semibold text-slate-300">{copy.singleFallback}</summary>
+        <details className="group mb-6 rounded-2xl border border-white/[0.08] lg-card p-5">
+          <summary className="cursor-pointer text-sm font-semibold text-slate-200 transition hover:text-[#e8d092]">{copy.singleFallback}</summary>
           <form onSubmit={handleSessionLookup} className="mt-4 space-y-3">
-            <label className="block text-xs font-black uppercase tracking-widest text-slate-400">{copy.verifyOne}</label>
+            <label className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">{copy.verifyOne}</label>
             <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" placeholder={copy.email} className="site-input w-full" />
             <input type="text" value={sessionId} onChange={(event) => setSessionId(event.target.value)} autoComplete="off" placeholder={copy.session} className="site-input w-full" />
-            <button type="submit" disabled={state === 'loading'} className="site-button-secondary w-full disabled:opacity-60">{state === 'loading' ? copy.loading : copy.show}</button>
-            {errorMsg ? <p role="alert" className="text-xs text-red-300">{errorMsg}</p> : null}
+            <button type="submit" disabled={state === 'loading'} className="site-button-secondary w-full justify-center disabled:cursor-not-allowed disabled:opacity-60">{state === 'loading' ? copy.loading : copy.show}</button>
+            {errorMsg ? <p role="alert" className="rounded-lg border border-rose-400/20 bg-rose-500/[0.07] px-3 py-2 text-xs text-rose-200">{errorMsg}</p> : null}
             <p className="text-xs leading-6 text-slate-400">{copy.fallbackNote}</p>
           </form>
         </details>
 
         {state === 'done' ? (
           orders.length === 0 ? (
-            <div className="mb-6 rounded-3xl border border-white/8 lg-card p-10 text-center">
-              <h2 className="font-serif text-xl font-bold italic text-white">{copy.emptyTitle}</h2>
-              <p className="mx-auto mt-2 max-w-md text-sm leading-7 text-slate-400">{copy.emptyBody}</p>
+            <div className="mb-6 rounded-3xl border border-white/[0.1] lg-card p-8 text-center sm:p-10">
+              <h2 className="font-serif text-xl font-semibold tracking-tight text-[#f4ecd6]">{copy.emptyTitle}</h2>
+              <p className="mx-auto mt-2 max-w-md text-sm leading-7 text-slate-300">{copy.emptyBody}</p>
               <Link href={withLocale('/', locale)} className="site-button-primary mt-6">{copy.newDocument}</Link>
             </div>
           ) : (
             <section className="mb-6 space-y-3" aria-label={copy.title}>
-              <div className="px-1 text-xs font-black uppercase tracking-widest text-slate-400">{copy.found(orders.length)}</div>
+              <div className="px-1 text-[11px] font-semibold uppercase tracking-[0.16em] tabular-nums text-slate-400">{copy.found(orders.length)}</div>
               {orders.map((order) => {
                 const hasDocx = order.addOns?.includes('docx') ?? false;
                 const ttl = order.archiveDays ? `${order.archiveDays} ${locale === 'en' ? 'days' : locale === 'ua' ? 'днів' : 'dní'}` : '—';
                 return (
-                  <article key={order.sessionId} className="rounded-2xl border border-white/8 lg-card p-5">
+                  <article key={order.sessionId} className="lg-card lg-interactive rounded-2xl border border-white/[0.1] p-5">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                       <div className="min-w-0">
-                        <div className="font-semibold text-white">{order.packageLabel ?? order.contractName}</div>
-                        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-400">
+                        <div className="font-semibold text-[#f4ecd6]">{order.packageLabel ?? order.contractName}</div>
+                        <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs tabular-nums text-slate-400">
                           <span>{order.tier === 'basic' ? copy.tierBasic : copy.tierComplete}</span><span>·</span><span>{formatDate(order.paidAt, locale)}</span>
                         </div>
-                        <div className="mt-1 text-xs text-slate-400">{copy.linkValidity}: {ttl}</div>
-                        <div className="mt-1 font-mono text-[10px] text-slate-400">{order.sessionId}</div>
+                        <div className="mt-1 text-xs tabular-nums text-slate-400">{copy.linkValidity}: {ttl}</div>
+                        <div className="mt-1 truncate font-mono text-[10px] text-slate-400">{order.sessionId}</div>
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <select aria-label="PDF language" value={downloadLang[order.sessionId] ?? normalizeDownloadLang(order.lang)} onChange={(event) => setDownloadLang((prev) => ({ ...prev, [order.sessionId]: normalizeDownloadLang(event.target.value) }))} className="rounded-xl border border-slate-700 bg-[#141f35] px-2 py-2 text-xs text-slate-300">
+                        <select aria-label="PDF language" value={downloadLang[order.sessionId] ?? normalizeDownloadLang(order.lang)} onChange={(event) => setDownloadLang((prev) => ({ ...prev, [order.sessionId]: normalizeDownloadLang(event.target.value) }))} className="lg-field rounded-full border px-3 py-2 text-xs font-semibold text-slate-200 outline-none transition focus:border-[#e8d092]/60 [&>option]:bg-[#0b1120]">
                           <option value="cs">CS</option><option value="en">EN</option><option value="ua">UA</option>
                         </select>
-                        <a href={downloadUrl(order)} className="rounded-xl border border-[#c9a852]/25 bg-[#c9a852]/10 px-4 py-2 text-xs font-bold uppercase text-[#e2c77b] transition hover:bg-[#c9a852] hover:text-black">PDF</a>
-                        {hasDocx ? <a href={downloadUrl(order, 'docx')} className="rounded-xl border border-slate-700 bg-white/5 px-4 py-2 text-xs font-bold uppercase text-slate-300 transition hover:border-[#c9a852]/30 hover:text-[#e2c77b]">DOCX</a> : null}
+                        <a href={downloadUrl(order)} className="rounded-full border border-[#e8d092]/40 bg-gradient-to-b from-[#e8d092] to-[#c9a852] px-4 py-2 text-xs font-bold uppercase tracking-wide text-[#0a0c12] shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_6px_18px_-8px_rgba(201,168,82,0.6)] transition hover:brightness-105">PDF</a>
+                        {hasDocx ? <a href={downloadUrl(order, 'docx')} className="rounded-full border border-white/[0.14] bg-white/[0.05] px-4 py-2 text-xs font-bold uppercase tracking-wide text-slate-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] transition hover:border-[#e8d092]/40 hover:text-[#e8d092]">DOCX</a> : null}
                       </div>
                     </div>
-                    {order.includedItems?.length ? <div className="mt-3 flex flex-wrap gap-1">{order.includedItems.map((item) => <span key={item} className="rounded-full border border-[#c9a852]/15 px-2 py-0.5 text-[10px] text-[#e2c77b]">{item}</span>)}</div> : null}
+                    {order.includedItems?.length ? <div className="mt-3 flex flex-wrap gap-1">{order.includedItems.map((item) => <span key={item} className="rounded-full border border-[#c9a852]/20 bg-[#c9a852]/[0.06] px-2.5 py-0.5 text-[10px] font-medium text-[#e3c57d]">{item}</span>)}</div> : null}
                   </article>
                 );
               })}
@@ -443,9 +443,9 @@ export default function CustomerZone() {
           )
         ) : null}
 
-        <aside className="rounded-2xl border border-white/5 lg-card p-5">
-          <div className="mb-2 text-xs font-black uppercase tracking-widest text-[#e2c77b]">{copy.important}</div>
-          <ul className="space-y-2 text-xs leading-6 text-slate-400"><li>• {copy.retention}</li><li>• {copy.safeAccess}</li><li>• {copy.support}</li></ul>
+        <aside className="rounded-2xl border border-white/[0.08] lg-card p-5">
+          <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#e3c57d]">{copy.important}</div>
+          <ul className="space-y-2 text-xs leading-6 text-slate-300"><li>• {copy.retention}</li><li>• {copy.safeAccess}</li><li>• {copy.support}</li></ul>
         </aside>
       </div>
     </main>

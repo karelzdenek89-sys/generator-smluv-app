@@ -65,7 +65,7 @@ export default function WizardToolView({ tool }: { tool: WizardTool }) {
       {question ? (
         <section className="site-content-card rounded-2xl p-6" aria-live="polite">
           <div className="text-[10px] font-black uppercase tracking-widest text-slate-400">Otázka {path.length + 1}</div>
-          <h2 className="mt-2 font-serif italic text-2xl font-bold text-white">{question.question}</h2>
+          <h2 className="mt-2 font-serif text-2xl font-bold text-white">{question.question}</h2>
           {question.help ? <p className="mt-2 text-sm leading-7 text-slate-400">{question.help}</p> : null}
           <div className="mt-5 grid gap-3">
             {question.options.map((option) => (
@@ -73,7 +73,7 @@ export default function WizardToolView({ tool }: { tool: WizardTool }) {
                 key={option.label}
                 type="button"
                 onClick={() => choose(option.label, option.next)}
-                className="rounded-xl border border-[#c9a852]/25 bg-white/[0.02] px-5 py-4 text-left text-sm font-medium text-white transition hover:border-[#c9a852]/60 hover:bg-[#c9a852]/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#c9a852]"
+                className="lg-card lg-interactive rounded-xl border border-[#c9a852]/25 px-5 py-4 text-left text-sm font-medium text-white transition hover:border-[#c9a852]/60 hover:bg-[#c9a852]/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#c9a852]"
               >
                 {option.label}
               </button>
@@ -91,7 +91,7 @@ export default function WizardToolView({ tool }: { tool: WizardTool }) {
         <section className="space-y-5" aria-live="polite">
           <div className="rounded-2xl border border-[#c9a852]/45 bg-[#c9a852]/[0.07] p-6">
             <div className="text-[10px] font-black uppercase tracking-widest text-[#c9a852]">Orientační doporučení</div>
-            <h2 className="mt-2 font-serif italic text-2xl font-bold text-white">{outcome.title}</h2>
+            <h2 className="mt-2 font-serif text-2xl font-bold text-white">{outcome.title}</h2>
             <p className="mt-3 text-base leading-8 text-slate-200">{outcome.summary}</p>
             <ul className="mt-4 space-y-2 text-sm leading-7 text-slate-300">
               {outcome.explanation.map((line) => (
