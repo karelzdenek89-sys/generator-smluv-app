@@ -446,10 +446,10 @@ ${formData.knownDefects || 'Bez výslovně uvedených vad.'}`.trim();
           danger
             ? checked
               ? 'border-red-500/70 bg-red-500/10'
-              : 'border-red-900/40 bg-[#111c31]'
+              : 'border-red-900/40 lg-field'
             : checked
               ? 'border-amber-500/70 bg-amber-500/10'
-              : 'border-slate-700/80 bg-[#111c31]'
+              : 'border-slate-700/80 lg-field'
         }`}
       >
         <div className="flex items-start gap-3">
@@ -568,7 +568,7 @@ ${formData.knownDefects || 'Bez výslovně uvedených vad.'}`.trim();
       ) : null}
 
       <div className="max-w-7xl mx-auto px-4 py-8 lg:px-8" id="formular">
-        <div className="mb-6 border-t border-slate-800/60 pt-8">
+        <div className="mb-6 border-t border-white/[0.08] pt-8">
           <h2 className="text-lg font-black text-white uppercase tracking-wide">{ui.form.title}</h2>
           <p className="text-sm text-slate-400 mt-1">{ui.form.requiredHint}</p>
         </div>
@@ -1215,7 +1215,7 @@ ${formData.knownDefects || 'Bez výslovně uvedených vad.'}`.trim();
                   </div>
                 </div>
 
-                <div className="rounded-2xl border border-slate-700/80 bg-[#111c31] p-4 max-h-56 overflow-auto">
+                <div className="rounded-2xl border border-slate-700/80 lg-field p-4 max-h-56 overflow-auto">
                   <pre className="whitespace-pre-wrap text-[11px] leading-relaxed text-slate-300">
                     {handoverProtocol}
                   </pre>

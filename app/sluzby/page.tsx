@@ -170,7 +170,7 @@ export default function SluzbyPage() {
           <div className="lg:col-span-7 space-y-6">
 
             <div id="formular" className="space-y-6">
-              <div className="mb-6 border-t border-slate-800/60 pt-8">
+              <div className="mb-6 border-t border-white/[0.08] pt-8">
                 <h2 className="text-lg font-black text-white uppercase tracking-wide">Vyplňte údaje dokumentu</h2>
                 <p className="text-sm text-slate-400 mt-1">Všechna povinná pole jsou označena *</p>
               </div>
@@ -206,10 +206,10 @@ export default function SluzbyPage() {
                 <SectionTitle index="03" title="Předmět a rozsah služeb" subtitle="Čím přesnější, tím menší riziko sporů o rozsah plnění." />
                 <div className="space-y-4">
                   <Field label="Název / popis služeb *">
-                    <textarea className="w-full min-h-[80px] resize-y bg-[#111c31] border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 transition" name="serviceDescription" value={form.serviceDescription} onChange={set} placeholder="Správa sociálních sítí, tvorba obsahu, SEO optimalizace…" required />
+                    <textarea className="w-full min-h-[80px] resize-y lg-field border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 transition" name="serviceDescription" value={form.serviceDescription} onChange={set} placeholder="Správa sociálních sítí, tvorba obsahu, SEO optimalizace…" required />
                   </Field>
                   <Field label="Podrobná specifikace">
-                    <textarea className="w-full min-h-[70px] resize-y bg-[#111c31] border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 transition" name="serviceDetails" value={form.serviceDetails} onChange={set} placeholder="2× týdně příspěvky na Instagram a Facebook, měsíční report, 4 blogové články/měsíc…" />
+                    <textarea className="w-full min-h-[70px] resize-y lg-field border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 transition" name="serviceDetails" value={form.serviceDetails} onChange={set} placeholder="2× týdně příspěvky na Instagram a Facebook, měsíční report, 4 blogové články/měsíc…" />
                   </Field>
                   <Field label="Výstupy / dodávky (co konkrétně objednatel dostane)">
                     <input className={inputClass} name="deliverables" value={form.deliverables} onChange={set} placeholder="Reporty, zdrojové soubory, přístup k analytics…" />

@@ -98,7 +98,7 @@ export default function DarovaciSmlouvaVzor2026Page() {
       </header>
 
       {/* Table of contents */}
-      <nav className="mb-10 rounded-2xl border border-white/8 bg-[#0c1426] p-6" aria-label="Obsah článku">
+      <nav className="mb-10 rounded-2xl border border-white/8 lg-card p-6" aria-label="Obsah článku">
         <div className="mb-3 text-xs font-black uppercase tracking-widest text-slate-400">Obsah článku</div>
         <ol className="space-y-1.5 text-sm text-slate-400">
           <li><a href="#co-je-darovaci-smlouva" className="hover:text-amber-400 transition">1. Co je darovací smlouva a kdy ji potřebujete</a></li>
@@ -159,7 +159,7 @@ export default function DarovaciSmlouvaVzor2026Page() {
             { t: 'Přesný předmět daru', d: 'Co přesně se daruje — u nemovitostí: katastrální označení, LV, obec, k. ú. U movitých věcí: popis, VIN (auto), sériové číslo.' },
             { t: 'Projev vůle bezplatně darovat', d: 'Smlouva musí jasně vyjadřovat, že dárce dar poskytuje bezúplatně a obdarovaný jej přijímá.' },
           ].map(i => (
-            <div key={i.t} className="rounded-xl border border-white/8 bg-[#0c1426] p-4">
+            <div key={i.t} className="rounded-xl border border-white/8 lg-card p-4">
               <div className="mb-1 text-sm font-black text-white">{i.t}</div>
               <p className="text-xs text-slate-400 leading-relaxed">{i.d}</p>
             </div>
@@ -259,14 +259,14 @@ export default function DarovaciSmlouvaVzor2026Page() {
         </p>
 
         <div className="mb-5 space-y-4">
-          <div className="rounded-xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-xl border border-white/8 lg-card p-5">
             <div className="mb-2 text-sm font-black text-white">Darování v rodině — osvobozeno</div>
             <p className="text-sm text-slate-400 leading-relaxed">
               Dary mezi příbuznými v přímé linii (rodiče, děti, prarodiče, vnuci) a manželi jsou
               od daně z příjmů zcela osvobozeny. To platí bez ohledu na výši daru.
             </p>
           </div>
-          <div className="rounded-xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-xl border border-white/8 lg-card p-5">
             <div className="mb-2 text-sm font-black text-white">Darování mimo rodinu — zdaněno</div>
             <p className="text-sm text-slate-400 leading-relaxed">
               Obdarovaný musí hodnotu daru zahrnout do daňového přiznání jako ostatní příjem (§ 10 ZDP)
@@ -274,7 +274,7 @@ export default function DarovaciSmlouvaVzor2026Page() {
               jsou osvobozeny.
             </p>
           </div>
-          <div className="rounded-xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-xl border border-white/8 lg-card p-5">
             <div className="mb-2 text-sm font-black text-white">Darování nemovitosti — speciální situace</div>
             <p className="text-sm text-slate-400 leading-relaxed">
               Při darování nemovitosti se výše daru pro daňové účely stanovuje dle znaleckého posudku nebo
@@ -327,7 +327,7 @@ export default function DarovaciSmlouvaVzor2026Page() {
               body: 'Pokud dárce v době darování měl dluhy a věřitelé mohou prokázat, že darování bylo na jejich úkor, mohou se darování „odporovat" — tedy domáhat se, aby bylo relativně neúčinné vůči nim (§ 589 a násl. OZ). Darování blízkým osobám je odporovatelné do 3 let.',
             },
           ].map(c => (
-            <div key={c.n} className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+            <div key={c.n} className="rounded-2xl border border-white/8 lg-card p-5">
               <div className="mb-2 flex items-center gap-3">
                 <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-red-500/10 text-xs font-black text-red-400 border border-red-500/20">
                   {c.n}
@@ -355,7 +355,7 @@ export default function DarovaciSmlouvaVzor2026Page() {
         </p>
 
         <div className="mb-5 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-2xl border border-white/8 lg-card p-5">
             <div className="mb-2 text-sm font-black text-white">Odvolání pro nevděk (§ 2072 OZ)</div>
             <p className="text-sm text-slate-400 leading-relaxed mb-3">
               Dárce může dar odvolat, pokud obdarovaný dárci nebo jeho blízké osobě úmyslně nebo hrubě
@@ -363,7 +363,7 @@ export default function DarovaciSmlouvaVzor2026Page() {
             </p>
             <div className="text-xs text-slate-400">Lhůta: 1 rok od okamžiku, kdy se dárce o nevděku dozvěděl</div>
           </div>
-          <div className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-2xl border border-white/8 lg-card p-5">
             <div className="mb-2 text-sm font-black text-white">Odvolání pro nouzi (§ 2068 OZ)</div>
             <p className="text-sm text-slate-400 leading-relaxed mb-3">
               Upadne-li dárce do takové nouze, že nemá ani na základní obživu, může požadovat, aby
@@ -440,7 +440,7 @@ export default function DarovaciSmlouvaVzor2026Page() {
           {faq.map((item) => (
             <details
               key={item.q}
-              className="group rounded-2xl border border-white/8 bg-[#0c1426] p-5 open:border-amber-500/30"
+              className="group rounded-2xl border border-white/8 lg-card p-5 open:border-amber-500/30"
             >
               <summary className="cursor-pointer list-none font-bold text-white text-sm flex items-center justify-between gap-4">
                 <span>{item.q}</span>

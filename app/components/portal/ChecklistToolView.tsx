@@ -129,7 +129,7 @@ export default function ChecklistToolView({ tool }: { tool: ChecklistTool }) {
         </section>
       ))}
 
-      <div className="rounded-2xl border border-[#c9a852]/25 bg-[#0c1426] p-6">
+      <div className="rounded-2xl border border-[#c9a852]/25 lg-card p-6">
         <div className="text-[10px] font-black uppercase tracking-widest text-[#c9a852]">Další krok</div>
         <p className="mt-2 text-sm leading-7 text-slate-400">
           Máte-li body projité, můžete pokračovat rovnou k dokumentu. Údaje z checklistu se nikam neodesílají.

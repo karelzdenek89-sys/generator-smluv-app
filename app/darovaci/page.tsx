@@ -87,9 +87,9 @@ export default function GiftContractPage() {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
-  const inputClass = 'w-full bg-[#111c31] border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/10 transition text-sm';
-  const textareaClass = 'w-full min-h-[90px] resize-y bg-[#111c31] border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/10 transition text-sm';
-  const cardClass = 'bg-[#0c1426] border border-slate-800/90 rounded-3xl p-6 shadow-[0_10px_30px_rgba(0,0,0,0.25)]';
+  const inputClass = 'w-full lg-field border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/10 transition text-sm';
+  const textareaClass = 'w-full min-h-[90px] resize-y lg-field border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/10 transition text-sm';
+  const cardClass = 'lg-card border border-white/[0.08] rounded-3xl p-6 shadow-[0_10px_30px_rgba(0,0,0,0.25)]';
 
   const riskAnalysis = useMemo(() => {
     let score = 100;
@@ -191,7 +191,7 @@ export default function GiftContractPage() {
 
   return (
     <>
-    <main className="min-h-screen bg-[#05080f] text-slate-200 pb-24">
+    <main className="min-h-screen bg-transparent text-slate-200 pb-24">
       <BuilderHeader docType="Darovací smlouva — § 2055 OZ" />
 
       <ContractLandingSection
@@ -237,7 +237,7 @@ export default function GiftContractPage() {
       />
 
       <div className="max-w-7xl mx-auto px-4 py-8 lg:px-8" id="formular">
-        <div className="mb-6 border-t border-slate-800/60 pt-8">
+        <div className="mb-6 border-t border-white/[0.08] pt-8">
           <h2 className="text-lg font-black text-white uppercase tracking-wide">Vyplňte údaje dokumentu</h2>
           <p className="text-sm text-slate-400 mt-1">Všechna povinná pole jsou označena *</p>
         </div>
@@ -402,7 +402,7 @@ export default function GiftContractPage() {
                           className={`rounded-xl border px-4 py-3 text-sm text-left transition ${
                             formData.transferMethod === m
                               ? 'border-amber-500/70 bg-amber-500/10 text-white'
-                              : 'border-slate-700/80 bg-[#111c31] text-slate-300 hover:border-slate-500'
+                              : 'border-slate-700/80 lg-field text-slate-300 hover:border-slate-500'
                           }`}
                         >
                           {m === 'cash' ? 'V hotovosti při podpisu' : 'Bankovním převodem'}
@@ -567,7 +567,7 @@ export default function GiftContractPage() {
               )}
 
               {/* Risk score */}
-              <div className="bg-[#0c1426] border border-slate-800/90 rounded-3xl p-6 shadow-[0_10px_30px_rgba(0,0,0,0.25)]">
+              <div className="lg-card border border-white/[0.08] rounded-3xl p-6 shadow-[0_10px_30px_rgba(0,0,0,0.25)]">
                 <div className="flex justify-between items-start gap-4 mb-4">
                   <div>
                     <h3 className="font-black text-white text-sm uppercase tracking-[0.18em]">Kontrola rizik</h3>
@@ -595,7 +595,7 @@ export default function GiftContractPage() {
               </div>
 
               {/* Platba */}
-              <div className="bg-[#0c1426] border border-slate-800/90 rounded-3xl p-6 shadow-[0_10px_30px_rgba(0,0,0,0.25)]">
+              <div className="lg-card border border-white/[0.08] rounded-3xl p-6 shadow-[0_10px_30px_rgba(0,0,0,0.25)]">
               <BuilderCheckoutSummary
                 contractType="gift"
                 tier={formData.tier}

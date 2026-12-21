@@ -9,9 +9,12 @@ type Variant = 'desktop' | 'mobile';
 export default function LanguageSwitcher({
   current = 'cs',
   variant = 'desktop',
+  placement = 'down',
 }: {
   current?: Locale;
   variant?: Variant;
+  /** `up` otevře nabídku nad tlačítkem (spodní okraj levého panelu). */
+  placement?: 'down' | 'up';
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -52,8 +55,8 @@ export default function LanguageSwitcher({
                 aria-current={isCurrent ? 'true' : undefined}
                 className={
                   isCurrent
-                    ? 'inline-flex items-center gap-2 rounded-lg border border-[#c9a852]/60 bg-[#c9a852]/10 px-3 py-1.5 text-sm text-[#c9a852]'
-                    : 'inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-1.5 text-sm text-slate-300 hover:border-white/30'
+                    ? 'inline-flex items-center gap-2 rounded-full border border-[#c9a852]/60 bg-[#c9a852]/10 px-3 py-1.5 text-sm text-[#e8d092]'
+                    : 'inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.03] px-3 py-1.5 text-sm text-slate-300 hover:border-white/30'
                 }
               >
                 <span aria-hidden>{m.flag}</span>
@@ -73,7 +76,7 @@ export default function LanguageSwitcher({
         onClick={() => setOpen(v => !v)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1 text-[12px] uppercase tracking-[0.18em] text-slate-400 hover:border-white/30 hover:text-white transition-colors duration-150"
+        className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.04] px-3 py-1 text-[12px] uppercase tracking-[0.14em] text-slate-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] hover:border-white/30 hover:text-white transition-colors duration-150"
       >
         <span aria-hidden>{meta.flag}</span>
         <span>{meta.locale.toUpperCase()}</span>
@@ -82,7 +85,7 @@ export default function LanguageSwitcher({
       {open && (
         <div
           role="listbox"
-          className="absolute right-0 top-full mt-2 z-50 min-w-[180px] rounded-xl border border-white/10 bg-[#0a1220] p-1 shadow-xl"
+          className={`lg-panel absolute z-50 min-w-[180px] rounded-2xl p-1 ${placement === 'up' ? 'bottom-full left-0 mb-2' : 'right-0 top-full mt-2'}`}
         >
           {ALL_LOCALES.map(l => {
             const m = LOCALE_META[l];
@@ -97,8 +100,8 @@ export default function LanguageSwitcher({
                 onClick={() => setOpen(false)}
                 className={
                   isCurrent
-                    ? 'flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-[#c9a852] bg-white/[0.04]'
-                    : 'flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/[0.04] hover:text-white'
+                    ? 'flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-[#e8d092] bg-white/[0.06]'
+                    : 'flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-slate-300 hover:bg-white/[0.06] hover:text-white'
                 }
               >
                 <span aria-hidden className="text-base">{m.flag}</span>

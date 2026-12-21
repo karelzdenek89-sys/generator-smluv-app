@@ -15,7 +15,7 @@ function Block({ block }: { block: LegalBlock }) {
       return <p className="mt-3 text-xs text-slate-400">{block.text}</p>;
     case 'callout':
       return (
-        <div className="rounded-[24px] border border-white/8 bg-[#0c1426]/60 p-6">
+        <div className="rounded-[24px] border border-white/8 lg-card p-6">
           <div className="mb-3 text-[10px] font-black uppercase tracking-widest text-amber-400/80">
             {block.label}
           </div>
@@ -35,7 +35,7 @@ function Block({ block }: { block: LegalBlock }) {
       );
     case 'rows':
       return (
-        <div className="mb-3 space-y-2 rounded-2xl border border-white/5 bg-[#0c1426]/60 p-5 text-sm">
+        <div className="mb-3 space-y-2 rounded-2xl border border-white/5 lg-card p-5 text-sm">
           {block.label ? (
             <p className="text-xs font-black uppercase tracking-widest text-slate-400">{block.label}</p>
           ) : null}
@@ -49,7 +49,7 @@ function Block({ block }: { block: LegalBlock }) {
       );
     case 'record':
       return (
-        <div className="rounded-2xl border border-white/5 bg-[#0c1426]/60 p-5">
+        <div className="rounded-2xl border border-white/5 lg-card p-5">
           <div className="text-sm font-bold text-white">{block.title}</div>
           <p className="mt-2 text-sm text-slate-300">{block.text}</p>
           {block.meta.map((meta) => (
@@ -68,7 +68,7 @@ export default function LegalDocumentPage({ document }: { document: LegalDocumen
   const homeHref = document.locale === 'ua' ? '/ua' : '/en';
 
   return (
-    <main className="relative min-h-screen bg-[#05080f] px-6 py-16 font-sans text-slate-300">
+    <main className="relative min-h-screen bg-transparent px-6 py-16 font-sans text-slate-300">
       <div className="pointer-events-none absolute left-1/2 top-0 h-64 w-full -translate-x-1/2 bg-amber-500/4 blur-[120px]" />
 
       <div className="relative z-10 mx-auto max-w-3xl">

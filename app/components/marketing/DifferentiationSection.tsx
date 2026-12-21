@@ -76,7 +76,7 @@ export default function DifferentiationSection() {
         </div>
       </div>
 
-      <aside className="mt-6 flex flex-col gap-4 rounded-2xl border border-white/8 bg-[#0c1426]/55 px-5 py-5 md:flex-row md:items-center md:justify-between md:px-6">
+      <aside className="mt-6 flex flex-col gap-4 rounded-2xl border border-white/8 lg-card px-5 py-5 md:flex-row md:items-center md:justify-between md:px-6">
         <div>
           <p className="text-sm font-semibold text-white">Kdy už je lepší advokát</p>
           <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-400">

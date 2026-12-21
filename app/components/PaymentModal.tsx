@@ -728,7 +728,7 @@ export default function PaymentModal({
                       data-testid="checkout-annex-language"
                       value={annexLanguage}
                       onChange={(event) => setCheckoutDraft((current) => ({ ...current, annexLanguage: event.target.value as 'en' | 'ua' }))}
-                      className="mt-2 w-full rounded-xl border border-sky-300/20 bg-[#111c31] px-3 py-2.5 text-sm text-white outline-none focus:border-sky-300/60"
+                      className="mt-2 w-full rounded-xl border border-sky-300/20 lg-field px-3 py-2.5 text-sm text-white outline-none focus:border-sky-300/60"
                     >
                       <option value="en">{genericCopy.annexEnglish}</option>
                       <option value="ua">{genericCopy.annexUkrainian}</option>
@@ -801,7 +801,7 @@ export default function PaymentModal({
                   required
                   value={deliveryEmail}
                   onChange={(event) => setCheckoutDraft((current) => ({ ...current, deliveryEmail: event.target.value }))}
-                  className="w-full rounded-xl border border-white/10 bg-[#111c31] px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-400 focus:border-amber-400/70 focus:ring-2 focus:ring-amber-400/20"
+                  className="w-full rounded-xl border border-white/10 lg-field px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-400 focus:border-amber-400/70 focus:ring-2 focus:ring-amber-400/20"
                   placeholder={locale === 'cs' ? 'vas@email.cz' : 'you@email.com'}
                 />
                 <p className="mt-1.5 text-[11px] leading-5 text-slate-400">

@@ -176,7 +176,7 @@ function PlnaMocPageContent() {
       <ContractLandingSection {...landingProps} />
 
       <div className="max-w-7xl mx-auto px-4 py-8 lg:px-8" id="formular">
-        <div className="mb-6 border-t border-slate-800/60 pt-8">
+        <div className="mb-6 border-t border-white/[0.08] pt-8">
           <h2 className="text-lg font-black text-white uppercase tracking-wide">{ui.form.title}</h2>
           <p className="text-sm text-slate-400 mt-1">{ui.form.requiredHint}</p>
         </div>
@@ -241,7 +241,7 @@ function PlnaMocPageContent() {
                 )}
                 {form.poaType === 'general' && (
                   <Field label={fl('scopeDescription', 'Rozsah zmocnění (popište) *')}>
-                    <textarea className="w-full min-h-[100px] resize-y bg-[#111c31] border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 transition" name="customScope" value={form.customScope} onChange={set} placeholder="Zastupování při přebírání zásilek, podpis smluv týkajících se…" />
+                    <textarea className="w-full min-h-[100px] resize-y lg-field border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 transition" name="customScope" value={form.customScope} onChange={set} placeholder="Zastupování při přebírání zásilek, podpis smluv týkajících se…" />
                   </Field>
                 )}
               </div>
@@ -273,7 +273,7 @@ function PlnaMocPageContent() {
                 </label>
               </div>
               {form.tier === 'complete' && (
-                <div className="mt-4 pt-4 border-t border-slate-800/60">
+                <div className="mt-4 pt-4 border-t border-white/[0.08]">
                   <Field label={fl('breachPenalty', 'Smluvní pokuta při překročení zmocnění (Kč, volitelné)')}>
                     <input className={inputClass} name="agentPenalty" type="number" value={form.agentPenalty} onChange={set} placeholder="50 000" />
                   </Field>

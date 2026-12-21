@@ -121,7 +121,7 @@ export default function BuilderTierSelector({
           className={`relative block cursor-pointer rounded-2xl border-2 p-4 transition ${
             tier === opt.value
               ? 'border-amber-500 bg-amber-500/10'
-              : 'border-slate-700/60 bg-[#0c1426]/60 hover:border-slate-600'
+              : 'border-slate-700/60 lg-card hover:border-slate-600'
           }`}
         >
           {localizedBadge && tier !== 'complete' ? (

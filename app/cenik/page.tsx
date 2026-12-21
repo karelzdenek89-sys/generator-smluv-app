@@ -39,7 +39,7 @@ export const metadata: Metadata = {
   },
 };
 
-const cardClass = 'rounded-2xl border border-white/8 bg-[#0c1426] p-6';
+const cardClass = 'rounded-2xl border border-white/8 lg-card p-6';
 const headingClass = 'mb-5 text-xs font-black uppercase tracking-[0.18em] text-amber-400';
 
 export default function PricingPage() {
@@ -51,7 +51,7 @@ export default function PricingPage() {
   ]);
 
   return (
-    <main className="min-h-screen bg-[#05080f] px-6 py-16 text-slate-200">
+    <main className="min-h-screen bg-transparent px-6 py-16 text-slate-200">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumb) }}

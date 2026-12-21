@@ -42,8 +42,8 @@ export default function NewsletterConfirmationPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#05080f] px-6 py-20 text-slate-200">
-      <div className="mx-auto max-w-lg rounded-3xl border border-white/10 bg-[#0c1426] p-8 text-center">
+    <main className="min-h-screen bg-transparent px-6 py-20 text-slate-200">
+      <div className="mx-auto max-w-lg rounded-3xl border border-white/10 lg-card p-8 text-center">
         <h1 className="text-3xl font-black text-white">Potvrzení odběru</h1>
         {state === 'success' ? (
           <p className="mt-4 text-emerald-300">Odběr praktických tipů SmlouvaHned je potvrzený.</p>

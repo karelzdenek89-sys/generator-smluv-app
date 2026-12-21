@@ -119,7 +119,7 @@ export default function SvarcsystemOsvc2026Page() {
               d: 'Odběratel platí dovolenou nebo nepřítomnost OSVČ, poskytuje stravenky, multisport. Tyto prvky jsou typické pro zaměstnání, ne pro B2B.',
             },
           ].map((i) => (
-            <div key={i.t} className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+            <div key={i.t} className="rounded-2xl border border-white/8 lg-card p-5">
               <div className="mb-1 text-sm font-black text-white">{i.t}</div>
               <p className="text-sm leading-relaxed text-slate-400">{i.d}</p>
             </div>
@@ -322,7 +322,7 @@ export default function SvarcsystemOsvc2026Page() {
               a: 'Pravidelná docházka na pracoviště v pracovní době a vyhrazené místo má praktický význam, ale zároveň posiluje obraz závislé práce. V kombinaci s dalšími znaky to bývá problém.',
             },
           ].map((c) => (
-            <div key={c.q} className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+            <div key={c.q} className="rounded-2xl border border-white/8 lg-card p-5">
               <div className="mb-2 text-sm font-black text-white">{c.q}</div>
               <p className="text-sm leading-relaxed text-slate-400">{c.a}</p>
             </div>

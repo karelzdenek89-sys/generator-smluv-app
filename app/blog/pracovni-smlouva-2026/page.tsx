@@ -91,7 +91,7 @@ export default function PracovniSmlouvaVzor2026Page() {
       </header>
 
       {/* Table of contents */}
-      <nav className="mb-10 rounded-2xl border border-white/8 bg-[#0c1426] p-6" aria-label="Obsah článku">
+      <nav className="mb-10 rounded-2xl border border-white/8 lg-card p-6" aria-label="Obsah článku">
         <div className="mb-3 text-xs font-black uppercase tracking-widest text-slate-400">Obsah článku</div>
         <ol className="space-y-1.5 text-sm text-slate-400">
           <li><a href="#tri-povinne-nalezitosti" className="hover:text-amber-400 transition">1. Tři povinné náležitosti dle zákoníku práce</a></li>
@@ -231,7 +231,7 @@ export default function PracovniSmlouvaVzor2026Page() {
             { t: 'Nesmí přesáhnout polovinu doby', d: 'U pracovního poměru na dobu určitou nesmí zkušební doba přesáhnout polovinu sjednané doby trvání.' },
             { t: 'Prodloužení pro nemoc a překážky', d: 'Zkušební doba se prodlužuje o dny, kdy zaměstnanec nepracoval pro překážky v práci nebo čerpal dovolenou.' },
           ].map(i => (
-            <div key={i.t} className="rounded-xl border border-white/8 bg-[#0c1426] p-4">
+            <div key={i.t} className="rounded-xl border border-white/8 lg-card p-4">
               <div className="mb-1 text-sm font-black text-white">{i.t}</div>
               <p className="text-xs text-slate-400 leading-relaxed">{i.d}</p>
             </div>
@@ -346,7 +346,7 @@ export default function PracovniSmlouvaVzor2026Page() {
               body: 'Zákon (§ 34 odst. 3 ZP) vyžaduje písemnou pracovní smlouvu. Pokud zaměstnanec nastoupí bez podepsané smlouvy a zaměstnavatel mu ji dá podepsat za týden, existuje právní nejistota o podmínkách pracovního poměru za ten týden. Smlouva musí být podepsána nejpozději v den nástupu.',
             },
           ].map(c => (
-            <div key={c.n} className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+            <div key={c.n} className="rounded-2xl border border-white/8 lg-card p-5">
               <div className="mb-2 flex items-center gap-3">
                 <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-red-500/10 text-xs font-black text-red-400 border border-red-500/20">
                   {c.n}
@@ -377,7 +377,7 @@ export default function PracovniSmlouvaVzor2026Page() {
         </p>
 
         <div className="mb-5 space-y-4">
-          <div className="rounded-xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-xl border border-white/8 lg-card p-5">
             <div className="mb-2 text-sm font-black text-white">Výpověď ze strany zaměstnance</div>
             <p className="text-sm text-slate-400 leading-relaxed">
               Zaměstnanec může dát výpověď bez udání důvodu. Výpovědní doba je zpravidla nejméně 2 měsíce.
@@ -388,7 +388,7 @@ export default function PracovniSmlouvaVzor2026Page() {
               </Link>.
             </p>
           </div>
-          <div className="rounded-xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-xl border border-white/8 lg-card p-5">
             <div className="mb-2 text-sm font-black text-white">Výpověď ze strany zaměstnavatele</div>
             <p className="text-sm text-slate-400 leading-relaxed mb-3">
               Zaměstnavatel může dát výpověď pouze z důvodů taxativně vyjmenovaných v zákoně (§ 52 ZP):
@@ -399,7 +399,7 @@ export default function PracovniSmlouvaVzor2026Page() {
               Výpověď musí být písemná, doručena zaměstnanci a musí obsahovat přesný zákonný důvod. Nesprávný nebo chybějící důvod → výpověď je neplatná.
             </div>
           </div>
-          <div className="rounded-xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-xl border border-white/8 lg-card p-5">
             <div className="mb-2 text-sm font-black text-white">Okamžité zrušení pracovního poměru</div>
             <p className="text-sm text-slate-400 leading-relaxed">
               Možné pro obě strany, ale jen v zákonem stanovených případech. Zaměstnavatel: zvlášť hrubé
@@ -482,7 +482,7 @@ export default function PracovniSmlouvaVzor2026Page() {
           {faq.map((item) => (
             <details
               key={item.q}
-              className="group rounded-2xl border border-white/8 bg-[#0c1426] p-5 open:border-amber-500/30"
+              className="group rounded-2xl border border-white/8 lg-card p-5 open:border-amber-500/30"
             >
               <summary className="cursor-pointer list-none font-bold text-white text-sm flex items-center justify-between gap-4">
                 <span>{item.q}</span>

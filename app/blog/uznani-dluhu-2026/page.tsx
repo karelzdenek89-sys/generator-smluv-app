@@ -61,7 +61,7 @@ export default function UznaniDluhu2026Page() {
       </header>
 
       {/* Table of contents */}
-      <nav className="mb-10 rounded-2xl border border-white/8 bg-[#0c1426] p-6" aria-label="Obsah článku">
+      <nav className="mb-10 rounded-2xl border border-white/8 lg-card p-6" aria-label="Obsah článku">
         <div className="mb-3 text-xs font-black uppercase tracking-widest text-slate-400">Obsah článku</div>
         <ol className="space-y-1.5 text-sm text-slate-400">
           <li><a href="#co-je-uznani-dluhu" className="hover:text-amber-400 transition">1. Co je uznání dluhu a k čemu slouží</a></li>
@@ -114,7 +114,7 @@ export default function UznaniDluhu2026Page() {
           Uznání dluhu promlčení přerušuje — od okamžiku uznání začíná běžet nová 10letá promlčecí lhůta (§ 639 OZ).
         </p>
 
-        <div className="mb-5 rounded-2xl border border-white/8 bg-[#0c1426] p-6">
+        <div className="mb-5 rounded-2xl border border-white/8 lg-card p-6">
           <div className="mb-4 text-sm font-black text-white">Příklad — proč na načasování záleží</div>
           <div className="space-y-3 text-sm text-slate-400">
             <div className="flex items-start gap-3">
@@ -154,7 +154,7 @@ export default function UznaniDluhu2026Page() {
             { t: 'Závazek splatit', d: 'Dlužník výslovně uznává dluh a zavazuje se ho uhradit — ideálně s termínem splacení nebo splátkovým kalendářem.' },
             { t: 'Datum a podpis dlužníka', d: 'Datum podpisu je klíčové pro výpočet nové promlčecí lhůty. Bez podpisu je dokument neplatný.' },
           ].map(i => (
-            <div key={i.t} className="rounded-xl border border-white/8 bg-[#0c1426] p-4">
+            <div key={i.t} className="rounded-xl border border-white/8 lg-card p-4">
               <div className="mb-1 text-sm font-black text-white">{i.t}</div>
               <p className="text-xs text-slate-400 leading-relaxed">{i.d}</p>
             </div>
@@ -185,21 +185,21 @@ export default function UznaniDluhu2026Page() {
         </p>
 
         <div className="mb-5 space-y-4">
-          <div className="flex gap-4 rounded-xl border border-white/8 bg-[#0c1426] p-4">
+          <div className="flex gap-4 rounded-xl border border-white/8 lg-card p-4">
             <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-sm font-black text-amber-400 border border-amber-500/20">1</div>
             <div>
               <div className="mb-1 text-sm font-black text-white">Předsoudní výzva k zaplacení</div>
               <p className="text-sm text-slate-400 leading-relaxed">Písemná výzva s lhůtou k úhradě. Doporučeně nebo datovou schránkou — doklad o doručení je důležitý pro soud.</p>
             </div>
           </div>
-          <div className="flex gap-4 rounded-xl border border-white/8 bg-[#0c1426] p-4">
+          <div className="flex gap-4 rounded-xl border border-white/8 lg-card p-4">
             <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-sm font-black text-amber-400 border border-amber-500/20">2</div>
             <div>
               <div className="mb-1 text-sm font-black text-white">Návrh na vydání platebního rozkazu</div>
               <p className="text-sm text-slate-400 leading-relaxed">Rychlý a levný způsob soudního vymáhání — soud vydá platební rozkaz bez ústního jednání. K návrhu přiložte uznání dluhu jako důkaz.</p>
             </div>
           </div>
-          <div className="flex gap-4 rounded-xl border border-white/8 bg-[#0c1426] p-4">
+          <div className="flex gap-4 rounded-xl border border-white/8 lg-card p-4">
             <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-sm font-black text-amber-400 border border-amber-500/20">3</div>
             <div>
               <div className="mb-1 text-sm font-black text-white">Exekuce</div>
@@ -220,7 +220,7 @@ export default function UznaniDluhu2026Page() {
             { t: 'Blížící se promlčení', d: 'Pohledávka je stará 2,5 roku a věřitel chce promlčení přerušit. Dlužník podepíše uznání dluhu — promlčecí lhůta se obnoví na 10 let od data podpisu.' },
             { t: 'Částečná úhrada dluhu', d: 'Dlužník zaplatil část dluhu. Uznání dluhu potvrdí zůstatek (zbývající výši), aby bylo jasné, co ještě dluží.' },
           ].map(i => (
-            <div key={i.t} className="rounded-xl border border-white/8 bg-[#0c1426] p-5">
+            <div key={i.t} className="rounded-xl border border-white/8 lg-card p-5">
               <div className="mb-2 text-sm font-black text-white">{i.t}</div>
               <p className="text-sm text-slate-400 leading-relaxed">{i.d}</p>
             </div>
@@ -240,7 +240,7 @@ export default function UznaniDluhu2026Page() {
             { n: '4', title: 'Čekání příliš dlouho', body: 'Věřitel čeká s uznáním dluhu na „vhodný moment" a mezitím uplyne 3letá promlčecí lhůta. Dlužník vznesl námitku promlčení a pohledávka je nevymahatelná. Jednejte, jakmile je jasné, že dlužník nesplácí.' },
             { n: '5', title: 'Záměna uznání dluhu a nové smlouvy o půjčce', body: 'Věřitel chce uzavřít novou smlouvu, ale dlužník odmítá. Uznání dluhu nevyžaduje souhlas věřitele ani nové ujednání — stačí jednostranný podpis dlužníka. Nepotřebujete novou smlouvu.' },
           ].map(c => (
-            <div key={c.n} className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+            <div key={c.n} className="rounded-2xl border border-white/8 lg-card p-5">
               <div className="mb-2 flex items-center gap-3">
                 <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-red-500/10 text-xs font-black text-red-400 border border-red-500/20">{c.n}</span>
                 <h3 className="font-black text-white">{c.title}</h3>

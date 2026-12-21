@@ -96,7 +96,7 @@ export default function AutorskaPravaSmlouvaODilo2026Page() {
           Důležité jsou dvě roviny autorského práva:
         </p>
         <div className="space-y-3">
-          <div className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-2xl border border-white/8 lg-card p-5">
             <div className="mb-1 text-sm font-black text-white">Osobnostní práva autora</div>
             <p className="text-sm leading-relaxed text-slate-400">
               Právo na autorství (podpis), právo rozhodnout o zveřejnění, právo na
@@ -104,7 +104,7 @@ export default function AutorskaPravaSmlouvaODilo2026Page() {
               autorovi i po smlouvě.
             </p>
           </div>
-          <div className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-2xl border border-white/8 lg-card p-5">
             <div className="mb-1 text-sm font-black text-white">Majetková práva autora</div>
             <p className="text-sm leading-relaxed text-slate-400">
               Právo dílo užít — rozmnožovat, rozšiřovat, sdělovat veřejnosti, upravovat,
@@ -163,7 +163,7 @@ export default function AutorskaPravaSmlouvaODilo2026Page() {
           3. Typy licencí: výhradní, nevýhradní, územní, časová
         </h2>
         <div className="space-y-3">
-          <div className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-2xl border border-white/8 lg-card p-5">
             <div className="mb-1 text-sm font-black text-white">Nevýhradní licence</div>
             <p className="text-sm leading-relaxed text-slate-400">
               Autor smí stejné dílo poskytnout i jiným osobám. Vhodné pro tvorbu šablon,
@@ -171,7 +171,7 @@ export default function AutorskaPravaSmlouvaODilo2026Page() {
               výhradnost neuvádí, jde o nevýhradní licenci.
             </p>
           </div>
-          <div className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-2xl border border-white/8 lg-card p-5">
             <div className="mb-1 text-sm font-black text-white">Výhradní licence</div>
             <p className="text-sm leading-relaxed text-slate-400">
               Nabyvatel je jediný, kdo smí dílo užít v daném rozsahu — sám autor jeho užití
@@ -179,14 +179,14 @@ export default function AutorskaPravaSmlouvaODilo2026Page() {
               ponechal. Výhradní licence vyžaduje písemnou formu.
             </p>
           </div>
-          <div className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-2xl border border-white/8 lg-card p-5">
             <div className="mb-1 text-sm font-black text-white">Územní rozsah</div>
             <p className="text-sm leading-relaxed text-slate-400">
               Licence může být omezena na konkrétní území (ČR, EU, celý svět). Pro online
               obsah má smysl uvádět 'celosvětově" — internet hranice nemá.
             </p>
           </div>
-          <div className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-2xl border border-white/8 lg-card p-5">
             <div className="mb-1 text-sm font-black text-white">Časový rozsah</div>
             <p className="text-sm leading-relaxed text-slate-400">
               Licence může být časově omezená (např. 5 let, doba trvání kampaně) nebo na
@@ -194,7 +194,7 @@ export default function AutorskaPravaSmlouvaODilo2026Page() {
               loga, identity nebo softwaru je vhodná dlouhodobá licence.
             </p>
           </div>
-          <div className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-2xl border border-white/8 lg-card p-5">
             <div className="mb-1 text-sm font-black text-white">Způsoby užití</div>
             <p className="text-sm leading-relaxed text-slate-400">
               Autorský zákon rozlišuje konkrétní způsoby užití — rozmnožování, rozšiřování,
@@ -203,7 +203,7 @@ export default function AutorskaPravaSmlouvaODilo2026Page() {
               v praxi nejširší.
             </p>
           </div>
-          <div className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-2xl border border-white/8 lg-card p-5">
             <div className="mb-1 text-sm font-black text-white">Sublicence a postoupení</div>
             <p className="text-sm leading-relaxed text-slate-400">
               Standardně nabyvatel licence nesmí udělit sublicenci ani licenci postoupit.
@@ -298,7 +298,7 @@ export default function AutorskaPravaSmlouvaODilo2026Page() {
               d: 'Grafici a vývojáři často používají stock fotografie, fonty, ikony, knihovny. Smlouva by měla říkat, kdo zajišťuje licence k těmto třetím stranám a kdo nese odpovědnost za případné porušení.',
             },
           ].map((c) => (
-            <div key={c.t} className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+            <div key={c.t} className="rounded-2xl border border-white/8 lg-card p-5">
               <div className="mb-2 text-sm font-black text-white">{c.t}</div>
               <p className="text-sm leading-relaxed text-slate-400">{c.d}</p>
             </div>

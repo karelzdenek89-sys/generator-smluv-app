@@ -97,7 +97,7 @@ function Table({
   rows: Array<Array<ReactNode>>;
 }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/8 bg-[#0a1020]/80">
+    <div className="overflow-hidden rounded-2xl border border-white/8 lg-card">
       <div className="overflow-x-auto">
         <table className="min-w-full divide-y divide-white/8 text-sm">
           <thead className="bg-white/[0.03]">
@@ -205,7 +205,7 @@ function DashboardContent({ data }: { data: AnalyticsDashboardData }) {
           {data.insights.map((item) => (
             <div
               key={item.label}
-              className="rounded-2xl border border-white/8 bg-[#0a1020]/80 p-5"
+              className="rounded-2xl border border-white/8 lg-card p-5"
             >
               <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
                 {item.label}
@@ -227,7 +227,7 @@ function DashboardContent({ data }: { data: AnalyticsDashboardData }) {
       >
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {data.overview.map((item) => (
-            <div key={item.key} className="rounded-2xl border border-white/8 bg-[#0a1020]/80 p-5">
+            <div key={item.key} className="rounded-2xl border border-white/8 lg-card p-5">
               <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
                 {item.label}
               </div>
@@ -533,7 +533,7 @@ function DashboardContent({ data }: { data: AnalyticsDashboardData }) {
             {data.funnel.map((item) => (
               <div
                 key={item.key}
-                className="flex items-center justify-between rounded-2xl border border-white/8 bg-[#0a1020]/80 px-4 py-3"
+                className="flex items-center justify-between rounded-2xl border border-white/8 lg-card px-4 py-3"
               >
                 <div className="text-sm text-slate-300">{item.label}</div>
                 <div className="text-lg font-semibold text-[#f7f0de]">{formatNumber(item.value)}</div>
@@ -667,7 +667,7 @@ function PortalContent({ portal }: { portal: PortalDashboardData }) {
             ['Commercial intent vytvořen', c.commercial_intent_created],
             ['Zájem o předplatné', c.subscription_interest],
           ].map(([label, value]) => (
-            <div key={String(label)} className="rounded-2xl border border-white/8 bg-[#0a1020]/80 p-4">
+            <div key={String(label)} className="rounded-2xl border border-white/8 lg-card p-4">
               <div className="text-[11px] uppercase tracking-[0.18em] text-slate-400">{label}</div>
               <div className="mt-1 text-2xl font-semibold text-[#f7f0de]">{formatNumber(Number(value))}</div>
             </div>
@@ -709,7 +709,7 @@ function PortalContent({ portal }: { portal: PortalDashboardData }) {
             ['Leady odeslané', portal.intents.leadsSent],
             ['Leady přijaté', portal.intents.leadsAccepted],
           ].map(([label, value]) => (
-            <div key={String(label)} className="rounded-2xl border border-white/8 bg-[#0a1020]/80 p-4">
+            <div key={String(label)} className="rounded-2xl border border-white/8 lg-card p-4">
               <div className="text-[11px] uppercase tracking-[0.18em] text-slate-400">{label}</div>
               <div className="mt-1 text-2xl font-semibold text-[#f7f0de]">{formatNumber(Number(value))}</div>
             </div>
@@ -779,7 +779,7 @@ export default async function InternalAnalyticsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#05080f] px-6 py-12 md:px-10">
+    <div className="min-h-screen bg-transparent px-6 py-12 md:px-10">
       {data ? <DashboardContent data={data} /> : <DashboardError />}
       {data ? <GrowthContent data={data} /> : null}
       {portal ? <PortalContent portal={portal} /> : null}

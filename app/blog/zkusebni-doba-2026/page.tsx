@@ -74,7 +74,7 @@ export default function ZkusebniDoba2026Page() {
 
       <section id="maximalni-delka" className="mb-12 scroll-mt-6">
         <h2 className="mb-4 text-2xl font-black tracking-tight text-white">2. Maximální délka v roce 2027</h2>
-        <div className="rounded-2xl border border-white/8 bg-[#0c1426] p-5 text-sm leading-7 text-slate-400">
+        <div className="rounded-2xl border border-white/8 lg-card p-5 text-sm leading-7 text-slate-400">
           <ul className="space-y-2">
             <li>• u běžného zaměstnance nejvýše 4 měsíce po sobě jdoucí,</li>
             <li>• u vedoucího zaměstnance nejvýše 8 měsíců po sobě jdoucích,</li>

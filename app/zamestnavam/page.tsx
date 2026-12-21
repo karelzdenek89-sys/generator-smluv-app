@@ -163,7 +163,7 @@ export default function ZamestnavamHubPage() {
           <h2 id="faq-title" className="font-serif italic text-2xl font-bold text-white md:text-3xl">Časté otázky</h2>
           <dl className="mt-5 grid gap-4 md:grid-cols-3">
             {faq.map((item) => (
-              <div key={item.question} className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+              <div key={item.question} className="rounded-2xl border border-white/8 lg-card p-5">
                 <dt className="font-semibold text-white">{item.question}</dt>
                 <dd className="mt-2 text-sm leading-7 text-slate-400">{item.answer}</dd>
               </div>

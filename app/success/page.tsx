@@ -155,7 +155,7 @@ type SuccessStatusResponse = {
   lang?: AppLocale;
 };
 
-const pageShell = 'min-h-screen bg-[#05080f] px-6 py-16 text-slate-200';
+const pageShell = 'min-h-screen bg-transparent px-6 py-16 text-slate-200';
 
 function SuccessContent() {
   const searchParams = useSearchParams();
@@ -346,7 +346,7 @@ function SuccessContent() {
           )}
         </div>
 
-        <div className="mb-6 rounded-3xl border border-emerald-500/20 bg-[#0c1426] p-8 shadow-[0_20px_60px_rgba(0,0,0,0.3)]">
+        <div className="mb-6 rounded-3xl border border-emerald-500/20 lg-card p-8 shadow-[0_20px_60px_rgba(0,0,0,0.3)]">
           <div className="mb-6 flex items-center gap-4 rounded-2xl border border-white/5 bg-white/3 p-5">
             <div className="flex-shrink-0 text-4xl">📄</div>
             <div>

@@ -30,7 +30,7 @@ export const metadata: Metadata = {
 
 export default function KontaktPage() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#05080f] px-6 py-20 text-slate-200">
+    <main className="flex min-h-screen items-center justify-center bg-transparent px-6 py-20 text-slate-200">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(245,158,11,0.08),transparent_45%)]" />
 
       <div className="relative z-10 w-full max-w-2xl">
@@ -69,7 +69,7 @@ export default function KontaktPage() {
         <div className="mb-10 grid gap-5 sm:grid-cols-2">
           <a
             href="mailto:info@smlouvahned.cz"
-            className="group rounded-3xl border border-slate-800 bg-[#0c1426] p-7 transition hover:-translate-y-0.5 hover:border-amber-500/40"
+            className="group rounded-3xl border border-white/[0.08] lg-card p-7 transition hover:-translate-y-0.5 hover:border-amber-500/40"
           >
             <div className="mb-4 text-3xl">✉️</div>
             <div className="mb-1 text-xs font-black uppercase tracking-widest text-amber-400">E-mail</div>
@@ -77,7 +77,7 @@ export default function KontaktPage() {
             <p className="mt-1 text-xs text-slate-400">Objednávky, reklamace, technická podpora</p>
           </a>
 
-          <div className="rounded-3xl border border-slate-800 bg-[#0c1426] p-7">
+          <div className="rounded-3xl border border-white/[0.08] lg-card p-7">
             <div className="mb-4 text-3xl">⏱️</div>
             <div className="mb-1 text-xs font-black uppercase tracking-widest text-amber-400">Rychlost odpovědi</div>
             <div className="text-sm font-bold text-white">Obvykle do 2 pracovních dnů</div>
@@ -85,7 +85,7 @@ export default function KontaktPage() {
           </div>
         </div>
 
-        <div className="mb-8 rounded-3xl border border-slate-800 bg-[#0c1426] p-7">
+        <div className="mb-8 rounded-3xl border border-white/[0.08] lg-card p-7">
           <h2 className="mb-4 text-sm font-black uppercase tracking-wider text-white">Nejčastější dotazy</h2>
           <div className="space-y-4">
             {[

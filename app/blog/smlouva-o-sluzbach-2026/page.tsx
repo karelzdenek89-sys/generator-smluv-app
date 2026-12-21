@@ -64,7 +64,7 @@ export default function SmlouvaOSluzbach2026Page() {
       </header>
 
       {/* Table of contents */}
-      <nav className="mb-10 rounded-2xl border border-white/8 bg-[#0c1426] p-6" aria-label="Obsah článku">
+      <nav className="mb-10 rounded-2xl border border-white/8 lg-card p-6" aria-label="Obsah článku">
         <div className="mb-3 text-xs font-black uppercase tracking-widest text-slate-400">Obsah článku</div>
         <ol className="space-y-1.5 text-sm text-slate-400">
           <li><a href="#sluzby-vs-dilo" className="hover:text-amber-400 transition">1. Smlouva o službách vs. smlouva o dílo</a></li>
@@ -139,7 +139,7 @@ export default function SmlouvaOSluzbach2026Page() {
             { t: 'Délka trvání', d: 'Na dobu určitou nebo neurčitou. Výpovědní podmínky pro oba případy.' },
             { t: 'Mlčenlivost a data', d: 'Povinnost mlčenlivosti, pravidla pro nakládání s daty objednatele (zvláště pokud jde o osobní údaje).' },
           ].map(i => (
-            <div key={i.t} className="rounded-xl border border-white/8 bg-[#0c1426] p-4">
+            <div key={i.t} className="rounded-xl border border-white/8 lg-card p-4">
               <div className="mb-1 text-sm font-black text-white">{i.t}</div>
               <p className="text-xs text-slate-400 leading-relaxed">{i.d}</p>
             </div>
@@ -163,21 +163,21 @@ export default function SmlouvaOSluzbach2026Page() {
         <h2 className="mb-4 text-2xl font-black tracking-tight text-white">3. Cena a platební podmínky</h2>
 
         <div className="mb-5 space-y-4">
-          <div className="rounded-xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-xl border border-white/8 lg-card p-5">
             <div className="mb-2 text-sm font-black text-white">Paušální měsíční cena</div>
             <p className="text-sm text-slate-400 leading-relaxed">
               Pevná částka za sjednaný rozsah výkonů měsíčně. Výhoda: předvídatelný cash flow pro obě strany.
               Nevýhoda: pokud objednatel využije víc, než je sjednáno, musí smlouva definovat, jak se přesčas účtuje.
             </p>
           </div>
-          <div className="rounded-xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-xl border border-white/8 lg-card p-5">
             <div className="mb-2 text-sm font-black text-white">Hodinová sazba</div>
             <p className="text-sm text-slate-400 leading-relaxed">
               Výkon se účtuje dle skutečně odpracovaných hodin. Nutný reporting — výkaz hodin k faktuře.
               Objednatel platí jen za skutečný výkon, ale nemá předvídatelné náklady.
             </p>
           </div>
-          <div className="rounded-xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-xl border border-white/8 lg-card p-5">
             <div className="mb-2 text-sm font-black text-white">Sankce za pozdní platbu</div>
             <p className="text-sm text-slate-400 leading-relaxed">
               Sjednejte úrok z prodlení nebo smluvní pokutu za pozdní platbu. Zákonný úrok z prodlení
@@ -206,7 +206,7 @@ export default function SmlouvaOSluzbach2026Page() {
         </p>
 
         <div className="mb-5 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-2xl border border-white/8 lg-card p-5">
             <div className="mb-3 text-sm font-black text-white">Co řešit ve smlouvě</div>
             <ul className="space-y-2 text-sm text-slate-400">
               <li className="flex items-start gap-2"><span className="flex-shrink-0 text-amber-400">→</span>Standard kvality (dle best practices, dle pokynů objednatele)</li>
@@ -215,7 +215,7 @@ export default function SmlouvaOSluzbach2026Page() {
               <li className="flex items-start gap-2"><span className="flex-shrink-0 text-amber-400">→</span>Vyloučení odpovědnosti za výsledky mimo kontrolu poskytovatele</li>
             </ul>
           </div>
-          <div className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-2xl border border-white/8 lg-card p-5">
             <div className="mb-3 text-sm font-black text-white">Součinnost objednatele</div>
             <ul className="space-y-2 text-sm text-slate-400">
               <li className="flex items-start gap-2"><span className="flex-shrink-0 text-amber-400">→</span>Pokud objednatel neposkytne součinnost, poskytovatel nenese odpovědnost za prodlení</li>
@@ -256,7 +256,7 @@ export default function SmlouvaOSluzbach2026Page() {
             { n: '4', title: 'Žádná výpovědní podmínka', body: 'Spolupráce se pokazí a ani jedna strana neví, jak ji legálně ukončit. Bez výpovědní doby může být ukončení smlouvy soudním sporem.' },
             { n: '5', title: 'Smlouva o dílo místo smlouvy o službách', body: 'Marketingová agentura uzavře smlouvu o dílo na „průběžnou správu sociálních sítí". Na dílo platí přísnější záruky a akceptační povinnosti — agentura pak odpovídá za výsledky, které nemá plně pod kontrolou.' },
           ].map(c => (
-            <div key={c.n} className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+            <div key={c.n} className="rounded-2xl border border-white/8 lg-card p-5">
               <div className="mb-2 flex items-center gap-3">
                 <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-red-500/10 text-xs font-black text-red-400 border border-red-500/20">{c.n}</span>
                 <h3 className="font-black text-white">{c.title}</h3>

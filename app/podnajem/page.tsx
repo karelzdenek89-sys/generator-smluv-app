@@ -40,9 +40,9 @@ type FormData = {
   disputeResolution: 'court' | 'mediation';
 };
 
-const inputClass = 'w-full bg-[#111c31] border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/10 transition';
-const textareaClass = 'w-full min-h-[100px] resize-y bg-[#111c31] border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/10 transition';
-const cardClass = 'bg-[#0c1426] border border-slate-800/90 rounded-3xl p-6 shadow-[0_10px_30px_rgba(0,0,0,0.25)]';
+const inputClass = 'w-full lg-field border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/10 transition';
+const textareaClass = 'w-full min-h-[100px] resize-y lg-field border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/10 transition';
+const cardClass = 'lg-card border border-white/[0.08] rounded-3xl p-6 shadow-[0_10px_30px_rgba(0,0,0,0.25)]';
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   const autoId = useId();
@@ -57,7 +57,7 @@ function SectionTitle({ index, title, subtitle }: { index: string; title: string
 }
 function Toggle({ name, checked, label, hint, onChange }: { name: string; checked: boolean; label: string; hint?: string; onChange: (e: React.ChangeEvent<HTMLInputElement>) => void }) {
   return (
-    <label className={`block rounded-2xl border p-4 cursor-pointer transition ${checked ? 'border-amber-500/70 bg-amber-500/10' : 'border-slate-700/80 bg-[#111c31]'}`}>
+    <label className={`block rounded-2xl border p-4 cursor-pointer transition ${checked ? 'border-amber-500/70 bg-amber-500/10' : 'border-slate-700/80 lg-field'}`}>
       <div className="flex items-start gap-3">
         <input type="checkbox" name={name} checked={checked} onChange={onChange} className="mt-1 h-5 w-5 accent-amber-500" />
         <div>
@@ -220,7 +220,7 @@ function PodnajemuPageContent() {
         <div className="grid lg:grid-cols-12 gap-8">
           {/* Left column – form */}
           <div id="formular" className="lg:col-span-7 space-y-6">
-            <div className="mb-6 border-t border-slate-800/60 pt-8"><h2 className="text-lg font-black text-white uppercase tracking-wide">{ui.form.title}</h2><p className="text-sm text-slate-400 mt-1">{ui.form.requiredHint}</p></div>
+            <div className="mb-6 border-t border-white/[0.08] pt-8"><h2 className="text-lg font-black text-white uppercase tracking-wide">{ui.form.title}</h2><p className="text-sm text-slate-400 mt-1">{ui.form.requiredHint}</p></div>
 
             {/* 01 Podnajímatel */}
             <section className={cardClass}>
@@ -319,7 +319,7 @@ function PodnajemuPageContent() {
                 <Field label={fl('bankAccount', 'Číslo účtu pronajímatele (IBAN/CZ)')}><input name="bankAccount" value={form.bankAccount} onChange={handleChange} placeholder="CZ65 0800 0000 1920 0014 5399" className={inputClass} /></Field>
               </div>
               {form.tier === 'complete' && (
-                <div className="mt-4 pt-4 border-t border-slate-800/60">
+                <div className="mt-4 pt-4 border-t border-white/[0.08]">
                   <div className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-3">Smluvní pokuty (Rozšířený dokument)</div>
                   <div className="grid sm:grid-cols-3 gap-4">
                     <Field label={fl('minLatePenalty', 'Min. pokuta za den prodlení (Kč)')}><input name="minLatePenalty" type="number" value={form.minLatePenalty} onChange={handleChange} placeholder="200" className={inputClass} /></Field>

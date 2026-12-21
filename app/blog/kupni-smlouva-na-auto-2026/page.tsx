@@ -71,7 +71,7 @@ export default function KupniSmlouvaAutoPage() {
       </header>
 
       {/* Table of contents */}
-      <nav className="mb-10 rounded-2xl border border-white/8 bg-[#0c1426] p-6" aria-label="Obsah článku">
+      <nav className="mb-10 rounded-2xl border border-white/8 lg-card p-6" aria-label="Obsah článku">
         <div className="mb-3 text-xs font-black uppercase tracking-widest text-slate-400">Obsah článku</div>
         <ol className="space-y-1.5 text-sm text-slate-400">
           <li><a href="#proc-pisemna-smlouva" className="hover:text-amber-400 transition">1. Proč nestačí jen ústní dohoda nebo rukou psaný lístek</a></li>
@@ -128,7 +128,7 @@ export default function KupniSmlouvaAutoPage() {
             { t: 'Prohlášení o stavu vozidla', d: 'Popis technického stavu, kosmetických vad, stav STK a emisní kontroly, případné nehody v historii.' },
             { t: 'Datum a místo předání', d: 'Kdy a kde proběhne fyzické předání vozidla a klíčů, technického průkazu a dokladů.' },
           ].map(i => (
-            <div key={i.t} className="rounded-xl border border-white/8 bg-[#0c1426] p-4">
+            <div key={i.t} className="rounded-xl border border-white/8 lg-card p-4">
               <div className="mb-1 text-sm font-black text-white">{i.t}</div>
               <p className="text-xs text-slate-400 leading-relaxed">{i.d}</p>
             </div>
@@ -253,7 +253,7 @@ export default function KupniSmlouvaAutoPage() {
               body: 'Prodávající musí být buď vlastník vozu (dle TP), nebo musí mít plnou moc vlastníka. Požadujte platný občanský průkaz nebo pas a porovnejte jméno s technickým průkazem.',
             },
           ].map(c => (
-            <div key={c.title} className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+            <div key={c.title} className="rounded-2xl border border-white/8 lg-card p-5">
               <div className="mb-2 flex items-center gap-3">
                 <span className="text-2xl">{c.icon}</span>
                 <h3 className="font-black text-white">{c.title}</h3>
@@ -296,7 +296,7 @@ export default function KupniSmlouvaAutoPage() {
               body: 'Bez zápisu změny vlastníka v registru zůstáváte v systému stále vedení u vozidla — může to komplikovat přestupky, pojistné události i dálniční poplatky. Žádost o zápis změny vlastníka podejte nejpozději do 10 pracovních dnů od přechodu vlastnického práva (§ 8 odst. 2 zák. č. 56/2001 Sb.).',
             },
           ].map(c => (
-            <div key={c.n} className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+            <div key={c.n} className="rounded-2xl border border-white/8 lg-card p-5">
               <div className="mb-2 flex items-center gap-3">
                 <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-red-500/10 text-xs font-black text-red-400 border border-red-500/20">
                   {c.n}

@@ -205,7 +205,7 @@ export default function ArticlePageLayout({
         ) : null}
       </header>
 
-      <nav className="mb-10 rounded-2xl border border-white/8 bg-[#0c1426] p-6" aria-label={ui.tocAria}>
+      <nav className="mb-10 rounded-2xl border border-white/8 lg-card p-6" aria-label={ui.tocAria}>
         <div className="mb-3 text-xs font-black uppercase tracking-widest text-slate-400">
           {ui.toc}
         </div>

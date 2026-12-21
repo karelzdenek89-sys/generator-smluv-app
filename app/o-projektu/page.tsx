@@ -45,7 +45,7 @@ const organizationSchema = {
 
 export default function OProjektuPage() {
   return (
-    <main className="min-h-screen bg-[#05080f] text-slate-200 py-16 px-6">
+    <main className="min-h-screen bg-transparent text-slate-200 py-16 px-6">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdScript(organizationSchema) }}
@@ -76,7 +76,7 @@ export default function OProjektuPage() {
 
         {/* Identifikace */}
         <section className="mb-10">
-          <div className="bg-[#0c1426] border border-white/8 rounded-3xl p-7">
+          <div className="lg-card border border-white/8 rounded-3xl p-7">
             <div className="text-xs font-black uppercase tracking-[0.18em] text-amber-400 mb-5">Provozovatel</div>
             <div className="grid sm:grid-cols-2 gap-4 text-sm">
               {[
@@ -113,7 +113,7 @@ export default function OProjektuPage() {
             {O_PROJEKTU_COMPARISON_ROWS.map((row) => (
               <div
                 key={row.source}
-                className="rounded-2xl border border-white/8 bg-[#0c1426]/60 p-5 md:p-6"
+                className="rounded-2xl border border-white/8 lg-card p-5 md:p-6"
               >
                 <p className="text-xs font-black uppercase tracking-widest text-slate-400">
                   {row.source}
@@ -152,7 +152,7 @@ export default function OProjektuPage() {
 
           <div>
             <h2 className="text-xl font-black text-white mb-3">Co SmlouvaHned.cz není</h2>
-            <div className="rounded-2xl border border-white/8 bg-[#0c1426]/60 p-6 space-y-3">
+            <div className="rounded-2xl border border-white/8 lg-card p-6 space-y-3">
               {[
                 {
                   title: 'Není advokátní kanceláří',

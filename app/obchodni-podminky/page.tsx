@@ -42,7 +42,7 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <main className="min-h-screen bg-[#05080f] text-slate-300 py-16 px-6 font-sans">
+    <main className="min-h-screen bg-transparent text-slate-300 py-16 px-6 font-sans">
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-64 bg-amber-500/4 blur-[120px] pointer-events-none" />
 
       <div className="max-w-3xl mx-auto relative z-10">
@@ -61,7 +61,7 @@ export default function TermsPage() {
 
         <div className="space-y-10 text-sm leading-relaxed">
 
-          <section className="bg-[#0c1426]/60 border border-white/8 p-6 rounded-[24px]">
+          <section className="lg-card border border-white/8 p-6 rounded-[24px]">
             <div className="text-[10px] font-black uppercase tracking-widest text-amber-400/80 mb-3">Charakter služby</div>
             <p className="text-slate-300 text-sm leading-relaxed">
               SmlouvaHned.cz je <strong className="text-white">automatizovaný softwarový nástroj</strong> (SaaS) pro tvorbu standardizovaných smluvních dokumentů. Provozovatelem je fyzická osoba — podnikatel Karel Zdeněk (IČO 23660295). Platforma není advokátní kanceláří a neposkytuje právní služby ve smyslu zákona č. 85/1996 Sb., o advokacii. Pro složité, sporné nebo nestandardní situace doporučujeme konzultaci s advokátem (seznam na <a href="https://www.cak.cz" target="_blank" rel="noopener noreferrer" className="text-amber-400 hover:underline">cak.cz</a>).
@@ -75,7 +75,7 @@ export default function TermsPage() {
             <p className="mb-3 text-slate-300">
               Provozovatelem webu, prodávajícím a poskytovatelem služby je <strong className="text-white">Karel Zdeněk</strong>, IČO 23660295, s místem podnikání Plzeňská 189, 345 61 Staňkov, kontaktní e-mail: <a href="mailto:info@smlouvahned.cz" className="text-amber-400 hover:underline">info@smlouvahned.cz</a>. Web SmlouvaHned.cz je obchodní označení online platformy provozované touto osobou.
             </p>
-            <div className="bg-[#0c1426]/60 border border-white/5 rounded-2xl p-5 text-sm space-y-1">
+            <div className="lg-card border border-white/5 rounded-2xl p-5 text-sm space-y-1">
               <p><strong className="text-white">Provozovatel:</strong> Karel Zdeněk</p>
               <p><strong className="text-white">IČO:</strong> 23660295</p>
               <p><strong className="text-white">Místo podnikání:</strong> Plzeňská 189, 345 61 Staňkov</p>
@@ -126,7 +126,7 @@ export default function TermsPage() {
             <h2 className="text-amber-500 font-black uppercase text-xs tracking-widest mb-4">
               04. Ceny a platební podmínky
             </h2>
-            <div className="bg-[#0c1426]/60 border border-white/5 rounded-2xl p-5 space-y-2 text-sm mb-3">
+            <div className="lg-card border border-white/5 rounded-2xl p-5 space-y-2 text-sm mb-3">
               <div className="flex justify-between"><span className="text-slate-400">{PRICING_TIER_CONFIG.basic.title}</span><span className="font-bold text-white">{PRICING_TIER_CONFIG.basic.priceLabel}</span></div>
               <div className="flex justify-between"><span className="text-slate-400">{PRICING_TIER_CONFIG.complete.title}</span><span className="font-bold text-white">{PRICING_TIER_CONFIG.complete.priceLabel}</span></div>
               {FREE_BASIC_DPP ? (
@@ -143,7 +143,7 @@ export default function TermsPage() {
                 <div className="flex justify-between"><span className="text-slate-400">Navazující dokument v Moje zakázka (mimo balíček Zakázka Plus)</span><span className="font-bold text-white">{CASE_DOCUMENT_PRICE_LABEL}</span></div>
               )}
             </div>
-            <div className="bg-[#0c1426]/60 border border-white/5 rounded-2xl p-5 space-y-2 text-sm mb-3">
+            <div className="lg-card border border-white/5 rounded-2xl p-5 space-y-2 text-sm mb-3">
               <p className="text-xs font-black uppercase tracking-widest text-slate-400">Volitelné doplňky v checkoutu</p>
               {Object.values(CHECKOUT_ADDON_CONFIG).map((addon) => (
                 <div key={addon.key} className="flex justify-between gap-4">
@@ -158,7 +158,7 @@ export default function TermsPage() {
             <p className="mb-3">
               Platba probíhá prostřednictvím zabezpečené platební brány <strong className="text-white">Stripe</strong> (kartou). Ihned po potvrzení platby je Zákazníkovi zpřístupněn odkaz ke stažení dokumentu na stránce a zaslán na povinně uvedený doručovací e-mail.
             </p>
-            <div id="odstoupeni" className="scroll-mt-24 bg-[#0c1426]/60 border border-white/8 rounded-xl p-4 text-slate-300 text-xs leading-relaxed">
+            <div id="odstoupeni" className="scroll-mt-24 lg-card border border-white/8 rounded-xl p-4 text-slate-300 text-xs leading-relaxed">
               <strong className="text-white">Digitální obsah a právo na odstoupení:</strong> Předmětem plnění je digitální obsah (vygenerovaný PDF, případně DOCX dokument) doručovaný ihned po potvrzení platby. V souladu s § 1837 písm. l) OZ zákazník před dokončením objednávky výslovně potvrzuje, že souhlasí s okamžitým zahájením plnění, a bere na vědomí, že úplným dodáním digitálního obsahu ztrácí právo na odstoupení od smlouvy ve lhůtě 14 dnů dle § 1829 OZ. Čas a verze tohoto potvrzení se evidují u objednávky a zákazník je obdrží v potvrzovacím e-mailu na trvalém nosiči.
             </div>
           </section>

@@ -256,7 +256,7 @@ function DppPageContent() {
           <div className="lg:col-span-7 space-y-6">
 
             <div id="formular" className="space-y-6">
-              <div className="mb-6 border-t border-slate-800/60 pt-8">
+              <div className="mb-6 border-t border-white/[0.08] pt-8">
                 <h2 className="text-lg font-black text-white uppercase tracking-wide">{ui.form.title}</h2>
                 <p className="text-sm text-slate-400 mt-1">{ui.form.requiredHint}</p>
               </div>
@@ -294,7 +294,7 @@ function DppPageContent() {
                     <input className={inputClass} name="taskDescription" value={form.taskDescription} onChange={set} placeholder={ui.page.placeholders.taskDescription} required />
                   </Field>
                   <Field label={ui.fields.taskDetails}>
-                    <textarea className="w-full min-h-[80px] resize-y bg-[#111c31] border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 transition" name="taskDetails" value={form.taskDetails} onChange={set} placeholder={ui.page.placeholders.taskDetails} />
+                    <textarea className="w-full min-h-[80px] resize-y lg-field border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 transition" name="taskDetails" value={form.taskDetails} onChange={set} placeholder={ui.page.placeholders.taskDetails} />
                   </Field>
                   <div className="grid sm:grid-cols-2 gap-4">
                     <Field label={ui.fields.workPlace}><input className={inputClass} name="workPlace" value={form.workPlace} onChange={set} placeholder={ui.page.placeholders.workPlace} required /></Field>

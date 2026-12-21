@@ -36,7 +36,7 @@ export const metadata: Metadata = {
 
 export default function GdprPage() {
   return (
-    <main className="min-h-screen bg-[#05080f] text-slate-300 py-16 px-6">
+    <main className="min-h-screen bg-transparent text-slate-300 py-16 px-6">
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-64 bg-amber-500/4 blur-[120px] pointer-events-none" />
 
       <div className="max-w-3xl mx-auto relative z-10">
@@ -55,7 +55,7 @@ export default function GdprPage() {
 
         <div className="space-y-10 text-sm leading-relaxed">
 
-          <section className="bg-[#0c1426]/60 border border-white/5 p-8 rounded-[28px]">
+          <section className="lg-card border border-white/5 p-8 rounded-[28px]">
             <h2 className="text-amber-500 font-black uppercase text-xs tracking-widest mb-4">
               1. Správce osobních údajů
             </h2>

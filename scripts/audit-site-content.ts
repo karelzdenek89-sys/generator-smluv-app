@@ -283,7 +283,8 @@ function main() {
   const homePage = read('app/page.tsx');
   assert.doesNotMatch(rootLayout, /alternates:\s*\{[\s\S]*canonical:\s*BASE_URL/, 'Root layout must not force homepage canonical on child pages');
   assert.match(rootLayout, /<RouteChrome \/>/, 'Root layout must render route-aware shared chrome');
-  assert.match(routeChrome, /<SiteHeader \/>/, 'Non-home public pages should use the shared site header');
+  assert.match(routeChrome, /<SiteHeader\b/, 'Czech public pages (homepage included) should use the shared site shell');
+  assert.doesNotMatch(routeChrome, /pathname !== '\/'/, 'Homepage must share the global navigation shell instead of a second header');
   // IA 2.0 (2026-09): hlavní vstup je situace, dokumenty zůstávají přímou cestou,
   // nástroje a legislativní radar jsou samostatné vrstvy portálu.
   // Položky navigace mají od 17. 9. 2026 jediný zdroj (lib/site-nav.ts); hlavička
@@ -292,7 +293,7 @@ function main() {
     assert.match(siteNav, new RegExp(label), `Shared site navigation missing ${label}`);
   }
   assert.match(siteHeader, /SITE_NAV_ITEMS/, 'Shared site header must render the shared navigation source');
-  assert.match(homePage, /SITE_NAV_ITEMS/, 'Homepage must render the shared navigation source');
+  assert.doesNotMatch(homePage, /<NavigationMenu/, 'Homepage must not render a second navigation next to the shared shell');
   assert.match(homePage, /Moje případy/, 'Homepage must communicate the private case layer');
   assert.match(homePage, /U nájmu, převodu vozidla a smlouvy o dílo/, 'Homepage must name all supported post-purchase case scenarios');
   assert.match(homePage, /Otevřít Moje případy/, 'Homepage must provide a direct route to the case hub');
@@ -301,8 +302,8 @@ function main() {
   assert.match(read('app/components/CookiesBanner.tsx'), /Přijmout analytiku/, 'Cookie banner must offer analytics consent in the first layer');
   assert.doesNotMatch(homePage, /Ostatní typy dokumentů fungují samostatně/, 'Homepage must not describe rental/vehicle case support as unavailable');
   // Mobilní navigace musí existovat na obou plochách (<details> funguje i bez JS).
-  assert.match(siteHeader, /<NavigationMenu[\s\S]*SITE_NAV_ITEMS/, 'Shared site header must offer a mobile menu');
-  assert.match(homePage, /<NavigationMenu[\s\S]*SITE_NAV_ITEMS/, 'Homepage must offer a mobile menu');
+  assert.match(siteHeader, /<NavigationMenu[\s\S]*SITE_NAV_GROUPS/, 'Shared site header must offer a mobile menu');
+  assert.match(siteNav, /SITE_NAV_GROUPS[\s\S]*SITE_NAV_ITEMS/, 'Sidebar groups must be built from the shared navigation source');
   assert.match(read('app/components/NavigationMenu.tsx'), /<details/, 'Navigation must retain native disclosure semantics without JavaScript');
 
   assert.ok(existsSync(join(ROOT, 'app/slovnik/page.tsx')), '/slovnik page must exist');

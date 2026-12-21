@@ -52,8 +52,8 @@ type FormData = {
   tier: 'basic' | 'complete';
 };
 
-const inputClass = 'w-full bg-[#111c31] border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/10 transition';
-const cardClass = 'bg-[#0c1426] border border-slate-800/90 rounded-3xl p-6 shadow-[0_10px_30px_rgba(0,0,0,0.25)]';
+const inputClass = 'w-full lg-field border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/10 transition';
+const cardClass = 'lg-card border border-white/[0.08] rounded-3xl p-6 shadow-[0_10px_30px_rgba(0,0,0,0.25)]';
 
 function SectionTitle({ index, title, subtitle }: { index: string; title: string; subtitle?: string }) {
   return (
@@ -246,7 +246,7 @@ function PracovniPageContent() {
 
   return (
     <>
-    <main className="min-h-screen bg-[#05080f] text-slate-200 font-sans pb-24">
+    <main className="min-h-screen bg-transparent text-slate-200 font-sans pb-24">
       <BuilderHeader docType={ui.header.docType} brand={ui.header.brand} locale={builderLocale} />
 
       <ContractLandingSection
@@ -315,7 +315,7 @@ function PracovniPageContent() {
           <div className="lg:col-span-7 space-y-6">
 
             <div id="formular" className="space-y-6">
-              <div className="mb-6 border-t border-slate-800/60 pt-8">
+              <div className="mb-6 border-t border-white/[0.08] pt-8">
                 <h2 className="text-lg font-black text-white uppercase tracking-wide">{ui.form.title}</h2>
                 <p className="text-sm text-slate-400 mt-1">{ui.form.requiredHint}</p>
               </div>
@@ -353,7 +353,7 @@ function PracovniPageContent() {
                   <Field label={ui.fields.workPlace}><input className={inputClass} name="workPlace" value={form.workPlace} onChange={set} placeholder={ui.page.placeholders.workPlace} required /></Field>
                   <div className="sm:col-span-2">
                     <Field label={ui.fields.jobDescription}>
-                      <textarea className="w-full min-h-[80px] resize-y bg-[#111c31] border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 transition" name="jobDescription" value={form.jobDescription} onChange={set} placeholder={ui.page.placeholders.jobDescription} />
+                      <textarea className="w-full min-h-[80px] resize-y lg-field border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 transition" name="jobDescription" value={form.jobDescription} onChange={set} placeholder={ui.page.placeholders.jobDescription} />
                     </Field>
                   </div>
                   <Field label={ui.fields.remoteWork}>
@@ -387,7 +387,7 @@ function PracovniPageContent() {
                     )}
                   </div>
                   <Field label={ui.fields.noticePeriod}><input className={inputClass} name="noticePeriod" value={form.noticePeriod} onChange={set} type="number" min="2" max="6" /></Field>
-                  <label className={`col-span-2 flex items-start gap-3 rounded-2xl border p-4 cursor-pointer transition ${form.isManager ? 'border-amber-500/70 bg-amber-500/10' : 'border-slate-700/80 bg-[#111c31]'}`}>
+                  <label className={`col-span-2 flex items-start gap-3 rounded-2xl border p-4 cursor-pointer transition ${form.isManager ? 'border-amber-500/70 bg-amber-500/10' : 'border-slate-700/80 lg-field'}`}>
                     <input type="checkbox" name="isManager" checked={form.isManager} onChange={set} className="mt-1 h-5 w-5 accent-amber-500" />
                     <div>
                       <div className="text-sm font-semibold text-white">{ui.fields.isManager}</div>
@@ -445,12 +445,12 @@ function PracovniPageContent() {
                     </Field>
                     <div className="sm:col-span-2">
                       <Field label={ui.fields.professionalDevelopment}>
-                        <textarea className="w-full min-h-[76px] resize-y bg-[#111c31] border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none focus:border-amber-500/60" name="professionalDevelopment" value={form.professionalDevelopment} onChange={set} required />
+                        <textarea className="w-full min-h-[76px] resize-y lg-field border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none focus:border-amber-500/60" name="professionalDevelopment" value={form.professionalDevelopment} onChange={set} required />
                       </Field>
                     </div>
                     <div className="sm:col-span-2">
                       <Field label={ui.fields.overtimeRules}>
-                        <textarea className="w-full min-h-[76px] resize-y bg-[#111c31] border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none focus:border-amber-500/60" name="overtimeRules" value={form.overtimeRules} onChange={set} required />
+                        <textarea className="w-full min-h-[76px] resize-y lg-field border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none focus:border-amber-500/60" name="overtimeRules" value={form.overtimeRules} onChange={set} required />
                       </Field>
                     </div>
                     <div className="sm:col-span-2">
@@ -460,7 +460,7 @@ function PracovniPageContent() {
                     </div>
                     <div className="sm:col-span-2">
                       <Field label={ui.fields.workEquipment}>
-                        <textarea className="w-full min-h-[90px] resize-y bg-[#111c31] border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none focus:border-amber-500/60" name="workEquipment" value={form.workEquipment} onChange={set} placeholder="Uveďte vybavení, nebo napište „Bez předávaného vybavení“" required />
+                        <textarea className="w-full min-h-[90px] resize-y lg-field border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none focus:border-amber-500/60" name="workEquipment" value={form.workEquipment} onChange={set} placeholder="Uveďte vybavení, nebo napište „Bez předávaného vybavení“" required />
                       </Field>
                     </div>
                     <div className="sm:col-span-2">
@@ -508,7 +508,7 @@ function PracovniPageContent() {
                 </div> : null}
                 {form.notaryUpsell && (
                   <div className="mt-4 grid sm:grid-cols-2 gap-4">
-                    <label htmlFor="nonCompete" className={`flex items-start gap-3 cursor-pointer rounded-xl border p-4 transition ${form.nonCompete ? 'border-amber-500/70 bg-amber-500/10' : 'border-slate-700/60 bg-[#111c31]'}`}>
+                    <label htmlFor="nonCompete" className={`flex items-start gap-3 cursor-pointer rounded-xl border p-4 transition ${form.nonCompete ? 'border-amber-500/70 bg-amber-500/10' : 'border-slate-700/60 lg-field'}`}>
                       <input id="nonCompete" type="checkbox" name="nonCompete" checked={form.nonCompete} onChange={set} className="mt-0.5 h-4 w-4 accent-amber-500" />
                       <div className="text-sm text-white">{ui.fields.nonCompete}</div>
                     </label>

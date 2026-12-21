@@ -220,7 +220,7 @@ function ContractCard({ contract, dppPriceLabel }: { contract: ContractItem; dpp
   return (
     <Link
       href={contract.href}
-      className="group relative flex flex-col overflow-hidden rounded-3xl border border-slate-800 bg-[#0c1426] p-6 transition duration-300 hover:-translate-y-1 hover:border-white/15 hover:shadow-[0_20px_60px_rgba(0,0,0,0.35)]"
+      className="group relative flex flex-col overflow-hidden rounded-3xl border border-white/[0.08] lg-card p-6 transition duration-300 hover:-translate-y-1 hover:border-white/15 hover:shadow-[0_20px_60px_rgba(0,0,0,0.35)]"
     >
       {/* Popular badge */}
       {contract.popular && (

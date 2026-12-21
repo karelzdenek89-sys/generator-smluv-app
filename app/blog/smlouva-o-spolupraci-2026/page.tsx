@@ -62,7 +62,7 @@ export default function SmlouvaOSpolupraci2026Page() {
       </header>
 
       {/* Table of contents */}
-      <nav className="mb-10 rounded-2xl border border-white/8 bg-[#0c1426] p-6" aria-label="Obsah článku">
+      <nav className="mb-10 rounded-2xl border border-white/8 lg-card p-6" aria-label="Obsah článku">
         <div className="mb-3 text-xs font-black uppercase tracking-widest text-slate-400">Obsah článku</div>
         <ol className="space-y-1.5 text-sm text-slate-400">
           <li><a href="#co-je-smlouva-o-spolupraci" className="hover:text-amber-400 transition">1. Co je smlouva o spolupráci a kdy ji použít</a></li>
@@ -95,7 +95,7 @@ export default function SmlouvaOSpolupraci2026Page() {
             { t: 'IT freelancer', d: 'Vývoj a správa webů nebo aplikací na měsíční retainer nebo projektové bázi.' },
             { t: 'Konzultant / kouč', d: 'Konzultační hodiny, školení, poradenství — pravidelné nebo ad hoc.' },
           ].map(i => (
-            <div key={i.t} className="rounded-xl border border-white/8 bg-[#0c1426] p-4">
+            <div key={i.t} className="rounded-xl border border-white/8 lg-card p-4">
               <div className="mb-1 text-sm font-black text-white">{i.t}</div>
               <p className="text-xs text-slate-400 leading-relaxed">{i.d}</p>
             </div>
@@ -116,7 +116,7 @@ export default function SmlouvaOSpolupraci2026Page() {
             { t: 'Mlčenlivost', d: 'Povinnost chránit důvěrné informace klienta — nebo přímo odkaz na samostatnou NDA.' },
             { t: 'Ukončení spolupráce', d: 'Výpovědní doba (typicky 1–3 měsíce), výpovědní důvody a postup při ukončení.' },
           ].map(i => (
-            <div key={i.t} className="rounded-xl border border-white/8 bg-[#0c1426] p-4">
+            <div key={i.t} className="rounded-xl border border-white/8 lg-card p-4">
               <div className="mb-1 text-sm font-black text-white">{i.t}</div>
               <p className="text-xs text-slate-400 leading-relaxed">{i.d}</p>
             </div>
@@ -139,7 +139,7 @@ export default function SmlouvaOSpolupraci2026Page() {
         </p>
 
         <div className="mb-5 space-y-4">
-          <div className="rounded-xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-xl border border-white/8 lg-card p-5">
             <div className="mb-2 text-sm font-black text-white">Způsob stanovení odměny</div>
             <p className="text-sm text-slate-400 leading-relaxed">
               Měsíční paušál (retainer) — pevná částka za sjednaný rozsah výkonů. Nebo hodinová
@@ -147,7 +147,7 @@ export default function SmlouvaOSpolupraci2026Page() {
               Způsob musí být ve smlouvě jasně popsán.
             </p>
           </div>
-          <div className="rounded-xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-xl border border-white/8 lg-card p-5">
             <div className="mb-2 text-sm font-black text-white">Splatnost faktur</div>
             <p className="text-sm text-slate-400 leading-relaxed">
               Sjednejte splatnost faktury (typicky 14 nebo 30 dní) a úrok z prodlení za pozdní
@@ -155,7 +155,7 @@ export default function SmlouvaOSpolupraci2026Page() {
               úrok z prodlení dle nařízení vlády č. 351/2013 Sb.
             </p>
           </div>
-          <div className="rounded-xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-xl border border-white/8 lg-card p-5">
             <div className="mb-2 text-sm font-black text-white">Zálohy a platba předem</div>
             <p className="text-sm text-slate-400 leading-relaxed">
               Pro větší zakázky nebo nové klienty doporučujeme zálohu 30–50 % před zahájením
@@ -175,7 +175,7 @@ export default function SmlouvaOSpolupraci2026Page() {
         </p>
 
         <div className="mb-5 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-2xl border border-white/8 lg-card p-5">
             <div className="mb-3 text-sm font-black text-white">Licenční model</div>
             <p className="text-sm text-slate-400 leading-relaxed">
               OSVČ si ponechává autorská práva a poskytuje klientovi licenci k užití díla.
@@ -183,7 +183,7 @@ export default function SmlouvaOSpolupraci2026Page() {
               Vhodné pro fotografy, ilustrátory nebo agentury.
             </p>
           </div>
-          <div className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-2xl border border-white/8 lg-card p-5">
             <div className="mb-3 text-sm font-black text-white">Převod autorských práv</div>
             <p className="text-sm text-slate-400 leading-relaxed">
               OSVČ převede veškerá majetková autorská práva na klienta. Obvyklé u vývoje softwaru
@@ -250,7 +250,7 @@ export default function SmlouvaOSpolupraci2026Page() {
             { n: '4', title: 'Žádná výpovědní podmínka', body: 'Spolupráce se pokazí a ani jedna strana neví, jak ji ukončit. Bez výpovědní doby mohou nastat spory o to, zda smlouva trvá a zda vznikl nárok na odměnu. Sjednejte výpovědní dobu a podmínky.' },
             { n: '5', title: 'Ústní dohoda bez smlouvy', body: 'Spolupráce funguje na důvěře a e-mailech. Klient neplatí, OSVČ nemá co předložit soudu. Smlouva musí být písemná — i prostá e-mailová korespondence může být důkazem, ale je to nejisté.' },
           ].map(c => (
-            <div key={c.n} className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+            <div key={c.n} className="rounded-2xl border border-white/8 lg-card p-5">
               <div className="mb-2 flex items-center gap-3">
                 <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-red-500/10 text-xs font-black text-red-400 border border-red-500/20">{c.n}</span>
                 <h3 className="font-black text-white">{c.title}</h3>

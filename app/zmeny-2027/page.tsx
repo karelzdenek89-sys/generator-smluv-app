@@ -98,7 +98,7 @@ export default function LegalRadarPage() {
           </div>
         </PortalSection>
 
-        <section className="rounded-2xl border border-white/8 bg-[#0c1426] p-6" aria-labelledby="method-title">
+        <section className="rounded-2xl border border-white/8 lg-card p-6" aria-labelledby="method-title">
           <h2 id="method-title" className="font-serif italic text-xl font-bold text-white">Jak radar vzniká</h2>
           <ul className="mt-3 space-y-2 text-sm leading-7 text-slate-400">
             <li>• Zdrojem jsou výhradně oficiální předpisy a úřady: e-Sbírka, Poslanecká sněmovna, MPSV, ČSSZ, Finanční správa, MPO, EUR-Lex.</li>

@@ -162,7 +162,7 @@ export function LinkList({
 export function OfficialSourceList({ sources }: { sources: readonly { label: string; href: string }[] }) {
   if (sources.length === 0) return null;
   return (
-    <section className="rounded-2xl border border-white/8 bg-[#0c1426] p-6" aria-labelledby="official-sources-heading">
+    <section className="rounded-2xl border border-white/8 lg-card p-6" aria-labelledby="official-sources-heading">
       <h2 id="official-sources-heading" className="mb-2 text-lg font-bold text-white">Oficiální zdroje</h2>
       <p className="mb-3 text-sm leading-7 text-slate-400">Pravidla se mění. Před konkrétním krokem zkontrolujte aktuální znění.</p>
       <ul className="list-disc space-y-1.5 pl-5 text-sm leading-7 text-slate-400">

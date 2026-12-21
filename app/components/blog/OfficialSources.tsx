@@ -5,7 +5,7 @@ type OfficialSource = {
 
 export default function OfficialSources({ sources }: { sources: readonly OfficialSource[] }) {
   return (
-    <section className="mb-12 rounded-2xl border border-white/8 bg-[#0c1426] p-6" aria-labelledby="official-sources-heading">
+    <section className="mb-12 rounded-2xl border border-white/8 lg-card p-6" aria-labelledby="official-sources-heading">
       <h2 id="official-sources-heading" className="mb-3 text-2xl font-black tracking-tight text-white">
         Oficiální zdroje
       </h2>

@@ -50,7 +50,7 @@ const models = [
 
 export default function PartneriPage() {
   return (
-    <main className="min-h-screen bg-[#05080f] text-slate-200">
+    <main className="min-h-screen bg-transparent text-slate-200">
       <section className="relative overflow-hidden border-b border-white/5 px-6 py-20 sm:py-28">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_10%,rgba(245,158,11,0.12),transparent_42%)]" />
         <div className="relative mx-auto max-w-6xl">
@@ -80,15 +80,15 @@ export default function PartneriPage() {
       <section className="px-6 py-16">
         <div className="mx-auto max-w-6xl">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <div className="rounded-3xl border border-white/8 bg-[#0c1426] p-6">
+            <div className="rounded-3xl border border-white/8 lg-card p-6">
               <div className="text-3xl font-black text-white">{CONTRACT_TYPES.length}</div>
               <p className="mt-2 text-sm text-slate-400">typů dokumentů vedených v serverovém datovém modelu</p>
             </div>
-            <div className="rounded-3xl border border-white/8 bg-[#0c1426] p-6">
+            <div className="rounded-3xl border border-white/8 lg-card p-6">
               <div className="text-3xl font-black text-white">{supportedLanguageCount}</div>
               <p className="mt-2 text-sm text-slate-400">podporované jazyky rozhraní: čeština, angličtina a ukrajinština</p>
             </div>
-            <div className="rounded-3xl border border-white/8 bg-[#0c1426] p-6 sm:col-span-2 lg:col-span-1">
+            <div className="rounded-3xl border border-white/8 lg-card p-6 sm:col-span-2 lg:col-span-1">
               <div className="text-3xl font-black text-white">Post-purchase</div>
               <p className="mt-2 text-sm text-slate-400">primární umístění nabídek až po dostupnosti zakoupeného dokumentu</p>
             </div>
@@ -116,7 +116,7 @@ export default function PartneriPage() {
           <h2 className="text-3xl font-black text-white">Jak partnerství funguje</h2>
           <div className="mt-8 grid gap-5 lg:grid-cols-3">
             {models.map((model) => (
-              <article key={model.title} className="rounded-3xl border border-white/8 bg-[#0c1426] p-7">
+              <article key={model.title} className="rounded-3xl border border-white/8 lg-card p-7">
                 <h3 className="text-lg font-bold text-white">{model.title}</h3>
                 <div className="mt-4 rounded-xl bg-black/20 px-4 py-3 text-xs font-semibold text-amber-300">{model.flow}</div>
                 <p className="mt-4 text-sm leading-7 text-slate-400">{model.text}</p>

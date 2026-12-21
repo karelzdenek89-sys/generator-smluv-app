@@ -132,7 +132,7 @@ export default function ProcSmlouvahnedMistoVzoru2026Page() {
         />
       </header>
 
-      <nav className="mb-10 rounded-2xl border border-white/8 bg-[#0c1426] p-6" aria-label="Obsah článku">
+      <nav className="mb-10 rounded-2xl border border-white/8 lg-card p-6" aria-label="Obsah článku">
         <div className="mb-3 text-xs font-black uppercase tracking-widest text-slate-400">Obsah článku</div>
         <ol className="space-y-1.5 text-sm text-slate-400">
           <li>
@@ -267,7 +267,7 @@ export default function ProcSmlouvahnedMistoVzoru2026Page() {
               d: 'Nájem, prodej auta, práce, DPP, NDA, plná moc a další v jednom nástroji.',
             },
           ].map((item) => (
-            <div key={item.t} className="rounded-xl border border-white/8 bg-[#0c1426] p-4">
+            <div key={item.t} className="rounded-xl border border-white/8 lg-card p-4">
               <div className="mb-1 text-sm font-black text-white">{item.t}</div>
               <p className="text-sm leading-relaxed text-slate-400">{item.d}</p>
             </div>
@@ -287,7 +287,7 @@ export default function ProcSmlouvahnedMistoVzoru2026Page() {
         <div className="overflow-hidden rounded-2xl border border-white/8">
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-white/8 bg-[#0c1426]">
+              <tr className="border-b border-white/8 lg-card">
                 <th className="px-4 py-3 font-black text-slate-400">Kritérium</th>
                 <th className="px-4 py-3 font-black text-slate-400">Vzor z webu</th>
                 <th className="px-4 py-3 font-black text-amber-400">SmlouvaHned</th>
@@ -355,7 +355,7 @@ export default function ProcSmlouvahnedMistoVzoru2026Page() {
           {faq.map((item) => (
             <details
               key={item.q}
-              className="group rounded-2xl border border-white/8 bg-[#0c1426] p-5"
+              className="group rounded-2xl border border-white/8 lg-card p-5"
             >
               <summary className="cursor-pointer list-none font-bold text-white marker:content-none">
                 {item.q}

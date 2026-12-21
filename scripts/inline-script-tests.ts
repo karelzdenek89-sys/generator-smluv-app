@@ -12,6 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { LOCALE_BOOTSTRAP_SCRIPT } from '../lib/locale-bootstrap';
+import { SIDEBAR_BOOTSTRAP_SCRIPT, SIDEBAR_STORAGE_KEY } from '../lib/sidebar-bootstrap';
 
 const ROOT = process.cwd();
 
@@ -25,6 +26,19 @@ function assertParses(name: string, source: string) {
 }
 
 assertParses('LOCALE_BOOTSTRAP_SCRIPT', LOCALE_BOOTSTRAP_SCRIPT);
+assertParses('SIDEBAR_BOOTSTRAP_SCRIPT', SIDEBAR_BOOTSTRAP_SCRIPT);
+
+// Sbalený levý panel se obnoví před vykreslením; nedostupné úložiště nic nerozbije.
+for (const [stored, expected] of [['collapsed', 'collapsed'], ['expanded', undefined], [null, undefined]] as const) {
+  const documentElement = { dataset: {} as Record<string, string> };
+  const localStorage = { getItem: (key: string) => (key === SIDEBAR_STORAGE_KEY ? stored : null) };
+  new Function('localStorage', 'document', SIDEBAR_BOOTSTRAP_SCRIPT)(localStorage, { documentElement });
+  assert.equal(documentElement.dataset.sidebar, expected, `sidebar bootstrap: ${stored}`);
+}
+new Function('localStorage', 'document', SIDEBAR_BOOTSTRAP_SCRIPT)(
+  { getItem: () => { throw new Error('blocked'); } },
+  { documentElement: { dataset: {} } },
+);
 
 // `//` uvozující komentář uvnitř výrazu je přesně ta past, na kterou se narazilo.
 assert.ok(

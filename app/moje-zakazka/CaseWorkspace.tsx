@@ -633,7 +633,7 @@ function TitleEditor({ title, busy, onSave }: { title: string; busy: boolean; on
       }}
     >
       <label htmlFor="case-title" className="sr-only">Název zakázky</label>
-      <input id="case-title" value={value} onChange={(event) => setValue(event.target.value)} maxLength={120} className="rounded-lg border border-white/15 bg-[#0c1426] px-3 py-2 text-lg font-semibold text-white" />
+      <input id="case-title" value={value} onChange={(event) => setValue(event.target.value)} maxLength={120} className="rounded-lg border border-white/15 lg-card px-3 py-2 text-lg font-semibold text-white" />
       <button type="submit" disabled={busy} className="site-button-primary text-xs">Uložit</button>
       <button type="button" onClick={() => { setEditing(false); setValue(title); }} className="text-xs text-slate-400">Zrušit</button>
     </form>
@@ -657,7 +657,7 @@ function DeadlineForm({ deadline, busy, onSave }: { deadline: string | null; bus
     >
       <div className="flex-1">
         <label htmlFor="case-deadline" className="block text-xs font-semibold text-slate-400">Termín dokončení podle smlouvy</label>
-        <input id="case-deadline" type="date" value={value} onChange={(event) => setValue(event.target.value)} className="mt-1 w-full rounded-lg border border-white/15 bg-[#0c1426] px-3 py-2 text-sm text-white" />
+        <input id="case-deadline" type="date" value={value} onChange={(event) => setValue(event.target.value)} className="mt-1 w-full rounded-lg border border-white/15 lg-card px-3 py-2 text-sm text-white" />
       </div>
       <button type="submit" disabled={busy || value === (deadline ?? '')} className="site-button-secondary text-xs disabled:opacity-40">Uložit termín</button>
     </form>
@@ -676,7 +676,7 @@ function NoteForm({ busy, onSubmit }: { busy: boolean; onSubmit: (note: string) 
       }}
     >
       <label htmlFor="case-note" className="sr-only">Poznámka</label>
-      <input id="case-note" value={note} onChange={(event) => setNote(event.target.value)} maxLength={500} placeholder="Poznámka k průběhu (např. domluven termín přejímky)" className="flex-1 rounded-lg border border-white/15 bg-[#0c1426] px-3 py-2 text-sm text-white placeholder:text-slate-400" />
+      <input id="case-note" value={note} onChange={(event) => setNote(event.target.value)} maxLength={500} placeholder="Poznámka k průběhu (např. domluven termín přejímky)" className="flex-1 rounded-lg border border-white/15 lg-card px-3 py-2 text-sm text-white placeholder:text-slate-400" />
       <button type="submit" disabled={busy || !note.trim()} className="site-button-secondary text-xs disabled:opacity-40">Přidat</button>
     </form>
   );
@@ -797,7 +797,7 @@ function DocumentForm({
             value: values[field.key] ?? '',
             onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
               setValues((current) => ({ ...current, [field.key]: event.target.value })),
-            className: 'mt-1 w-full rounded-lg border border-white/15 bg-[#0c1426] px-3 py-2 text-sm text-white placeholder:text-slate-400',
+            className: 'mt-1 w-full rounded-lg border border-white/15 lg-card px-3 py-2 text-sm text-white placeholder:text-slate-400',
           };
           return (
             <div key={field.key} className={field.type === 'textarea' ? 'sm:col-span-2' : ''}>

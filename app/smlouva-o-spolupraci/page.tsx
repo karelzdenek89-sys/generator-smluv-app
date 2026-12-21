@@ -109,7 +109,7 @@ export default function SmlouvaOSpolupraci() {
   const faqSchema = faqPageSchema(faq.map((item) => ({ question: item.q, answer: item.a })));
 
   return (
-    <main className="min-h-screen bg-[#05080f] text-slate-200">
+    <main className="min-h-screen bg-transparent text-slate-200">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbSchema) }}
@@ -160,7 +160,7 @@ export default function SmlouvaOSpolupraci() {
           <div className="text-sm text-slate-400">Od 99 Kč · PDF ihned · Volitelně DOCX</div>
         </div>
 
-        <section className="mb-12 rounded-3xl border border-white/8 bg-[#0c1426] p-8">
+        <section className="mb-12 rounded-3xl border border-white/8 lg-card p-8">
           <h2 className="text-2xl font-black text-white mb-6">Kdy se smlouva o spolupráci hodí</h2>
           <div className="grid gap-4 md:grid-cols-2">
             {[
@@ -190,7 +190,7 @@ export default function SmlouvaOSpolupraci() {
           <div className="overflow-hidden rounded-2xl border border-white/8">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-white/8 bg-[#0c1426] text-xs uppercase tracking-wider text-slate-400">
+                <tr className="border-b border-white/8 lg-card text-xs uppercase tracking-wider text-slate-400">
                   <th className="px-4 py-3 font-bold">Dokument</th>
                   <th className="px-4 py-3 font-bold">Typická situace</th>
                 </tr>
@@ -240,7 +240,7 @@ export default function SmlouvaOSpolupraci() {
                 text: 'Výpovědní doba, důvody pro okamžité ukončení a co se stane s nevyřízenými závazky.',
               },
             ].map((item) => (
-              <div key={item.title} className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+              <div key={item.title} className="rounded-2xl border border-white/8 lg-card p-5">
                 <h3 className="font-bold text-white text-sm mb-2">{item.title}</h3>
                 <p className="text-xs text-slate-400 leading-relaxed">{item.text}</p>
               </div>
@@ -248,7 +248,7 @@ export default function SmlouvaOSpolupraci() {
           </div>
         </section>
 
-        <section className="mb-12 rounded-3xl border border-white/8 bg-[#0c1426] p-8">
+        <section className="mb-12 rounded-3xl border border-white/8 lg-card p-8">
           <h2 className="text-2xl font-black text-white mb-4">Checklist před podpisem</h2>
           <div className="grid gap-3 md:grid-cols-2">
             {[
@@ -275,7 +275,7 @@ export default function SmlouvaOSpolupraci() {
           <h2 className="text-2xl font-black text-white mb-6">Časté otázky ke smlouvě o spolupráci</h2>
           <div className="space-y-3">
             {faq.map((item) => (
-              <details key={item.q} className="group rounded-2xl border border-white/8 bg-[#0c1426] p-5 open:border-emerald-500/30">
+              <details key={item.q} className="group rounded-2xl border border-white/8 lg-card p-5 open:border-emerald-500/30">
                 <summary className="cursor-pointer list-none font-bold text-white text-sm flex items-center justify-between gap-4">
                   <span>{item.q}</span>
                   <span className="text-slate-400 group-open:rotate-45 transition flex-shrink-0">+</span>

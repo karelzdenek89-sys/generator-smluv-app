@@ -83,7 +83,7 @@ export default function ExtraWorkCalculator() {
 
   return (
     <section
-      className="rounded-2xl border border-[#c9a852]/25 bg-[#0c1426] p-6"
+      className="rounded-2xl border border-[#c9a852]/25 lg-card p-6"
       aria-labelledby="extra-work-calc-title"
       data-testid="extra-work-calculator"
     >

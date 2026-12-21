@@ -194,9 +194,9 @@ export default function WorkContractPage() {
     );
   }, [isWorkOrderPackage, setFormData]);
 
-  const inputClass = 'w-full bg-[#111c31] border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/10 transition text-sm';
-  const textareaClass = 'w-full min-h-[90px] resize-y bg-[#111c31] border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/10 transition text-sm';
-  const cardClass = 'bg-[#0c1426] border border-slate-800/90 rounded-3xl p-6 shadow-[0_10px_30px_rgba(0,0,0,0.25)]';
+  const inputClass = 'w-full lg-field border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/10 transition text-sm';
+  const textareaClass = 'w-full min-h-[90px] resize-y lg-field border border-slate-700/80 text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/10 transition text-sm';
+  const cardClass = 'lg-card border border-white/[0.08] rounded-3xl p-6 shadow-[0_10px_30px_rgba(0,0,0,0.25)]';
 
   const riskAnalysis = useMemo(() => {
     let score = 100;
@@ -334,7 +334,7 @@ export default function WorkContractPage() {
 
   return (
     <>
-    <main className="min-h-screen bg-[#05080f] text-slate-200 font-sans pb-24">
+    <main className="min-h-screen bg-transparent text-slate-200 font-sans pb-24">
       <BuilderHeader docType="Smlouva o dílo — § 2586 OZ" />
       {draftReady && (
         <WorkPrefillDialog
@@ -435,7 +435,7 @@ export default function WorkContractPage() {
           <div className="lg:col-span-7 space-y-8">
 
             <div id="formular" className="space-y-8">
-              <div className="mb-6 border-t border-slate-800/60 pt-8">
+              <div className="mb-6 border-t border-white/[0.08] pt-8">
                 <h2 className="text-lg font-black text-white uppercase tracking-wide">Vyplňte údaje dokumentu</h2>
                 <p className="text-sm text-slate-400 mt-1">Všechna povinná pole jsou označena *</p>
               </div>
@@ -682,7 +682,7 @@ export default function WorkContractPage() {
                         min="1"
                         placeholder="0"
                         aria-label="Celková cena díla (Kč)"
-                        className="flex-1 bg-[#111c31] border border-slate-700/80 text-white px-4 py-3 rounded-l-xl outline-none focus:border-amber-500/60 transition text-sm"
+                        className="flex-1 lg-field border border-slate-700/80 text-white px-4 py-3 rounded-l-xl outline-none focus:border-amber-500/60 transition text-sm"
                         value={formData.priceAmount}
                         onChange={(e) => updateField('priceAmount', e.target.value)}
                       />
@@ -690,7 +690,7 @@ export default function WorkContractPage() {
                         id="f-dilo-currency"
                         type="text"
                         aria-label="Měna"
-                        className="w-20 bg-[#111c31] border border-l-0 border-slate-700/80 text-white px-4 py-3 rounded-r-xl text-center outline-none text-sm"
+                        className="w-20 lg-field border border-l-0 border-slate-700/80 text-white px-4 py-3 rounded-r-xl text-center outline-none text-sm"
                         value={formData.currency}
                         onChange={(e) => updateField('currency', e.target.value)}
                       />
@@ -951,7 +951,7 @@ export default function WorkContractPage() {
                           className={`rounded-xl border px-4 py-3 text-sm text-left transition ${
                             formData.ipAssignment === opt
                               ? 'border-amber-500/70 bg-amber-500/10 text-white'
-                              : 'border-slate-700/80 bg-[#111c31] text-slate-300 hover:border-slate-500'
+                              : 'border-slate-700/80 lg-field text-slate-300 hover:border-slate-500'
                           }`}
                         >
                           {opt === 'client' ? 'Objednatel (dílo patří klientovi)' : 'Zhotovitel (licence klientovi)'}
@@ -997,7 +997,7 @@ export default function WorkContractPage() {
             )}
 
             {/* Risk analysis */}
-            <div className="bg-[#0c1426] border border-slate-800/90 rounded-3xl p-6 shadow-[0_10px_30px_rgba(0,0,0,0.25)]">
+            <div className="lg-card border border-white/[0.08] rounded-3xl p-6 shadow-[0_10px_30px_rgba(0,0,0,0.25)]">
               <div className="text-[10px] font-black uppercase tracking-widest text-amber-400 mb-4">Analýza smlouvy</div>
               <div className="flex items-center gap-4 mb-4">
                 <div className={`text-5xl font-black ${scoreColor}`}>
@@ -1017,7 +1017,7 @@ export default function WorkContractPage() {
             </div>
 
             {/* Payment card */}
-            <div className="bg-[#0c1426] border border-slate-800/90 rounded-3xl p-6 shadow-[0_10px_30px_rgba(0,0,0,0.25)]">
+            <div className="lg-card border border-white/[0.08] rounded-3xl p-6 shadow-[0_10px_30px_rgba(0,0,0,0.25)]">
               <BuilderCheckoutSummary
                 contractType="work_contract"
                 tier={formData.tier}

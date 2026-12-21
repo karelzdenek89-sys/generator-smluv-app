@@ -61,7 +61,7 @@ export default function PodnajemniSmlouvaPage() {
       </header>
 
       {/* Table of contents */}
-      <nav className="mb-10 rounded-2xl border border-white/8 bg-[#0c1426] p-6" aria-label="Obsah článku">
+      <nav className="mb-10 rounded-2xl border border-white/8 lg-card p-6" aria-label="Obsah článku">
         <div className="mb-3 text-xs font-black uppercase tracking-widest text-slate-400">Obsah článku</div>
         <ol className="space-y-1.5 text-sm text-slate-400">
           <li><a href="#co-je-podnajem" className="hover:text-amber-400 transition">1. Co je podnájem a jak se liší od nájmu</a></li>
@@ -170,7 +170,7 @@ export default function PodnajemniSmlouvaPage() {
             { t: 'Stav předmětu podnájmu', d: 'Předávací protokol s popisem stavu bytu a vybavení. Fotodokumentace jako příloha chrání obě strany.' },
             { t: 'Výpovědní podmínky', d: 'Výpovědní doba, důvody výpovědi. Podnájemce nemá zákonnou ochranu před výpovědí jako nájemce.' },
           ].map(i => (
-            <div key={i.t} className="rounded-xl border border-white/8 bg-[#0c1426] p-4">
+            <div key={i.t} className="rounded-xl border border-white/8 lg-card p-4">
               <div className="mb-1 text-sm font-black text-white">{i.t}</div>
               <p className="text-xs text-slate-400 leading-relaxed">{i.d}</p>
             </div>
@@ -192,7 +192,7 @@ export default function PodnajemniSmlouvaPage() {
         </p>
 
         <div className="mb-5 space-y-4">
-          <div className="rounded-xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-xl border border-white/8 lg-card p-5">
             <div className="mb-2 text-sm font-black text-white">Podnájemce nemá zákonnou ochranu před výpovědí</div>
             <p className="text-sm text-slate-400 leading-relaxed">
               Na rozdíl od nájemce nemá podnájemce zákonem chráněné výpovědní důvody. Nájemce
@@ -200,7 +200,7 @@ export default function PodnajemniSmlouvaPage() {
               výpovědní podmínky přesně sjednat.
             </p>
           </div>
-          <div className="rounded-xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-xl border border-white/8 lg-card p-5">
             <div className="mb-2 text-sm font-black text-white">Skončení nájmu = skončení podnájmu</div>
             <p className="text-sm text-slate-400 leading-relaxed">
               Pokud skončí nájemní smlouva nájemce (výpověď od vlastníka, konec doby určité),
@@ -208,7 +208,7 @@ export default function PodnajemniSmlouvaPage() {
               Podnájemce nemá vůči vlastníkovi žádný nárok na pokračování bydlení.
             </p>
           </div>
-          <div className="rounded-xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-xl border border-white/8 lg-card p-5">
             <div className="mb-2 text-sm font-black text-white">Kauce (jistota)</div>
             <p className="text-sm text-slate-400 leading-relaxed">
               Nájemce může po podnájemci požadovat kauci (jistotu) — maximálně trojnásobek
@@ -265,7 +265,7 @@ export default function PodnajemniSmlouvaPage() {
             { n: '4', title: 'Žádná výpovědní podmínka', body: 'Smlouva výpovědní podmínky neobsahuje. Zákon výpovědní dobu u podnájmu nestanoví — bez sjednání vládne právní nejistota o tom, jak podnájem skončit.' },
             { n: '5', title: 'Podnájemné vyšší než nájemné', body: 'Nájemce si chce na podnájmu vydělat více, než platí vlastníkovi. To samo o sobě zákon nezakazuje, ale může být v rozporu s nájemní smlouvou — vždy zkontrolujte, co nájemní smlouva říká.' },
           ].map(c => (
-            <div key={c.n} className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+            <div key={c.n} className="rounded-2xl border border-white/8 lg-card p-5">
               <div className="mb-2 flex items-center gap-3">
                 <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-red-500/10 text-xs font-black text-red-400 border border-red-500/20">{c.n}</span>
                 <h3 className="font-black text-white">{c.title}</h3>

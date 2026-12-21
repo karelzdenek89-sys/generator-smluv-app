@@ -96,7 +96,7 @@ export default async function ToolPage({ params }: RouteProps) {
 
         <OfficialSourceList sources={tool.sources} />
 
-        <section className="rounded-2xl border border-white/8 bg-[#0c1426] p-6" aria-labelledby="related-title">
+        <section className="rounded-2xl border border-white/8 lg-card p-6" aria-labelledby="related-title">
           <h2 id="related-title" className="font-serif italic text-xl font-bold text-white">Související</h2>
           <div className="mt-4">
             <LinkList items={[...tool.related, { href: situation.hubHref, label: situation.title }]} />

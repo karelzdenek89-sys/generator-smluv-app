@@ -75,7 +75,7 @@ export default function DovolenaDppPage() {
           trvá alespoň 28 kalendářních dní a zaměstnanec za jeho trvání odpracuje pro účely dovolené
           alespoň čtyřnásobek této týdenní doby, tedy 80 hodin.
         </p>
-        <div className="rounded-2xl border border-white/8 bg-[#0c1426] p-5 text-sm leading-7 text-slate-400">
+        <div className="rounded-2xl border border-white/8 lg-card p-5 text-sm leading-7 text-slate-400">
           <ul className="space-y-2">
             <li>• 82 hodin během dohody trvající jen 25 dní nestačí — chybí podmínka trvání.</li>
             <li>• Tříměsíční dohoda se 70 započtenými hodinami nestačí — chybí hodinová podmínka.</li>

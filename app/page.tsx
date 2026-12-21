@@ -5,8 +5,6 @@ import ContractGridPremium from '@/app/components/ContractGridPremium';
 import DifferentiationSection from '@/app/components/marketing/DifferentiationSection';
 import ProductScopeStrip from '@/app/components/marketing/ProductScopeStrip';
 import ExpatEntryLinks from '@/app/components/ExpatEntryLinks';
-import LanguageSwitcher from '@/app/components/LanguageSwitcher';
-import NavigationMenu from '@/app/components/NavigationMenu';
 import TrackedLink from '@/app/components/analytics/TrackedLink';
 import HomepageAnalyticsTracker from '@/app/components/analytics/HomepageAnalyticsTracker';
 import { FOREIGN_LOCALES, LOCALE_META } from '@/lib/i18n/locales';
@@ -19,7 +17,7 @@ import { CHECKOUT_ADDON_CONFIG } from '@/lib/checkout-addons';
 import { PRICE_TRANSPARENCY_LINE } from '@/lib/price-reveal-copy';
 import { SITE_URL } from '@/lib/seo/site';
 import SituationGrid from '@/app/components/portal/SituationGrid';
-import { LEGAL_CHANGES, LEGAL_CHANGE_STATUS_LABELS } from '@/lib/legal/radar';
+import { LEGAL_CHANGES, LEGAL_CHANGE_STATUS_LABELS, type LegalChangeStatus } from '@/lib/legal/radar';
 import { PORTAL_TOOLS } from '@/lib/portal/tools';
 import { ANSWER_FIRST_ARTICLES, articleHref } from '@/lib/portal/articles';
 import { HOMEPAGE_SITUATIONS } from '@/lib/portal/situations';
@@ -30,7 +28,6 @@ import ContentFinder, { type FinderItem } from '@/app/components/marketing/Conte
 import styles from '@/app/components/marketing/homepage.module.css';
 import { CASE_DOCUMENT_PRICE_LABEL } from '@/lib/cases/documents';
 import { isFeatureEnabled } from '@/lib/feature-flags';
-import { SITE_NAV_CUSTOMER_ITEMS, SITE_NAV_ITEMS, siteNavHref } from '@/lib/site-nav';
 
 const HOMEPAGE_BASE_URL = SITE_URL;
 const HOMEPAGE_TOOLS = [
@@ -42,6 +39,13 @@ const HOMEPAGE_TOOLS = [
   .map((slug) => PORTAL_TOOLS.find((tool) => tool.slug === slug))
   .filter((tool): tool is NonNullable<typeof tool> => Boolean(tool));
 const HOMEPAGE_RADAR = LEGAL_CHANGES.slice(0, 4);
+/** Rozložení legislativního radaru podle stavu — skutečná data z lib/legal/radar. */
+const RADAR_STATUS_ORDER: readonly LegalChangeStatus[] = ['in_force', 'approved_pending', 'in_progress', 'proposal'];
+const RADAR_BREAKDOWN = RADAR_STATUS_ORDER.map((status) => ({
+  status,
+  label: LEGAL_CHANGE_STATUS_LABELS[status],
+  count: LEGAL_CHANGES.filter((change) => change.status === status).length,
+})).filter((entry) => entry.count > 0);
 const FEATURED_ANSWERS = ['remeslnik-nedodrzel-termin', 'viceprace-bez-souhlasu', 'koupe-ojeteho-auta', 'dpp']
   .map((slug) => ANSWER_FIRST_ARTICLES.find((article) => article.slug === slug))
   .filter((article): article is NonNullable<typeof article> => Boolean(article));
@@ -218,44 +222,6 @@ export default function Home() {
 
       <section className={styles.hero}>
         <div className={styles.aurora} aria-hidden="true" />
-        <nav className="relative z-30 mx-auto flex w-full max-w-7xl items-center justify-between px-3 py-7 sm:px-6 md:px-10">
-          <Link href="/" prefetch={false} className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#c9a852]/40 bg-[#040c1a]/80 text-xs font-black text-[#c9a852]">SH</div>
-            <div>
-              <div className="font-serif text-sm font-semibold tracking-tight text-white">SmlouvaHned</div>
-              <div className="hidden text-[10px] uppercase tracking-[0.2em] text-slate-400 sm:block">Smluvní dokumenty online</div>
-            </div>
-          </Link>
-
-          <div className="hidden items-center gap-7 text-[13px] text-slate-300 lg:flex">
-            {SITE_NAV_ITEMS.map((item) => (
-              <Link key={item.href} href={siteNavHref(item, true)} prefetch={item.homeHref ? false : undefined} className="transition-colors hover:text-white">
-                {item.label}
-              </Link>
-            ))}
-            <NavigationMenu className="group relative">
-              <summary aria-label="Moje" className="cursor-pointer list-none rounded-lg border border-[#c9a852]/30 px-4 py-1.5 text-[#c9a852] transition hover:border-[#c9a852]/60 hover:text-[#d4b86a] [&::-webkit-details-marker]:hidden">Moje <span aria-hidden="true" className="ml-1 text-[10px] transition-transform group-open:rotate-180">▾</span></summary>
-              <div className="absolute right-0 z-50 mt-2 w-48 rounded-xl border border-[#c9a852]/25 bg-[#040c1a]/95 p-2 text-sm shadow-[0_18px_60px_rgba(0,0,0,0.45)] backdrop-blur-md">
-                {SITE_NAV_CUSTOMER_ITEMS.map((item) => <Link key={item.href} href={item.href} className="block rounded-lg px-3 py-2 text-slate-200 hover:bg-white/5 hover:text-white">{item.label}</Link>)}
-              </div>
-            </NavigationMenu>
-            <LanguageSwitcher current="cs" variant="desktop" />
-          </div>
-
-          <div className="flex items-center gap-2 lg:hidden">
-            <LanguageSwitcher current="cs" variant="desktop" />
-            <NavigationMenu className="group relative">
-              <summary className="flex cursor-pointer select-none list-none items-center gap-1.5 rounded-lg border border-[#c9a852]/30 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#c9a852] [&::-webkit-details-marker]:hidden" aria-label="Otevřít menu">
-                Menu <span aria-hidden="true" className="text-[10px] transition-transform group-open:rotate-180">▾</span>
-              </summary>
-              <div className="absolute right-0 z-40 mt-2 w-56 rounded-xl border border-[#c9a852]/25 bg-[#040c1a]/95 p-2 text-sm shadow-[0_18px_60px_rgba(0,0,0,0.45)] backdrop-blur-md">
-                {[...SITE_NAV_ITEMS, ...SITE_NAV_CUSTOMER_ITEMS].map((item) => (
-                  <Link key={item.href} href={siteNavHref(item, true)} prefetch={item.homeHref ? false : undefined} className="block rounded-lg px-3 py-2 text-slate-200 hover:bg-white/5 hover:text-white">{item.label}</Link>
-                ))}
-              </div>
-            </NavigationMenu>
-          </div>
-        </nav>
 
         <div className={styles.heroGrid}>
           <div>
@@ -287,6 +253,38 @@ export default function Home() {
             <CaseJourneyPreview documentPrice={CASE_DOCUMENT_PRICE_LABEL} includesDocuments={isFeatureEnabled('zakazkaPlus')} />
           </div>
         </div>
+
+        <section className={styles.overview} aria-label="Přehled obsahu portálu">
+          <Link href="#smlouvy" prefetch={false} className={`${styles.glass} ${styles.tile} ${styles.stat} lg-light`}>
+            <strong>14</strong>
+            <span>typů dokumentů</span>
+            <small>Náhled před objednávkou, PDF ihned</small>
+          </Link>
+          <Link href="/nastroje" className={`${styles.glass} ${styles.tile} ${styles.stat} lg-light`}>
+            <strong>{PORTAL_TOOLS.length}</strong>
+            <span>nástrojů zdarma</span>
+            <small>Checklisty a rozhodovací průvodci</small>
+          </Link>
+          <Link href="/blog" className={`${styles.glass} ${styles.tile} ${styles.stat} lg-light`}>
+            <strong>{ANSWER_FIRST_ARTICLES.length}</strong>
+            <span>konkrétních odpovědí</span>
+            <small>Návody podle situace, bez registrace</small>
+          </Link>
+          <Link href="/zmeny-2027" className={`${styles.glass} ${styles.tile} ${styles.stat} ${styles.radarStat} lg-light`}>
+            <strong>{LEGAL_CHANGES.length}</strong>
+            <span>sledovaných změn 2027</span>
+            <span className={styles.radarBar} aria-hidden="true">
+              {RADAR_BREAKDOWN.map((entry) => (
+                <i key={entry.status} data-status={entry.status} style={{ flexGrow: entry.count }} />
+              ))}
+            </span>
+            <small className={styles.radarLegend}>
+              {RADAR_BREAKDOWN.map((entry) => (
+                <span key={entry.status} data-status={entry.status}>{entry.count} {entry.label.toLowerCase()}</span>
+              ))}
+            </small>
+          </Link>
+        </section>
 
         <div className={`${styles.glass} ${styles.expatBar}`}>
           <div className={styles.expatBarText}>
@@ -337,7 +335,7 @@ export default function Home() {
           <div className="grid gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start">
             <div className={styles.reveal}>
               <p className="site-kicker mb-2">Jak služba funguje</p>
-              <h2 id="jak-to-funguje-title" className="font-serif italic text-3xl font-bold text-[#f2e7c8] md:text-4xl">
+              <h2 id="jak-to-funguje-title" className="font-serif text-3xl font-bold text-[#f2e7c8] md:text-4xl">
                 Od výběru dokumentu až po další krok.
               </h2>
               <p className="mt-4 text-base leading-7 text-slate-400">
@@ -351,7 +349,7 @@ export default function Home() {
                 { step: '03', title: 'Znáte cenu předem', text: 'Před objednávkou vidíte variantu, cenu a případné volitelné doplňky.' },
                 { step: '04', title: 'Stáhnete a pokračujete', text: 'PDF získáte po dokončení objednávky. U nájmu, převodu vozidla a zakázky můžete dobrovolně založit případ a vracet se k termínům, checklistu a dalším krokům.' },
               ].map((item) => (
-                <div key={item.step} className={`${styles.glass} ${styles.tile} ${styles.reveal} p-5`}>
+                <div key={item.step} className={`${styles.glass} ${styles.tile} ${styles.reveal} lg-light p-5`}>
                   <div className="text-[10px] font-black uppercase tracking-widest text-[#e8d092]">{item.step} · {item.title}</div>
                   <p className="mt-2 text-sm leading-6 text-slate-400">{item.text}</p>
                 </div>
@@ -435,7 +433,7 @@ export default function Home() {
         <section id="smlouvy" className="scroll-mt-24" aria-labelledby="smlouvy-title">
           <div className="mb-9 max-w-2xl">
             <p className="site-kicker mb-2">Dokumenty online</p>
-            <h2 id="smlouvy-title" className="font-serif italic text-4xl font-bold text-[#f2e7c8] md:text-5xl">Víte, jaký dokument potřebujete?</h2>
+            <h2 id="smlouvy-title" className="font-serif text-4xl font-bold text-[#f2e7c8] md:text-5xl">Víte, jaký dokument potřebujete?</h2>
             <p className="mt-3 text-base leading-7 text-slate-400">
               Vyberte přímo z katalogu. Základní cena je viditelná už na kartě dokumentu; před platbou vždy uvidíte přesnou cenu zvolené varianty.
             </p>
@@ -446,17 +444,17 @@ export default function Home() {
         <section id="balicky" className="mt-14 scroll-mt-24" aria-labelledby="balicky-title">
           <div className="max-w-2xl">
             <p className="site-kicker mb-2">Více dokumentů v jednom toku</p>
-            <h2 id="balicky-title" className="font-serif italic text-3xl font-bold text-[#f2e7c8] md:text-4xl">Balíčky pro celý praktický scénář</h2>
+            <h2 id="balicky-title" className="font-serif text-3xl font-bold text-[#f2e7c8] md:text-4xl">Balíčky pro celý praktický scénář</h2>
             <p className="mt-3 text-base leading-7 text-slate-400">Hlavní smlouva a navazující podklady pohromadě. Obsah i cena jsou u každého balíčku uvedené předem.</p>
           </div>
           <div className="mt-8 grid gap-5 md:grid-cols-2">
             {packages.map((item) => (
-              <article key={item.key} className={`${styles.glass} ${styles.tile} ${styles.reveal} flex h-full flex-col p-6 ${item.key === 'employer_start' ? '!border-[#c9a852]/45' : ''}`}>
+              <article key={item.key} className={`${styles.glass} ${styles.tile} ${styles.reveal} lg-light flex h-full flex-col p-6 ${item.key === 'employer_start' ? '!border-[#c9a852]/45' : ''}`}>
                 <div className="flex items-start justify-between gap-4">
                   <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[#c9a852]">{item.key === 'employer_start' ? 'Personální balíček' : item.badge}</p>
                   <span className="shrink-0 text-sm font-semibold text-white">{item.priceLabel}</span>
                 </div>
-                <h3 className="mt-4 font-serif italic text-2xl font-bold text-white">{item.title}</h3>
+                <h3 className="mt-4 font-serif text-2xl font-bold text-white">{item.title}</h3>
                 <p className="mt-3 flex-grow text-sm leading-7 text-slate-400">{item.comparisonNote}</p>
                 <TrackedLink
                   href={item.href}
@@ -476,7 +474,7 @@ export default function Home() {
         <section id="pomoc-zdarma" aria-labelledby="pomoc-zdarma-title">
           <div className="mb-9 max-w-2xl">
             <p className="site-kicker mb-2">Pomoc zdarma</p>
-            <h2 id="pomoc-zdarma-title" className="font-serif italic text-4xl font-bold text-[#f2e7c8] md:text-5xl">Nejdřív si ujasněte postup</h2>
+            <h2 id="pomoc-zdarma-title" className="font-serif text-4xl font-bold text-[#f2e7c8] md:text-5xl">Nejdřív si ujasněte postup</h2>
             <p className="mt-3 text-base leading-7 text-slate-400">Návody, checklisty a legislativní radar jsou zdarma. Nevyžadují e-mail ani registraci.</p>
           </div>
 
@@ -484,12 +482,12 @@ export default function Home() {
             <div className="space-y-8">
               <div>
                 <div className="mb-4 flex items-center justify-between gap-4">
-                  <h3 className="font-serif italic text-2xl font-bold text-white">Praktické nástroje</h3>
+                  <h3 className="font-serif text-2xl font-bold text-white">Praktické nástroje</h3>
                   <Link href="/nastroje" className="text-sm font-semibold text-[#c9a852] hover:text-[#f2d58a]">Všechny nástroje →</Link>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
                   {HOMEPAGE_TOOLS.map((tool) => (
-                    <Link key={tool.slug} href={`/nastroje/${tool.slug}`} className={`${styles.glass} ${styles.tile} ${styles.toolTile}`}>
+                    <Link key={tool.slug} href={`/nastroje/${tool.slug}`} className={`${styles.glass} ${styles.tile} ${styles.toolTile} lg-light`}>
                       <small>{tool.kind === 'wizard' ? 'Průvodce' : 'Checklist'}</small>
                       <strong>{tool.title}</strong>
                     </Link>
@@ -499,12 +497,12 @@ export default function Home() {
 
               <div>
                 <div className="mb-4 flex items-center justify-between gap-4">
-                  <h3 className="font-serif italic text-2xl font-bold text-white">Konkrétní odpovědi</h3>
+                  <h3 className="font-serif text-2xl font-bold text-white">Konkrétní odpovědi</h3>
                   <Link href="/blog" className="text-sm font-semibold text-[#c9a852] hover:text-[#f2d58a]">Další průvodce →</Link>
                 </div>
                 <div className={styles.readingList}>
                   {FEATURED_ANSWERS.map((article) => (
-                    <TrackedLink key={article.slug} href={articleHref(article)} eventName="situation_started" eventParams={{ surface: 'homepage_answers', portal_situation: article.situation, cta_type: 'read_guide' }} className={`${styles.glass} ${styles.tile}`}>
+                    <TrackedLink key={article.slug} href={articleHref(article)} eventName="situation_started" eventParams={{ surface: 'homepage_answers', portal_situation: article.situation, cta_type: 'read_guide' }} className={`${styles.glass} ${styles.tile} lg-light`}>
                       <span><small>Návod zdarma</small>{article.question}</span>
                       <ArrowUpRight size={20} strokeWidth={1.3} aria-hidden="true" />
                     </TrackedLink>
@@ -520,7 +518,7 @@ export default function Home() {
 
             <div className={`${styles.glass} ${styles.reveal} h-fit p-6`}>
               <span className={`${styles.capsule} ${styles.capsuleIce} ${styles.sectionKicker}`}>Legislativní radar 2027</span>
-              <h3 className="font-serif italic text-2xl font-bold text-[#f2e7c8]">Co dnes platí a co se mění</h3>
+              <h3 className="font-serif text-2xl font-bold text-[#f2e7c8]">Co dnes platí a co se mění</h3>
               <p className="mt-3 text-sm leading-6 text-slate-400">U jednotlivých změn rozlišujeme účinná pravidla, schválené změny a návrhy. Každá položka uvádí oficiální zdroj a datum kontroly. U konkrétní změny si můžete zdarma zapnout e-mailové upozornění na změnu jejího statusu nebo data účinnosti.</p>
               <ul className="mt-5 space-y-4">
                 {HOMEPAGE_RADAR.map((change) => (
@@ -546,7 +544,7 @@ export default function Home() {
         <section id="faq" aria-labelledby="faq-title">
           <div className="mb-8 max-w-2xl">
             <p className="site-kicker mb-2">FAQ</p>
-            <h2 id="faq-title" className="font-serif italic text-4xl font-bold text-[#f2e7c8] md:text-5xl">Časté otázky před vytvořením dokumentu</h2>
+            <h2 id="faq-title" className="font-serif text-4xl font-bold text-[#f2e7c8] md:text-5xl">Časté otázky před vytvořením dokumentu</h2>
           </div>
           <div className="space-y-3">
             {faqItems.map((item) => (
@@ -568,7 +566,7 @@ export default function Home() {
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(201,168,82,0.08),transparent_60%)]" />
             <div className="relative px-8 py-11 text-center md:py-14">
               <p className="site-kicker mb-3">Začněte podle své situace</p>
-              <h2 className="mx-auto max-w-3xl font-serif italic text-3xl font-bold text-[#f2e7c8] md:text-4xl">Vyberte, co právě řešíte. Dokument až ve chvíli, kdy dává smysl.</h2>
+              <h2 className="mx-auto max-w-3xl font-serif text-3xl font-bold text-[#f2e7c8] md:text-4xl">Vyberte, co právě řešíte. Dokument až ve chvíli, kdy dává smysl.</h2>
               <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-slate-400">Bez povinné registrace. Cenu a obsah varianty uvidíte před objednávkou.</p>
               <TrackedLink href="#situace" eventName="situation_started" eventParams={{ surface: 'homepage_final_cta', cta_type: 'choose_situation' }} className={`${styles.primaryAction} mt-7`}>
                 Vybrat, co řeším <ArrowRight size={18} aria-hidden="true" />

@@ -513,10 +513,10 @@ function LeaseBuilderContent() {
           danger
             ? checked
               ? 'border-red-500/70 bg-red-500/10'
-              : 'border-red-900/40 bg-[#111c31]'
+              : 'border-red-900/40 lg-field'
             : checked
               ? 'border-amber-500/70 bg-amber-500/10'
-              : 'border-slate-700/80 bg-[#111c31]'
+              : 'border-slate-700/80 lg-field'
         }`}
       >
         <div className="flex items-start gap-3">
@@ -643,7 +643,7 @@ function LeaseBuilderContent() {
       <div className="max-w-7xl mx-auto px-4 py-8 lg:px-8">
         <div className="grid lg:grid-cols-12 gap-8 items-start">
           <div id="formular" className="lg:col-span-7 space-y-6">
-            <div className="mb-6 border-t border-slate-800/60 pt-8"><h2 className="text-lg font-black text-white uppercase tracking-wide">{ui.form.title}</h2><p className="text-sm text-slate-400 mt-1">{ui.form.requiredHint}</p></div>
+            <div className="mb-6 border-t border-white/[0.08] pt-8"><h2 className="text-lg font-black text-white uppercase tracking-wide">{ui.form.title}</h2><p className="text-sm text-slate-400 mt-1">{ui.form.requiredHint}</p></div>
             <BuilderUserRoleField
               contractType="lease"
               locale={builderLocale}
@@ -925,7 +925,7 @@ function LeaseBuilderContent() {
                     />
                   </div>
                 ) : (
-                  <div className="rounded-xl border border-dashed border-slate-700 px-4 py-3 text-sm text-slate-400 bg-[#111c31]">
+                  <div className="rounded-xl border border-dashed border-slate-700 px-4 py-3 text-sm text-slate-400 lg-field">
                     {ui.form.duration.indefiniteHint}
                   </div>
                 )}
@@ -1257,7 +1257,7 @@ function LeaseBuilderContent() {
                 />
               </div>
 
-              <div className="rounded-2xl border border-slate-700/80 bg-[#111c31] p-4 w-fit">
+              <div className="rounded-2xl border border-slate-700/80 lg-field p-4 w-fit">
                 <label htmlFor="f-lease-max-occupants" className="block text-xs uppercase tracking-widest text-slate-400 mb-2">
                   {ui.form.labels.maxOccupants}
                 </label>
@@ -1487,7 +1487,7 @@ function LeaseBuilderContent() {
                   </div>
                 </div>
 
-                <div className="max-h-56 overflow-auto rounded-2xl border border-slate-700/80 bg-[#111c31] p-4">
+                <div className="max-h-56 overflow-auto rounded-2xl border border-slate-700/80 lg-field p-4">
                   <div className="space-y-1 text-[11px] leading-relaxed text-slate-300 break-words">
                     {handoverProtocol.split('\n').map((line, index) => (
                       <p key={`${index}-${line.slice(0, 12)}`} className={line.trim() ? '' : 'h-2'}>

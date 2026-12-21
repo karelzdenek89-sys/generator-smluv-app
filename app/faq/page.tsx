@@ -157,7 +157,7 @@ export default function FaqPage() {
   ]);
 
   return (
-    <main className="min-h-screen bg-[#05080f] text-slate-200 px-6 py-16">
+    <main className="min-h-screen bg-transparent text-slate-200 px-6 py-16">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdScript(faq) }}
@@ -206,7 +206,7 @@ export default function FaqPage() {
                 {group.items.map((item) => (
                   <details
                     key={item.question}
-                    className="group rounded-2xl border border-white/8 bg-[#0c1426] p-5 transition hover:border-amber-500/20"
+                    className="group rounded-2xl border border-white/8 lg-card p-5 transition hover:border-amber-500/20"
                   >
                     <summary className="flex cursor-pointer items-start justify-between gap-4 list-none">
                       <span className="text-base font-semibold text-white">{item.question}</span>

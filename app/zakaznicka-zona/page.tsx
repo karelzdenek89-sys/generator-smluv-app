@@ -357,7 +357,7 @@ export default function CustomerZone() {
   };
 
   return (
-    <main lang={locale === 'ua' ? 'uk' : locale} className="min-h-screen bg-[#05080f] px-6 py-16 text-slate-200">
+    <main lang={locale === 'ua' ? 'uk' : locale} className="min-h-screen bg-transparent px-6 py-16 text-slate-200">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_10%,rgba(201,168,82,0.06),transparent_35%)]" />
       <div className="relative z-10 mx-auto max-w-2xl">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
@@ -376,7 +376,7 @@ export default function CustomerZone() {
           <p className="mt-3 text-sm leading-7 text-slate-400">{copy.intro}</p>
         </header>
 
-        <section className="mb-6 rounded-3xl border border-white/8 bg-[#0c1426] p-6" aria-labelledby="portal-recovery-title">
+        <section className="mb-6 rounded-3xl border border-white/8 lg-card p-6" aria-labelledby="portal-recovery-title">
           <h2 id="portal-recovery-title" className="font-serif text-xl font-bold italic text-white">{copy.recoveryTitle}</h2>
           <p className="mt-2 text-sm leading-7 text-slate-400">{copy.recoveryBody}</p>
           {linkState === 'sent' ? (
@@ -391,7 +391,7 @@ export default function CustomerZone() {
           )}
         </section>
 
-        <details className="mb-6 rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+        <details className="mb-6 rounded-2xl border border-white/8 lg-card p-5">
           <summary className="cursor-pointer text-sm font-semibold text-slate-300">{copy.singleFallback}</summary>
           <form onSubmit={handleSessionLookup} className="mt-4 space-y-3">
             <label className="block text-xs font-black uppercase tracking-widest text-slate-400">{copy.verifyOne}</label>
@@ -405,7 +405,7 @@ export default function CustomerZone() {
 
         {state === 'done' ? (
           orders.length === 0 ? (
-            <div className="mb-6 rounded-3xl border border-white/8 bg-[#0c1426] p-10 text-center">
+            <div className="mb-6 rounded-3xl border border-white/8 lg-card p-10 text-center">
               <h2 className="font-serif text-xl font-bold italic text-white">{copy.emptyTitle}</h2>
               <p className="mx-auto mt-2 max-w-md text-sm leading-7 text-slate-400">{copy.emptyBody}</p>
               <Link href={withLocale('/', locale)} className="site-button-primary mt-6">{copy.newDocument}</Link>
@@ -417,7 +417,7 @@ export default function CustomerZone() {
                 const hasDocx = order.addOns?.includes('docx') ?? false;
                 const ttl = order.archiveDays ? `${order.archiveDays} ${locale === 'en' ? 'days' : locale === 'ua' ? 'днів' : 'dní'}` : '—';
                 return (
-                  <article key={order.sessionId} className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+                  <article key={order.sessionId} className="rounded-2xl border border-white/8 lg-card p-5">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                       <div className="min-w-0">
                         <div className="font-semibold text-white">{order.packageLabel ?? order.contractName}</div>
@@ -443,7 +443,7 @@ export default function CustomerZone() {
           )
         ) : null}
 
-        <aside className="rounded-2xl border border-white/5 bg-[#0c1426] p-5">
+        <aside className="rounded-2xl border border-white/5 lg-card p-5">
           <div className="mb-2 text-xs font-black uppercase tracking-widest text-[#e2c77b]">{copy.important}</div>
           <ul className="space-y-2 text-xs leading-6 text-slate-400"><li>• {copy.retention}</li><li>• {copy.safeAccess}</li><li>• {copy.support}</li></ul>
         </aside>

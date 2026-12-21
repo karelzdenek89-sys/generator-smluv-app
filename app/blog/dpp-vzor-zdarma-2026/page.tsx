@@ -81,7 +81,7 @@ export default function DppVzorZdarmaPage() {
       </header>
 
       {/* TOC */}
-      <nav className="mb-10 rounded-2xl border border-white/8 bg-[#0c1426] p-6" aria-label="Obsah článku">
+      <nav className="mb-10 rounded-2xl border border-white/8 lg-card p-6" aria-label="Obsah článku">
         <div className="mb-3 text-xs font-black uppercase tracking-widest text-slate-400">Obsah článku</div>
         <ol className="space-y-1.5 text-sm text-slate-400">
           <li><a href="#vzory-zdarma" className="hover:text-amber-400 transition">1. Kde vzory DPP zdarma najdete</a></li>
@@ -160,7 +160,7 @@ export default function DppVzorZdarmaPage() {
         <div className="mb-6 overflow-hidden rounded-2xl border border-white/8">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-white/8 bg-[#0c1426]">
+              <tr className="border-b border-white/8 lg-card">
                 <th className="px-5 py-3 text-left text-xs font-black uppercase tracking-widest text-slate-400">Oblast</th>
                 <th className="px-5 py-3 text-left text-xs font-black uppercase tracking-widest text-slate-400">Pravidlo 2026</th>
               </tr>
@@ -192,7 +192,7 @@ export default function DppVzorZdarmaPage() {
         <h2 className="mb-4 text-2xl font-black tracking-tight text-white">4. Vzor zdarma vs. generátor — srovnání</h2>
 
         <div className="mb-6 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/40 p-6">
+          <div className="rounded-2xl border border-white/[0.08] bg-slate-900/40 p-6">
             <p className="mb-4 text-xs font-black uppercase tracking-widest text-slate-400">Vzor ke stažení zdarma</p>
             {[
               'Blanketní text — nevyplní se automaticky',
@@ -255,7 +255,7 @@ export default function DppVzorZdarmaPage() {
         <p className="mb-5 text-slate-400 leading-relaxed">
           Ať použijete jakýkoliv vzor, zkontrolujte před podpisem těchto 8 bodů:
         </p>
-        <div className="rounded-2xl border border-white/8 bg-[#0c1426] p-6">
+        <div className="rounded-2xl border border-white/8 lg-card p-6">
           <ol className="space-y-3">
             {[
               'Jméno, adresa a rodné číslo / datum narození obou stran',
@@ -300,7 +300,7 @@ export default function DppVzorZdarmaPage() {
             { href: '/blog/dpp-dohoda-provedeni-prace', title: 'DPP 2026 — limity, odvody a jak ji správně napsat' },
             { href: '/blog/dpp-dpc-porovnani-2026', title: 'DPP vs. DPČ — kdy použít kterou dohodu' },
           ].map(a => (
-            <Link key={a.href} href={a.href} className="rounded-2xl border border-white/8 bg-[#0c1426] p-4 text-sm font-semibold text-slate-300 transition hover:border-amber-500/30 hover:text-white">
+            <Link key={a.href} href={a.href} className="rounded-2xl border border-white/8 lg-card p-4 text-sm font-semibold text-slate-300 transition hover:border-amber-500/30 hover:text-white">
               {a.title} →
             </Link>
           ))}

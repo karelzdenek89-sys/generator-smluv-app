@@ -68,15 +68,15 @@ function ContractCard({
       data-contract-type={c.contractType}
       data-monetization-mode={monetizationMode}
       data-position={position}
-      className={`group relative flex flex-col rounded-2xl border transition-all duration-300
+      className={`group relative flex flex-col rounded-2xl border transition-[transform,border-color,box-shadow] duration-300
         ${featured
-          ? 'border-[#c9a852]/40 bg-[#0a1628] hover:border-[#c9a852]/70 hover:shadow-[0_8px_40px_rgba(201,168,82,0.12)]'
-          : 'border-[#c9a852]/20 bg-[#081120] hover:border-[#c9a852]/50 hover:shadow-[0_4px_24px_rgba(201,168,82,0.08)]'
+          ? 'border-[#c9a852]/40 lg-card lg-interactive bg-[linear-gradient(160deg,rgba(232,208,146,0.09),rgba(255,255,255,0.02))] hover:border-[#c9a852]/70 hover:-translate-y-0.5'
+          : 'border-white/[0.09] lg-card lg-interactive hover:-translate-y-0.5'
         }
         p-7 no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c9a852] focus-visible:ring-offset-2 focus-visible:ring-offset-[#040c1a]`}
     >
       {tag && (
-        <span className="absolute -top-2.5 left-5 rounded-full border border-[#c9a852]/50 bg-[#0a1628] px-3 py-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#c9a852]">
+        <span className="absolute -top-2.5 left-5 rounded-full border border-[#c9a852]/50 bg-[#141c2e] px-3 py-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#c9a852]">
           {tag}
         </span>
       )}
@@ -147,7 +147,7 @@ export default function ContractGridPremium({ dppMerchandising }: { dppMerchandi
           onClick={() => setExpanded(v => !v)}
           aria-controls="homepage-more-contracts"
           aria-expanded={expanded}
-          className="group flex items-center gap-3 rounded-xl border border-[#c9a852]/30 bg-[#0a1628] px-7 py-3.5 text-base font-semibold text-[#c9a852] transition-all duration-200 hover:border-[#c9a852]/60 hover:bg-[#0c1e38] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c9a852] focus-visible:ring-offset-2 focus-visible:ring-offset-[#040c1a]"
+          className="group flex items-center gap-3 rounded-xl border border-[#c9a852]/30 lg-card px-7 py-3.5 text-base font-semibold text-[#c9a852] transition-all duration-200 hover:border-[#c9a852]/60 hover:bg-[#0c1e38] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c9a852] focus-visible:ring-offset-2 focus-visible:ring-offset-[#040c1a]"
         >
           <span>{expanded ? 'Skrýt smlouvy' : 'Zobrazit všechny smlouvy'}</span>
           <span className={`text-base transition-transform duration-300 ${expanded ? '-rotate-180' : ''}`}>↓</span>

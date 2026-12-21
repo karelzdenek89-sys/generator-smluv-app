@@ -77,7 +77,7 @@ export default function DppPage() {
       </header>
 
       {/* Table of contents */}
-      <nav className="mb-10 rounded-2xl border border-white/8 bg-[#0c1426] p-6" aria-label="Obsah článku">
+      <nav className="mb-10 rounded-2xl border border-white/8 lg-card p-6" aria-label="Obsah článku">
         <div className="mb-3 text-xs font-black uppercase tracking-widest text-slate-400">Obsah článku</div>
         <ol className="space-y-1.5 text-sm text-slate-400">
           <li><a href="#co-je-dpp" className="hover:text-amber-400 transition">1. Co je DPP a kdy ji použít</a></li>
@@ -105,7 +105,7 @@ export default function DppPage() {
             { t: 'Jednorázová práce', d: 'Překlad dokumentu, grafický návrh, oprava webu — konkrétní výstup za sjednanou odměnu.' },
             { t: 'Sezónní výpomoc', d: 'Výpomoc v sezóně, na akci nebo projektu bez nutnosti zakládat živnost nebo s.r.o.' },
           ].map(i => (
-            <div key={i.t} className="rounded-xl border border-white/8 bg-[#0c1426] p-4">
+            <div key={i.t} className="rounded-xl border border-white/8 lg-card p-4">
               <div className="mb-1 text-sm font-black text-white">{i.t}</div>
               <p className="text-xs text-slate-400 leading-relaxed">{i.d}</p>
             </div>
@@ -133,7 +133,7 @@ export default function DppPage() {
             { label: 'Překročení limitu', text: 'Pokud zaměstnanec překročí 300 hodin, musí zaměstnavatel přejít na DPČ nebo pracovní smlouvu — případně hrozí sankce z kontroly inspektorátu práce.' },
             { label: 'Více DPP u jednoho zaměstnavatele', text: 'Nelze obejít limit uzavřením více DPP na různé práce u téhož zaměstnavatele — hodiny se sčítají.' },
           ].map(i => (
-            <div key={i.label} className="flex gap-4 rounded-xl border border-white/8 bg-[#0c1426] p-4">
+            <div key={i.label} className="flex gap-4 rounded-xl border border-white/8 lg-card p-4">
               <div className="mt-0.5 flex-shrink-0 text-amber-400 font-bold text-sm">→</div>
               <div>
                 <div className="mb-1 text-sm font-black text-white">{i.label}</div>
@@ -203,7 +203,7 @@ export default function DppPage() {
             { t: 'Odměna za práci', d: `Minimálně ve výši minimální mzdy za hodinu (pro 2026: ${minimumHourlyWage2026} Kč/hod.). Způsob výplaty.` },
             { t: 'BOZP prohlášení', d: 'Poučení o bezpečnosti a ochraně zdraví při práci — nutné před zahájením práce.' },
           ].map(i => (
-            <div key={i.t} className="rounded-xl border border-white/8 bg-[#0c1426] p-4">
+            <div key={i.t} className="rounded-xl border border-white/8 lg-card p-4">
               <div className="mb-1 text-sm font-black text-white">{i.t}</div>
               <p className="text-xs text-slate-400 leading-relaxed">{i.d}</p>
             </div>
@@ -230,7 +230,7 @@ export default function DppPage() {
         </p>
 
         <div className="mb-5 space-y-4">
-          <div className="rounded-xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-xl border border-white/8 lg-card p-5">
             <div className="mb-2 text-sm font-black text-white">Oznámení na ČSSZ</div>
             <p className="text-sm text-slate-400 leading-relaxed">
               Od 1. července 2026 musí zaměstnavatel každého zaměstnance včetně DPP přihlásit ještě
@@ -239,21 +239,21 @@ export default function DppPage() {
               registrován už před nástupem. Povinnost platí i pro DPP pod hranicí {dppThreshold2026} Kč.
             </p>
           </div>
-          <div className="rounded-xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-xl border border-white/8 lg-card p-5">
             <div className="mb-2 text-sm font-black text-white">Evidence pracovní doby</div>
             <p className="text-sm text-slate-400 leading-relaxed">
               Zaměstnavatel musí vést evidenci odpracovaných hodin u každého zaměstnance na DPP.
               Slouží k doložení dodržení limitu 300 hodin a ke správnému výpočtu odměny.
             </p>
           </div>
-          <div className="rounded-xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-xl border border-white/8 lg-card p-5">
             <div className="mb-2 text-sm font-black text-white">Výplatní páska a zúčtovací list</div>
             <p className="text-sm text-slate-400 leading-relaxed">
               Zaměstnavatel je povinen vydat zaměstnanci písemný doklad o výplatě (zúčtovací list)
               za každý kalendářní měsíc, ve kterém byla odměna vyplacena.
             </p>
           </div>
-          <div className="rounded-xl border border-white/8 bg-[#0c1426] p-5">
+          <div className="rounded-xl border border-white/8 lg-card p-5">
             <div className="mb-2 text-sm font-black text-white">Potvrzení o zaměstnání (Zápočtový list)</div>
             <p className="text-sm text-slate-400 leading-relaxed">
               Při skončení DPP vydává zaměstnavatel potvrzení o zaměstnání (§ 313 ZP), pokud DPP
@@ -282,7 +282,7 @@ export default function DppPage() {
             { n: '4', title: 'Odměna pod minimální mzdou', body: `Hodinová odměna na DPP musí odpovídat alespoň minimální mzdě (pro 2026: ${minimumHourlyWage2026} Kč/hod.). Nižší odměna je protiprávní a zakládá nárok na doplatek.` },
             { n: '5', title: 'Ústní DPP', body: 'Zákoník práce vyžaduje písemnou formu. Ústní dohoda je neplatná — v případě sporu neexistuje důkaz o podmínkách práce ani o výši odměny.' },
           ].map(c => (
-            <div key={c.n} className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+            <div key={c.n} className="rounded-2xl border border-white/8 lg-card p-5">
               <div className="mb-2 flex items-center gap-3">
                 <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-red-500/10 text-xs font-black text-red-400 border border-red-500/20">{c.n}</span>
                 <h3 className="font-black text-white">{c.title}</h3>

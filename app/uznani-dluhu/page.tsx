@@ -155,7 +155,7 @@ export default function UznanidluhuPage() {
       <ContractLandingSection {...landingProps} />
 
       <div className="max-w-7xl mx-auto px-4 py-8 lg:px-8" id="formular">
-        <div className="mb-6 border-t border-slate-800/60 pt-8">
+        <div className="mb-6 border-t border-white/[0.08] pt-8">
           <h2 className="text-lg font-black text-white uppercase tracking-wide">Vyplňte údaje dokumentu</h2>
           <p className="text-sm text-slate-400 mt-1">Všechna povinná pole jsou označena *</p>
         </div>

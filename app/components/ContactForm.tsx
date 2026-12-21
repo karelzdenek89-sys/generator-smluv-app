@@ -37,7 +37,7 @@ export default function ContactForm() {
   }
 
   return (
-    <form onSubmit={submit} className="rounded-3xl border border-slate-800 bg-[#0c1426] p-7 space-y-4">
+    <form onSubmit={submit} className="rounded-3xl border border-white/[0.08] lg-card p-7 space-y-4">
       <h2 className="text-sm font-black uppercase tracking-wider text-white mb-5">Napište nám</h2>
 
       <div className="grid gap-4 sm:grid-cols-2">

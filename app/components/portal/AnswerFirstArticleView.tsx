@@ -127,7 +127,7 @@ export default function AnswerFirstArticleView({ article }: { article: AnswerFir
             <h2 id="faq-title" className="font-serif italic text-2xl font-bold text-white">Časté otázky</h2>
             <dl className="mt-5 space-y-4">
               {article.faq.map((item) => (
-                <div key={item.q} className="rounded-2xl border border-white/8 bg-[#0c1426] p-5">
+                <div key={item.q} className="rounded-2xl border border-white/8 lg-card p-5">
                   <dt className="font-semibold text-white">{item.q}</dt>
                   <dd className="mt-2 text-sm leading-7 text-slate-400">{item.a}</dd>
                 </div>
@@ -138,7 +138,7 @@ export default function AnswerFirstArticleView({ article }: { article: AnswerFir
 
         <OfficialSourceList sources={article.sources} />
 
-        <section aria-labelledby="next-title" className="rounded-2xl border border-[#c9a852]/25 bg-[#0c1426] p-6">
+        <section aria-labelledby="next-title" className="rounded-2xl border border-[#c9a852]/25 lg-card p-6">
           <h2 id="next-title" className="font-serif italic text-2xl font-bold text-white">Vytvořit dokument nebo pokračovat</h2>
           <div className="mt-5 grid gap-6 sm:grid-cols-2">
             <LinkList eyebrow="Dokumenty" items={article.documents} />

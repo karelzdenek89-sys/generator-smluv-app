@@ -44,7 +44,24 @@ export const SITE_NAV_CUSTOMER_ITEMS: readonly SiteNavItem[] = [
 ];
 
 /** Hlavní CTA v hlavičce. */
-export const SITE_NAV_PRIMARY_CTA = { href: '/#smlouvy', label: 'Vybrat' };
+export const SITE_NAV_PRIMARY_CTA = { href: '/#smlouvy', label: 'Vybrat dokument' };
+
+/**
+ * Skupiny levého ovládacího panelu (DESIGN.md › Struktura). Skládají se ze
+ * stejných položek jako SITE_NAV_ITEMS, takže hlavička a homepage zůstávají
+ * na jednom zdroji.
+ */
+export const SITE_NAV_GROUPS: readonly { label: string; items: readonly SiteNavItem[] }[] = [
+  { label: 'Začít', items: SITE_NAV_ITEMS.slice(0, 2) },
+  { label: 'Pomoc zdarma', items: SITE_NAV_ITEMS.slice(2) },
+  { label: 'Moje', items: SITE_NAV_CUSTOMER_ITEMS },
+];
+
+/** Je položka aktivní pro danou cestu? Kotvy homepage řeší scroll-spy zvlášť. */
+export function isSiteNavItemActive(item: SiteNavItem, pathname: string): boolean {
+  if (item.href.includes('#')) return false;
+  return pathname === item.href || pathname.startsWith(`${item.href}/`);
+}
 
 export function siteNavHref(item: SiteNavItem, onHomepage: boolean): string {
   return onHomepage && item.homeHref ? item.homeHref : item.href;

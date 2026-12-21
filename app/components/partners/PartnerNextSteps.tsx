@@ -125,7 +125,7 @@ export default function PartnerNextSteps({
             if (element) cardRefs.current.set(offer.id, element);
             else cardRefs.current.delete(offer.id);
           }}
-          className="rounded-2xl border border-slate-800/90 bg-[#0c1426] p-5 sm:p-6"
+          className="rounded-2xl border border-white/[0.08] lg-card p-5 sm:p-6"
         >
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <h3 className="text-base font-semibold text-white sm:text-lg">{offer.title}</h3>

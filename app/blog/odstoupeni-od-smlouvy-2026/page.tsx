@@ -64,7 +64,7 @@ export default function OdstoupeniOdSmlouvyPage() {
           selhalo (například podstatné porušení smlouvy) nebo kdy to smlouva výslovně dovoluje. Výpověď
           typicky ukončuje trvající vztah do budoucna. Dohoda o zrušení je společný projev vůle obou stran.
         </p>
-        <div className="rounded-2xl border border-white/8 bg-[#0c1426] p-5 text-sm leading-7 text-slate-400">
+        <div className="rounded-2xl border border-white/8 lg-card p-5 text-sm leading-7 text-slate-400">
           <ul className="space-y-2">
             <li>• <strong className="text-slate-300">Odstoupení</strong> — jednostranné, jen ze zákona nebo z ujednání; ruší závazek zpravidla od počátku.</li>
             <li>• <strong className="text-slate-300">Výpověď</strong> — ukončuje trvající vztah do budoucna, často s výpovědní dobou.</li>

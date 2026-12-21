@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
 import { LOCALE_BOOTSTRAP_SCRIPT } from '@/lib/locale-bootstrap';
+import { SIDEBAR_BOOTSTRAP_SCRIPT } from '@/lib/sidebar-bootstrap';
+import { buildSearchIndex } from '@/lib/search-index';
+import GlassLight from '@/app/components/shell/GlassLight';
 import { Inter, Newsreader } from 'next/font/google';
 import './globals.css';
 import CookiesBanner from '@/app/components/CookiesBanner';
@@ -26,6 +29,7 @@ const newsreader = Newsreader({
 });
 
 const BASE_URL = SITE_URL;
+const SEARCH_INDEX = buildSearchIndex();
 
 
 export const metadata: Metadata = {
@@ -82,19 +86,21 @@ export default function RootLayout({
       <head>
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="dns-prefetch" href="https://checkout.stripe.com" />
-        <meta name="theme-color" content="#060912" />
+        <meta name="theme-color" content="#070b14" />
         <meta
           name="seznam-wmt"
           content="irwgPLPYV6BMauGdQg0JouWP5IPhHwKx"
         />
         <script dangerouslySetInnerHTML={{ __html: LOCALE_BOOTSTRAP_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: SIDEBAR_BOOTSTRAP_SCRIPT }} />
       </head>
       <body
-        className={`${inter.variable} ${newsreader.variable} antialiased bg-[#060912] text-[#d7dee8]`}
+        className={`${inter.variable} ${newsreader.variable} antialiased text-[#d7dee8]`}
         style={{ colorScheme: 'dark' }}
       >
-        <RouteChrome />
-        {children}
+        <RouteChrome searchItems={SEARCH_INDEX} />
+        <GlassLight />
+        <div id="obsah" tabIndex={-1} className="outline-none">{children}</div>
         <Footer />
         <CookiesBanner />
         <SiteAnalytics />

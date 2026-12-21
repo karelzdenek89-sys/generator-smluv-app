@@ -73,7 +73,7 @@ export default function VypovedniDobaPage() {
           výpověď doručena druhé straně. Končí dnem, který se svým číslem shoduje se dnem doručení v
           posledním měsíci. Pokud takový den v cílovém měsíci není, skončí posledním dnem tohoto měsíce.
         </p>
-        <div className="rounded-2xl border border-white/8 bg-[#0c1426] p-5 text-sm leading-7 text-slate-400">
+        <div className="rounded-2xl border border-white/8 lg-card p-5 text-sm leading-7 text-slate-400">
           <ul className="space-y-2">
             <li>• Doručení 15. srpna + dva měsíce: pracovní poměr zpravidla skončí 15. října.</li>
             <li>• Doručení 30. listopadu + dva měsíce: podle příkladu MPSV skončí 30. ledna.</li>

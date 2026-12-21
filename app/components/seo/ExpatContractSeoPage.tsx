@@ -53,7 +53,7 @@ export default function ExpatContractSeoPage({ locale, content }: Props) {
   };
 
   return (
-    <main className="min-h-screen bg-[#040c1a] text-slate-200">
+    <main className="min-h-screen bg-transparent text-slate-200">
       <SeoLandingTracker pathname={landingPathname} label={content.breadcrumbLabel} />
       <script
         type="application/ld+json"

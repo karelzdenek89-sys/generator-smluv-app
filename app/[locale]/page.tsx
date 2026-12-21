@@ -176,7 +176,7 @@ export default async function LocaleLandingPage({ params }: LocalePageProps) {
       : OTHER_CONTRACTS_CZECH_ONLY_HINT.en;
 
   return (
-    <main className="min-h-screen bg-[#040c1a] text-slate-200">
+    <main className="min-h-screen bg-transparent text-slate-200">
       <section className="mx-auto max-w-7xl px-6 py-10 md:px-10 md:py-16">
         <nav className="mb-16 flex flex-wrap items-center justify-between gap-4">
           <Link href="/" className="font-serif italic text-lg font-semibold text-white">
@@ -242,7 +242,7 @@ export default async function LocaleLandingPage({ params }: LocalePageProps) {
             return (
             <div
               key={contract.href}
-              className="group rounded-2xl border border-[#c9a852]/25 bg-[#0c1426] p-6 transition hover:border-[#c9a852]/60"
+              className="group rounded-2xl border border-[#c9a852]/25 lg-card p-6 transition hover:border-[#c9a852]/60"
             >
               <p className="mb-3 text-[10px] font-bold leading-snug tracking-wide text-emerald-200">
                 {locale === 'en' || locale === 'ua'
