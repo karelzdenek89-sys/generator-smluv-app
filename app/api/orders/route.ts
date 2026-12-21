@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { redis } from '@/lib/redis';
 import { normalizePricingTier } from '@/lib/pricing';
-import { getThematicPackageConfig, packageIncludesDocx } from '@/lib/packages';
-import { normalizeLocale } from '@/lib/locale';
+import { getEffectiveIncludedItems, getThematicPackageConfig, normalizePackageVersion, packageIncludesDocx } from '@/lib/packages';
+import { normalizeLocale, type AppLocale } from '@/lib/locale';
+import { getFulfilmentContractName } from '@/lib/i18n/fulfilment-email';
 import { resolveEmailFromPortalToken } from '@/lib/orders-portal';
 import {
   getArchiveDaysWithAddons,
@@ -26,6 +27,7 @@ async function checkRateLimit(ip: string): Promise<boolean> {
 type DraftData = {
   contractType?: string;
   packageKey?: string | null;
+  packageVersion?: number;
   paidAt?: string;
   tier?: string;
   paid?: boolean;
@@ -38,23 +40,6 @@ type DraftData = {
   payload?: { lang?: string; addOns?: unknown };
 };
 
-const CONTRACT_NAMES: Record<string, string> = {
-  lease: 'Nájemní smlouva',
-  car_sale: 'Kupní smlouva na vozidlo',
-  gift: 'Darovací smlouva',
-  work_contract: 'Smlouva o dílo',
-  loan: 'Smlouva o zápůjčce',
-  nda: 'Smlouva o mlčenlivosti (NDA)',
-  general_sale: 'Kupní smlouva',
-  employment: 'Pracovní smlouva',
-  dpp: 'Dohoda o provedení práce',
-  service: 'Smlouva o poskytování služeb',
-  sublease: 'Podnájemní smlouva',
-  power_of_attorney: 'Plná moc',
-  debt_acknowledgment: 'Uznání dluhu',
-  cooperation: 'Smlouva o spolupráci',
-};
-
 function draftEmail(draft: DraftData | null | undefined): string | null {
   const raw = draft?.customerEmail ?? draft?.deliveryEmail ?? draft?.email;
   if (!raw || typeof raw !== 'string') return null;
@@ -62,7 +47,9 @@ function draftEmail(draft: DraftData | null | undefined): string | null {
   return normalized.includes('@') ? normalized : null;
 }
 
-function toOrder(sessionId: string, draft: DraftData) {
+// Názvy a obsah objednávky se vypisují v jazyce zákaznické zóny; přístup
+// i stažení se jazykem nemění.
+function toOrder(sessionId: string, draft: DraftData, locale: AppLocale) {
   const packageConfig = getThematicPackageConfig(draft.packageKey);
   const tier = normalizePricingTier(draft.tier);
   const addOns = normalizeStoredCheckoutAddons(draft.addOns ?? draft.payload?.addOns);
@@ -71,7 +58,7 @@ function toOrder(sessionId: string, draft: DraftData) {
     : addOns;
   return {
     sessionId,
-    contractName: CONTRACT_NAMES[draft.contractType ?? ''] ?? 'Právní dokument',
+    contractName: getFulfilmentContractName(draft.contractType ?? '', locale),
     packageLabel: packageConfig?.title ?? null,
     paidAt: draft.paidAt ?? null,
     tier,
@@ -80,12 +67,15 @@ function toOrder(sessionId: string, draft: DraftData) {
     archiveDays: getArchiveDaysWithAddons(tier, draft.packageKey, addOns),
     addOns: displayAddOns,
     includedItems: packageConfig
-      ? [...packageConfig.includedOutputs, ...getCheckoutAddonIncludedItems(addOns)]
-      : getCheckoutAddonIncludedItems(addOns),
+      ? [
+        ...getEffectiveIncludedItems(draft.contractType, tier, draft.packageKey, locale, normalizePackageVersion(draft.packageVersion)),
+        ...getCheckoutAddonIncludedItems(addOns, locale),
+      ]
+      : getCheckoutAddonIncludedItems(addOns, locale),
   };
 }
 
-async function listOrdersForEmail(email: string) {
+async function listOrdersForEmail(email: string, locale: AppLocale) {
   const sessionIds = (await redis.smembers(`orders:email:${email}`)) as string[];
   if (!sessionIds?.length) return [];
 
@@ -99,7 +89,7 @@ async function listOrdersForEmail(email: string) {
       if (!draft?.paid) return null;
       const ownerEmail = draftEmail(draft);
       if (!ownerEmail || ownerEmail !== email) return null;
-      return toOrder(sessionId, draft);
+      return toOrder(sessionId, draft, locale);
     } catch (error) {
       console.error('[orders API] Failed to hydrate stored order:', error instanceof Error ? error.name : 'unknown');
       return null;
@@ -123,6 +113,7 @@ function json(data: unknown, init?: ResponseInit) {
 }
 
 export async function GET(req: NextRequest) {
+  const locale = normalizeLocale(req.nextUrl.searchParams.get('locale'));
   const allowed = await checkRateLimit(getClientIp(req));
   if (!allowed) return json({ error: 'Příliš mnoho dotazů. Zkuste to za chvíli.' }, { status: 429 });
 
@@ -145,7 +136,7 @@ export async function GET(req: NextRequest) {
       const draft = await redis.get<DraftData>(`contract:draft:${draftId}`);
       const ownerEmail = draftEmail(draft);
       if (!draft?.paid || !ownerEmail || ownerEmail !== emailParam) return json({ orders: [] });
-      return json({ orders: [toOrder(sessionId, draft)] });
+      return json({ orders: [toOrder(sessionId, draft, locale)] });
     } catch (err) {
       console.error('[orders API] session lookup error:', err);
       return json({ error: 'Chyba serveru.' }, { status: 500 });
@@ -158,7 +149,7 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    return json({ orders: await listOrdersForEmail(emailFromToken), email: emailFromToken });
+    return json({ orders: await listOrdersForEmail(emailFromToken, locale), email: emailFromToken });
   } catch (err) {
     console.error('[orders API] Error:', err);
     return json({ error: 'Chyba serveru.' }, { status: 500 });
@@ -179,5 +170,6 @@ export async function POST(req: NextRequest) {
   if (access) url.searchParams.set('access', access);
   if (email) url.searchParams.set('email', email);
   if (sessionId) url.searchParams.set('session_id', sessionId);
+  if (typeof parsed.data.locale === 'string') url.searchParams.set('locale', normalizeLocale(parsed.data.locale));
   return GET(new NextRequest(url, { headers: req.headers }));
 }

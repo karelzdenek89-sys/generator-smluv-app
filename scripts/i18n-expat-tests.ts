@@ -288,7 +288,8 @@ function testOrdersApiSecurity() {
   const customerZone = read('app/zakaznicka-zona/page.tsx');
   assert.doesNotMatch(customerZone, /\/api\/orders\?email=/);
   assert.match(customerZone, /hash\.replace/);
-  assert.match(customerZone, /JSON\.stringify\(\{ access \}\)/);
+  // Přístupový token jde v těle POST (ne v URL); jazyk výpisu smí jít vedle něj.
+  assert.match(customerZone, /JSON\.stringify\(\{ access(, locale: [^}]+)? \}\)/);
   assert.match(ordersRoute, /export async function POST/);
 }
 

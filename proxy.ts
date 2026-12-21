@@ -17,6 +17,9 @@ const LOCALIZED_BUILDER_PATHS = new Set([
   '/podnajem',
   '/plna-moc',
   '/auto',
+  '/success',
+  '/stahnout',
+  '/zakaznicka-zona',
 ]);
 
 const CZECH_ONLY_BUILDER_PATHS = new Set([
