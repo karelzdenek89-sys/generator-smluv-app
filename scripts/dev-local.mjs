@@ -17,6 +17,8 @@ const child = spawn('npx', ['next', 'dev', '-p', port], {
     SMLOUVAHNED_FAKE_REDIS: '1',
     STRIPE_SECRET_KEY: 'sk_test_local_preview_disabled',
     STRIPE_WEBHOOK_SECRET: 'whsec_local_preview_disabled',
+    // Lokální náhled nikdy neposílá skutečné e-maily, ani s klíčem v .env.local.
+    RESEND_API_KEY: '',
     NEXT_PUBLIC_BASE_URL: `http://127.0.0.1:${port}`,
   },
 });

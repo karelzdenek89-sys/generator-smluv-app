@@ -113,6 +113,29 @@ const PACKAGE_EN: Record<
  * Cizojazyčné znění výstupů, které se u balíčku objeví až se zapnutým flagem.
  * Drží se u ostatní EN kopie, aby překlad nevznikal na dvou místech.
  */
+const PACKAGE_UA: typeof PACKAGE_EN = {
+  landlord: {
+    title: 'Пакет для орендодавця',
+    checkoutDescription: 'Розширений чеський договір оренди з документами для передання житла та підтвердження застави.',
+    includedOutputs: ['Розширений чеський договір оренди', 'Протокол передання житла', 'Підтвердження отримання застави', 'Практичні вказівки щодо підписання та передання', `Посилання для завантаження доступне ${COMPLETE_ARCHIVE_DAYS} днів`],
+  },
+  vehicle_sale: {
+    title: 'Пакет для продажу автомобіля',
+    checkoutDescription: 'Розширений чеський договір купівлі-продажу автомобіля з документами для передання та перереєстрації.',
+    includedOutputs: ['Розширений чеський договір купівлі-продажу автомобіля', 'Протокол передання автомобіля', 'Підтвердження отримання ключів і документів', 'Практичні вказівки щодо перереєстрації та передання', `Посилання для завантаження доступне ${COMPLETE_ARCHIVE_DAYS} днів`],
+  },
+  employer_start: {
+    title: 'Стартовий пакет роботодавця 2026',
+    checkoutDescription: 'Чеський пакет для прийняття на роботу: розширений трудовий договір, обов’язкова інформація, кадрові документи та DOCX.',
+    includedOutputs: ['Розширений чеський трудовий договір', 'Інформаційний лист відповідно до § 37 Трудового кодексу', 'Угода про дистанційну роботу, якщо обрано цей режим', 'Акт передання робочого обладнання', 'Чекліст роботодавця для прийняття на роботу', 'PDF та редагована версія DOCX', `Посилання для завантаження доступне ${COMPLETE_ARCHIVE_DAYS} днів`],
+  },
+  work_order: {
+    title: 'Пакет для виконання робіт',
+    checkoutDescription: 'Розширений чеський договір підряду з документами для приймання, додаткових робіт і графіком платежів.',
+    includedOutputs: ['Розширений чеський договір підряду', 'Акт передання та приймання робіт', 'Форма погодження додаткових робіт', 'Лист змін замовлення', 'Графік платежів', `Посилання для завантаження доступне ${COMPLETE_ARCHIVE_DAYS} днів`],
+  },
+};
+
 const PACKAGE_FLAG_GATED_OUTPUTS_EN: Partial<Record<ThematicPackageKey, readonly string[]>> = {
   vehicle_sale: [
     'Power of attorney for the change-of-owner registration',
@@ -125,6 +148,9 @@ export function getLocalizedFlagGatedOutputs(
   locale?: string | null,
 ): readonly string[] | null {
   if (normalizeLocale(locale) === 'cs') return null;
+  if (normalizeLocale(locale) === 'ua' && packageKey === 'vehicle_sale') {
+    return ['Довіреність для реєстрації зміни власника', 'Чекліст передання автомобіля та документів'];
+  }
   return PACKAGE_FLAG_GATED_OUTPUTS_EN[packageKey] ?? null;
 }
 
@@ -246,7 +272,7 @@ function localizedIncludedItems(
   const loc = normalizeLocale(locale);
   const pkg = localizedPackageKey(packageKey);
   if (loc !== 'cs' && pkg) {
-    return PACKAGE_EN[pkg].includedOutputs;
+    return (loc === 'ua' ? PACKAGE_UA : PACKAGE_EN)[pkg].includedOutputs;
   }
   if (loc !== 'cs') {
     const copy = getLocalizedCheckoutCopy(loc);
@@ -268,7 +294,7 @@ export function getLocalizedPackagePresentation(
 ): { title: string; checkoutDescription: string } | null {
   const loc = normalizeLocale(locale);
   if (loc === 'cs') return null;
-  const row = PACKAGE_EN[packageKey];
+  const row = (loc === 'ua' ? PACKAGE_UA : PACKAGE_EN)[packageKey];
   return { title: row.title, checkoutDescription: row.checkoutDescription };
 }
 

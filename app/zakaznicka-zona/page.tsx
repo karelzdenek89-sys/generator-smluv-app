@@ -254,7 +254,7 @@ export default function CustomerZone() {
     setErrorMsg('');
     try {
       const res = await fetch('/api/orders', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', body: JSON.stringify({ access }),
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', body: JSON.stringify({ access, locale: urlLocale() }),
       });
       const data = (await res.json().catch(() => ({}))) as { orders?: Order[] };
       if (res.status === 429) {
@@ -328,7 +328,7 @@ export default function CustomerZone() {
     try {
       const res = await fetch('/api/orders', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store',
-        body: JSON.stringify({ email: trimmedEmail, sessionId: trimmedSession }),
+        body: JSON.stringify({ email: trimmedEmail, sessionId: trimmedSession, locale }),
       });
       const data = (await res.json().catch(() => ({}))) as { orders?: Order[] };
       if (res.status === 429) {

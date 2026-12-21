@@ -21,6 +21,7 @@ export type FulfilmentEmailCopy = {
   downloadPdf: string;
   downloadDocx: string;
   portal: string;
+  sessionIdLabel: string;
   expiry: (days: number) => string;
   questions: string;
   /** Doklad o souhlasu s dodáním před uplynutím lhůty pro odstoupení. */
@@ -32,6 +33,7 @@ export type FulfilmentEmailCopy = {
 const COPY: Record<AppLocale, FulfilmentEmailCopy> = {
   cs: {
     htmlLang: 'cs',
+    sessionIdLabel: 'ID relace pro obnovení přístupu',
     subject: (name) => `✅ Váš dokument je připraven ke stažení — ${name}`,
     pageTitle: 'Váš dokument SmlouvaHned',
     heading: 'Vaše platba byla přijata ✓',
@@ -48,6 +50,7 @@ const COPY: Record<AppLocale, FulfilmentEmailCopy> = {
   },
   en: {
     htmlLang: 'en',
+    sessionIdLabel: 'Session ID for access recovery',
     subject: (name) => `✅ Your document is ready to download — ${name}`,
     pageTitle: 'Your SmlouvaHned document',
     heading: 'Your payment was received ✓',
@@ -64,6 +67,7 @@ const COPY: Record<AppLocale, FulfilmentEmailCopy> = {
   },
   ua: {
     htmlLang: 'uk',
+    sessionIdLabel: 'ID сесії для відновлення доступу',
     subject: (name) => `✅ Ваш документ готовий до завантаження — ${name}`,
     pageTitle: 'Ваш документ SmlouvaHned',
     heading: 'Вашу оплату отримано ✓',

@@ -29,6 +29,7 @@ import { getMonetizationPolicy } from '@/lib/monetization-policy';
 import { normalizePricingTier } from '@/lib/pricing';
 import {
   CHECKOUT_ADDON_CONFIG,
+  getAvailableCheckoutAddons,
   getArchiveDaysWithAddons,
   getCheckoutAddonMetadata,
   normalizeAnnexLanguage,
@@ -455,14 +456,16 @@ export async function POST(req: Request) {
     if (lang !== 'cs') cancelParams.set('lang', lang);
     if (packageKey) cancelParams.set('package', packageKey);
 
+    const availableAddOns = getAvailableCheckoutAddons(contractType, checkoutTier, packageKey, lang);
     const lineItems = [
       { price: priceId, quantity: 1 },
       ...addOns.map((key) => {
-        const addon = CHECKOUT_ADDON_CONFIG[key];
+        // Název a popis v jazyce kupujícího; cena vždy z jednotného ceníku.
+        const addon = availableAddOns.find((item) => item.key === key) ?? CHECKOUT_ADDON_CONFIG[key];
         return {
           price_data: {
             currency: 'czk',
-            unit_amount: addon.priceCzk * 100,
+            unit_amount: CHECKOUT_ADDON_CONFIG[key].priceCzk * 100,
             product_data: {
               name: addon.title,
               description: addon.description,

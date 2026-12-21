@@ -178,7 +178,7 @@ export default async function LocaleLandingPage({ params }: LocalePageProps) {
   return (
     <main className="min-h-screen bg-transparent text-slate-200">
       <section className="mx-auto max-w-7xl px-6 py-10 md:px-10 md:py-16">
-        <nav className="mb-16 flex flex-wrap items-center justify-between gap-4">
+        <nav className="mb-8 flex flex-wrap items-center justify-between gap-4 md:mb-16">
           <Link href="/" className="font-serif italic text-lg font-semibold text-white">
             SmlouvaHned.cz
           </Link>
@@ -218,6 +218,14 @@ export default async function LocaleLandingPage({ params }: LocalePageProps) {
           <p className="mt-7 max-w-2xl text-lg leading-8 text-slate-300">
             {copy.subtitle}
           </p>
+          <div className="mt-6 flex flex-wrap items-center gap-4">
+            <Link href="#documents" className="site-button-primary">
+              {locale === 'en' ? 'Choose a contract' : 'Обрати договір'} <span aria-hidden="true" className="ml-2">↓</span>
+            </Link>
+            <Link href={withLocale('/zakaznicka-zona', locale)} className="text-sm font-semibold text-[#e8d092] underline-offset-4 hover:underline">
+              {locale === 'en' ? 'My documents' : 'Мої документи'}
+            </Link>
+          </div>
           <p className="mt-5 max-w-2xl text-sm leading-7 text-slate-400">
             {copy.legalStrip ??
               'Not legal advice. Not immigration advice. Not a certified or official translation. Czech wording prevails.'}
@@ -229,7 +237,7 @@ export default async function LocaleLandingPage({ params }: LocalePageProps) {
         <BilingualAdvantageSection locale={locale === 'ua' ? 'ua' : 'en'} id="translation" />
       </div>
 
-      <section className="mx-auto max-w-7xl px-6 pb-12 md:px-10">
+      <section id="documents" className="mx-auto max-w-7xl scroll-mt-8 px-6 pb-12 md:px-10">
         <div className="mb-8">
           <p className="site-kicker mb-2">{locale === 'ua' ? 'Для іноземців' : 'Foreigner / Expat Pack'}</p>
           <h2 className="font-serif text-4xl font-bold text-white">{copy.coreHeading}</h2>

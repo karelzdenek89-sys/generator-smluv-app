@@ -418,6 +418,9 @@ function testGrowthClusters() {
   ok(!/skupin[ya]? prací(?![\s\S]{0,160}(neplatí|zastaral))/i.test(wageTexts), 'employer content no longer sends employers to wage groups');
 
   // Jednotná cenová věta.
+  const pausal = LEGAL_CHANGES.find((change) => change.key === 'pausalni-dan-2027')!;
+  ok(pausal.dateLabel.includes('11. 1. 2027'), '2027 flat-tax deadline accounts for Sunday January 10');
+  ok(pausal.whatChanges.some((text) => text.includes('§ 33 odst. 4')), 'deadline shift explains its legal basis');
   eq(PRICE_TRANSPARENCY_LINE, 'Standard od 99 Kč · Rozšířená varianta od 199 Kč. Konkrétní doporučení podle zadané situace uvidíte před objednávkou.', 'single price transparency line');
 }
 

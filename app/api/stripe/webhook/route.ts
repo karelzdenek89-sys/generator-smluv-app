@@ -446,6 +446,9 @@ async function sendDownloadEmail(
               ${copy.expiry(archiveDays)}<br>
               ${copy.questions} <a href="mailto:info@smlouvahned.cz" style="color:#f59e0b;">info@smlouvahned.cz</a>
             </p>
+            <p style="color:#94a3b8;font-size:11px;overflow-wrap:anywhere;margin-top:20px;">
+              ${copy.sessionIdLabel}: <span>${sessionId}</span>
+            </p>
             ${consentAcceptedAt && termsVersion && privacyVersion ? `
             <div style="margin-top:24px;padding:16px;border-radius:12px;background:#111c31;color:#94a3b8;font-size:11px;line-height:1.6;">
               ${copy.consent(consentAcceptedAt, termsVersion, privacyVersion)}
