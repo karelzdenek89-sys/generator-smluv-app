@@ -404,7 +404,7 @@ export default function Home() {
             <h2 id="balicky-title" className="font-serif text-3xl font-bold text-[#f2e7c8] md:text-4xl">Balíčky pro celý praktický scénář</h2>
             <p className="mt-3 text-base leading-7 text-slate-400">Hlavní smlouva a navazující podklady pohromadě.</p>
           </div>
-          <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          <div className={`mt-8 grid gap-5 md:grid-cols-2 ${packages.length === 3 ? 'xl:grid-cols-3' : ''}`}>
             {packages.map((item) => (
               <article key={item.key} className={`${styles.glass} ${styles.tile} ${styles.reveal} lg-light flex h-full flex-col p-6 ${item.key === 'employer_start' ? '!border-[#c9a852]/45' : ''}`}>
                 <div className="flex items-start justify-between gap-4">
