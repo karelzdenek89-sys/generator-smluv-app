@@ -11,12 +11,19 @@ const normalize = (value: string) =>
 const KIND_ORDER: readonly SearchItemKind[] = ['Stránka', 'Dokument', 'Nástroj zdarma', 'Návod'];
 const DEFAULT_VISIBLE: Record<SearchItemKind, number> = { 'Stránka': 6, 'Dokument': 6, 'Nástroj zdarma': 3, 'Návod': 3 };
 
+// Čeština skloňuje: „služby“ musí najít „služeb“, „smlouvy“ „smlouva“.
+// Delší slovo se proto porovnává i bez posledních dvou písmen (min. 4 znaky).
+function stem(word: string): string {
+  return word.length >= 5 ? word.slice(0, Math.max(4, word.length - 2)) : word;
+}
+
 function rank(item: SearchItem, words: string[]): number {
   const title = normalize(item.title);
   const haystack = `${title} ${normalize(item.keywords)}`;
-  if (!words.every((word) => haystack.includes(word))) return -1;
+  const tokens = words.map((word) => (haystack.includes(word) ? word : stem(word)));
+  if (!tokens.every((token) => haystack.includes(token))) return -1;
   let score = 0;
-  for (const word of words) {
+  for (const word of tokens) {
     if (title.startsWith(word)) score += 3;
     else if (title.includes(` ${word}`)) score += 2;
     else if (title.includes(word)) score += 1;
