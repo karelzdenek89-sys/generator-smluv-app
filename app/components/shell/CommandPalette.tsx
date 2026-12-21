@@ -62,16 +62,18 @@ export default function CommandPalette({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open, onOpenChange]);
 
-  // Synchronizace stavu s nativním dialogem.
+  // Dialog je v DOM jen při otevření (zavřená paleta nesmí stránce přidávat
+  // dialog ani pole formuláře). Po zavření se fokus vrátí tam, odkud přišel.
   useEffect(() => {
+    if (!open) return;
     const dialog = dialogRef.current;
     if (!dialog) return;
-    if (open && !dialog.open) {
-      dialog.showModal();
-      requestAnimationFrame(() => inputRef.current?.focus());
-    } else if (!open && dialog.open) {
-      dialog.close();
-    }
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    if (!dialog.open) dialog.showModal();
+    requestAnimationFrame(() => inputRef.current?.focus());
+    return () => {
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
+    };
   }, [open]);
 
   const words = useMemo(() => normalize(query).split(/\s+/).filter(Boolean), [query]);
@@ -133,6 +135,8 @@ export default function CommandPalette({
 
   const optionId = (index: number) => `${baseId}-option-${index}`;
 
+  if (!open) return null;
+
   return (
     <dialog
       ref={dialogRef}
@@ -150,6 +154,7 @@ export default function CommandPalette({
             ref={inputRef}
             type="search"
             role="combobox"
+            aria-label="Hledat na webu"
             aria-expanded="true"
             aria-controls={`${baseId}-list`}
             aria-activedescendant={flat.length ? optionId(safeIndex) : undefined}
