@@ -63,10 +63,10 @@ test('service preview explains each stage and supports reduced motion', async ({
 
 test('homepage exposes real product capabilities and transparent prices', async ({ page }) => {
   await page.goto('/');
-  const scope = page.locator('[aria-label="Co nástroj skutečně umí"]');
-  await expect(scope).toContainText('DOCX');
-  await expect(scope).toContainText('90 dní');
-  await expect(scope).toContainText('EN / UA');
+  const steps = page.locator('#jak-to-funguje');
+  await expect(steps).toContainText('DOCX');
+  await expect(steps).toContainText('90 dní');
+  await expect(page.locator('#smlouvy-pro-cizince')).toContainText('EN / UA');
   await expect(page.locator('[data-homepage-catalog="primary"] [data-contract-type="lease"]')).toContainText('od 99 Kč');
   await expect(page.locator('#balicky')).toContainText('299 Kč');
 });

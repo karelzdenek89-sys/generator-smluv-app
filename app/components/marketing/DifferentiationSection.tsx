@@ -22,15 +22,15 @@ export default function DifferentiationSection() {
           </h2>
         </div>
         <p className="max-w-2xl text-base leading-7 text-slate-400 lg:justify-self-end">
-          Formulář skládá dokument z vašich údajů. U vybraných ustanovení ukáže právní oporu a u některých voleb upozorní na možné riziko. Nehodnotí ale váš konkrétní případ.
+          Formulář skládá dokument z vašich údajů. Nehodnotí váš konkrétní případ.
         </p>
       </div>
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2">
+      <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {DIFFERENTIATION_PILLARS.map((item, index) => (
           <article
             key={item.title}
-            className="group relative min-h-[220px] overflow-hidden rounded-3xl border border-white/[0.08] lg-card p-6 md:p-7"
+            className="group relative overflow-hidden rounded-3xl border border-white/[0.08] lg-card p-5"
           >
             <div className="pointer-events-none absolute -right-5 -top-8 font-serif text-[110px] font-semibold leading-none text-white/[0.025]" aria-hidden="true">
               {item.icon}
@@ -42,17 +42,19 @@ export default function DifferentiationSection() {
                 </span>
                 <span className="font-mono text-[11px] tabular-nums text-slate-400">0{index + 1}</span>
               </div>
-              <div className="mt-7 flex h-12 w-12 items-center justify-center rounded-2xl border border-[#c9a852]/25 bg-[#c9a852]/8 font-serif text-xl font-semibold text-[#d8bd73] shadow-[0_0_30px_rgba(201,168,82,.08)]">
-                {item.icon}
-              </div>
-              <h3 className="mt-5 font-serif text-xl font-semibold text-white">{item.title}</h3>
-              <p className="mt-2 max-w-xl text-sm leading-7 text-slate-400">{item.desc}</p>
+              <h3 className="mt-5 font-serif text-lg font-semibold leading-snug text-white">{item.title}</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-400">{item.desc}</p>
             </div>
           </article>
         ))}
       </div>
 
-      <div className="mt-8 grid gap-3 md:grid-cols-2">
+      <details className="lg-card group mt-6 rounded-2xl px-5 py-4 open:pb-5">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-white">
+          Čím se to liší od vzoru z internetu?
+          <span className="shrink-0 text-[#c9a852]/60 transition-transform duration-200 group-open:rotate-45 group-open:text-[#c9a852]" aria-hidden="true">+</span>
+        </summary>
+      <div className="mt-3 grid gap-3 md:grid-cols-2">
         <div className="rounded-2xl border border-white/8 bg-white/[0.025] px-5 py-5">
           <p className="mb-3 text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">{generic.label}</p>
           <div className="space-y-2">
@@ -76,7 +78,9 @@ export default function DifferentiationSection() {
         </div>
       </div>
 
-      <aside className="mt-6 flex flex-col gap-4 rounded-2xl border border-white/8 lg-card px-5 py-5 md:flex-row md:items-center md:justify-between md:px-6">
+      </details>
+
+      <aside className="mt-3 flex flex-col gap-4 rounded-2xl border border-white/8 lg-card px-5 py-5 md:flex-row md:items-center md:justify-between md:px-6">
         <div>
           <p className="text-sm font-semibold text-white">Kdy už je lepší advokát</p>
           <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-400">

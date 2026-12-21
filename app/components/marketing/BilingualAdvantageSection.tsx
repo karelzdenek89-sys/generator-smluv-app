@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { Check, Minus } from 'lucide-react';
 import BilingualShowcase from '@/app/components/marketing/BilingualShowcase';
-import ForeignReaderStrip from '@/app/components/marketing/ForeignReaderStrip';
 import { getBilingualShowcaseSamples } from '@/lib/marketing/bilingual-showcase';
 import { CHECKOUT_ADDON_CONFIG } from '@/lib/checkout-addons';
 import { EXPAT_CONTRACT_ROUTES, withLocale } from '@/lib/locale';
@@ -25,6 +24,7 @@ const COPY: Record<SectionLocale, {
   lead: string;
   facts: Array<{ value: string; label: string; text: string }>;
   usualLabel: string;
+  compareSummary: string;
   usual: string[];
   oursLabel: string;
   ours: string[];
@@ -35,7 +35,7 @@ const COPY: Record<SectionLocale, {
     kicker: 'Smlouvy pro cizince · English · Українська',
     title: 'Celá smlouva česky —',
     titleAccent: 'a vedle ní celá anglicky nebo ukrajinsky.',
-    lead: 'Pronajímáte byt cizinci, zaměstnáváte pracovníky z Ukrajiny nebo prodáváte auto kupujícímu, který nemluví česky? U šesti nejčastějších smluv dostanete k českému znění úplný překlad. Obsahuje každý článek a každý odstavec, se stejným číslováním a s vašimi údaji.',
+    lead: 'U šesti nejčastějších smluv dostanete k českému znění úplný překlad každého článku a odstavce, se stejným číslováním a s vašimi údaji.',
     facts: [
       { value: '6', label: 'smluv', text: 'Nájem, podnájem, pracovní smlouva, DPP, plná moc a prodej auta.' },
       { value: '100 %', label: 'odstavců', text: 'Žádné shrnutí. Úplnost překladu hlídá automatická kontrola napříč stovkami variant formuláře.' },
@@ -43,6 +43,7 @@ const COPY: Record<SectionLocale, {
       { value: 'V ceně', label: 'pro cizince', text: `Při vyplnění anglicky nebo ukrajinsky je překlad v ceně. K české verzi formuláře za ${ANNEX_PRICE}.` },
     ],
     usualLabel: 'Jak se to obvykle řeší',
+    compareSummary: 'Proč ne překladač nebo úřední překlad?',
     usual: [
       'Česká šablona a strojový překladač, bez kontroly právních pojmů.',
       'Dvojjazyčný vzor, který ručně přepisujete v obou jazycích.',
@@ -69,6 +70,7 @@ const COPY: Record<SectionLocale, {
       { value: 'Instant', label: 'PDF', text: 'Czech and English together, ready to download right after payment.' },
     ],
     usualLabel: 'The usual options',
+    compareSummary: 'Why not a machine translation or a certified translation?',
     usual: [
       'A Czech-only template run through a machine translator.',
       'A bilingual template you edit by hand in both languages.',
@@ -95,6 +97,7 @@ const COPY: Record<SectionLocale, {
       { value: 'Одразу', label: 'PDF', text: 'Чеська й українська версії разом, одразу після оплати.' },
     ],
     usualLabel: 'Як це зазвичай вирішують',
+    compareSummary: 'Чому не машинний чи офіційний переклад?',
     usual: [
       'Чеський шаблон і машинний перекладач.',
       'Двомовний шаблон, який ви вручну переписуєте обома мовами.',
@@ -115,10 +118,13 @@ export default function BilingualAdvantageSection({
   locale = 'cs',
   id = 'smlouvy-pro-cizince',
   className = '',
+  compact = false,
 }: {
   locale?: SectionLocale;
   id?: string;
   className?: string;
+  /** Srovnání a doplňující text sbalí do rozbalovacího panelu (homepage). */
+  compact?: boolean;
 }) {
   const copy = COPY[locale];
   const samples = getBilingualShowcaseSamples();
@@ -126,7 +132,6 @@ export default function BilingualAdvantageSection({
 
   return (
     <section id={id} className={`scroll-mt-24 ${className}`} aria-labelledby={headingId}>
-      {locale === 'cs' ? <ForeignReaderStrip className="mb-8" /> : null}
       <div className="grid gap-8 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-x-10 lg:gap-y-7">
         <div className="lg:col-start-1 lg:row-start-1 lg:self-end">
           <p className="site-kicker mb-3">{copy.kicker}</p>
@@ -156,6 +161,39 @@ export default function BilingualAdvantageSection({
         </div>
       </div>
 
+      {compact ? (
+        <details className="lg-card group mt-6 rounded-2xl px-5 py-4 open:pb-5">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-white">
+            {copy.compareSummary}
+            <span className="shrink-0 text-[#c9a852]/60 transition-transform duration-200 group-open:rotate-45 group-open:text-[#c9a852]" aria-hidden="true">+</span>
+          </summary>
+          <div className="mt-1">
+      <div className="mt-3 grid gap-3 md:grid-cols-2">
+        <div className="rounded-2xl border border-white/8 bg-white/[0.02] px-5 py-5">
+          <p className="mb-3 text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">{copy.usualLabel}</p>
+          <ul className="space-y-2">
+            {copy.usual.map((line) => (
+              <li key={line} className="flex gap-2 text-sm leading-6 text-slate-400">
+                <Minus size={16} className="mt-1 shrink-0" aria-hidden="true" /><span>{line}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="rounded-2xl border border-[#c9a852]/25 bg-[#c9a852]/[0.055] px-5 py-5">
+          <p className="mb-3 text-[10px] font-black uppercase tracking-[0.18em] text-[#d8bd73]">{copy.oursLabel}</p>
+          <ul className="space-y-2">
+            {copy.ours.map((line) => (
+              <li key={line} className="flex gap-2 text-sm leading-6 text-slate-300">
+                <Check size={16} className="mt-1 shrink-0 text-[#d8bd73]" aria-hidden="true" /><span>{line}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+          </div>
+        </details>
+      ) : (
       <div className="mt-8 grid gap-3 md:grid-cols-2">
         <div className="rounded-2xl border border-white/8 bg-white/[0.02] px-5 py-5">
           <p className="mb-3 text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">{copy.usualLabel}</p>
@@ -178,6 +216,7 @@ export default function BilingualAdvantageSection({
           </ul>
         </div>
       </div>
+      )}
 
       <div className="mt-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <nav aria-label={copy.contractsLabel} className="flex flex-wrap items-center gap-2">
