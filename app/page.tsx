@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import ContractGridPremium from '@/app/components/ContractGridPremium';
 import DifferentiationSection from '@/app/components/marketing/DifferentiationSection';
-import ProductScopeStrip from '@/app/components/marketing/ProductScopeStrip';
 import ExpatEntryLinks from '@/app/components/ExpatEntryLinks';
 import TrackedLink from '@/app/components/analytics/TrackedLink';
 import HomepageAnalyticsTracker from '@/app/components/analytics/HomepageAnalyticsTracker';
@@ -227,8 +226,6 @@ export default function Home() {
           <div>
             <div className={styles.heroCapsules}>
               <span className={`${styles.capsule} ${styles.pulse}`}>Právní obsah průběžně aktualizován</span>
-              <span className={`${styles.capsule} ${styles.capsuleIce}`}>PDF po dokončení objednávky</span>
-              <span className={`${styles.capsule} ${styles.capsuleMint}`}>Nástroje zdarma</span>
             </div>
             <h1 className={styles.heroTitle}>
               Smlouvy online
@@ -236,9 +233,7 @@ export default function Home() {
             </h1>
             <p className={styles.heroLead}>Od první dohody až po poslední předání.</p>
             <p className={styles.heroDescription}>
-              Vyberete dokument, doplníte údaje a před objednávkou zkontrolujete náhled i cenu.
-              Po zaplacení stáhnete PDF; podle typu dokumentu lze přidat DOCX nebo další podklady.
-              U nájmu, převodu vozidla a smlouvy o dílo můžete pokračovat v Moje případy — soukromém přehledu s termíny, checklistem a připomínkami.
+              Vyplníte údaje, zkontrolujete náhled i cenu a PDF stáhnete hned po zaplacení.
             </p>
             <div className={styles.heroActions}>
               <TrackedLink href="#situace" prefetch={false} eventName="situation_started" eventParams={{ surface: 'homepage_hero', cta_type: 'choose_situation' }} className={styles.primaryAction}>
@@ -246,8 +241,7 @@ export default function Home() {
               </TrackedLink>
               <Link href="#smlouvy" prefetch={false} className={styles.secondaryAction}>Vím, jaký dokument potřebuji <span aria-hidden="true">↓</span></Link>
             </div>
-            <p className={styles.heroPrice}><strong>Dokumenty {HOME_BASIC_PRICE_LABEL}</strong><span>· Rozšířená varianta od {PRICING_TIER_CONFIG.complete.priceLabel} · Bez registrace a předplatného</span></p>
-            <p className={styles.heroFootnote}>{FREE_BASIC_DPP ? 'Základní DPP zdarma. ' : ''}Konkrétní cenu a obsah zvolené varianty uvidíte před objednávkou.</p>
+            <p className={styles.heroPrice}><strong>Dokumenty {HOME_BASIC_PRICE_LABEL}</strong><span>· {FREE_BASIC_DPP ? 'Základní DPP zdarma · ' : ''}Bez registrace a předplatného</span></p>
           </div>
           <div className="lg:scale-[0.94] lg:origin-center">
             <CaseJourneyPreview documentPrice={CASE_DOCUMENT_PRICE_LABEL} includesDocuments={isFeatureEnabled('zakazkaPlus')} />
@@ -289,22 +283,20 @@ export default function Home() {
         <div className={`${styles.glass} ${styles.expatBar}`}>
           <div className={styles.expatBarText}>
             <p>
-              <strong>Pronajímáte nebo zaměstnáváte cizince?</strong> Celá smlouva česky i v úplném překladu do angličtiny nebo ukrajinštiny.{' '}
-              <a href="#smlouvy-pro-cizince" className="whitespace-nowrap font-semibold text-[#e8d092] underline-offset-4 hover:underline">Ukázka překladu ↓</a>
+              <strong>Smlouva pro cizince?</strong> Česky i v úplném překladu do angličtiny nebo ukrajinštiny.{' '}
+              <a href="#smlouvy-pro-cizince" className="whitespace-nowrap font-semibold text-[#e8d092] underline-offset-4 hover:underline">Ukázka ↓</a>
             </p>
-            <p lang="en" className={styles.expatBarForeign}>
-              <span aria-hidden="true">🇬🇧</span> Don’t speak Czech? Czech contract + complete English translation, included in the price.
-            </p>
-            <p lang="uk" className={styles.expatBarForeign}>
-              <span aria-hidden="true">🇺🇦</span> Не говорите чеською? Чеський договір + повний український переклад, включено в ціну.
+            <p className={styles.expatBarForeign}>
+              <span lang="en">Don’t speak Czech? Full English translation included.</span>
+              <span aria-hidden="true"> · </span>
+              <span lang="uk">Не говорите чеською? Повний український переклад включено.</span>
             </p>
           </div>
           <ExpatEntryLinks showBlogLink />
         </div>
         <p className={styles.scopeNote} aria-label="Rozsah služby">
           <strong>Standardizovaný dokument, ne individuální právní rada.</strong>{' '}
-          SmlouvaHned skládá dokument z vašich vstupů. U sporné nebo nestandardní situace je vhodné individuální posouzení.{' '}
-          <Link href="/o-projektu">Rozsah služby</Link>.
+          <Link href="/o-projektu">Rozsah služby</Link>
         </p>
       </section>
 
@@ -315,7 +307,7 @@ export default function Home() {
               <span className={`${styles.capsule} ${styles.capsuleQuiet} ${styles.sectionKicker}`}>01 · Co právě řešíte?</span>
               <h2 id="situace-title">Začněte svou situací, ne paragrafem</h2>
             </div>
-            <p>Vyberte konkrétní situaci, nebo vyhledejte dokument, návod či bezplatný nástroj. Když už přesně víte, co potřebujete, můžete jít rovnou ke smlouvě.</p>
+            <p>Vyberte situaci, nebo vyhledejte dokument, návod či nástroj.</p>
           </div>
           <ContentFinder items={FINDER_ITEMS} />
           <SituationGrid surface="homepage_situations" editorial />
@@ -327,102 +319,69 @@ export default function Home() {
 
         <Divider />
 
-        <BilingualAdvantageSection locale="cs" />
+        <BilingualAdvantageSection locale="cs" compact />
 
         <Divider />
 
         <section id="jak-to-funguje" aria-labelledby="jak-to-funguje-title">
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start">
-            <div className={styles.reveal}>
-              <p className="site-kicker mb-2">Jak služba funguje</p>
-              <h2 id="jak-to-funguje-title" className="font-serif text-3xl font-bold text-[#f2e7c8] md:text-4xl">
-                Od výběru dokumentu až po další krok.
-              </h2>
-              <p className="mt-4 text-base leading-7 text-slate-400">
-                Formulář slouží k sestavení dokumentu. U pronájmu, převodu vozidla a zakázky si po nákupu můžete uložit stav, termín a checklist; účet k tomu není potřeba.
-              </p>
+          <div className={`${styles.sectionIntro} ${styles.reveal}`}>
+            <div>
+              <span className={`${styles.capsule} ${styles.capsuleQuiet} ${styles.sectionKicker}`}>Jak služba funguje</span>
+              <h2 id="jak-to-funguje-title">Čtyři kroky k hotovému dokumentu</h2>
             </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {[
-                { step: '01', title: 'Vyberete situaci', text: 'Dostanete relevantní dokument, návod nebo bezplatný checklist.' },
-                { step: '02', title: 'Vyplníte údaje', text: 'Formulář vás provede podmínkami a průběžný náhled ukazuje vznikající dokument.' },
-                { step: '03', title: 'Znáte cenu předem', text: 'Před objednávkou vidíte variantu, cenu a případné volitelné doplňky.' },
-                { step: '04', title: 'Stáhnete a pokračujete', text: 'PDF získáte po dokončení objednávky. U nájmu, převodu vozidla a zakázky můžete dobrovolně založit případ a vracet se k termínům, checklistu a dalším krokům.' },
-              ].map((item) => (
-                <div key={item.step} className={`${styles.glass} ${styles.tile} ${styles.reveal} lg-light p-5`}>
-                  <div className="text-[10px] font-black uppercase tracking-widest text-[#e8d092]">{item.step} · {item.title}</div>
-                  <p className="mt-2 text-sm leading-6 text-slate-400">{item.text}</p>
-                </div>
-              ))}
-            </div>
+            <p>Bez registrace a předplatného. Archiv odkazu až 90 dní.</p>
           </div>
-          <ProductScopeStrip className="mt-10" />
+          <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { step: '01', title: 'Vyberete situaci', text: 'Dostanete dokument, návod nebo checklist zdarma.' },
+              { step: '02', title: 'Vyplníte údaje', text: 'Průběžný náhled ukazuje vznikající dokument.' },
+              { step: '03', title: 'Znáte cenu předem', text: 'Variantu i doplňky vidíte před platbou.' },
+              { step: '04', title: 'Stáhnete PDF', text: 'Podle typu i DOCX, překlad nebo protokol.' },
+            ].map((item) => (
+              <li key={item.step} className={`${styles.glass} ${styles.tile} ${styles.reveal} lg-light p-5`}>
+                <span className="font-mono text-[11px] tabular-nums text-[#e8d092]">{item.step}</span>
+                <p className="mt-2 text-[15px] font-semibold text-white">{item.title}</p>
+                <p className="mt-1 text-sm leading-6 text-slate-400">{item.text}</p>
+              </li>
+            ))}
+          </ol>
 
           <div className={`${styles.glass} ${styles.reveal} relative mt-6 overflow-hidden p-6 md:p-7`} aria-labelledby="moje-pripady-home-title">
-            <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-sky-300/8 blur-3xl" aria-hidden="true" />
-            <div className="relative grid gap-7 lg:grid-cols-[minmax(0,1.05fr)_minmax(320px,0.95fr)] lg:items-stretch">
+            <div className="relative grid gap-7 lg:grid-cols-[minmax(0,1.1fr)_minmax(300px,0.9fr)] lg:items-center">
               <div>
                 <div className="flex items-center gap-2">
                   <p className="site-kicker">Moje případy</p>
                   <span className="rounded-full border border-emerald-300/20 bg-emerald-300/7 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.16em] text-emerald-200">po nákupu</span>
                 </div>
-                <h3 id="moje-pripady-home-title" className="mt-3 max-w-2xl font-serif text-2xl font-semibold text-[#f2e7c8] md:text-3xl">
+                <h3 id="moje-pripady-home-title" className="mt-3 max-w-xl font-serif text-2xl font-semibold text-[#f2e7c8] md:text-3xl">
                   Po zaplacení máte další kroky pod kontrolou.
                 </h3>
-                <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-400">
-                  U nájmu, převodu vozidla a smlouvy o dílo můžete po zaplacení uložit stav, důležitý termín a checklist.
-                  U zakázky navíc navazují další dokumenty.
+                <p className="mt-3 max-w-xl text-sm leading-7 text-slate-400">
+                  U nájmu, převodu vozidla a smlouvy o dílo si uložíte stav, termín a checklist a zapnete připomínky. Bez povinného účtu.
                 </p>
-
-                <div className="mt-5 grid gap-2 sm:grid-cols-3">
-                  {[
-                    { no: '01', title: 'Pronájem', text: 'Předání bytu a vypořádání jistoty.' },
-                    { no: '02', title: 'Převod vozidla', text: 'Předání, přepis a dokončení převodu.' },
-                    { no: '03', title: 'Zakázka', text: 'Fáze, termín a navazující dokumenty.' },
-                  ].map((item) => (
-                    <div key={item.title} className="rounded-2xl border border-white/8 bg-black/15 p-3.5">
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="text-[9px] font-black tracking-[0.15em] text-[#d8bd73]">{item.no}</span>
-                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-300/70 shadow-[0_0_10px_rgba(110,231,183,.45)]" aria-hidden="true" />
-                      </div>
-                      <div className="mt-2 text-xs font-semibold text-white">{item.title}</div>
-                      <p className="mt-1 text-[11px] leading-5 text-slate-500">{item.text}</p>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="mt-5 flex flex-wrap items-center gap-4">
-                  <Link href="/moje-pripady" className="text-sm font-bold text-[#e8d092] transition hover:text-white">
-                    Otevřít Moje případy →
-                  </Link>
-                  <span className="text-xs text-slate-500">Přístup přes návratový odkaz, bez povinného účtu.</span>
-                </div>
+                <Link href="/moje-pripady" className="mt-5 inline-block text-sm font-bold text-[#e8d092] transition hover:text-white">
+                  Otevřít Moje případy →
+                </Link>
               </div>
 
-              <div className="rounded-[1.4rem] border border-white/10 bg-[#07111e]/85 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,.07)] md:p-5">
+              <div className="rounded-[1.4rem] border border-white/10 bg-[#07111e]/70 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,.07)] md:p-5" aria-label="Ukázka rozhraní Moje případy">
                 <div className="flex items-center justify-between gap-4">
-                  <div>
-                    <p className="text-[9px] font-black uppercase tracking-[0.18em] text-slate-500">Příklad přehledu</p>
-                    <p className="mt-1 font-serif text-xl font-semibold text-white">Pronájem bytu</p>
-                  </div>
+                  <p className="font-serif text-lg font-semibold text-white">Pronájem bytu</p>
                   <span className="rounded-full border border-emerald-300/20 bg-emerald-300/8 px-2.5 py-1 text-[9px] font-bold text-emerald-200">Aktivní</span>
                 </div>
-                <div className="mt-5 space-y-2.5">
+                <dl className="mt-4 space-y-2">
                   {[
                     ['Další krok', 'Předání bytu'],
                     ['Termín', '30. 9. 2026'],
                     ['Checklist', '3 z 5 hotovo'],
-                    ['Připomínka', 'Zapnuta'],
                   ].map(([label, value]) => (
-                    <div key={label} className="flex items-center justify-between gap-4 rounded-xl border border-white/6 bg-white/[0.025] px-3.5 py-3">
-                      <span className="text-[11px] text-slate-500">{label}</span>
-                      <span className="text-xs font-semibold text-slate-200">{value}</span>
+                    <div key={label} className="flex items-center justify-between gap-4 rounded-xl border border-white/6 bg-white/[0.025] px-3.5 py-2.5">
+                      <dt className="text-[11px] text-slate-400">{label}</dt>
+                      <dd className="text-xs font-semibold text-slate-200">{value}</dd>
                     </div>
                   ))}
-                </div>
-                <p className="mt-4 text-[11px] leading-5 text-slate-500">
-                  Ukázka rozhraní. Skutečný obsah se liší podle typu případu.
-                </p>
+                </dl>
+                <p className="mt-3 text-[11px] text-slate-500">Ukázka rozhraní</p>
               </div>
             </div>
           </div>
@@ -434,9 +393,7 @@ export default function Home() {
           <div className="mb-9 max-w-2xl">
             <p className="site-kicker mb-2">Dokumenty online</p>
             <h2 id="smlouvy-title" className="font-serif text-4xl font-bold text-[#f2e7c8] md:text-5xl">Víte, jaký dokument potřebujete?</h2>
-            <p className="mt-3 text-base leading-7 text-slate-400">
-              Vyberte přímo z katalogu. Základní cena je viditelná už na kartě dokumentu; před platbou vždy uvidíte přesnou cenu zvolené varianty.
-            </p>
+            <p className="mt-3 text-base leading-7 text-slate-400">Cena je uvedená přímo na kartě dokumentu.</p>
           </div>
           <ContractGridPremium dppMerchandising={HOME_DPP_MERCHANDISING} />
         </section>
@@ -445,9 +402,9 @@ export default function Home() {
           <div className="max-w-2xl">
             <p className="site-kicker mb-2">Více dokumentů v jednom toku</p>
             <h2 id="balicky-title" className="font-serif text-3xl font-bold text-[#f2e7c8] md:text-4xl">Balíčky pro celý praktický scénář</h2>
-            <p className="mt-3 text-base leading-7 text-slate-400">Hlavní smlouva a navazující podklady pohromadě. Obsah i cena jsou u každého balíčku uvedené předem.</p>
+            <p className="mt-3 text-base leading-7 text-slate-400">Hlavní smlouva a navazující podklady pohromadě.</p>
           </div>
-          <div className="mt-8 grid gap-5 md:grid-cols-2">
+          <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {packages.map((item) => (
               <article key={item.key} className={`${styles.glass} ${styles.tile} ${styles.reveal} lg-light flex h-full flex-col p-6 ${item.key === 'employer_start' ? '!border-[#c9a852]/45' : ''}`}>
                 <div className="flex items-start justify-between gap-4">
@@ -455,7 +412,7 @@ export default function Home() {
                   <span className="shrink-0 text-sm font-semibold text-white">{item.priceLabel}</span>
                 </div>
                 <h3 className="mt-4 font-serif text-2xl font-bold text-white">{item.title}</h3>
-                <p className="mt-3 flex-grow text-sm leading-7 text-slate-400">{item.comparisonNote}</p>
+                <p className="mt-3 line-clamp-3 flex-grow text-sm leading-7 text-slate-400">{item.comparisonNote}</p>
                 <TrackedLink
                   href={item.href}
                   eventName="homepage_package_click"
@@ -475,7 +432,7 @@ export default function Home() {
           <div className="mb-9 max-w-2xl">
             <p className="site-kicker mb-2">Pomoc zdarma</p>
             <h2 id="pomoc-zdarma-title" className="font-serif text-4xl font-bold text-[#f2e7c8] md:text-5xl">Nejdřív si ujasněte postup</h2>
-            <p className="mt-3 text-base leading-7 text-slate-400">Návody, checklisty a legislativní radar jsou zdarma. Nevyžadují e-mail ani registraci.</p>
+            <p className="mt-3 text-base leading-7 text-slate-400">Návody, checklisty a radar změn. Bez e-mailu a registrace.</p>
           </div>
 
           <div className="grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
@@ -519,7 +476,7 @@ export default function Home() {
             <div className={`${styles.glass} ${styles.reveal} h-fit p-6`}>
               <span className={`${styles.capsule} ${styles.capsuleIce} ${styles.sectionKicker}`}>Legislativní radar 2027</span>
               <h3 className="font-serif text-2xl font-bold text-[#f2e7c8]">Co dnes platí a co se mění</h3>
-              <p className="mt-3 text-sm leading-6 text-slate-400">U jednotlivých změn rozlišujeme účinná pravidla, schválené změny a návrhy. Každá položka uvádí oficiální zdroj a datum kontroly. U konkrétní změny si můžete zdarma zapnout e-mailové upozornění na změnu jejího statusu nebo data účinnosti.</p>
+              <p className="mt-3 text-sm leading-6 text-slate-400">Každá změna má oficiální zdroj a datum kontroly.</p>
               <ul className="mt-5 space-y-4">
                 {HOMEPAGE_RADAR.map((change) => (
                   <li key={change.key} className="border-b border-white/6 pb-4 last:border-0 last:pb-0">
@@ -566,8 +523,8 @@ export default function Home() {
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(201,168,82,0.08),transparent_60%)]" />
             <div className="relative px-8 py-11 text-center md:py-14">
               <p className="site-kicker mb-3">Začněte podle své situace</p>
-              <h2 className="mx-auto max-w-3xl font-serif text-3xl font-bold text-[#f2e7c8] md:text-4xl">Vyberte, co právě řešíte. Dokument až ve chvíli, kdy dává smysl.</h2>
-              <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-slate-400">Bez povinné registrace. Cenu a obsah varianty uvidíte před objednávkou.</p>
+              <h2 className="mx-auto max-w-3xl font-serif text-3xl font-bold text-[#f2e7c8] md:text-4xl">Vyberte, co právě řešíte.</h2>
+              <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-slate-400">Bez registrace. Cenu uvidíte před objednávkou.</p>
               <TrackedLink href="#situace" eventName="situation_started" eventParams={{ surface: 'homepage_final_cta', cta_type: 'choose_situation' }} className={`${styles.primaryAction} mt-7`}>
                 Vybrat, co řeším <ArrowRight size={18} aria-hidden="true" />
               </TrackedLink>

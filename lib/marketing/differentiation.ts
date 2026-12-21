@@ -17,22 +17,22 @@ export const DIFFERENTIATION_PILLARS: readonly DifferentiationPillar[] = [
   {
     icon: '§',
     title: 'Právní opora u důležitých ustanovení',
-    desc: 'U vybraných klauzulí v PDF uvádíme, na které ustanovení občanského zákoníku nebo zákoníku práce navazují.',
+    desc: 'U vybraných klauzulí PDF uvádí, na který paragraf navazují.',
   },
   {
     icon: '⚠',
     title: 'Kontrola při vyplňování',
-    desc: 'U některých voleb upozorníme, že jsou neobvyklé, mohou zvýšit riziko sporu nebo vyžadují souhlas druhé strany.',
+    desc: 'Upozorní na neobvyklé nebo rizikové volby.',
   },
   {
     icon: '✓',
     title: 'Širší varianta, když ji potřebujete',
-    desc: 'Rozšířená varianta přidává podle typu dokumentu další ustanovení a praktické podklady pro citlivější situace.',
+    desc: 'Rozšířená varianta přidá ustanovení a podklady navíc.',
   },
   {
     icon: '→',
     title: 'Náhled před objednávkou',
-    desc: 'Před platbou vidíte vznikající dokument, zvolenou variantu i její cenu. Údaje můžete ještě upravit.',
+    desc: 'Dokument i cenu vidíte ještě před platbou.',
   },
 ];
 

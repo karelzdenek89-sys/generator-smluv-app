@@ -123,6 +123,9 @@ test('command palette finds a document and navigates there', async ({ page }) =>
   }).toPass();
   await palette.getByRole('combobox').fill('najem');
   await expect(palette.getByRole('option').first()).toBeVisible();
+  // Skloňovaný tvar najde dokument z celého katalogu („služby“ → „služeb“).
+  await palette.getByRole('combobox').fill('služby');
+  await expect(palette.getByRole('option', { name: /Smlouva o poskytování služeb/ })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(palette).toBeHidden();
 });

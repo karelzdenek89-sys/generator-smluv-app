@@ -137,14 +137,12 @@ function testLocalePropagation() {
 
   const homepage = read('app/page.tsx');
   assert.match(homepage, /úplném překladu do angličtiny nebo ukrajinštiny/);
-  assert.match(homepage, /<BilingualAdvantageSection locale="cs" \/>/);
   assert.match(homepage, /<LanguageSuggestion \/>/);
   assert.match(homepage, /lang="en"[\s\S]*Don’t speak Czech\?/);
   assert.match(homepage, /lang="uk"[\s\S]*Не говорите чеською\?/);
-  const foreignStrip = read('app/components/marketing/ForeignReaderStrip.tsx');
-  assert.match(foreignStrip, /href: '\/en#translation'/);
-  assert.match(foreignStrip, /href: '\/ua#translation'/);
-  assert.match(read('app/components/marketing/BilingualAdvantageSection.tsx'), /locale === 'cs' \? <ForeignReaderStrip/);
+  // Cizojazyčné sdělení pro návštěvníky české homepage nese pruh v hero (EN/UA + odkazy ExpatEntryLinks);
+  // sekce s ukázkou překladu ho od 2026-12-21 neopakuje.
+  assert.match(homepage, /<BilingualAdvantageSection locale="cs" compact \/>/);
   const suggestion = read('app/components/marketing/LanguageSuggestion.tsx');
   assert.match(suggestion, /startsWith\('cs'\) \|\| primary\.startsWith\('sk'\)/);
   assert.match(suggestion, /localStorage/);
