@@ -1,3 +1,4 @@
+import { DOCUMENT_CATALOG } from '@/lib/document-catalog';
 import { HOMEPAGE_SITUATIONS } from '@/lib/portal/situations';
 import { PORTAL_TOOLS } from '@/lib/portal/tools';
 import { ANSWER_FIRST_ARTICLES, articleHref } from '@/lib/portal/articles';
@@ -18,9 +19,18 @@ export function buildSearchIndex(): SearchItem[] {
     kind: 'Stránka',
     keywords: '',
   }));
-  // Klíčová slova dokumentu = situace, ve kterých se objevuje („auto“ najde
+  // Základ je úplný katalog dokumentů (nic z nabídky nesmí chybět); situace,
+  // ve kterých se dokument objevuje, jen doplní klíčová slova („auto“ najde
   // kupní smlouvu na vozidlo, „byt“ nájemní smlouvu).
   const documentMap = new Map<string, SearchItem>();
+  for (const entry of DOCUMENT_CATALOG) {
+    documentMap.set(entry.href, {
+      title: entry.title,
+      href: entry.href,
+      kind: 'Dokument',
+      keywords: `smlouva vzor pdf ${entry.subtitle}`,
+    });
+  }
   for (const situation of HOMEPAGE_SITUATIONS) {
     for (const document of situation.documents) {
       const context = `${situation.area} ${situation.label} ${situation.title}`;

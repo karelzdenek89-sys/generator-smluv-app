@@ -12,7 +12,7 @@ body:has([data-localized-builder-shell]) [data-site-footer="global"] {
   /* Revize tohoto souboru. Při každé změně globals.css zvedněte hodnotu —
      scripts/build-integrity-check.mjs po buildu ověří, že zkompilované CSS
      nese aktuální revizi (ochrana proti zastaralé build cache). */
-  --sh-css-revision: sh20261221a;
+  --sh-css-revision: sh20261221b;
   --background: #070b14;
   --foreground: #f2f4f8;
   --muted: #c9d1e1;
@@ -110,9 +110,12 @@ body::after {
   }
 }
 
-/* Otevřené mobilní menu zamkne scroll stránky pod listem. */
-body:has([data-shell-drawer][open]) {
-  overflow: hidden;
+/* Otevřené mobilní menu zamkne scroll stránky pod listem — jen tam, kde je
+   zásuvka vidět; po rozšíření okna na desktop se scroll nesmí zaseknout. */
+@media (max-width: 1023.98px) {
+  body:has([data-shell-drawer][open]) {
+    overflow: hidden;
+  }
 }
 
 /* Viditelný fokus všude, nikdy neschovaný pod sklem. */
