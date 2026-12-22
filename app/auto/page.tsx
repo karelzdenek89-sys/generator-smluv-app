@@ -205,7 +205,7 @@ function CarSaleBuilderContent() {
     knownDefects: '',
     serviceHistory: true,
     accidentHistory: false,
-    strictWarranties: true,
+    strictWarranties: false,
 
     isPledged: false,
     isInLeasing: false,
@@ -938,8 +938,8 @@ ${formData.knownDefects || 'Bez výslovně uvedených vad.'}`.trim();
                 <CheckRow onChange={handleChange}
                   name="strictWarranties"
                   checked={formData.strictWarranties}
-                  label={fl('strictWarranties', 'Přísnější právní prohlášení')}
-                  hint={{ cs: 'Doporučená volba. Posiluje text o vadách, právních omezeních a stavu vozidla.', en: 'Recommended. Strengthens the wording on defects, legal restrictions and vehicle condition.', ua: 'Рекомендовано. Посилює текст про недоліки, правові обмеження та стан автомобіля.' }[builderLocale]}
+                  label={fl('strictWarranties', 'Záruka za jakost 6 měsíců')}
+                  hint={{ cs: 'Dobrovolný závazek prodávajícího nad rámec zákonných práv z vad.', en: 'A voluntary commitment by the seller, on top of statutory rights from defects.', ua: 'Добровільне зобов’язання продавця понад законні права щодо недоліків.' }[builderLocale]}
                 />
                 <CheckRow onChange={handleChange}
                   name="odometerGuaranteed"
@@ -1084,7 +1084,7 @@ ${formData.knownDefects || 'Bez výslovně uvedených vad.'}`.trim();
               <summary><span className="fold__title">{{ cs: 'Předávací protokol', en: 'Handover record', ua: 'Протокол передачі' }[builderLocale]}</span></summary>
               <div className="fold__body">
                 <p className="mb-4 text-sm leading-6 text-sand-dim">
-                  {{ cs: 'Automaticky generovaná příloha ke smlouvě.', en: 'Automatically generated annex to the contract.', ua: 'Автоматично створений додаток до договору.' }[builderLocale]}
+                  {{ cs: 'Volitelná vyplněná příloha dostupná v objednávce.', en: 'Optional completed annex (in Czech), available in the order.', ua: 'Необов’язковий заповнений додаток (чеською), доступний у замовленні.' }[builderLocale]}
                 </p>
                 <PaperText text={handoverProtocol} />
               </div>

@@ -60,7 +60,7 @@ function PodnajemuPageContent() {
   const ui = useMemo(() => getSubleaseFormUi(builderLocale), [builderLocale]);
   useBuilderDocumentTitle(builderLocale, {
     en: 'Sublease agreement — online form | SmlouvaHned',
-    ua: 'Договір суборенди — онлайн-форма | SmlouvaHned',
+    ua: 'Договір піднайму — онлайн-форма | SmlouvaHned',
   });
   const fl = (k: string, cs: string) => ui.fields[k] ?? cs;
   const sec = (k: string, title: string, subtitle?: string) => {
@@ -245,12 +245,12 @@ function PodnajemuPageContent() {
 
             {/* 04 Souhlas pronajímatele */}
             <section className={cardClass}>
-              <SectionTitle title={sec('s04', 'Souhlas pronajímatele').title} subtitle={sec('s04', 'Souhlas pronajímatele', 'Podnájem bytu vyžaduje souhlas vlastníka / hlavního pronajímatele dle § 2274 OZ.').subtitle} />
+              <SectionTitle title={sec('s04', 'Souhlas pronajímatele').title} subtitle={sec('s04', 'Souhlas pronajímatele', 'Nebydlí-li nájemce v bytě sám trvale, potřebuje k podnájmu písemný souhlas pronajímatele (§ 2275 OZ). Část bytu, ve kterém trvale bydlí, může podnajmout i bez souhlasu (§ 2274 OZ).').subtitle} />
               <div className="space-y-4">
                 <Field label={fl('landlordConsent', 'Souhlas pronajímatele byl udělen?')}>
                   <select aria-label={fl('landlordConsent', 'Souhlas pronajímatele byl udělen?')} name="landlordConsent" value={form.landlordConsent} onChange={handleChange} className={inputClass}>
                     <option value="yes">{fl('consent_yes', 'Ano, souhlas byl udělen')}</option>
-                    <option value="no">{fl('consent_no', 'Ne (pozor – podnájem bez souhlasu je protiprávní)')}</option>
+                    <option value="no">{fl('consent_no', 'Ne / není potřeba (nájemce v bytě sám trvale bydlí)')}</option>
                   </select>
                 </Field>
                 {form.landlordConsent === 'yes' && (
@@ -262,9 +262,9 @@ function PodnajemuPageContent() {
                 {form.landlordConsent === 'no' && (
                   <p role="alert" className="max-w-[65ch] text-sm leading-6 text-red-400">
                     {{
-                      cs: 'Podnájem bez souhlasu pronajímatele je porušením hlavní nájemní smlouvy a může vést k výpovědi nebo soudnímu sporu. Doporučujeme souhlas zajistit předem.',
-                      en: 'Subletting without the landlord’s consent breaches the main lease and may lead to its termination or to a court dispute. We recommend obtaining consent first.',
-                      ua: 'Суборенда без згоди орендодавця порушує основний договір оренди та може призвести до його розірвання або судового спору. Радимо отримати згоду заздалегідь.',
+                      cs: 'Pokud nájemce v bytě sám trvale nebydlí, je podnájem bez souhlasu pronajímatele hrubým porušením povinnosti (§ 2275 a § 2276 OZ) a může vést k výpovědi nájmu. Souhlas si v tom případě zajistěte předem.',
+                      en: 'If the tenant does not live in the flat permanently, subletting without the landlord’s consent is a gross breach of duty (§ 2275 and § 2276 of the Civil Code) and may lead to termination of the lease. In that case, obtain the consent first.',
+                      ua: 'Якщо наймач сам постійно не проживає в квартирі, піднайм без згоди орендодавця є грубим порушенням обов’язку (§ 2275 і § 2276 ЦК) і може призвести до розірвання договору оренди. У такому разі отримайте згоду заздалегідь.',
                     }[builderLocale]}
                   </p>
                 )}
@@ -333,8 +333,8 @@ function PodnajemuPageContent() {
               </div>
               <div className="rows">
                 <CheckRow name="allowPets" checked={form.allowPets} onChange={handleChange} label={fl('allowPets', 'Zvířata povolena')} hint={{ cs: 'Povoluje chov domácích zvířat v bytě.', en: 'Pets may be kept in the flat.', ua: 'Дозволяє утримувати домашніх тварин у квартирі.' }[builderLocale]} />
-                <CheckRow name="allowSmoking" checked={form.allowSmoking} onChange={handleChange} label={fl('allowSmoking', 'Kouření povoleno')} hint={{ cs: 'Podnájemce smí kouřit v prostorách bytu.', en: 'The subtenant may smoke inside the flat.', ua: 'Суборендар може курити у квартирі.' }[builderLocale]} />
-                <CheckRow name="allowAirbnb" checked={form.allowAirbnb} onChange={handleChange} label={fl('allowAirbnb', 'Krátkodobý pronájem (Airbnb) povolen')} hint={{ cs: 'Podnájemce smí dále podnajímat byt třetím osobám. Vyžaduje souhlas vlastníka.', en: 'The subtenant may let the flat to third parties. The owner’s consent is required.', ua: 'Суборендар може здавати квартиру третім особам. Потрібна згода власника.' }[builderLocale]} />
+                <CheckRow name="allowSmoking" checked={form.allowSmoking} onChange={handleChange} label={fl('allowSmoking', 'Kouření povoleno')} hint={{ cs: 'Podnájemce smí kouřit v prostorách bytu.', en: 'The subtenant may smoke inside the flat.', ua: 'Піднаймач може курити у квартирі.' }[builderLocale]} />
+                <CheckRow name="allowAirbnb" checked={form.allowAirbnb} onChange={handleChange} label={fl('allowAirbnb', 'Krátkodobý pronájem (Airbnb) povolen')} hint={{ cs: 'Podnájemce smí dále podnajímat byt třetím osobám. Vyžaduje souhlas vlastníka.', en: 'The subtenant may let the flat to third parties. The owner’s consent is required.', ua: 'Піднаймач може здавати квартиру третім особам. Потрібна згода власника.' }[builderLocale]} />
               </div>
             </section>
 

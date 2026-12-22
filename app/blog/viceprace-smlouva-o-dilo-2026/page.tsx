@@ -150,9 +150,10 @@ export default function VicepraceSmlouvaODilo2026Page() {
           </li>
           <li>
             <strong>Nepředvídatelné okolnosti při ceně podle rozpočtu</strong>{' '}
-            — pokud se v průběhu díla ukáže, že rozpočet bude překročen o významnou
-            část (zákon zmiňuje výraznou změnu), zhotovitel musí objednatele upozornit.
-            Objednatel pak může od smlouvy odstoupit, nebo navýšení akceptovat.
+            — byl-li rozpočet dán s výhradou neúplnosti nebo nezávaznosti, musí zhotovitel nutnost
+            překročení i výši zvýšení oznámit bez zbytečného odkladu. Požaduje-li zvýšení o více než
+            10 % ceny podle rozpočtu, může objednatel od smlouvy odstoupit (§ 2622 OZ). U ceny určené
+            odhadem platí obdobné pravidlo pro podstatné překročení (§ 2612 OZ).
           </li>
           <li>
             <strong>Podstatná změna okolností</strong> — obecný

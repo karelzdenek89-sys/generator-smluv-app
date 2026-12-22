@@ -15,7 +15,7 @@ const dailyVacateRate = (d: StoredContractData) =>
 // ── EN ─────────────────────────────────────────────────────────────────────
 function en(d: StoredContractData, hasPremium: boolean): ParaPair[] {
   const consentNote = d.landlordConsent === 'yes'
-    ? `The landlord's consent to the sublease was granted in writing on ${txt(d.consentDate, 'not specified')}.`
+    ? `The landlord's consent to the sublease was granted in writing on ${dateIn('en', d.consentDate, 'not specified')}.`
     : 'Notice: if the specific situation requires the landlord’s consent to the sublease, the Tenant shall obtain it before concluding this Agreement. For a sublease of part of a flat, the procedure is governed in particular by § 2274 and § 2275 of the Civil Code, depending on whether the Tenant permanently lives in the flat.';
   const vacateRate = dailyVacateRate(d);
 
@@ -23,7 +23,7 @@ function en(d: StoredContractData, hasPremium: boolean): ParaPair[] {
     {
       title: 'IX. SPECIAL CONTRACTUAL PROVISIONS AND RELATIONSHIP TO THE MAIN LEASE',
       body: [
-        `The Subtenant acknowledges that the Tenant (the Subtenant's contractual counterparty) is bound towards the owner of the property by a lease agreement dated ${txt(d.mainLeaseDate, 'not specified')}. If the main lease ends, the sublease also ends (§ 2277 of the Civil Code).`,
+        `The Subtenant acknowledges that the Tenant (the Subtenant's contractual counterparty) is bound towards the owner of the property by a lease agreement dated ${dateIn('en', d.mainLeaseDate, 'not specified')}. If the main lease ends, the sublease also ends (§ 2277 of the Civil Code).`,
         'The Subtenant undertakes not to breach the terms of the main lease agreement, with which the Subtenant was duly acquainted before signing this Agreement and whose relevant parts were handed over to the Subtenant.',
         'The Tenant shall inform the Subtenant without delay of any change to the main lease agreement that could affect the rights and obligations of the Subtenant.',
         'The Subtenant is not entitled to sublet the subleased premises further to a third party without the prior written consent of both the Tenant and the landlord.',
@@ -47,7 +47,7 @@ function en(d: StoredContractData, hasPremium: boolean): ParaPair[] {
       title: 'XI. DELIVERY OF DOCUMENTS',
       body: [
         'All documents (notices of termination, notifications, reminders, invoices) shall be delivered to the addresses of the contracting parties stated in this Agreement, or to their e-mail addresses if a party has provided them.',
-        'A document sent by registered letter is deemed delivered on the third working day after dispatch, even if the addressee did not accept it.',
+        'An item received that was sent through a postal services operator is presumed to have been received on the third working day after dispatch, or on the fifteenth working day after dispatch if it was sent to an address in another state (§ 573 of the Civil Code). If the addressee knowingly prevents receipt, the item is deemed to have been duly received (§ 570(1) of the Civil Code).',
         'A party shall notify the other party in writing of a change of its delivery address without undue delay; until the notice is delivered, the original address applies.',
       ],
     },
@@ -74,7 +74,7 @@ function en(d: StoredContractData, hasPremium: boolean): ParaPair[] {
     {
       title: 'II. SUBJECT OF THE SUBLEASE',
       body: [
-        `The Tenant sublets to the Subtenant: the flat/premises at ${txt(d.flatAddress, 'not specified')}, ${txt(d.flatLayout, '')}, ${d.flatUnitNumber ? `unit number ${txt(d.flatUnitNumber)}, ` : ''}${d.floor ? `floor ${txt(d.floor)}, ` : ''}cadastral area ${txt(d.cadastralArea, 'not specified')}.`,
+        `The Tenant sublets to the Subtenant: the flat/premises at ${txt(d.flatAddress, 'not specified')}, ${d.flatLayout ? `${txt(d.flatLayout)}, ` : ''}${d.flatUnitNumber ? `unit number ${txt(d.flatUnitNumber)}, ` : ''}${d.floor ? `floor: ${txt(d.floor)}, ` : ''}cadastral area ${txt(d.cadastralArea, 'not specified')}.`,
         d.subleaseArea ? `Floor area of the subleased premises: ${txt(d.subleaseArea)} m²` : '',
       ],
     },
@@ -85,7 +85,7 @@ function en(d: StoredContractData, hasPremium: boolean): ParaPair[] {
           ? `The sublease is agreed for a fixed term from ${dateIn('en', d.startDate, 'not specified')} to ${dateIn('en', d.endDate, 'not specified')}.`
           : `The sublease is agreed for an indefinite term from ${dateIn('en', d.startDate, 'not specified')}.`,
         d.duration === 'indefinite'
-          ? `Notice period: ${txt(d.noticePeriod, '3')} months; the notice period begins on the first day of the month following delivery of the notice.`
+          ? `Notice period in months: ${txt(d.noticePeriod, '3')}; the notice period begins on the first day of the month following delivery of the notice.`
           : '',
         'In any case, the sublease ends no later than on the day the main lease ends.',
       ],
@@ -98,7 +98,7 @@ function en(d: StoredContractData, hasPremium: boolean): ParaPair[] {
         `Total monthly payment: CZK ${amt(monthlyTotal(d))}.`,
         d.depositAmount ? `Security deposit: CZK ${amt(d.depositAmount)}. The Tenant shall return the deposit within 30 days of the end of the sublease and the handover of the premises, after deducting duly specified and proven claims.` : '',
         `The sublease rent is payable always by day ${txt(d.paymentDay, '15')} of the relevant month ${d.bankAccount ? `to the Tenant's bank account no. ${txt(d.bankAccount)}` : 'in cash or by bank transfer'}.`,
-        'If the Subtenant is late in paying the sublease rent or the advance payment for services, the Tenant is entitled to claim statutory default interest from the due date.',
+        'If the Subtenant is late in paying the sublease rent or the advance payment for services, the Tenant is entitled to claim statutory default interest from the day following the due date until payment.',
       ],
     },
     {
@@ -129,13 +129,13 @@ function en(d: StoredContractData, hasPremium: boolean): ParaPair[] {
         vacateRate !== null
           ? `For each day of delay in vacating, the Subtenant shall pay compensation of CZK ${vacateRate} per day (i.e. 1/30 of the agreed monthly sublease rent).`
           : 'For each day of delay in vacating, the Subtenant shall pay compensation of 1/30 of the agreed monthly sublease rent for each day of delay.',
-        'The deposit will be returned within 30 days of the handover of the premises, after deducting any claims of the Tenant.',
+        d.depositAmount ? 'The deposit will be returned within 30 days of the handover of the premises, after deducting any claims of the Tenant.' : '',
       ],
     },
     {
       title: 'VIII. REPAIRS, EMERGENCIES AND MAINTENANCE',
       body: [
-        'Minor repairs and the costs of ordinary maintenance of the subleased premises are paid by the Subtenant (to an extent appropriate to the nature of the sublease). The Subtenant is fully liable for repairs caused by wear and tear exceeding ordinary use.',
+        'The Subtenant is fully liable for repairs caused by wear and tear exceeding ordinary use.',
         'The Subtenant pays for minor repairs and ordinary maintenance connected with the use of the premises to the extent laid down by Government Decree No. 308/2015 Coll., as amended. Major repairs and renovations are paid by the Tenant unless the damage was caused by the Subtenant or by persons to whom the Subtenant allowed access to the premises.',
         'The Subtenant shall report to the Tenant without delay — at the latest within 24 hours — all emergencies, faults or damage (water leaks, power cuts, heating failures, etc.). In the event of imminent danger, the Subtenant is entitled to take the necessary protective measures even without the Tenant’s consent.',
         'The Subtenant may not carry out any structural alterations, conversions or other interventions in the premises without the prior written consent of the Tenant and, in the case of structural alterations, also of the landlord. The Subtenant shall restore any unauthorised alterations to the original condition at the Subtenant’s own expense.',
@@ -147,7 +147,7 @@ function en(d: StoredContractData, hasPremium: boolean): ParaPair[] {
       body: [
         'The Agreement is governed by the law of the Czech Republic, in particular Act No. 89/2012 Coll., the Civil Code, as amended.',
         disputeClauseIn('en', d),
-        'The Agreement is executed in two counterparts; the sublessor and the Subtenant each receive one counterpart.',
+        'The Agreement is executed in two counterparts; the Tenant and the Subtenant each receive one counterpart.',
         'All amendments are valid only in the form of written, numbered and signed addenda.',
         'The invalidity of any individual provision of the Agreement does not affect the validity of the other provisions.',
         'Neither contracting party is liable for failure to perform non-monetary obligations caused by force majeure (vis maior), i.e. an extraordinary, unforeseeable and insurmountable event (§ 2913(2) of the Civil Code). Force majeure does not apply to the obligation to pay a sum of money. A party affected by force majeure shall inform the other party in writing without delay and resume performance without delay once the obstacle has ceased.',
@@ -160,7 +160,7 @@ function en(d: StoredContractData, hasPremium: boolean): ParaPair[] {
 // ── UA ─────────────────────────────────────────────────────────────────────
 function ua(d: StoredContractData, hasPremium: boolean): ParaPair[] {
   const consentNote = d.landlordConsent === 'yes'
-    ? `Згоду орендодавця на піднайм надано в письмовій формі ${txt(d.consentDate, 'дата не зазначена')}.`
+    ? `Згоду орендодавця на піднайм надано в письмовій формі ${dateIn('ua', d.consentDate, 'дата не зазначена')}.`
     : 'Увага: якщо конкретна ситуація вимагає згоди орендодавця на піднайм, наймач зобов’язаний отримати її до укладення цього Договору. Щодо піднайму частини квартири порядок регулюється, зокрема, § 2274 і § 2275 ЦК залежно від того, чи наймач сам постійно проживає в квартирі.';
   const vacateRate = dailyVacateRate(d);
 
@@ -168,7 +168,7 @@ function ua(d: StoredContractData, hasPremium: boolean): ParaPair[] {
     {
       title: 'IX. ОСОБЛИВІ ДОГОВІРНІ ПОЛОЖЕННЯ ТА ЗВ’ЯЗОК З ОСНОВНОЮ ОРЕНДОЮ',
       body: [
-        `Піднаймач бере до відома, що наймач (його договірний контрагент) пов’язаний з власником нерухомості договором оренди від ${txt(d.mainLeaseDate, 'дата не зазначена')}. У разі припинення основної оренди припиняється і піднайм (§ 2277 ЦК).`,
+        `Піднаймач бере до відома, що наймач (його договірний контрагент) пов’язаний з власником нерухомості договором оренди від ${dateIn('ua', d.mainLeaseDate, 'дата не зазначена')}. У разі припинення основної оренди припиняється і піднайм (§ 2277 ЦК).`,
         'Піднаймач зобов’язується не порушувати умов основного договору оренди, з яким він належним чином ознайомився до підписання цього Договору і відповідні частини якого йому було передано.',
         'Наймач зобов’язаний негайно повідомляти піднаймача про будь-яку зміну основного договору оренди, яка могла б вплинути на права та обов’язки піднаймача.',
         'Піднаймач не має права передавати орендоване приміщення в подальший піднайм третій особі без попередньої письмової згоди наймача та орендодавця.',
@@ -192,7 +192,7 @@ function ua(d: StoredContractData, hasPremium: boolean): ParaPair[] {
       title: 'XI. ДОСТАВКА ДОКУМЕНТІВ',
       body: [
         'Усі документи (повідомлення про розірвання, повідомлення, нагадування, рахунки) доставляються на адреси сторін договору, зазначені в цьому Договорі, або на адреси електронної пошти, якщо сторона їх повідомила.',
-        'Документ, надісланий рекомендованим листом, вважається доставленим на третій робочий день після відправлення, навіть якщо адресат його не отримав.',
+        'Вважається, що отримане відправлення, надіслане через оператора поштових послуг, надійшло на третій робочий день після відправлення, а якщо його надіслано на адресу в іншій державі — на п’ятнадцятий робочий день після відправлення (§ 573 ЦК). Якщо адресат свідомо перешкодить отриманню, відправлення вважається належним чином отриманим (§ 570 ч. 1 ЦК).',
         'Про зміну адреси для доставки сторона зобов’язана без зайвої затримки письмово повідомити іншу сторону; до доставки повідомлення діє попередня адреса.',
       ],
     },
@@ -219,7 +219,7 @@ function ua(d: StoredContractData, hasPremium: boolean): ParaPair[] {
     {
       title: 'II. ПРЕДМЕТ ПІДНАЙМУ',
       body: [
-        `Наймач передає піднаймачу в піднайм: квартиру/приміщення за адресою ${txt(d.flatAddress, 'не зазначено')}, ${txt(d.flatLayout, '')}, ${d.flatUnitNumber ? `номер житлової одиниці ${txt(d.flatUnitNumber)}, ` : ''}${d.floor ? `${txt(d.floor)}-й поверх, ` : ''}кадастрова територія ${txt(d.cadastralArea, 'не зазначено')}.`,
+        `Наймач передає піднаймачу в піднайм: квартиру/приміщення за адресою ${txt(d.flatAddress, 'не зазначено')}, ${d.flatLayout ? `${txt(d.flatLayout)}, ` : ''}${d.flatUnitNumber ? `номер житлової одиниці ${txt(d.flatUnitNumber)}, ` : ''}${d.floor ? `поверх: ${txt(d.floor)}, ` : ''}кадастрова територія ${txt(d.cadastralArea, 'не зазначено')}.`,
         d.subleaseArea ? `Підлогова площа приміщення, що передається в піднайм: ${txt(d.subleaseArea)} м²` : '',
       ],
     },
@@ -230,7 +230,7 @@ function ua(d: StoredContractData, hasPremium: boolean): ParaPair[] {
           ? `Піднайм укладається на визначений строк з ${dateIn('ua', d.startDate, 'не зазначено')} до ${dateIn('ua', d.endDate, 'не зазначено')}.`
           : `Піднайм укладається на невизначений строк з ${dateIn('ua', d.startDate, 'не зазначено')}.`,
         d.duration === 'indefinite'
-          ? `Строк попередження: ${txt(d.noticePeriod, '3')} місяці; строк попередження починається з першого дня місяця, що настає після доставки повідомлення про розірвання.`
+          ? `Строк попередження в місяцях: ${txt(d.noticePeriod, '3')}; строк попередження починається з першого дня місяця, що настає після доставки повідомлення про розірвання.`
           : '',
         'У будь-якому разі піднайм припиняється не пізніше дня припинення основної оренди.',
       ],
@@ -243,7 +243,7 @@ function ua(d: StoredContractData, hasPremium: boolean): ParaPair[] {
         `Загальний щомісячний платіж: ${amt(monthlyTotal(d))} крон.`,
         d.depositAmount ? `Грошова застава (кауція): ${amt(d.depositAmount)} крон. Наймач зобов’язаний повернути заставу протягом 30 днів після припинення піднайму та передачі приміщення, після вирахування належним чином конкретизованих і доведених вимог.` : '',
         `Плата за піднайм сплачується щоразу до ${txt(d.paymentDay, '15')}-го числа відповідного місяця ${d.bankAccount ? `на банківський рахунок наймача № ${txt(d.bankAccount)}` : 'готівкою або банківським переказом'}.`,
-        'У разі прострочення піднаймачем сплати плати за піднайм або авансового платежу за послуги наймач має право вимагати встановлених законом процентів за прострочення з дня настання строку платежу.',
+        'У разі прострочення піднаймачем сплати плати за піднайм або авансового платежу за послуги наймач має право вимагати встановлених законом процентів за прострочення з дня, що настає за днем строку платежу, до сплати.',
       ],
     },
     {
@@ -274,13 +274,13 @@ function ua(d: StoredContractData, hasPremium: boolean): ParaPair[] {
         vacateRate !== null
           ? `За кожен день прострочення звільнення приміщення піднаймач зобов’язаний сплачувати компенсацію в розмірі ${vacateRate} крон на день (тобто 1/30 погодженої щомісячної плати за піднайм).`
           : 'За кожен день прострочення звільнення приміщення піднаймач зобов’язаний сплачувати компенсацію в розмірі 1/30 погодженої щомісячної плати за піднайм за кожен день прострочення.',
-        'Заставу буде повернуто протягом 30 днів після передачі приміщення, після вирахування можливих вимог наймача.',
+        d.depositAmount ? 'Заставу буде повернуто протягом 30 днів після передачі приміщення, після вирахування можливих вимог наймача.' : '',
       ],
     },
     {
       title: 'VIII. РЕМОНТ, АВАРІЇ ТА УТРИМАННЯ',
       body: [
-        'Дрібний ремонт і витрати на звичайне утримання приміщення, що перебуває в піднаймі, оплачує піднаймач (в обсязі, що відповідає характеру піднайму). За ремонт, спричинений зношенням понад звичайне користування, піднаймач відповідає в повному обсязі.',
+        'За ремонт, спричинений зношенням понад звичайне користування, піднаймач відповідає в повному обсязі.',
         'Дрібний ремонт і звичайне утримання, пов’язані з користуванням приміщенням, оплачує піднаймач в обсязі, встановленому Постановою уряду № 308/2015 Sb., з наступними змінами. Більший ремонт і реконструкцію оплачує наймач, якщо пошкодження не заподіяно піднаймачем або особами, яким піднаймач надав доступ до приміщення.',
         'Піднаймач зобов’язаний негайно — не пізніше ніж протягом 24 годин — повідомляти наймача про всі аварії, несправності чи пошкодження (витоки води, відключення електроенергії, несправності опалення тощо). У разі безпосередньої загрози він має право вжити необхідних захисних заходів навіть без згоди наймача.',
         'Піднаймач не може здійснювати жодних будівельних змін, перебудов чи інших втручань у приміщення без попередньої письмової згоди наймача, а в разі будівельних змін — також орендодавця. Здійснені недозволені зміни піднаймач зобов’язаний за власний рахунок привести до початкового стану.',
@@ -292,7 +292,7 @@ function ua(d: StoredContractData, hasPremium: boolean): ParaPair[] {
       body: [
         'Договір регулюється правом Чеської Республіки, зокрема Законом № 89/2012 Sb., Цивільний кодекс, з наступними змінами.',
         disputeClauseIn('ua', d),
-        'Договір складено у двох однакових примірниках; особа, що передає в піднайм, і піднаймач отримують по одному примірнику.',
+        'Договір складено у двох однакових примірниках; наймач і піднаймач отримують по одному примірнику.',
         'Усі зміни дійсні лише у формі письмових, пронумерованих і підписаних додаткових угод.',
         'Недійсність окремого положення Договору не впливає на дійсність інших положень.',
         'Жодна зі сторін не відповідає за невиконання негрошових обов’язків, спричинене непереборною силою (vis maior), тобто надзвичайною, непередбачуваною та непереборною подією (§ 2913 ч. 2 ЦК). Непереборна сила не поширюється на обов’язок сплатити грошову суму. Сторона, яка зазнала дії непереборної сили, зобов’язана негайно письмово повідомити іншу сторону та після усунення перешкоди негайно продовжити виконання.',

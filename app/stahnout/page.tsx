@@ -7,6 +7,7 @@ import PartnerNextSteps from '@/app/components/partners/PartnerNextSteps';
 import type { CheckoutAnalyticsAttribution } from '@/lib/analytics-attribution';
 import type { PartnerContext, PublicPartnerOffer } from '@/lib/partners/types';
 import { normalizeLocale, withLocale, type AppLocale } from '@/lib/locale';
+import { useBuilderDocumentTitle } from '@/app/components/BuilderLocaleNotice';
 
 const DOWNLOAD_COPY: Record<AppLocale, {
   title: string;
@@ -64,6 +65,11 @@ type FreeDownloadRequest = {
   token: string;
   lang: AppLocale;
   format: 'pdf';
+};
+
+const TAB_TITLE = {
+  en: 'Secure document download | SmlouvaHned',
+  ua: 'Безпечне завантаження документа | SmlouvaHned',
 };
 
 type DownloadRequest = PaidDownloadRequest | FreeDownloadRequest;
@@ -195,6 +201,7 @@ export default function SecureDownloadPage() {
   }, [request, state]);
 
   const copy = DOWNLOAD_COPY[locale];
+  useBuilderDocumentTitle(locale, TAB_TITLE);
 
   return (
     <main lang={locale === 'ua' ? 'uk' : locale} className="site-page py-16 sm:py-24">

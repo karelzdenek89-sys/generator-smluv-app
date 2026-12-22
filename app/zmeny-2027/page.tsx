@@ -7,9 +7,12 @@ import {
   LEGAL_CHANGES,
   LEGAL_CHANGE_STATUSES,
   LEGAL_CHANGE_STATUS_DESCRIPTIONS,
-  getRadarVerifiedAt,
+  getRadarUpdatedAt, getRadarVerifiedAt,
 } from '@/lib/legal/radar';
 import { DEFAULT_OG_IMAGE, canonicalUrl } from '@/lib/seo/site';
+
+/** Stav položek radaru se mění dnem účinnosti, stránka se proto průběžně obnovuje. */
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: { absolute: 'Změny 2027: legislativní radar pro zaměstnavatele, OSVČ, spotřebitele a řidiče | SmlouvaHned' },
@@ -35,6 +38,7 @@ function formatItemsCountCz(count: number): string {
 
 export default function LegalRadarPage() {
   const verifiedAt = getRadarVerifiedAt();
+  const updatedAt = getRadarUpdatedAt();
   const counts = Object.fromEntries(
     LEGAL_CHANGE_STATUSES.map((status) => [status, LEGAL_CHANGES.filter((change) => change.status === status).length]),
   ) as Record<(typeof LEGAL_CHANGE_STATUSES)[number], number>;
@@ -44,7 +48,7 @@ export default function LegalRadarPage() {
       crumbs={[{ label: 'SmlouvaHned', href: '/' }, { label: 'Změny 2027', href: '/zmeny-2027' }]}
       title="Změny 2027: co platí, co je schválené a co se teprve projednává"
       lead="Každá položka má status, datum, dopad na vaše dokumenty a odkaz na oficiální zdroj. Návrh zákona nikdy neprezentujeme jako platné právo."
-      updatedAt={verifiedAt}
+      updatedAt={updatedAt}
       verifiedAt={verifiedAt}
       action={<a href="#vsechny-zmeny" className="site-button-secondary">Vybrat změnu, kterou chci sledovat</a>}
     >
@@ -92,7 +96,7 @@ export default function LegalRadarPage() {
           <h2 id="method-title" className="text-xl">Jak radar vzniká</h2>
           <ul className="mt-3 max-w-[70ch] list-disc space-y-2 pl-5 text-base leading-relaxed text-sand marker:text-gold">
             <li>Zdrojem jsou výhradně oficiální předpisy a úřady: e-Sbírka, Poslanecká sněmovna, MPSV, ČSSZ, Finanční správa, MPO, EUR-Lex.</li>
-            <li>Každá položka nese datum poslední ruční kontroly (naposledy {formatIsoDateCz(verifiedAt)}). Položky po 90 dnech označujeme interně k revizi.</li>
+            <li>Každá položka nese datum poslední ruční kontroly (naposledy {formatIsoDateCz(updatedAt)}). Položky po 90 dnech označujeme interně k revizi.</li>
             <li>Automatizace smí označit, že je potřeba kontrola; nikdy sama nemění právní obsah dokumentů. Nové verze šablon procházejí ručním review.</li>
           </ul>
         </section>

@@ -1,4 +1,5 @@
 import type { LegalBlock, LegalDocument, LegalSection } from '@/lib/legal/types';
+import { CHECKOUT_PRIVACY_VERSION } from '@/lib/checkout-authorization';
 import { isGoogleAnalyticsConfigured } from '@/lib/google-analytics';
 
 /**
@@ -9,7 +10,7 @@ import { isGoogleAnalyticsConfigured } from '@/lib/google-analytics';
  * informativní, závazné je české znění.
  */
 
-export const PRIVACY_VERSION = '2026-09-17';
+export const PRIVACY_VERSION = CHECKOUT_PRIVACY_VERSION;
 
 /**
  * Odstavec o Google Analytics 4 — jen při nastaveném NEXT_PUBLIC_GA_MEASUREMENT_ID.
@@ -63,7 +64,7 @@ function enSections(): LegalSection[] {
           kind: 'record',
           title: 'Data entered into the contract form',
           text:
-            'Names, addresses, dates of birth, ID-card numbers and company IDs of the contracting parties, which you enter into the form yourself.',
+            'Names, addresses, dates of birth, ID-card numbers and company IDs of the contracting parties, which you enter into the form yourself. If you choose in Majitel365 to pre-fill a work contract, we receive the type of work, where relevant the number of openings to be fitted, and the price you confirmed with information on VAT. We do not transfer a name, contact details, address or property identifier in this way. The transfer does not link accounts. We read the data from the temporary storage of the browser tab and remove it from there once loaded. The preview is valid for five minutes. Only after you confirm it does the data become part of the draft contract, which can be restored in that tab within 30 minutes of the last change.',
           meta: [
             { label: 'Purpose', value: 'Generating a standardised contract document from the data you enter.' },
             { label: 'Legal basis', value: 'Performance of a contract (Art. 6(1)(b) GDPR).' },
@@ -85,6 +86,17 @@ function enSections(): LegalSection[] {
               label: 'Retention',
               value: '7–30 days from the order depending on the document purchased, or 90 days with the archiving add-on, then deleted automatically.',
             },
+          ],
+        },
+        {
+          kind: 'record',
+          title: 'Voluntary customer account',
+          text:
+            'If you create an account, we process the user name, e-mail, an optional display name, a one-way salted hash of the password, the e-mail verification status and session security data. We do not store the password in readable or reversibly encrypted form.',
+          meta: [
+            { label: 'Purpose', value: 'Signing in with a user name/e-mail and password, managing the profile and, after the e-mail is verified, linking with the documents and cases kept under the same address.' },
+            { label: 'Legal basis', value: 'Performance of the account service at the user’s request (Art. 6(1)(b) GDPR) and legitimate interest in securing the service (Art. 6(1)(f) GDPR).' },
+            { label: 'Retention', value: 'For as long as the account exists. A session is valid for at most 14 days, a verification token for 24 hours and a password-reset token for 60 minutes. Deleting the account removes the profile, login indexes and sessions; purchased documents and cases are separate records with their own retention period and are not deleted automatically together with the account.' },
           ],
         },
         {
@@ -130,7 +142,7 @@ function enSections(): LegalSection[] {
           kind: 'record',
           title: 'Request for a follow-up service (commercial intent)',
           text:
-            'Only if you explicitly ask to be contacted by a specific partner: the service category, a short description, urgency, price range, region and the contact details you choose to share. A record of consent is stored with the request (partner, purpose, shared fields, text version, time of granting and of withdrawal).',
+            'Only if you explicitly ask to be contacted by a specific partner: the service category, a short description, urgency, price range, region and the contact details you choose to share. A record of consent is stored with the request (partner, purpose, shared fields, text version, time of granting and of withdrawal). This feature is currently inactive; it will be switched on only with an approved partner and that partner’s own consent wording.',
           meta: [
             { label: 'Purpose', value: 'Passing your request to the partner you selected. Without an onboarded partner the request stays stored and is not passed anywhere.' },
             { label: 'Legal basis', value: 'Consent (Art. 6(1)(a) GDPR) granted specifically for that partner; it can be withdrawn at any time.' },
@@ -165,9 +177,13 @@ function enSections(): LegalSection[] {
             'Upstash (Redis) — temporary storage of form data while the document is generated and downloaded (7–30 days depending on the document purchased, or 90 days with the archiving add-on).',
             'Resend — transactional e-mails, delivery of the document link, forwarding of contact-form messages and sending the newsletter to confirmed subscribers.',
             'Upstash (Redis) — temporary record of an unconfirmed newsletter subscription for 24 hours and a record of confirmed consent for the duration of the subscription.',
+            'Upstash (Redis) — voluntary customer account: profile, one-way password hash, e-mail verification status and hashed security tokens for sessions and password reset.',
             'Upstash (Redis) — job data (Moje zakázka) for 12 months from the last change (a closed job 6 months), hashes of return tokens and the reminder schedule; requests for follow-up services for 6 months.',
-            'Stripe, Inc. — also payment for a follow-up job document; Stripe receives your e-mail and the document name, not its content.',
+            'Stripe, Inc. — also payment for a follow-up job document (CZK 99); Stripe receives your e-mail and the document name, not its content.',
             'Vercel — hosting of the platform. Data is processed within the EEA or under corresponding safeguards.',
+            ...(isGoogleAnalyticsConfigured()
+              ? ['Google Ireland Limited / Google LLC — traffic statistics through Google Analytics 4, only after you consent to analytics.']
+              : []),
           ],
         },
         {
@@ -202,7 +218,7 @@ function enSections(): LegalSection[] {
           items: [
             'Right of access — you may ask what data we process about you.',
             'Right to rectification — you may ask us to correct inaccurate data.',
-            'Right to erasure — you may ask for your data to be deleted.',
+            'Right to erasure — you may ask for your data to be deleted under the conditions of Art. 17 GDPR.',
             'Right to restriction of processing — you may ask us to restrict processing.',
             'Right to data portability — you may receive your data in a machine-readable format.',
             'Right to object — you may object to processing based on legitimate interest.',
@@ -243,7 +259,7 @@ function enSections(): LegalSection[] {
         },
         {
           kind: 'note',
-          text: 'Analytics consent can be changed at any time on the Czech version of this page, where the settings panel is available.',
+          text: 'Analytics consent can be changed at any time via the “Cookie settings” link in the footer.',
         },
       ],
     },
@@ -254,7 +270,7 @@ function enSections(): LegalSection[] {
         {
           kind: 'p',
           text:
-            'All communication is encrypted with TLS (HTTPS). Form data is stored in encrypted temporary storage with automatic erasure after 7–30 days depending on the document purchased, or after 90 days with the archiving add-on. Access to the data is limited to technically necessary persons. Payment details never pass through our servers.',
+            'All communication is encrypted with TLS (HTTPS). Form data is stored in encrypted temporary storage with automatic erasure after 7–30 days depending on the document purchased, or after 90 days with the archiving add-on. Account passwords are stored only as a salted scrypt hash; security tokens for sessions, e-mail verification and password reset are stored on the server only in hashed form. Access to the data is limited to technically necessary persons. Payment details never pass through our servers.',
         },
       ],
     },
@@ -308,7 +324,7 @@ function uaSections(): LegalSection[] {
           kind: 'record',
           title: 'Дані, внесені у форму договору',
           text:
-            'Імена, адреси, дати народження, номери документів, що посвідчують особу, та IČO сторін договору, які ви самі вносите у форму.',
+            'Імена, адреси, дати народження, номери документів, що посвідчують особу, та IČO сторін договору, які ви самі вносите у форму. Якщо ви оберете в Majitel365 попереднє заповнення договору підряду, ми отримаємо вид роботи, за потреби кількість заповнень прорізів (вікон, дверей) і підтверджену вами ціну з інформацією про ПДВ. Ім’я, контакт, адресу чи ідентифікатор нерухомості таким способом ми не передаємо. Передання не пов’язує облікові записи. Дані ми зчитуємо з тимчасового сховища вкладки браузера і після завантаження видаляємо їх звідти. Попередній перегляд дійсний п’ять хвилин. Лише після підтвердження дані стають частиною чернетки договору, яку в цій вкладці можна відновити протягом 30 хвилин від останньої зміни.',
           meta: [
             { label: 'Мета', value: 'Створення стандартизованого договірного документа за внесеними вами даними.' },
             { label: 'Правова підстава', value: 'Виконання договору (ст. 6(1)(b) GDPR).' },
@@ -327,6 +343,17 @@ function uaSections(): LegalSection[] {
             { label: 'Мета', value: 'Надсилання посилання для завантаження, підтвердження замовлення та захищеного доступу до клієнтської зони.' },
             { label: 'Правова підстава', value: 'Виконання договору та законний інтерес (ст. 6(1)(b) і (f) GDPR).' },
             { label: 'Строк зберігання', value: '7–30 днів від замовлення залежно від придбаного документа, або 90 днів із доповненням архівації, потім автоматичне видалення.' },
+          ],
+        },
+        {
+          kind: 'record',
+          title: 'Добровільний обліковий запис клієнта',
+          text:
+            'Якщо ви створите обліковий запис, ми обробляємо ім’я користувача, e-mail, необов’язкове відображуване ім’я, односторонній salted хеш пароля, стан підтвердження e-mail і дані безпеки сесії. Пароль у читабельному чи зворотно зашифрованому вигляді ми не зберігаємо.',
+          meta: [
+            { label: 'Мета', value: 'Вхід за ім’ям/e-mail і паролем, керування профілем і після підтвердження e-mail пов’язання з документами та справами, що ведуться під тією самою адресою.' },
+            { label: 'Правова підстава', value: 'Надання послуги облікового запису на прохання користувача (ст. 6(1)(b) GDPR) і законний інтерес у захисті сервісу (ст. 6(1)(f) GDPR).' },
+            { label: 'Строк зберігання', value: 'Протягом існування облікового запису. Сесія дійсна щонайбільше 14 днів, токен підтвердження — 24 години, а токен відновлення пароля — 60 хвилин. Видалення облікового запису усуває профіль, індекси входу та сесії; придбані документи та справи є окремими записами з власним строком зберігання і не видаляються автоматично разом з обліковим записом.' },
           ],
         },
         {
@@ -369,7 +396,7 @@ function uaSections(): LegalSection[] {
           kind: 'record',
           title: 'Запит на супутню послугу (commercial intent)',
           text:
-            'Лише якщо ви прямо попросите, щоб з вами зв’язався конкретний партнер: категорія послуги, стислий опис, терміновість, ціновий діапазон, край і контактні дані, які ви самі оберете для передання. Разом із запитом зберігається запис згоди (партнер, мета, передані поля, версія тексту, час надання та відкликання).',
+            'Лише якщо ви прямо попросите, щоб з вами зв’язався конкретний партнер: категорія послуги, стислий опис, терміновість, ціновий діапазон, край і контактні дані, які ви самі оберете для передання. Разом із запитом зберігається запис згоди (партнер, мета, передані поля, версія тексту, час надання та відкликання). Ця функція наразі неактивна; її буде ввімкнено лише зі схваленим партнером і його власним текстом згоди.',
           meta: [
             { label: 'Мета', value: 'Передання вашого запиту обраному вами партнерові. Без підготовленого партнера запит залишається збереженим і нікуди не передається.' },
             { label: 'Правова підстава', value: 'Згода (ст. 6(1)(a) GDPR), надана конкретно для цього партнера; її можна будь-коли відкликати.' },
@@ -404,9 +431,13 @@ function uaSections(): LegalSection[] {
             'Upstash (Redis) — тимчасове зберігання даних форми на час створення та завантаження документа (7–30 днів залежно від придбаного документа, або 90 днів із доповненням архівації).',
             'Resend — транзакційні листи, доставка посилання на документ, передання повідомлень із контактної форми та розсилка підтвердженим підписникам.',
             'Upstash (Redis) — тимчасовий запис непідтвердженої підписки протягом 24 годин і запис підтвердженої згоди на час підписки.',
+            'Upstash (Redis) — добровільний обліковий запис клієнта: профіль, односторонній хеш пароля, стан підтвердження e-mail і хешовані токени безпеки сесій та відновлення пароля.',
             'Upstash (Redis) — дані замовлення (Moje zakázka) протягом 12 місяців від останньої зміни (закрите замовлення — 6 місяців), хеші зворотних токенів і план нагадувань; запити на супутні послуги — 6 місяців.',
-            'Stripe, Inc. — також оплата супутнього документа замовлення; Stripe отримує ваш e-mail і назву документа, але не його зміст.',
+            'Stripe, Inc. — також оплата супутнього документа замовлення (99 Kč); Stripe отримує ваш e-mail і назву документа, але не його зміст.',
             'Vercel — хостинг платформи. Дані обробляються в межах ЄЕЗ або за відповідних гарантій.',
+            ...(isGoogleAnalyticsConfigured()
+              ? ['Google Ireland Limited / Google LLC — статистика відвідуваності через Google Analytics 4, лише після вашої згоди на аналітику.']
+              : []),
           ],
         },
         {
@@ -441,7 +472,7 @@ function uaSections(): LegalSection[] {
           items: [
             'Право на доступ — ви можете запитати, які дані про вас ми обробляємо.',
             'Право на виправлення — ви можете попросити виправити неточні дані.',
-            'Право на видалення — ви можете попросити видалити ваші дані.',
+            'Право на видалення — ви можете попросити видалити ваші дані за умов ст. 17 GDPR.',
             'Право на обмеження обробки — ви можете попросити обмежити обробку.',
             'Право на перенесення даних — ви можете отримати свої дані у машинозчитуваному форматі.',
             'Право на заперечення — ви можете заперечити проти обробки на підставі законного інтересу.',
@@ -482,7 +513,7 @@ function uaSections(): LegalSection[] {
         },
         {
           kind: 'note',
-          text: 'Згоду з аналітикою можна будь-коли змінити на чеській версії цієї сторінки, де доступна панель налаштувань.',
+          text: 'Згоду на аналітику можна будь-коли змінити через «Налаштування cookie» в нижній частині сторінки.',
         },
       ],
     },
@@ -493,7 +524,7 @@ function uaSections(): LegalSection[] {
         {
           kind: 'p',
           text:
-            'Уся комунікація шифрується протоколом TLS (HTTPS). Дані форм зберігаються у зашифрованому тимчасовому сховищі з автоматичним видаленням через 7–30 днів залежно від придбаного документа, або через 90 днів із доповненням архівації. Доступ до даних обмежено технічно необхідними особами. Платіжні дані ніколи не проходять через наші сервери.',
+            'Уся комунікація шифрується протоколом TLS (HTTPS). Дані форм зберігаються у зашифрованому тимчасовому сховищі з автоматичним видаленням через 7–30 днів залежно від придбаного документа, або через 90 днів із доповненням архівації. Паролі облікових записів зберігаються лише як salted scrypt хеш; токени безпеки сесій, підтвердження e-mail і відновлення пароля зберігаються на сервері лише в хешованому вигляді. Доступ до даних обмежено технічно необхідними особами. Платіжні дані ніколи не проходять через наші сервери.',
         },
       ],
     },

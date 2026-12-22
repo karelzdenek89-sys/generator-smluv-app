@@ -115,7 +115,7 @@ export default function KupniSmlouvaAutoPage() {
             { t: 'Stav tachometru', d: 'Konkrétní počet kilometrů ke dni podpisu smlouvy. Základ pro případ sporu o manipulaci.' },
             { t: 'Kupní cena a způsob platby', d: 'Přesná částka v Kč nebo EUR, způsob úhrady (hotovost, bankovní převod), datum splatnosti.' },
             { t: 'Prohlášení o stavu vozidla', d: 'Popis technického stavu, kosmetických vad, stav STK a emisní kontroly, případné nehody v historii.' },
-            { t: 'Datum a místo předání', d: 'Kdy a kde proběhne fyzické předání vozidla a klíčů, technického průkazu a dokladů.' },
+            { t: 'Datum a místo předání', d: 'Kdy a kde proběhne fyzické předání vozidla a klíčů a dokladů k vozidlu.' },
           ].map(i => (
             <div key={i.t}>
               <p><strong>{i.t}</strong></p>
@@ -162,7 +162,7 @@ export default function KupniSmlouvaAutoPage() {
         <h3>VIN — jednoznačná identifikace vozidla</h3>
         <p>
           VIN (Vehicle Identification Number) je 17místný alfanumerický kód, který jednoznačně identifikuje
-          každé vozidlo na světě. Najdete ho na štítku pod čelním sklem, v technickém průkazu a
+          každé vozidlo na světě. Najdete ho na štítku pod čelním sklem, v osvědčení o registraci vozidla a
           vyraženém na karoserii (zpravidla v oblasti prahu dveří nebo podlahy).
         </p>
         <p>
@@ -214,7 +214,7 @@ export default function KupniSmlouvaAutoPage() {
             },
             {
               title: 'Ověřte totožnost prodávajícího',
-              body: 'Prodávající musí být buď vlastník vozu (dle TP), nebo musí mít plnou moc vlastníka. Požadujte platný občanský průkaz nebo pas a porovnejte jméno s technickým průkazem.',
+              body: 'Prodávající musí být buď vlastník vozu, nebo musí mít plnou moc vlastníka. Požadujte platný občanský průkaz nebo pas a porovnejte jméno s osvědčením o registraci vozidla.',
             },
           ].map(c => (
             <div key={c.title}>
@@ -237,7 +237,7 @@ export default function KupniSmlouvaAutoPage() {
             {
               n: '2',
               title: 'Není uveden stav tachometru',
-              body: 'Tachometr patří do smlouvy povinně. Bez tohoto údaje nelze prokázat, jaký stav km byl při prodeji — a kupující nemá nárok při odhalení přetočeného tachometru. Přetočení tachometru je přitom trestný čin.',
+              body: 'Stav tachometru do smlouvy vždy uveďte. Bez něj se obtížně prokazuje, jaký nájezd prodávající deklaroval. Neoprávněná změna údaje je přestupek s pokutou do 500 000 Kč a podle okolností může jít i o podvod.',
             },
             {
               n: '3',
@@ -276,26 +276,26 @@ export default function KupniSmlouvaAutoPage() {
         <h3>Co si předat při fyzickém předání vozu</h3>
         <ul>
           <li>Klíče (všechny sady) a případně kód imobilizéru nebo radiopřijímače</li>
-          <li>Velký a malý technický průkaz</li>
+          <li>Osvědčení o registraci vozidla a technický průkaz, byl-li vydán</li>
           <li>Servisní knížka (pokud existuje)</li>
           <li>Veškeré příslušenství zmíněné ve smlouvě</li>
         </ul>
         <h3>Přepis na úřadě</h3>
         <p>
           Přepis vozidla na nového majitele se provádí na příslušném obecním úřadě s rozšířenou působností.
-          Žádost o zápis změny vlastníka se podává <strong>do 10 pracovních dnů</strong> od přechodu vlastnického práva (§ 8 odst. 2 zák. č. 56/2001 Sb.).
-          K přepisu je nutná:
+          Společnou žádost dosavadního a nového vlastníka je třeba podat <strong>do 10 pracovních dnů</strong> od přechodu vlastnického práva (§ 8 odst. 2 zák. č. 56/2001 Sb.).
+          K přepisu si připravte:
         </p>
         <ul>
-          <li>Kupní smlouva (nebo jiný nabývací titul)</li>
-          <li>Technický průkaz vozidla</li>
-          <li>Doklad totožnosti nového vlastníka</li>
-          <li>Platné pojistné vozidla (povinné ručení musí být uzavřeno před jízdou)</li>
+          <li>Osvědčení o registraci vozidla (k žádosti se přikládá podle § 8 odst. 4)</li>
+          <li>Technický průkaz, byl-li vydán, a kupní smlouvu jako doklad o převodu</li>
+          <li>Doklady totožnosti obou žadatelů, případně plnou moc s úředně ověřeným podpisem</li>
+          <li>Povinné ručení kupujícího a platnou technickou prohlídku včetně evidenční kontroly</li>
         </ul>
         <p className="post-note">
-          <strong>Dobré vědět:</strong> Kupní smlouva na auto ze SmlouvaHned je plně přijatelná
-          jako nabývací doklad pro přepis na úřadu — odpovídá zákonným požadavkům na identifikaci stran,
-          vozidla i převodu vlastnictví.
+          <strong>Dobré vědět:</strong> Kupní smlouva na auto ze SmlouvaHned identifikuje strany,
+          vozidlo i převod vlastnictví a slouží jako doklad o převodu. O zápisu změny vlastníka rozhoduje úřad
+          podle společné žádosti a jejích příloh.
         </p>
       </section>
       {/* ── SECTION 7: ZÁVĚR ────────────────────── */}

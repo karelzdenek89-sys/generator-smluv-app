@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import pdfParse from 'pdf-parse/lib/pdf-parse.js';
 import { memoryRedis as db } from '@/lib/redis-memory';
 import { stripe } from '@/lib/stripe';
+import { buildContractSections, type StoredContractData } from '@/lib/contracts';
+import { validateContractPayload } from '@/lib/checkout-validation';
 import { buildCaseRecord, saveCase, getCase, listCaseIdsForEmail, listDueReminders, listCasesForEmail, hashOwnerEmail, createOrderCase } from '@/lib/cases/store';
 import { applyCaseAction, createCaseFromPaidOrder, sendCaseLinksForEmail } from '@/lib/cases/service';
 import { hashCaseAccessToken, issueCaseAccessToken, resolveCaseAccess } from '@/lib/cases/access';
@@ -11,9 +15,29 @@ import { POST as hubResolve } from '@/app/api/cases/hub/resolve/route';
 import { processLegislationWatches, type LegislationWatch } from '@/lib/legal/watch';
 import { LEGAL_CHANGES } from '@/lib/legal/radar';
 import { renderSimpleDocumentPdf } from '@/lib/pdf';
+import { getEmploymentLegalIssues } from '@/lib/labor-law-validation';
+import { CHECKOUT_PRIVACY_VERSION, CHECKOUT_TERMS_VERSION } from '@/lib/checkout-authorization';
+import { getExpatBuilderFormUi } from '@/lib/i18n/expat-builder-forms';
+import { getCompleteAnnexExpatIntro } from '@/lib/i18n/lease-complete-annex-i18n';
+import { getLocalizedIncludedItems } from '@/lib/i18n/pricing-locale';
+import { getPrivacyDocument } from '@/lib/legal/privacy-i18n';
+import { getTermsDocument } from '@/lib/legal/terms-i18n';
 import { CASE_DOCUMENT_DEFINITIONS, CASE_DOCUMENT_SIGNATURE_TITLE, validateCaseDocumentData } from '@/lib/cases/documents';
 
 const email = 'audit@example.invalid';
+
+function legalContent() {
+  const read = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
+  const terms = read('app/obchodni-podminky/page.tsx');
+  const translatedTerms = read('lib/legal/terms-i18n.ts');
+  assert.match(terms, /Je-li Zákazník podnikatelem, je celková odpovědnost/, 'liability cap must not apply to consumers (§ 1814 OZ)');
+  assert.match(translatedTerms, /Where the Customer is a business, the Provider’s total liability/);
+  assert.match(translatedTerms, /Якщо Замовник є підприємцем, сукупна відповідальність/);
+  assert.match(terms, /Oznámení o odstoupení od smlouvy/, 'terms carry the model withdrawal form');
+  assert.doesNotMatch(read('lib/i18n/expat-blog-articles.ts'), /immediate eviction/, 'unauthorised sublease does not mean immediate eviction');
+  assert.doesNotMatch(read('app/blog/plna-moc-2026/page.tsx'), /Vyžaduje notářské ověření/, 'general power of attorney needs written form only (§ 441 OZ)');
+  console.log('PASS: consumer terms and corrected legal claims');
+}
 const input = { ownerEmail: email, ownerRole: 'customer' as const, title: 'Audit <script> & test', startDate: null, deadline: '2099-09-30', priceAmountCzk: 100, priceMode: 'unknown' as const, origin: { source: 'success_page' as const, contractType: 'work_contract' as const, tier: 'basic' as const, packageKey: null } };
 
 async function accessAndReminders() {
@@ -124,6 +148,32 @@ async function watches() {
   await processLegislationWatches(); await processLegislationWatches();
   assert.equal(sends, 2, 'unchanged subscriptions do not send repeatedly');
   console.log('PASS: subscription 501 processed, failed delivery retried, successful delivery deduplicated');
+}
+
+function orderContractTexts() {
+  const text = (data: Record<string, unknown>) => JSON.stringify(buildContractSections({ tier: 'complete', ...data } as never));
+  const work = text({ contractType: 'work_contract', priceAmount: 1000, ipAssignment: 'client', vatNonPayer: true });
+  assert.match(work, /poskytuje zhotovitel objednateli výhradní/, 'the client option prints the exclusive licence');
+  assert.match(work, /zhotovitel není plátcem DPH, cena je konečná/);
+
+  const nda = { contractType: 'nda', disclosingName: 'A', receivingName: 'B', confidentialInfoDesc: 'Ceník', ndaType: 'bilateral' };
+  assert.match(text(nda), /platí pro obě strany vzájemně/);
+  const nonCompete = { ...nda, nonCompete: true, nonCompetePeriod: '5 let', nonCompeteScope: 'Vývoj', nonCompeteTerritory: 'ČR' };
+  assert.equal(validateContractPayload('nda', nonCompete).success, true);
+  assert.equal(validateContractPayload('nda', { ...nonCompete, nonCompetePeriod: '6 let' }).success, false);
+  assert.equal(validateContractPayload('nda', { ...nonCompete, nonCompeteScope: '' }).success, false);
+
+  const parties = { customerName: 'A', contractorName: 'B' };
+  const handover = { ...parties, handoverDate: '2026-09-18', handoverPlace: 'Test', scopeDelivered: 'Dílo' };
+  assert.equal(validateCaseDocumentData('handover_protocol', { ...handover, acceptanceResult: 'accepted_with_reservations' }).ok, false);
+  const record = buildCaseRecord(input);
+  const refused = JSON.stringify(CASE_DOCUMENT_DEFINITIONS.handover_protocol.buildSections(record, { ...handover, acceptanceResult: 'refused', defectsList: 'Vada' }));
+  assert.match(refused, /Dílo nebylo převzato/);
+  assert.doesNotMatch(refused, /počíná běžet|Datum předání a převzetí/);
+  const discount = JSON.stringify(CASE_DOCUMENT_DEFINITIONS.defect_notice.buildSections(record, { ...parties, remedy: 'discount', discountAmount: '5000', deadlineDays: '14' }));
+  assert.match(discount, /slevu z ceny díla ve výši/);
+  assert.doesNotMatch(discount, /aby vady odstranil/);
+  console.log('PASS: order contracts and case documents follow the audited wording');
 }
 
 async function documentsAndEmail() {
@@ -316,6 +366,77 @@ async function casePaymentConfirmation() {
   console.log('PASS: case checkout consent, return-first, signed webhook, failed Send retry and deduplication');
 }
 
+function localizedOrderCopy() {
+  for (const type of ['sublease', 'employment', 'dpp', 'power_of_attorney', 'car_sale'] as const) {
+    assert.doesNotMatch(getLocalizedIncludedItems(type, 'complete', null, 'en').join(' '), /apartment/i, `${type}: no lease items`);
+    assert.doesNotMatch(getLocalizedIncludedItems(type, 'complete', null, 'ua').join(' '), /квартир/i, `${type}: no lease items`);
+    assert.doesNotMatch(getCompleteAnnexExpatIntro('en', type)!.join(' '), /rental|lease|move-in/i);
+  }
+  assert.equal(getExpatBuilderFormUi('power_of_attorney', 'en').form.documentLabel, 'Power of attorney');
+  for (const locale of ['en', 'ua'] as const) {
+    assert.ok(getTermsDocument(locale).version.includes(CHECKOUT_TERMS_VERSION), 'recorded terms version is the displayed one');
+    assert.ok(getPrivacyDocument(locale).version.includes(CHECKOUT_PRIVACY_VERSION), 'recorded privacy version is the displayed one');
+    assert.doesNotMatch(JSON.stringify(getTermsDocument(locale)), /Základní dokument|Rozšířený dokument|Balíček|Předávací protokol/);
+  }
+  console.log('PASS: localized order items, document names and legal versions');
+}
+
+function laborTemplateRules() {
+  const base = { startDate: '2027-02-01', salaryType: 'monthly', salary: 40000, workHours: 40 };
+  const codes = (data: Record<string, unknown>) => getEmploymentLegalIssues({ ...base, ...data }).map(issue => issue.code);
+  assert.deepEqual(codes({ jobTitle: 'Project manager', trialPeriodMonths: 8 }), ['trial_period_above_role_maximum'], 'a job title alone does not allow an 8-month probation');
+  assert.deepEqual(codes({ isManager: true, trialPeriodMonths: 8 }), []);
+  assert.deepEqual(codes({ employmentType: 'fixed', endDate: '2030-01-31' }), [], 'exactly three years is allowed');
+  assert.deepEqual(codes({ employmentType: 'fixed', endDate: '2030-02-01' }), ['fixed_term_above_maximum']);
+  assert.deepEqual(
+    codes({ workHours: 45, breakMinutes: 20, vacationWeeks: 3, nonCompete: true, nonCompetePeriod: 24 }),
+    ['weekly_hours_above_maximum', 'break_below_minimum', 'vacation_below_minimum', 'non_compete_period_out_of_range'],
+  );
+  for (const contractType of ['employment', 'dpp'] as const) {
+    const text = JSON.stringify(buildContractSections({ contractType, tier: 'complete', ...base } as unknown as StoredContractData));
+    assert.doesNotMatch(text, /vis maior|§ 77a ZP \(účinné/, `${contractType}: no force majeure clause, no wrong holiday basis`);
+  }
+  console.log('PASS: labour templates follow statutory limits');
+}
+function contractWording() {
+  const print = (data: Record<string, unknown>) => buildContractSections(data as StoredContractData).flatMap(s => s.body).join('\n');
+  const lease = { contractType: 'lease', landlordName: 'A', tenantName: 'B', flatAddress: 'Praha 1', rentAmount: '10000', startDate: '2026-08-01', duration: 'indefinite' };
+  assert.match(print({ ...lease, paymentDay: '1' }), /vždy do 5\. dne/, 'rent is not due before the 5th day (§ 2251 OZ)');
+  assert.equal(validateContractPayload('lease', { ...lease, paymentDay: '4' }).success, false);
+  assert.equal(validateContractPayload('lease', { ...lease, paymentDay: '5' }).success, true);
+  assert.ok(!print({ ...lease, lateVacatePenalty: 'STARÁ SANKCE' }).includes('STARÁ SANKCE'), 'removed penalty field is not printed from stored data');
+  assert.doesNotMatch(print({ ...lease, tier: 'complete' }), /Příloha č\. 1|přiloženém předávacím protokolu/, 'no reference to a protocol that is not attached');
+  assert.match(print({ ...lease, addOns: ['handover_protocol'] }), /přiloženém předávacím protokolu/);
+  const poa = { contractType: 'power_of_attorney', tier: 'complete', principalName: 'A', agentName: 'B', poaType: 'company', companyName: 'C' };
+  assert.match(print(poa), /§ 448 odst\. 2 OZ/);
+  assert.doesNotMatch(print(poa), /jednatele/, 'a director cannot delegate the office (§ 159 OZ)');
+  assert.doesNotMatch(print({ ...poa, allowSubstitution: true }), /nesmí udělit substituci/);
+  console.log('PASS: lease and power of attorney wording follows the Civil Code');
+}
+
+function saleGiftAndLoanLaw() {
+  const print = (data: Record<string, unknown>) =>
+    buildContractSections(data as unknown as StoredContractData).map(s => [s.title, ...s.body].join('\n')).join('\n');
+  const sale = { contractType: 'general_sale', tier: 'complete', sellerName: 'A', buyerName: 'B', itemDescription: 'Kolo', price: '300000', currency: 'Kč' };
+  const car = { contractType: 'car_sale', tier: 'complete', sellerName: 'A', buyerName: 'B', carMake: 'Škoda', carVIN: 'X', priceAmount: '300000' };
+  const gift = { contractType: 'gift', donorName: 'A', doneeName: 'B', giftType: 'money', amount: '300000' };
+  const loan = { contractType: 'loan', tier: 'complete', lenderName: 'A', borrowerName: 'B', loanAmount: '300000' };
+
+  // Zákon č. 254/2004 Sb., § 4: nad 270 000 Kč jen bezhotovostně.
+  for (const [type, data, field] of [
+    ['general_sale', sale, 'paymentMethod'], ['car_sale', car, 'paymentMethod'],
+    ['gift', gift, 'transferMethod'], ['loan', loan, 'transferMethod'],
+  ] as const) {
+    assert.equal(validateContractPayload(type, { ...data, [field]: 'cash' }).success, false, `${type}: cash over the limit is rejected`);
+    assert.equal(validateContractPayload(type, { ...data, [field]: 'transfer' }).success, true, `${type}: transfer is accepted`);
+  }
+  assert.equal(validateContractPayload('general_sale', { ...sale, itemType: 'car', carVIN: 'X', itemDescription: '' }).success, true, 'vehicle needs no item description');
+  assert.doesNotMatch(print(sale), /záruku za jakost v délce/, 'no guarantee unless months are given');
+  assert.match(print({ ...car, isPledged: true }), /S výjimkou práv a závazků uvedených v čl\. IV/, 'encumbered car is not declared free of encumbrances');
+  assert.doesNotMatch(print({ ...loan, transferMethod: 'cash' }), /POTVRZENÍ O PŘEDÁNÍ/, 'no cash receipt over the limit');
+  console.log('PASS: cash limit, guarantee and encumbrance wording');
+}
+
 async function main() {
   process.env.SMLOUVAHNED_FAKE_REDIS = '1';
   process.env.STRIPE_SECRET_KEY = 'sk_test_local_placeholder';
@@ -323,10 +444,16 @@ async function main() {
   process.env.NEXT_PUBLIC_BASE_URL = 'https://www.smlouvahned.cz';
   delete process.env.RESEND_API_KEY;
   globalThis.fetch = async () => { throw new Error('Regression tests block all external network'); };
+  localizedOrderCopy();
+  contractWording();
+  saleGiftAndLoanLaw();
   await funnelPaymentEventsAreNotCohorts();
+  laborTemplateRules();
   await accessAndReminders(); await orderConcurrency(); await hubPagination();
   process.env.RESEND_API_KEY = 'local-placeholder';
+  orderContractTexts();
   await watches(); await documentsAndEmail(); await paymentFulfilmentRetry(); await casePaymentConfirmation();
+  legalContent();
   console.log('Production audit regressions passed. No real payments, emails, or customer data used.');
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

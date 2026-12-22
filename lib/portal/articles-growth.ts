@@ -1,3 +1,4 @@
+import { formatHourlyMinimum, LABOR_RATES_2026, LABOR_RATES_2027 } from '@/lib/legal/labor-rates';
 import type { AnswerFirstArticle } from './articles';
 
 /**
@@ -10,13 +11,20 @@ import type { AnswerFirstArticle } from './articles';
  */
 
 const UPDATED = '2026-09-17';
-const OZ = { label: 'Občanský zákoník (zákon č. 89/2012 Sb.) — e-Sbírka', href: 'https://www.e-sbirka.cz/sb/2012/89' };
-const ZP = { label: 'Zákoník práce (zákon č. 262/2006 Sb.) — e-Sbírka', href: 'https://www.e-sbirka.cz/sb/2006/262' };
-const ZOZ = { label: 'Zákon o zaměstnanosti (zákon č. 435/2004 Sb.) — e-Sbírka', href: 'https://www.e-sbirka.cz/sb/2004/435' };
+const VERIFIED_LABOR = '2026-12-22';
+const wage2026 = `${LABOR_RATES_2026.monthlyMinimum.toLocaleString('cs-CZ')} Kč / ${formatHourlyMinimum(LABOR_RATES_2026.hourlyMinimum)} Kč za hodinu`;
+const wage2027 = `${LABOR_RATES_2027.monthlyMinimum.toLocaleString('cs-CZ')} Kč / ${formatHourlyMinimum(LABOR_RATES_2027.hourlyMinimum)} Kč za hodinu`;
+const hourly2026 = formatHourlyMinimum(LABOR_RATES_2026.hourlyMinimum);
+const hourly2027 = formatHourlyMinimum(LABOR_RATES_2027.hourlyMinimum);
+const dppThreshold2026 = LABOR_RATES_2026.dppMonthlyThreshold.toLocaleString('cs-CZ');
+const dppThreshold2027 = LABOR_RATES_2027.dppMonthlyThreshold.toLocaleString('cs-CZ');
+const OZ = { label: 'Občanský zákoník (zákon č. 89/2012 Sb.) — e-Sbírka', href: 'https://e-sbirka.gov.cz/sb/2012/89' };
+const ZP = { label: 'Zákoník práce (zákon č. 262/2006 Sb.) — e-Sbírka', href: 'https://e-sbirka.gov.cz/sb/2006/262' };
+const ZOZ = { label: 'Zákon o zaměstnanosti (zákon č. 435/2004 Sb.) — e-Sbírka', href: 'https://e-sbirka.gov.cz/sb/2004/435' };
 const MPSV_MZDA = { label: 'MPSV — Minimální mzda', href: 'https://mpsv.gov.cz/minimalni-mzda' };
 const CSSZ_JMHZ = { label: 'ČSSZ — Co je JMHZ', href: 'https://www.cssz.gov.cz/co-je-jmhz-' };
-const VOZIDLA = { label: 'Zákon č. 56/2001 Sb., o podmínkách provozu vozidel — e-Sbírka', href: 'https://www.e-sbirka.cz/sb/2001/56' };
-const HOTOVOST = { label: 'Zákon č. 254/2004 Sb., o omezení plateb v hotovosti — e-Sbírka', href: 'https://www.e-sbirka.cz/sb/2004/254' };
+const VOZIDLA = { label: 'Zákon č. 56/2001 Sb., o podmínkách provozu vozidel — e-Sbírka', href: 'https://e-sbirka.gov.cz/sb/2001/56' };
+const HOTOVOST = { label: 'Zákon č. 254/2004 Sb., o omezení plateb v hotovosti — e-Sbírka', href: 'https://e-sbirka.gov.cz/sb/2004/254' };
 const MD_ZMENA_VLASTNIKA = { label: 'Ministerstvo dopravy — Změna vlastníka vozidla (životní situace)', href: 'https://md.gov.cz/Zivotni-situace/Registr-vozidel/zmena-vlastnika' };
 const MD_EVIDENCNI_KONTROLA = { label: 'Ministerstvo dopravy — Prodloužená platnost evidenční kontroly (od 1. 7. 2025)', href: 'https://md.gov.cz/Media/Media-a-tiskove-zpravy/Prodlouzena-platnost-evidencni-kontroly-osobnich-a' };
 
@@ -247,7 +255,7 @@ export const GROWTH_ARTICLES: readonly AnswerFirstArticle[] = [
       'Jak převzít dílo s výhradami: co zapsat, jaké lhůty stanovit, kdy převzetí odmítnout, jak řešit doplatek a co dělat, když zhotovitel vady neodstraní.',
     question: 'Můžu převzít dílo, i když má vady?',
     answer:
-      'Ano — převezměte je s výhradami. Do protokolu zapište každou vadu, dohodněte lhůtu k odstranění a způsob nápravy; tím jsou vady včas vytknuté a záruka běží. Nepřevzít můžete jen dílo s podstatnými vadami, které brání užívání. Doplatek můžete podle smlouvy vázat na odstranění vad (zádržné), nesporná část ceny je ale splatná.',
+      'Ano — převezměte je s výhradami. Do protokolu zapište každou vadu, dohodněte lhůtu k odstranění a způsob nápravy; tím jsou vady včas vytknuté a záruka běží. Převzetí stavby nelze odmítnout pro ojedinělé drobné vady, které nebrání jejímu užívání ani ho podstatně neomezují (§ 2628 OZ). Doplatek můžete podle smlouvy vázat na odstranění vad (zádržné), nesporná část ceny je ale splatná.',
     context: [
       'Objednatel převezme dokončené dílo s výhradami nebo bez výhrad (§ 2605 OZ). Neoznámí-li zjevné vady při převzetí, soud mu práva z nich nepřizná, namítne-li zhotovitel opožděnost (§ 2605 odst. 2, § 2618 OZ).',
       'Právo z vad: odstranění, sleva, u podstatných vad odstoupení (§ 2615 ve spojení s § 2106–2107 OZ).',
@@ -288,7 +296,7 @@ export const GROWTH_ARTICLES: readonly AnswerFirstArticle[] = [
     answer:
       'Ze zákona odpovídá za vady, které mělo dílo při předání; objednatel je musí oznámit bez zbytečného odkladu po zjištění, nejpozději do 2 let od předání, u stavby jde skryté vady oznámit až 5 let. Záruka za jakost je něco navíc: sjednaný závazek, že dílo bude určitou dobu způsobilé — její délku a podmínky určuje smlouva.',
     context: [
-      'Zákonná odpovědnost: § 2615–2619 OZ (přiměřeně se použijí pravidla kupní smlouvy). Oznámení vad: § 2618 OZ (do 2 let od předání), skryté vady stavby: § 2629 OZ (5 let).',
+      'Zákonná odpovědnost: § 2615–2619 OZ (obdobně platí pravidla kupní smlouvy). Oznámení vad: § 2618 OZ (do 2 let od předání), skryté vady stavby: § 2629 OZ (5 let).',
       'Záruka za jakost: § 2619 OZ odkazuje na § 2113–2117 OZ; záruku lze sjednat ve smlouvě nebo prohlášením zhotovitele.',
     ],
     steps: [
@@ -373,16 +381,16 @@ export const GROWTH_ARTICLES: readonly AnswerFirstArticle[] = [
       'Co platí pro pracovní smlouvy v roce 2027: zkušební doba a doručování po flexinovele, jednotné měsíční hlášení, nová minimální mzda a informace podle § 37 ZP.',
     question: 'Co se mění u pracovní smlouvy v roce 2027?',
     answer:
-      'Náležitosti pracovní smlouvy zůstávají stejné (druh práce, místo, den nástupu). Co je nové proti starším vzorům: zkušební doba až 4 měsíce (vedoucí 8) a výpovědní doba běžící od doručení po flexinovele, jednotné měsíční hlášení zaměstnavatele od roku 2026 a nová minimální mzda pro rok 2027, kterou MPSV vyhlásí na podzim 2026. Vzory z roku 2024 a starší proto zkontrolujte.',
+      `Náležitosti pracovní smlouvy zůstávají stejné (druh práce, místo, den nástupu). Co je nové proti starším vzorům: zkušební doba až 4 měsíce (vedoucí 8) a výpovědní doba běžící od doručení po flexinovele, jednotné měsíční hlášení zaměstnavatele od roku 2026 a nová minimální mzda, která od 1. 1. 2027 činí ${wage2027} při 40hodinovém týdnu. Vzory z roku 2024 a starší proto zkontrolujte.`,
     context: [
       'Flexinovela (zákon č. 120/2025 Sb.) je účinná od 1. 6. 2025 — PLATÍ. JMHZ (zákon č. 323/2025 Sb.) — PLATÍ od 1. 1. 2026.',
-      'Minimální mzda 2027: valorizační mechanismus § 111 ZP; koeficienty pro roky 2027 a 2028 stanoví vláda nařízením v roce 2026 — PROJEDNÁVÁ SE. Pro rok 2026 činí 22 400 Kč / 134,40 Kč za hodinu.',
+      `Minimální mzda 2027 (sdělení MPSV č. 171/2026 Sb.) — PLATÍ od 1. 1. 2027: ${wage2027}. V roce 2026 činí ${wage2026}.`,
     ],
     steps: [
       { title: 'Zkontrolujte zkušební dobu a doručování', text: 'Zkušební doba nejvýše 4 měsíce (8 u vedoucích), u doby určité nejvýše polovina sjednané doby; ujednání o doručování sladit s § 334 a násl. ZP.' },
       { title: 'Aktualizujte informaci podle § 37 ZP', text: 'Písemná informace do 7 dnů od vzniku pracovního poměru — pokud ji vzor neobsahuje, doplňte samostatný dokument.' },
-      { title: 'Připravte mzdové sazby na 2027', text: 'Po vyhlášení minimální mzdy pro rok 2027 přepočítejte hodinové sazby; dokud není vyhlášena, počítejte s růstem. Zaručená mzda podle skupin prací v podnikatelské sféře od 1. 1. 2025 neplatí — hlídáte jen minimální mzdu (zaručený plat zůstává u zaměstnavatelů odměňujících platem).' },
-      { title: 'Ověřte procesy hlášení', text: 'Nástup a změny hlaste jednotným měsíčním hlášením; mzdový software musí umět podání i potvrzení.' },
+      { title: 'Připravte mzdové sazby na 2027', text: `Mzda za práci od 1. 1. 2027 nesmí být nižší než ${wage2027} při 40hodinovém týdnu; u kratší pracovní doby se měsíční částka poměrně snižuje. Zaručená mzda podle skupin prací v podnikatelské sféře od 1. 1. 2025 neplatí — hlídáte jen minimální mzdu (zaručený plat zůstává u zaměstnavatelů odměňujících platem).` },
+      { title: 'Ověřte procesy hlášení', text: 'Zaměstnance přihlaste u ČSSZ ještě před zahájením práce, mzdové údaje a změny pak hlaste jednotným měsíčním hlášením; mzdový software musí umět podání i potvrzení.' },
     ],
     risks: [
       { title: 'Starší vzor s výpovědní dobou od 1. dne měsíce', text: 'Po flexinovele běží zpravidla ode dne doručení; staré formulace matou obě strany.' },
@@ -403,8 +411,8 @@ export const GROWTH_ARTICLES: readonly AnswerFirstArticle[] = [
       { href: '/blog/flexinovela-zakoniku-prace-2026', label: 'Flexinovela — podrobně' },
     ],
     sources: [ZP, MPSV_MZDA, CSSZ_JMHZ],
-    updatedAt: UPDATED,
-    verifiedAt: UPDATED,
+    updatedAt: VERIFIED_LABOR,
+    verifiedAt: VERIFIED_LABOR,
   },
   {
     slug: 'dpp-2027',
@@ -413,18 +421,18 @@ export const GROWTH_ARTICLES: readonly AnswerFirstArticle[] = [
     title: 'DPP 2027: limit hodin, rozhodná částka a co se mění',
     metaTitle: 'DPP 2027: limit 300 hodin, rozhodná částka, minimální mzda',
     metaDescription:
-      'DPP v roce 2027: limit 300 hodin zůstává, rozhodná částka a minimální hodinová mzda se vyhlásí na podzim 2026, dovolená, výpověď a hlášení. Ověřené zdroje.',
+      `DPP v roce 2027: limit 300 hodin zůstává, rozhodná částka ${dppThreshold2027} Kč měsíčně, minimální mzda ${hourly2027} Kč za hodinu, dovolená, výpověď a hlášení. Ověřené zdroje.`,
     question: 'Co platí pro DPP v roce 2027?',
     answer:
-      'Limit 300 hodin ročně u jednoho zaměstnavatele zůstává (§ 75 ZP). Rozhodná částka pro účast na pojištění (2026: 12 000 Kč měsíčně) a minimální hodinová mzda (2026: 134,40 Kč) se pro rok 2027 vyhlásí na podzim 2026 — sledujte sdělení MPSV. Písemná forma, evidence hodin, nárok na dovolenou při 28 dnech a 80 hodinách a jednotné měsíční hlášení platí dál.',
+      `Limit 300 hodin ročně u jednoho zaměstnavatele zůstává (§ 75 ZP). Rozhodná částka pro účast na pojištění je od 1. 1. 2027 ${dppThreshold2027} Kč měsíčně (2026: ${dppThreshold2026} Kč) a minimální hodinová mzda ${hourly2027} Kč (2026: ${hourly2026} Kč). Písemná forma, evidence hodin, nárok na dovolenou při 28 dnech a 80 hodinách a jednotné měsíční hlášení platí dál.`,
     context: [
-      'Rozhodná částka se odvozuje od průměrné mzdy a vyhlašuje se každoročně; pro rok 2027 zatím není známa — PROJEDNÁVÁ SE. Minimální mzda 2027 vzejde z nařízení vlády a sdělení MPSV.',
+      `Rozhodná částka se odvozuje od průměrné mzdy a vyhlašuje se každoročně; pro rok 2027 je ${dppThreshold2027} Kč. Minimální mzdu pro rok 2027 vyhlásilo sdělení MPSV č. 171/2026 Sb.`,
       'DPP a JMHZ: dohody se od roku 2026 hlásí jednotným měsíčním hlášením stejně jako pracovní poměry.',
     ],
     steps: [
       { title: 'Naplánujte rozsah hodin na rok', text: 'Součet hodin u vás nesmí přesáhnout 300; při větším rozsahu zvolte DPČ nebo pracovní smlouvu.' },
-      { title: 'Nastavte odměnu s rezervou', text: 'Hodinová odměna nejméně na úrovni minimální mzdy; pro leden 2027 počítejte s novou hodnotou.' },
-      { title: 'Hlídejte měsíční odměnu', text: 'Od rozhodné částky vzniká účast na pojištění a odvody; sledujte nově vyhlášenou hodnotu pro 2027.' },
+      { title: 'Nastavte odměnu s rezervou', text: `Hodinová odměna nejméně na úrovni minimální mzdy: od 1. 1. 2027 ${hourly2027} Kč, v roce 2026 ${hourly2026} Kč.` },
+      { title: 'Hlídejte měsíční odměnu', text: `Od měsíční odměny ${dppThreshold2027} Kč (v roce 2026 od ${dppThreshold2026} Kč) vzniká účast na pojištění a odvody.` },
       { title: 'Evidujte a hlaste', text: 'Evidence odpracované doby, jednotné měsíční hlášení, dovolená při splnění podmínek.' },
     ],
     risks: [
@@ -443,8 +451,8 @@ export const GROWTH_ARTICLES: readonly AnswerFirstArticle[] = [
       { href: '/blog/dpp-dpc-porovnani-2026', label: 'DPP vs. DPČ' },
     ],
     sources: [ZP, MPSV_MZDA, { label: 'MPSV — Legislativní změny účinné od 1. 1. 2026', href: 'https://mpsv.gov.cz/prehledne-legislativni-zmeny-z-gesce-mpsv-ucinne-od-1-ledna-2026' }],
-    updatedAt: UPDATED,
-    verifiedAt: UPDATED,
+    updatedAt: VERIFIED_LABOR,
+    verifiedAt: VERIFIED_LABOR,
   },
   {
     slug: 'nastup-zamestnance',
@@ -453,24 +461,24 @@ export const GROWTH_ARTICLES: readonly AnswerFirstArticle[] = [
     title: 'Nástup zaměstnance: povinnosti zaměstnavatele krok za krokem',
     metaTitle: 'Nástup zaměstnance: povinnosti, lhůty a dokumenty',
     metaDescription:
-      'Povinnosti při nástupu zaměstnance: smlouva, vstupní prohlídka, BOZP, informace podle § 37 ZP do 7 dnů, přihlášení k pojištění do 8 dnů, měsíční hlášení.',
+      'Povinnosti při nástupu zaměstnance: smlouva, přihlášení u ČSSZ před zahájením práce, vstupní prohlídka, BOZP, informace podle § 37 ZP do 7 dnů, měsíční hlášení.',
     question: 'Co musím udělat při nástupu zaměstnance?',
     answer:
-      'Před nástupem podepsat pracovní smlouvu a zajistit vstupní lékařskou prohlídku; v den nástupu školení BOZP; do 7 dnů písemnou informaci podle § 37 ZP; do 8 dnů přihlášení k nemocenskému pojištění a oznámení zdravotní pojišťovně; od roku 2026 jednotné měsíční hlášení. U cizinců navíc oprávnění k pobytu a práci.',
+      'Před zahájením práce podepsat pracovní smlouvu, zajistit vstupní lékařskou prohlídku, je-li povinná, a přihlásit zaměstnance u ČSSZ; v den nástupu školení BOZP; do 7 dnů písemnou informaci podle § 37 ZP; do 8 dnů oznámení zdravotní pojišťovně; od roku 2026 jednotné měsíční hlášení. U cizinců navíc oprávnění k pobytu a práci.',
     context: [
-      'Pracovní smlouva musí být uzavřena písemně nejpozději v den nástupu (§ 34 ZP). Informace o obsahu pracovního poměru: § 37 ZP. Vstupní prohlídka: zákon o specifických zdravotních službách.',
+      'Pracovní smlouva musí být uzavřena písemně nejpozději v den nástupu (§ 34 ZP). Informace o obsahu pracovního poměru: § 37 ZP. Vstupní prohlídka: § 59 zákona č. 373/2011 Sb., o specifických zdravotních službách; u nerizikové práce v první kategorii bez zvláštních zdravotních podmínek ji zaměstnavatel vyžadovat může, ale nemusí.',
       'JMHZ (zákon č. 323/2025 Sb.) nahrazuje řadu dřívějších oznámení; údaje o nástupu se hlásí elektronicky.',
     ],
     steps: [
-      { title: 'Před nástupem', text: 'Podepsaná smlouva, vstupní prohlídka, doklady zaměstnance (OP, účet, zápočtový list, prohlášení poplatníka), u cizince pobyt a pracovní oprávnění.' },
+      { title: 'Před nástupem', text: 'Podepsaná smlouva, vstupní prohlídka (je-li povinná), doklady zaměstnance (OP, účet, zápočtový list, prohlášení poplatníka), u cizince pobyt a pracovní oprávnění. Přihlášení u ČSSZ ještě před zahájením práce, nejdříve 8 dnů předem; u občana ČR stačí předregistrace a zbývající údaje doplníte do 8 dnů od nástupu, zahraniční zaměstnanec musí být plně přihlášen před nástupem.' },
       { title: 'V den nástupu', text: 'Školení BOZP a PO, seznámení s vnitřními předpisy, předání vybavení protokolem, u home office dohoda o práci na dálku.' },
-      { title: 'Do 7 a 8 dnů', text: 'Informace podle § 37 ZP (7 dnů), přihláška k nemocenskému pojištění a oznámení zdravotní pojišťovně (8 dnů).' },
+      { title: 'Do 7 a 8 dnů', text: 'Informace podle § 37 ZP (7 dnů), oznámení zdravotní pojišťovně a doplnění údajů po předregistraci u ČSSZ (8 dnů).' },
       { title: 'Průběžně', text: 'Jednotné měsíční hlášení, mzdový list, evidence pracovní doby.' },
     ],
     risks: [
-      { title: 'Nástup bez vstupní prohlídky', text: 'Zaměstnanec bez prohlídky je považován za zdravotně nezpůsobilého; pokuta od inspekce práce.' },
+      { title: 'Nástup bez povinné vstupní prohlídky', text: 'Je-li prohlídka pro danou práci povinná, považuje se zaměstnanec bez ní za zdravotně nezpůsobilého a zaměstnavateli hrozí pokuta.' },
       { title: 'Chybějící informace podle § 37', text: 'Častá chyba u malých zaměstnavatelů; lze splnit samostatným dokumentem (součást balíčku Zaměstnavatel Start).' },
-      { title: 'Zmeškané přihlášení k pojištění', text: 'Osmidenní lhůta běží ode dne nástupu; opožděné přihlášení je správní delikt.' },
+      { title: 'Zmeškané přihlášení k pojištění', text: 'Zaměstnanec musí být u ČSSZ přihlášen ještě před zahájením práce. Přihlášení až po nástupu je opožděné.' },
     ],
     documents: [
       { href: '/balicek-zamestnavatel', label: 'Zaměstnavatel Start 2026 — smlouva, § 37, nástupní podklady' },
@@ -483,8 +491,8 @@ export const GROWTH_ARTICLES: readonly AnswerFirstArticle[] = [
       { href: '/zmeny-2027/zamestnavatele', label: 'Změny 2027 pro zaměstnavatele' },
     ],
     sources: [ZP, CSSZ_JMHZ],
-    updatedAt: UPDATED,
-    verifiedAt: UPDATED,
+    updatedAt: VERIFIED_LABOR,
+    verifiedAt: VERIFIED_LABOR,
   },
   {
     slug: 'dohoda-o-skonceni-pracovniho-pomeru',
@@ -496,14 +504,14 @@ export const GROWTH_ARTICLES: readonly AnswerFirstArticle[] = [
       'Kdy je dohoda o skončení pracovního poměru lepší než výpověď, co musí obsahovat, kdy náleží odstupné a na co si dát pozor u nátlaku a podpory.',
     question: 'Jak ukončit pracovní poměr dohodou?',
     answer:
-      'Dohoda je nejjednodušší způsob skončení: musí být písemná a musí v ní být sjednán den skončení. Důvod se uvádí, požaduje-li to zaměstnanec — a je důležitý pro odstupné: končí-li se dohodou z organizačních důvodů, náleží zaměstnanci stejné odstupné jako u výpovědi. Každá strana dostane jedno vyhotovení.',
+      'Dohoda je nejjednodušší způsob skončení: musí být písemná a musí v ní být sjednán den skončení. Důvod v dohodě být nemusí, je ale důležitý pro odstupné: končí-li se dohodou z organizačních důvodů, náleží zaměstnanci stejné odstupné jako u výpovědi. Každá strana dostane jedno vyhotovení.',
     context: [
-      'Dohoda o rozvázání pracovního poměru: § 49 ZP (písemná forma, den skončení). Odstupné při dohodě z důvodů podle § 52 písm. a) až d) ZP: § 67 ZP.',
+      'Dohoda o rozvázání pracovního poměru: § 49 ZP (písemná forma, den skončení). Odstupné při dohodě z důvodů podle § 52 písm. a) až c) a e) ZP: § 67 ZP.',
       'Dohoda nemá výpovědní dobu ani ochrannou dobu — proto ji lze uzavřít i v době nemoci, ale jen se skutečným souhlasem zaměstnance.',
     ],
     steps: [
       { title: 'Dohodněte den skončení', text: 'Konkrétní datum; lze i okamžité skončení. Sjednejte předání práce a vybavení.' },
-      { title: 'Uveďte důvod, je-li relevantní', text: 'Při organizačních důvodech uveďte odkaz na § 52 písm. a)–c) ZP kvůli odstupnému; zaměstnanec může uvedení důvodu vždy požadovat.' },
+      { title: 'Uveďte důvod, je-li relevantní', text: 'Při organizačních důvodech uveďte odkaz na § 52 písm. a)–c) ZP kvůli odstupnému.' },
       { title: 'Vypořádejte nároky', text: 'Mzda, nevyčerpaná dovolená, odstupné, zápočtový list, potvrzení o zdanitelných příjmech.' },
       { title: 'Odhlaste zaměstnance', text: 'Odhlášení z pojištění a jednotné měsíční hlášení za poslední měsíc.' },
     ],
@@ -581,9 +589,9 @@ export const GROWTH_ARTICLES: readonly AnswerFirstArticle[] = [
       'Postup při koupi ojetého auta: prověření VIN a historie, prohlídka, kupní smlouva se stavem tachometru a vadami, platba, přepis do 10 dnů a práva z vad.',
     question: 'Na co si dát pozor při koupi ojetého auta?',
     answer:
-      'Prověřte VIN v registru a historii vozidla, nechte auto prohlédnout v servisu a do smlouvy zapište stav tachometru, známé vady a prohlášení prodávajícího o původnosti nájezdu a nehodovosti. Od podnikatele máte práva z vad nejméně 12 měsíců, od soukromé osoby odpovídá prodávající za vady, které auto mělo při převzetí a nebyly ve smlouvě. Přepis zajistěte do 10 pracovních dnů.',
+      'Prověřte VIN v registru a historii vozidla, nechte auto prohlédnout v servisu a do smlouvy zapište stav tachometru, známé vady a prohlášení prodávajícího o původnosti nájezdu a nehodovosti. Od podnikatele můžete vytknout vadu, která se projeví do dvou let od převzetí (u ojetého auta lze dobu zkrátit až na jeden rok), od soukromé osoby odpovídá prodávající za vady, které auto mělo při převzetí a nebyly ve smlouvě. Přepis zajistěte do 10 pracovních dnů.',
     context: [
-      'Koupě od podnikatele (bazaru): práva z vad podle § 2165 a násl. OZ; u použité věci lze dobu zkrátit nejvýše na polovinu (§ 2168 OZ). Koupě mezi soukromými osobami: § 2099 a násl. OZ.',
+      'Koupě od podnikatele (bazaru): práva z vad podle § 2165 a násl. OZ; u použité věci lze dobu zkrátit až na jeden rok (§ 2168 OZ). U smluv uzavřených od 1. 1. 2027 činí tato doba po odstranění vady opravou tři roky (§ 2165 odst. 4 OZ); byla-li u použité věci zkrácena, prodlužuje se při první opravě o jeden rok (§ 2168 odst. 2 OZ). Koupě mezi soukromými osobami: § 2099 a násl. OZ.',
       'Stočený tachometr nebo zamlčená havárie je vada, o které prodávající věděl — doložka „jak stojí a leží“ ji nekryje (§ 2103 OZ).',
     ],
     steps: [
@@ -625,10 +633,10 @@ export const GROWTH_ARTICLES: readonly AnswerFirstArticle[] = [
       'Za jaké vady odpovídá prodávající ojetého auta, co znamená „jak stojí a leží“, kdy lze práva z vad písemně omezit a proč je poctivý popis vad nejlepší ochrana.',
     question: 'Za co odpovídám, když prodám ojeté auto?',
     answer:
-      'Za vady, které auto mělo při předání a které nebyly kupujícímu známy — nikoli za běžné opotřebení odpovídající stáří a nájezdu. Nejlepší ochrana je popsat známé vady a stav ve smlouvě: co je uvedeno, není vada. Mezi soukromými osobami lze práva z vad omezit jen výslovným písemným ujednáním, nikdy ne pro vady, které zatajíte.',
+      'Za vady, které auto mělo při předání a které nebyly kupujícímu známy — nikoli za běžné opotřebení odpovídající stáří a nájezdu. Nejlepší ochrana je popsat známé vady a stav ve smlouvě: co je uvedeno, není vada. Kupující se může práv z vad předem vzdát jen písemně; jednostranné omezení ze strany prodávajícího neplatí.',
     context: [
       'Prodávající odpovídá za vady, které má věc při přechodu nebezpečí škody (§ 2100 OZ). Kupující nemá práva z vady, kterou musel s obvyklou pozorností poznat, ledaže prodávající vadu lstivě zastřel nebo ujistil, že věc je bez vad (§ 2103 OZ).',
-      'Předem se vzdát práv z vad lze jen písemně (§ 1916 odst. 2 OZ). Podnikatel vůči spotřebiteli práva z vad omezit nemůže (§ 1814 OZ).',
+      'Kupující se může práv z vad předem vzdát jen písemně; k projevu, kterým je předem omezí prodávající, se nepřihlíží (§ 1916 odst. 2 OZ). Podnikatel vůči spotřebiteli práva z vad omezit nemůže (§ 1814 OZ).',
     ],
     steps: [
       { title: 'Sepište stav a vady poctivě', text: 'Nájezd, nehody, opravy, známé závady, co nefunguje. Přiložte servisní historii.' },
@@ -639,7 +647,7 @@ export const GROWTH_ARTICLES: readonly AnswerFirstArticle[] = [
     risks: [
       { title: '„Jak stojí a leží“ jako univerzální štít', text: 'Doložka se týká věcí prodávaných úhrnkem a nekryje zamlčené vady ani slíbené vlastnosti (§ 1918, § 2103 OZ).' },
       { title: 'Ujištění „bez vad“', text: 'Výslovné ujištění zakládá odpovědnost i za vady, které kupující mohl poznat sám.' },
-      { title: 'Prodej jako podnikatel', text: 'Prodáváte-li v rámci podnikání, platí spotřebitelská ochrana včetně minimálně 12měsíční odpovědnosti u použité věci.' },
+      { title: 'Prodej jako podnikatel', text: 'Prodáváte-li v rámci podnikání, platí spotřebitelská ochrana: kupující může vytknout vadu, která se projeví do dvou let, u použité věci lze sjednat nejméně jeden rok.' },
     ],
     documents: [
       { href: '/auto', label: 'Kupní smlouva na vozidlo s výčtem vad' },
@@ -682,7 +690,7 @@ export const GROWTH_ARTICLES: readonly AnswerFirstArticle[] = [
       { title: 'Pozdní oznámení', text: 'Odkládání oznámení může vést ke ztrátě práva, namítne-li prodávající opožděnost.' },
     ],
     faq: [
-      { q: 'Platí to i při koupi od bazaru?', a: 'Ano, a navíc máte jako spotřebitel silnější postavení: minimálně 12 měsíců u použité věci a možnost mimosoudního řešení u ČOI.' },
+      { q: 'Platí to i při koupi od bazaru?', a: 'Ano, a navíc máte jako spotřebitel silnější postavení: vytknout můžete vadu, která se projeví do dvou let od převzetí (u použité věci lze sjednat nejméně jeden rok), a máte možnost mimosoudního řešení u ČOI.' },
     ],
     documents: [{ href: '/auto', label: 'Kupní smlouva na vozidlo s prohlášením o stavu' }],
     tools: [{ href: '/nastroje/checklist-koupe-auta', label: 'Checklist koupě auta' }],

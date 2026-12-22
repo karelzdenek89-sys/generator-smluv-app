@@ -92,7 +92,7 @@ const LOCALIZED_ADDON_COPY: Record<Exclude<AppLocale, 'cs'>, Record<CheckoutAddo
   },
 };
 
-function localizeAddon(addon: CheckoutAddonConfig, locale?: string | null): CheckoutAddonConfig {
+export function localizeAddon(addon: CheckoutAddonConfig, locale?: string | null): CheckoutAddonConfig {
   const normalized = normalizeLocale(locale);
   if (normalized === 'cs') return addon;
   return { ...addon, ...LOCALIZED_ADDON_COPY[normalized][addon.key] };

@@ -20,7 +20,6 @@ import { getExpatSeoHref } from '@/lib/i18n/expat-seo-landings';
 import { LANDINGS } from '@/lib/i18n/landings';
 import { SITE_URL } from '@/lib/seo/site';
 import { getTierPriceCzk } from '@/lib/pricing';
-import { FOREIGN_LOCALES, LOCALE_META } from '@/lib/i18n/locales';
 import { LandingHero, LandingSection, landingLinkClass } from '@/app/components/landing/LandingBlocks';
 import BilingualAdvantageSection from '@/app/components/marketing/BilingualAdvantageSection';
 
@@ -67,17 +66,6 @@ const pageCopy: Record<Exclude<AppLocale, 'cs'>, {
       'Не юридична консультація. Не імміграційна консультація. Не офіційний переклад. Перевага має чеське формулювання.',
   },
 };
-
-const localeLinks = FOREIGN_LOCALES.map((loc) => {
-  const meta = LOCALE_META[loc];
-  return {
-    locale: loc,
-    href: `/${meta.segment}`,
-    flag: meta.flag,
-    label: meta.nativeName,
-    ariaLabel: loc === 'en' ? 'English overview' : 'Українська — огляд договорів',
-  };
-});
 
 const coreContracts = (
   [
@@ -193,20 +181,6 @@ export default async function LocaleLandingPage({ params }: LocalePageProps) {
             >
               {locale === 'en' ? 'Blog' : 'Блог'}
             </Link>
-            {localeLinks.map((item) => (
-              <Link
-                key={item.locale}
-                href={item.href}
-                aria-label={item.ariaLabel}
-                aria-current={item.locale === locale ? 'page' : undefined}
-                className="inline-flex min-h-11 items-center gap-2 transition-colors hover:text-cream aria-[current=page]:text-cream"
-              >
-                <span aria-hidden="true">{item.flag}</span>
-                <span className={item.locale === locale ? 'underline decoration-gold underline-offset-8' : undefined}>
-                  {item.label}
-                </span>
-              </Link>
-            ))}
           </div>
         </nav>
 

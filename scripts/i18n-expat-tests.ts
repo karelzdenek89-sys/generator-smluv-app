@@ -10,6 +10,7 @@ import { CZECH_BLOG_ARTICLES } from '../lib/blog-articles';
 import { czechBlogSitemapEntries } from '../lib/seo/sitemap-blog';
 import { getBlogHreflangAlternates } from '../lib/seo/blog-hreflang-clusters';
 import { SITE_URL } from '../lib/seo/site';
+import { getLanguageAlternates } from '../lib/i18n/language-alternates';
 import {
   EMPLOYMENT_WORK_ELIGIBILITY_NOTICE,
   EN_LEGAL_KEY_TERMS,
@@ -128,12 +129,12 @@ function testLocalePropagation() {
   assert.match(landing, /redirect\('\/en'\)/);
   assert.match(landing, /іноземців у Чехії/);
   assert.match(landing, /getExpatSeoHref/);
-  assert.match(read('lib/i18n/expat-seo-landings.ts'), /rental-agreement-czech-republic/);
+  assert.match(read('lib/i18n/expat-routes.ts'), /rental-agreement-czech-republic/);
   assert.doesNotMatch(landing, /\/ru/);
   assert.doesNotMatch(landing, /\/de/);
   assert.doesNotMatch(landing, /\/vn/);
   assert.doesNotMatch(landing, /🇻🇳/);
-  assert.match(landing, /item\.flag/);
+  assert.match(read('app/components/RouteChrome.tsx'), /<LanguageBar/);
 
   const homepage = read('app/page.tsx');
   assert.match(homepage, /Smlouvy s překladem do angličtiny a ukrajinštiny/);
@@ -861,7 +862,7 @@ function testLocalizedBlogArticles() {
 }
 
 function testExpatSeoLandingPages() {
-  const seo = read('lib/i18n/expat-seo-landings.ts');
+  const seo = read('lib/i18n/expat-seo-landings.ts') + read('lib/i18n/expat-routes.ts');
   const seoPage = read('app/[locale]/[expatSeoSlug]/page.tsx');
   const sitemap = read('app/sitemap.ts');
   assert.match(seo, /employment-contract-czech-republic/);
@@ -1195,7 +1196,7 @@ async function testDppUaPdfTextContent() {
   assert.match(text, /IV\. ВИНАГОРОДА ТА СПОСІБ ВИПЛАТИ/);
   assert.match(text, /переваг[ау]\s+має\s+чеське\s+формулювання/i);
   assert.match(text, /не\s+перевіряє,\s+чи\s+має\s+іноземець\s+право\s+працювати в чеській республіці/i);
-  assert.match(lower, /neověřuje, zda má cizinec oprávnění pracovat/i);
+  assert.doesNotMatch(lower, /neověřuje, zda má cizinec/i, 'the Ukrainian annex intro carries the notice in Ukrainian only');
 
   assert.ok(!/юридично обов.?язков/i.test(text), 'must not claim legally binding UA version');
   assert.ok(!/legally binding version/i.test(lower));
@@ -1282,8 +1283,21 @@ async function main() {
   await testEmploymentEnPdfTextContent();
   await testDppUaPdfTextContent();
   await testPdfFallback();
+  testLanguageAlternates();
   testCzechBlogSitemapCoverage();
   console.log('i18n expat tests passed');
+}
+
+function testLanguageAlternates() {
+  // Přepnutí jazyka vede na protějšek stránky, ne na úvod (nález z 2026-12-22).
+  assert.deepEqual(getLanguageAlternates('/najem'), { cs: '/najem', en: '/najem?lang=en', ua: '/najem?lang=ua' });
+  const landing = getLanguageAlternates('/ua/sublease-agreement-czech-republic');
+  assert.equal(landing.en, '/en/sublease-agreement-czech-republic');
+  assert.deepEqual(getLanguageAlternates(landing.cs), landing);
+  assert.equal(getLanguageAlternates('/en/terms').cs, '/obchodni-podminky');
+  assert.equal(getLanguageAlternates('/gdpr/').ua, '/ua/privacy');
+  assert.equal(getLanguageAlternates('/blog/expat/x-guide-en').ua, '/blog/expat/x-guide-ua');
+  assert.equal(getLanguageAlternates('/slovnik').en, '/en');
 }
 
 function testCzechBlogSitemapCoverage() {

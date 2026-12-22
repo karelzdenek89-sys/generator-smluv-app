@@ -95,7 +95,7 @@ export default function NajemniSmlouvaBytPage() {
             'Pravidla podnájmu a Airbnb',
             'Povinnosti ohledně oprav a údržby',
             'Podmínky výpovědi a zákonné výpovědní doby',
-            'Předávací protokol se stavem bytu a odečty měřičů',
+            'Stavy měřidel, klíče a vybavení při předání (samostatný předávací protokol jako doplněk nebo v balíčku)',
             'Závěrečná ustanovení a podpisy',
           ],
         }}

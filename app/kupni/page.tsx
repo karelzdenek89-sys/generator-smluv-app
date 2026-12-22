@@ -10,7 +10,7 @@ import BuilderTierSelector from '@/app/components/BuilderTierSelector';
 import { buildContractSections } from '@/lib/contracts';
 import type { StoredContractData } from '@/lib/contracts';
 import PaymentModal from '@/app/components/LazyPaymentModal';
-import { isValidMoney } from '@/lib/money';
+import { isCashOverLimit, isValidMoney } from '@/lib/money';
 import BuilderHeader from '@/app/components/BuilderHeader';
 import {
   BuilderCheckoutPanel,
@@ -62,17 +62,20 @@ export default function KupniPage() {
     setForm(p => ({ ...p, [name]: val }));
   };
 
+  const cashOverLimit = form.paymentMethod === 'cash' && isCashOverLimit(form.price, form.currency);
+
   const risk = useMemo(() => {
     let score = 100;
     const warnings: { text: string; level: 'high' | 'medium' | 'low' }[] = [];
     if (!form.sellerId || !form.buyerId) { score -= 20; warnings.push({ text: 'Doplňte identifikační údaje pro úplnost smlouvy.', level: 'high' }); }
     if (!form.price) { score -= 25; warnings.push({ text: 'Doplňte kupní cenu — jde o podstatnou náležitost smlouvy.', level: 'high' }); }
+    if (cashOverLimit) { score -= 25; warnings.push({ text: 'Platba v hotovosti nad 270 000 Kč není možná. Zvolte bankovní převod.', level: 'high' }); }
     if (!form.handoverDate) { score -= 10; warnings.push({ text: 'Doporučujeme doplnit datum předání věci.', level: 'medium' }); }
     if (form.itemType === 'car' && !form.carVIN) { score -= 15; warnings.push({ text: 'Doplňte VIN vozidla pro jednoznačnou identifikaci.', level: 'high' }); }
     if (!form.knownDefects) { score -= 8; warnings.push({ text: 'Doporučujeme uvést stav věci nebo konkrétní vady.', level: 'low' }); }
     const label = score >= 85 ? 'Dobré nastavení' : score >= 65 ? 'Průměrná ochrana' : 'Doporučená doplnění';
     return { score: Math.max(0, score), warnings, label };
-  }, [form]);
+  }, [form, cashOverLimit]);
 
   const previewSections = useMemo(() => {
     try {
@@ -87,10 +90,11 @@ export default function KupniPage() {
     const missing: string[] = [];
     if (!form.sellerName?.trim()) missing.push('jméno prodávajícího');
     if (!form.buyerName?.trim()) missing.push('jméno kupujícího');
-    if (!form.itemDescription?.trim()) missing.push('popis předmětu prodeje');
+    if (form.itemType !== 'car' && !form.itemDescription?.trim()) missing.push('popis předmětu prodeje');
     if (!isValidMoney(form.price)) missing.push('kupní cenu');
     if (form.itemType === 'car' && !form.carVIN?.trim()) missing.push('VIN vozidla');
     if (missing.length > 0) { alert(`Kupní smlouva vyžaduje: ${missing.join(', ')}.`); return; }
+    if (cashOverLimit) { alert('Platba v hotovosti nad 270 000 Kč není možná. Zvolte bankovní převod.'); return; }
     try {
       setIsProcessing(true);
       const res = await fetch('/api/checkout', {
@@ -249,6 +253,9 @@ export default function KupniPage() {
                     <option value="escrow">Notářská/advokátní úschova</option>
                   </select>
                 </Field>
+                {cashOverLimit && (
+                  <p role="alert" className="text-sm leading-6 text-red-400">Platba v hotovosti nad 270 000 Kč není možná. Zvolte bankovní převod.</p>
+                )}
                 {form.paymentMethod === 'transfer' && <Field label="Splatnost (pracovní dny)"><input className={inputClass} name="paymentDays" value={form.paymentDays} onChange={set} placeholder="5" /></Field>}
                 {form.paymentMethod === 'transfer' && <Field label="Variabilní symbol"><input className={inputClass} name="variableSymbol" value={form.variableSymbol} onChange={set} placeholder="20260001" /></Field>}
               </div>
@@ -260,7 +267,7 @@ export default function KupniPage() {
               <div className="grid sm:grid-cols-2 gap-5">
                 <Field label="Datum předání"><input className={inputClass} name="handoverDate" value={form.handoverDate} onChange={set} type="date" /></Field>
                 <Field label="Místo předání"><input className={inputClass} name="handoverPlace" value={form.handoverPlace} onChange={set} placeholder="Praha, adresa prodávajícího" /></Field>
-                <Field label="Záruka (měsíce)" hint="0 = zákonná odpovědnost"><input className={inputClass} name="warrantyMonths" value={form.warrantyMonths} onChange={set} type="number" placeholder="0" /></Field>
+                <Field label="Záruka (měsíce)" hint="Prázdné nebo 0 = jen zákonná práva z vad"><input className={inputClass} name="warrantyMonths" value={form.warrantyMonths} onChange={set} type="number" placeholder="0" /></Field>
                 <Field label="Datum smlouvy"><input className={inputClass} name="contractDate" value={form.contractDate} onChange={set} type="date" /></Field>
               </div>
             </section>

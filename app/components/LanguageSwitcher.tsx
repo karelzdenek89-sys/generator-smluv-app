@@ -1,9 +1,10 @@
 'use client';
 
-import Link from 'next/link';
 import { ChevronDown } from 'lucide-react';
+import { usePathname } from 'next/navigation';
 import { useState, useRef, useEffect } from 'react';
-import { ALL_LOCALES, LOCALE_META, localeHomePath, type Locale } from '@/lib/i18n/locales';
+import { ALL_LOCALES, LOCALE_META, type Locale } from '@/lib/i18n/locales';
+import { getLanguageAlternates } from '@/lib/i18n/language-alternates';
 
 type Variant = 'desktop' | 'mobile';
 
@@ -19,6 +20,7 @@ export default function LanguageSwitcher({
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const alternates = getLanguageAlternates(usePathname());
 
   useEffect(() => {
     if (!open) return;
@@ -49,9 +51,9 @@ export default function LanguageSwitcher({
             const m = LOCALE_META[l];
             const isCurrent = l === current;
             return (
-              <Link
+              <a
                 key={l}
-                href={localeHomePath(l)}
+                href={alternates[l]}
                 hrefLang={m.htmlLang}
                 aria-current={isCurrent ? 'true' : undefined}
                 className={
@@ -62,7 +64,7 @@ export default function LanguageSwitcher({
               >
                 <span aria-hidden>{m.flag}</span>
                 <span>{m.nativeName}</span>
-              </Link>
+              </a>
             );
           })}
         </div>
@@ -75,28 +77,26 @@ export default function LanguageSwitcher({
       <button
         type="button"
         onClick={() => setOpen(v => !v)}
-        aria-haspopup="listbox"
         aria-expanded={open}
         className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-sm text-sand hover:text-cream transition-colors duration-150 lg:min-h-9"
       >
+        <span className="sr-only">Jazyk: </span>
         <span>{meta.locale.toUpperCase()}</span>
         <ChevronDown size={14} strokeWidth={1.5} aria-hidden="true" />
       </button>
       {open && (
         <div
-          role="listbox"
           className={`lg-panel absolute z-50 min-w-[180px] rounded-lg p-1 ${placement === 'up' ? 'bottom-full left-0 mb-2' : 'right-0 top-full mt-2'}`}
         >
           {ALL_LOCALES.map(l => {
             const m = LOCALE_META[l];
             const isCurrent = l === current;
             return (
-              <Link
+              <a
                 key={l}
-                href={localeHomePath(l)}
+                href={alternates[l]}
                 hrefLang={m.htmlLang}
-                role="option"
-                aria-selected={isCurrent}
+                aria-current={isCurrent ? 'true' : undefined}
                 onClick={() => setOpen(false)}
                 className={
                   isCurrent
@@ -106,7 +106,7 @@ export default function LanguageSwitcher({
               >
                 <span aria-hidden className="text-base">{m.flag}</span>
                 <span>{m.nativeName}</span>
-              </Link>
+              </a>
             );
           })}
         </div>

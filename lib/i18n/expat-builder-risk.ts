@@ -24,6 +24,11 @@ export function employmentRiskWarnings(
     salaryType: string;
     hourlyRate: string;
     workHours: string;
+    breakMinutes: string;
+    vacationWeeks: string;
+    nonCompete: boolean;
+    nonCompetePeriod: string;
+    tier: string;
     noticePeriod: string;
     employmentType: string;
     endDate: string;
@@ -236,7 +241,7 @@ export function subleaseRiskWarnings(
   const m = {
     cs: {
       id: 'Doplňte rodná čísla / data narození smluvních stran. Zvýšíte tím vymahatelnost smlouvy.',
-      consent: 'Podnájem bez souhlasu pronajímatele je protiprávní a může vést k výpovědi hlavního nájmu.',
+      consent: 'Pokud nájemce v bytě sám trvale nebydlí, je podnájem bez souhlasu pronajímatele hrubým porušením povinnosti (§ 2275 a § 2276 OZ) a může vést k výpovědi nájmu.',
       consentDate: 'Doplňte datum souhlasu pronajímatele k podnájmu.',
       end: 'U doby určité doplňte datum konce podnájmu.',
       deposit: 'Doporučená doplnění: Kauce by měla být alespoň v rozsahu měsíčního nájemného.',
@@ -245,7 +250,7 @@ export function subleaseRiskWarnings(
     },
     en: {
       id: 'Add birth numbers / dates of birth for both parties — improves enforceability.',
-      consent: 'Sublease without the landlord’s consent is unlawful and may terminate the main lease.',
+      consent: 'If the tenant does not live in the flat permanently, subletting without the landlord’s consent is a gross breach of duty (§ 2275 and § 2276 of the Civil Code) and may lead to termination of the lease.',
       consentDate: 'Add the date of the landlord’s consent to sublease.',
       end: 'For a fixed term, add the sublease end date.',
       deposit: 'Recommended: deposit should be at least one month’s rent.',
@@ -254,10 +259,10 @@ export function subleaseRiskWarnings(
     },
     ua: {
       id: 'Додайте ідентифікаційні дані сторін — підвищує виконуваність договору.',
-      consent: 'Піднайм без згоди орендодавця незаконний і може призвести до розірвання основного договору.',
+      consent: 'Якщо наймач сам постійно не проживає в квартирі, піднайм без згоди орендодавця є грубим порушенням обов’язку (§ 2275 і § 2276 ЦК) і може призвести до розірвання договору оренди.',
       consentDate: 'Додайте дату згоди орендодавця на піднайм.',
       end: 'Для строкового піднайму додайте дату закінчення.',
-      deposit: 'Рекомендовано: кауція не менше місячної оренди.',
+      deposit: 'Рекомендовано: застава не менше місячної оренди.',
       airbnb: 'Дозвіл на Airbnb / повторний піднайм може порушувати основний договір.',
       unit: 'Додайте ідентифікацію квартири (номер одиниці / кадастр).',
     },
@@ -281,7 +286,7 @@ export function subleaseValidationFields(locale: AppLocale): Record<string, stri
   const L = loc(locale);
   return {
     cs: {
-      landlordName: 'pronajímatele (podnájemce)',
+      landlordName: 'nájemce (podnajímatele)',
       tenantName: 'podnájemce',
       flatAddress: 'adresu bytu',
       rentAmount: 'výši podnájemného',
@@ -294,7 +299,7 @@ export function subleaseValidationFields(locale: AppLocale): Record<string, stri
     },
     ua: {
       landlordName: 'піднаймодавця',
-      tenantName: 'підорендаря',
+      tenantName: 'піднаймача',
       flatAddress: 'адресу квартири',
       rentAmount: 'піднайм',
     },
@@ -329,14 +334,14 @@ export function poaRiskWarnings(
       agent: 'Add agent identification.',
       scope: 'Add the scope of authority.',
       validity: 'Validity is not limited (until revoked).',
-      notary: 'For real estate and companies, a notarized signature is often required.',
+      notary: 'For real estate and companies, an officially certified signature is often required (e.g. at Czech POINT, a municipal office or a notary).',
     },
     ua: {
       principal: 'Додайте дані довірителя.',
       agent: 'Додайте дані повіреного.',
       scope: 'Додайте обсяг повноважень.',
       validity: 'Строк дії не обмежено (до відкликання).',
-      notary: 'Для нерухомості та компаній часто потрібен нотаріальний підпис.',
+      notary: 'Для нерухомості та компаній часто потрібен офіційно засвідчений підпис (наприклад, у Czech POINT, в муніципалітеті або в нотаріуса).',
     },
   }[L];
   const warnings: RiskWarning[] = [];

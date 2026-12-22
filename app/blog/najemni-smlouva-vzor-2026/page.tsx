@@ -169,7 +169,7 @@ export default function NajemniSmlouvaVzor2026Page() {
             {
               n: '3',
               title: 'Žádná pravidla pro Airbnb a podnájem',
-              body: 'Pokud smlouva výslovně nezakazuje nebo neupravuje krátkodobý pronájem (Airbnb, Booking) nebo podnájem, nájemce může toto právo bez souhlasu pronajímatele uplatnit. § 2274 OZ umožňuje podnájem se souhlasem pronajímatele — ten souhlas si zajistěte smluvně.',
+              body: 'Část bytu, ve kterém nájemce sám trvale bydlí, může podnajmout i bez souhlasu pronajímatele (§ 2274 OZ). Jinak potřebuje písemný souhlas (§ 2275 OZ). Pravidla pro krátkodobé ubytování (Airbnb, Booking) si proto napište přímo do smlouvy.',
             },
             {
               n: '4',
@@ -197,7 +197,7 @@ export default function NajemniSmlouvaVzor2026Page() {
       {/* ── MID-ARTICLE CTA ─────────────────────── */}
       <ArticleInlineCta
         title="Nechcete chyby řešit dodatečně?"
-        body="Nájemní smlouva na SmlouvaHned vás provede kritickými místy — jistotou, podmínkami výpovědi, pravidly užívání, Airbnb doložkou i přiměřenými sankcemi. Vyplníte formulář a po platbě stáhnete PDF."
+        body="Nájemní smlouva na SmlouvaHned vás provede kritickými místy — jistotou, podmínkami výpovědi, pravidly užívání i Airbnb doložkou. Vyplníte formulář a po platbě stáhnete PDF."
         buttonLabel="Vytvořit nájemní smlouvu"
         href="/najem"
         articleSlug="najemni-smlouva-vzor-2026"
@@ -220,7 +220,7 @@ export default function NajemniSmlouvaVzor2026Page() {
             <strong>Smluvní pokuty nastavujte přiměřeně</strong> — u nájmu bytu se jejich souhrn spolu s jistotou počítá do limitu dle § 2254 OZ.
           </li>
           <li>
-            <strong>Explicitně upravte Airbnb a podnájem</strong> — jinak to nájemce může dělat bez souhlasu.
+            <strong>Explicitně upravte Airbnb a podnájem</strong> — předejdete sporům o to, kdy nájemce potřebuje váš souhlas.
           </li>
         </ul>
         <h3>Nájemce: na co si dát pozor</h3>
@@ -256,8 +256,8 @@ export default function NajemniSmlouvaVzor2026Page() {
           <li>Jaké byly odečty měřidel — základ pro vyúčtování</li>
         </ul>
         <p className="post-note">
-          <strong>Dobré vědět:</strong> Nájemní smlouvy vytvořené na SmlouvaHned automaticky generují
-          předávací protokol jako přílohu — není třeba hledat šablonu zvlášť. Protokol obsahuje soupis
+          <strong>Dobré vědět:</strong> K nájemní smlouvě na SmlouvaHned si můžete přiobjednat
+          předávací protokol jako přílohu; v balíčku pro pronajímatele je zahrnutý. Protokol obsahuje soupis
           vybavení, místa pro odečty měřidel a podpisy obou stran.
         </p>
       </section>
@@ -284,9 +284,9 @@ export default function NajemniSmlouvaVzor2026Page() {
             <ul>
               <li>Aktualizováno pro legislativu 2026</li>
               <li>Přizpůsobeno přesně vašim podmínkám</li>
-              <li>Předávací protokol automaticky jako příloha</li>
+              <li>Předávací protokol jako volitelná příloha</li>
               <li>Formulář vás provede krok za krokem</li>
-              <li>Volitelné smluvní pokuty a ochranné klauzule</li>
+              <li>Volitelný podrobnější postup při porušování povinností</li>
             </ul>
           </div>
         </div>
@@ -320,7 +320,7 @@ export default function NajemniSmlouvaVzor2026Page() {
       </section>
       {/* ── TRUST BOX ───────────────────────────── */}
       <ArticleTrustBox
-        generatorSuitable="Standardní pronájem bytu nebo domu, kdy potřebujete aktuální smlouvu s kaucí, pravidly užívání a smluvními pokutami. Online generátor vás provede formulářem a vydá hotové PDF."
+        generatorSuitable="Standardní pronájem bytu nebo domu, kdy potřebujete aktuální smlouvu s kaucí a pravidly užívání. Online generátor vás provede formulářem a vydá hotové PDF."
         lawyerSuitable="Komerční pronájem nebytových prostor, složité podmínky (opční právo, investice nájemce do nemovitosti), probíhající spory nebo velmi vysoká hodnota nájmu."
       />
       <ArticleInlineCta

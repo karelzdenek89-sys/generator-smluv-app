@@ -104,8 +104,8 @@ export default function DppPage() {
           ))}
         </div>
         <p className="post-note">
-          <strong>DPP vs. DPČ:</strong> Dohoda o pracovní činnosti (DPČ) nemá limit hodin, ale odvody jsou
-          povinné od nižšího výdělku. DPP je výhodnější pro kratší spolupráci s výdělkem pod rozhodnou hranicí.
+          <strong>DPP vs. DPČ:</strong> Dohoda o pracovní činnosti (DPČ) nemá roční limit 300 hodin. Práce ale nesmí
+          v průměru přesáhnout polovinu stanovené týdenní pracovní doby (§ 76 ZP) a odvody jsou povinné od nižšího výdělku. DPP je výhodnější pro kratší spolupráci s výdělkem pod rozhodnou hranicí.
         </p>
       </section>
       {/* ── SECTION 2 ───────────────────────────── */}
@@ -164,8 +164,10 @@ export default function DppPage() {
           </table>
         </div>
         <p className="post-note">
-          <strong>Upozornění:</strong> Hranice 12 000 Kč je pro rok 2026 — každoročně se může měnit (váže se
-          na čtvrtinu průměrné mzdy). Vždy ověřte aktuální hranici na webu MPSV nebo daňového portálu.
+          <strong>Upozornění:</strong> Tabulka platí pro rok 2026. Od 1. 1. 2027 je hranice 12 500 Kč a u odměn, které
+          jí nedosáhnou, se bez podepsaného prohlášení místo srážkové daně sráží záloha na daň ze samostatného
+          základu (§ 6 odst. 4 zákona o daních z příjmů). Hranice se každoročně může měnit, aktuální hodnotu
+          ověřte na webu MPSV.
         </p>
       </section>
       {/* ── SECTION 4 ───────────────────────────── */}

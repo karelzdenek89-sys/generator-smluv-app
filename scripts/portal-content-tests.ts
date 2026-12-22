@@ -11,6 +11,7 @@ import {
   LEGAL_CHANGE_STATUSES,
   LEGAL_CHANGE_STATUS_LABELS,
   getLegalChangesForAudience,
+  getLegalChangeStatus,
   getLegalChangesNeedingReview,
   getRadarVerifiedAt,
 } from '@/lib/legal/radar';
@@ -112,7 +113,7 @@ function testLegalRadar() {
     }
     ok(/^\d{4}-\d{2}-\d{2}$/.test(change.verifiedAt), `${ctx}: verifiedAt ISO`);
     ok(change.whatChanges.length > 0 && change.whatToDo.length > 0, `${ctx}: what changes / what to do`);
-    if (change.status === 'in_force') ok(change.effectiveFrom !== null && change.effectiveFrom <= '2026-09-17', `${ctx}: in_force must have a past effective date`);
+    if (change.status === 'in_force') ok(change.effectiveFrom !== null && Date.parse(change.effectiveFrom) <= Date.now(), `${ctx}: in_force must have a past effective date`);
     if (change.status === 'in_progress' || change.status === 'proposal') ok(change.effectiveFrom === null, `${ctx}: unapproved change must not carry an effective date`);
     if (change.status === 'approved_pending') {
       if (change.effectiveFrom === null) ok(change.dateLabel.length > 0, `${ctx}: unknown effective date is explained`);
@@ -147,8 +148,11 @@ function testLegalRadar() {
   ok(flatTax2027?.sources.some((source) => source.href.endsWith('/pausalni-dan-2027-nove-zalohy-a-moznost-eet-off')), '2027 flat tax links to the Financial Administration announcement');
 
   const repair = LEGAL_CHANGES.find((change) => change.key === 'pravo-na-opravu-novela-ochrany-spotrebitele');
-  eq(repair?.status, 'approved_pending', 'repair bill signed but not in force');
-  eq(repair?.effectiveFrom, null, 'repair bill does not guess the effective date');
+  eq(repair?.effectiveFrom, '2027-01-01', 'repair act carries the promulgated effective date');
+  const pending = { status: 'approved_pending', effectiveFrom: '2027-01-01' } as const;
+  eq(getLegalChangeStatus(pending, new Date('2026-12-31T22:59:59Z')), 'approved_pending', 'approved change waits until the effective date');
+  eq(getLegalChangeStatus(pending, new Date('2026-12-31T23:00:00Z')), 'in_force', 'approved change is in force from midnight Prague time');
+  eq(getLegalChangeStatus({ status: 'in_progress', effectiveFrom: null }), 'in_progress', 'bill never becomes law by date');
   const onlineWithdrawal = LEGAL_CHANGES.find((change) => change.key === 'online-odstoupeni-2027');
   eq(onlineWithdrawal?.effectiveFrom, '2027-01-01', 'online withdrawal has separate enacted effective date');
   ok(onlineWithdrawal?.summary.includes('pokud spotřebiteli toto právo náleží'), 'online withdrawal only applies where right exists');
@@ -158,7 +162,7 @@ function testLegalRadar() {
 
   const minimumWage2027 = LEGAL_CHANGES.find((change) => change.key === 'minimalni-mzda-2027');
   ok(minimumWage2027, '2027 minimum wage radar entry exists');
-  eq(minimumWage2027?.status, 'approved_pending', '2027 minimum wage is approved and waiting for effectiveness');
+  eq(minimumWage2027?.status, getLegalChangeStatus({ status: 'approved_pending', effectiveFrom: '2027-01-01' }), '2027 minimum wage status follows its effective date');
   eq(minimumWage2027?.effectiveFrom, '2027-01-01', '2027 minimum wage has the known effective date');
   ok(Boolean(minimumWage2027?.summary.replace(/\s+/g, ' ').includes('24 900 Kč') && minimumWage2027.summary.includes('148,30 Kč')), '2027 minimum wage entry contains the published monthly and hourly amounts');
   ok(Boolean(minimumWage2027?.sources.some((source) => source.href === MINIMUM_WAGE_2027_SOURCE)), '2027 minimum wage links the specific official notice');

@@ -8,6 +8,7 @@
  */
 import type { ContractSection, StoredContractData } from '../contracts';
 import { hasCheckoutAddon } from '../checkout-addons';
+import { isCashOverLimit } from '../money';
 import { normalizePackageVersion, PACKAGE_VERSION_WITH_FLAG_OUTPUTS } from '../packages';
 import { amt, buildBilingualTranslations, dateIn, disputeClauseIn, todayIn, txt, type ParaPair } from './helpers';
 
@@ -15,19 +16,35 @@ function flags(d: StoredContractData) {
   const includeVehicleHandoverProtocol = Boolean(d.packageKey) || hasCheckoutAddon(d, 'handover_protocol');
   const includePackageAnnexes = d.packageKey === 'vehicle_sale'
     && normalizePackageVersion(d.packageVersion) >= PACKAGE_VERSION_WITH_FLAG_OUTPUTS;
-  const cashOverLimit = d.paymentMethod === 'cash' && Number(d.priceAmount ?? d.purchasePrice ?? 0) > 270000;
-  return { includeVehicleHandoverProtocol, includePackageAnnexes, cashOverLimit };
+  const cashOverLimit = d.paymentMethod === 'cash' && isCashOverLimit(d.priceAmount ?? d.purchasePrice);
+  const hasEncumbrance = Boolean(d.isPledged || d.isInLeasing || d.hasThirdPartyRights);
+  return { includeVehicleHandoverProtocol, includePackageAnnexes, cashOverLimit, hasEncumbrance };
 }
 
 const joinParts = (parts: string[], sep = ', ') => parts.filter(Boolean).join(sep);
 
+/** Nezměněné české výchozí hodnoty z formuláře (app/auto/page.tsx); vlastní text uživatele zůstává beze změny. */
+const FORM_DEFAULTS: Record<string, { en: string; ua: string }> = {
+  'ČR': { en: 'Czech Republic', ua: 'Чеська Республіка' },
+  'malý technický průkaz / osvědčení o registraci vozidla, servisní knížka, protokol STK': {
+    en: 'vehicle registration certificate, service book, roadworthiness test (STK) report',
+    ua: 'свідоцтво про реєстрацію транспортного засобу, сервісна книжка, протокол техогляду (STK)',
+  },
+};
+
+function withTranslatedDefaults(d: StoredContractData, locale: 'en' | 'ua'): StoredContractData {
+  const translate = (value: unknown) => FORM_DEFAULTS[String(value ?? '').trim()]?.[locale] ?? value;
+  return { ...d, vehicleOrigin: translate(d.vehicleOrigin), documentsIncluded: translate(d.documentsIncluded) };
+}
+
 // ── EN ─────────────────────────────────────────────────────────────────────
-function en(d: StoredContractData, hasPremium: boolean): ParaPair[] {
+function en(data: StoredContractData, hasPremium: boolean): ParaPair[] {
+  const d = withTranslatedDefaults(data, 'en');
   const f = flags(d);
   const paymentText =
     d.paymentMethod === 'cash'
       ? f.cashOverLimit
-        ? 'Notice: the purchase price exceeds CZK 270,000; payment in cash is excluded (§ 4 of Act No. 254/2004 Coll., on the Limitation of Cash Payments). The parties must choose a non-cash payment before signing the Agreement.'
+        ? 'By bank transfer to the Seller’s account notified on signing the Agreement; the purchase price exceeds CZK 270,000 and therefore cannot be paid in cash (§ 4 of Act No. 254/2004 Coll., on the Limitation of Cash Payments).'
         : 'In cash on signing the Agreement, but no later than on physical handover of the vehicle. The parties acknowledge that a cash payment above CZK 270,000 is excluded under Act No. 254/2004 Coll.'
       : d.bankAccount
         ? `By bank transfer to the Seller's account no. ${txt(d.bankAccount)}${d.variableSymbol ? `, variable symbol: ${txt(d.variableSymbol)}` : ''}, within ${txt(d.paymentDueDays, '3')} working days of signing the Agreement.`
@@ -46,14 +63,14 @@ function en(d: StoredContractData, hasPremium: boolean): ParaPair[] {
             d.fuelType ? `fuel ${txt(d.fuelType)}` : '',
             d.engineCapacity ? `engine capacity ${txt(d.engineCapacity)} cc` : '',
             d.powerKW ? `power ${txt(d.powerKW)} kW` : '',
-            d.techCardNumber ? `vehicle registration certificate (technical card) no. ${txt(d.techCardNumber)}` : '',
+            d.techCardNumber ? `vehicle technical card (technický průkaz) no. ${txt(d.techCardNumber)}` : '',
           ]);
           return parts ? `Technical data of the vehicle: ${parts}.` : '';
         })(),
         (() => {
           const parts = joinParts([
-            d.stkValidUntil ? `roadworthiness test (STK) valid until ${txt(d.stkValidUntil)}` : '',
-            d.emissionsValidUntil ? `emissions test valid until ${txt(d.emissionsValidUntil)}` : '',
+            d.stkValidUntil ? `roadworthiness test (STK) valid until ${dateIn('en', d.stkValidUntil)}` : '',
+            d.emissionsValidUntil ? `emissions test valid until ${dateIn('en', d.emissionsValidUntil)}` : '',
           ]);
           return parts ? `Validity of the technical and emissions inspection: ${parts}.` : '';
         })(),
@@ -68,14 +85,14 @@ function en(d: StoredContractData, hasPremium: boolean): ParaPair[] {
         `Accident history: ${d.accidentHistory ? 'the vehicle has been in an accident; repairs as documented in the service records' : 'the Seller is not aware of any accidents or major bodywork repairs'}.`,
         d.equipmentIncluded ? `Equipment and accessories handed over: ${txt(d.equipmentIncluded)}.` : 'Equipment and accessories handed over: according to the actual condition at handover.',
         d.tiresInfo ? `Tyres: ${txt(d.tiresInfo)}.` : '',
-        d.documentsIncluded ? `Documents handed over: ${txt(d.documentsIncluded)}.` : 'Documents handed over: vehicle technical card and vehicle registration certificate.',
+        d.documentsIncluded ? `Documents handed over: ${txt(d.documentsIncluded)}.` : 'Documents handed over: vehicle registration certificate and the vehicle technical card, if one was issued.',
         d.keysCount ? `Number of keys handed over: ${txt(d.keysCount)}.` : '',
       ],
     },
     {
       title: 'VII. CONTRACTUAL PENALTIES AND LIABILITY FOR CONCEALED DEFECTS',
       body: [
-        'The Seller is liable to the Buyer for defects that the item had when the risk of damage passed to the Buyer, even if they become apparent only later. If the Seller is an entrepreneur and the Buyer a consumer, a defect that becomes apparent within two years of takeover may be claimed; for a used item the parties may shorten this period to as little as one year. The mandatory rights of a consumer are not limited by this Agreement.',
+        'The Seller is liable to the Buyer for defects that the item had when the risk of damage passed to the Buyer, even if they become apparent only later. If the Seller is an entrepreneur and the Buyer a consumer, a defect that becomes apparent within two years of takeover may be claimed; for a used item the parties may shorten this period to as little as one year. For agreements concluded from 1 January 2027, this period is three years once a defect has been remedied by repair; if it was shortened for a used item, it is extended by one year upon the first repair (§ 2165(4) and § 2168(2) of the Civil Code). The mandatory rights of a consumer are not limited by this Agreement.',
         d.hiddenDefectPenalty && Number(d.hiddenDefectPenalty) > 0
           ? `If the Seller knowingly conceals a defect of which the Seller did not give notice, the Seller shall pay the Buyer a contractual penalty of CZK ${amt(d.hiddenDefectPenalty)}. Payment of the penalty does not affect the right to compensation for damage or the rights arising from defects.`
           : 'If the Seller knowingly conceals a defect of which the Seller did not give notice, the Seller shall compensate the Buyer in full for the damage incurred, including the costs of remedying the defect; this does not affect the rights arising from defective performance under § 1914 et seq. of the Civil Code.',
@@ -83,16 +100,16 @@ function en(d: StoredContractData, hasPremium: boolean): ParaPair[] {
         d.sellerLatePenalty && Number(d.sellerLatePenalty) > 0
           ? `Contractual penalty for the Seller's delay in handing over the vehicle after the agreed deadline: CZK ${amt(d.sellerLatePenalty)} for each day of delay.`
           : 'If the Seller is late in handing over the vehicle after the agreed deadline, the Buyer is entitled to claim compensation for damage (in particular the costs of substitute transport and of putting the vehicle into operation) in the amount demonstrably incurred.',
-        'The Seller declares that, to the best of the Seller’s knowledge, the vehicle is not subject to enforcement proceedings, a lien or any other restriction on disposal; the Seller is liable for the truthfulness of this declaration within the scope of pre-contractual liability under § 1728 et seq. of the Civil Code.',
+        `${f.hasEncumbrance ? 'With the exception of the rights and obligations stated in Art. IV, the Seller declares' : 'The Seller declares'} that, to the best of the Seller’s knowledge, the vehicle is not subject to enforcement proceedings, a lien or any other restriction on disposal. If this declaration proves untrue, the Buyer has the rights arising from defective performance (§ 1916(1) of the Civil Code) and the right to compensation for damage.`,
       ],
     },
     {
       title: 'VIII. INSURANCE EVENTS, DEBT-FREE STATUS AND PENALTIES RELATING TO THE REGISTRATION TRANSFER',
       body: [
-        'The contracting parties mutually authorise each other to act as representatives in the matter of the transfer of ownership of the vehicle in the register of road vehicles. If one of the parties fails to appear at the agreed date to carry out the transfer, the other party is entitled to carry out the transfer alone on the basis of this Agreement and the power of attorney granted by this Agreement for this purpose.',
+        'The contracting parties mutually authorise each other to file the application for registration of the change of the vehicle owner. The authority recognises the authorisation only if the principal’s signature is officially certified, if the power of attorney is recorded in the information system of authorisations to represent, or if it is signed electronically in the manner stated in § 8(8) of Act No. 56/2001 Coll.; the parties shall therefore sign a separate power of attorney as needed. If one party does not provide the necessary cooperation within 10 working days, the other party may file the application alone under § 8a(1) of the same Act.',
         'If the Seller fails without serious reason to appear for the transfer of ownership within the period under Art. V, the Seller shall pay the Buyer a contractual penalty of CZK 200 for each day of delay and reimburse the costs reasonably incurred in asserting the Buyer’s rights.',
-        'From the moment ownership passes, the Buyer shall take out new compulsory motor third-party liability insurance for the vehicle. The Seller shall arrange for the termination of the existing motor third-party liability insurance as of the date ownership passes.',
-        'The Seller declares that the vehicle is not encumbered by any unsettled obligation towards a leasing company, bank or other third party arising from earlier financing of the vehicle.',
+        'The Buyer shall take out motor third-party liability insurance before the application for registration of the change of owner is filed and before the vehicle is first used. The Seller shall notify the Seller’s insurer of the change of ownership without undue delay (§ 24(2) of Act No. 30/2024 Coll.); the parties shall ensure that the vehicle is not left uninsured.',
+        `${f.hasEncumbrance ? 'With the exception of the rights and obligations stated in Art. IV, the Seller declares' : 'The Seller declares'} that the vehicle is not encumbered by any unsettled obligation towards a leasing company, bank or other third party arising from earlier financing of the vehicle.`,
         'The Seller further declares that, as of the date of signing this Agreement, the Seller is not aware of any pending or unsettled insurance events relating to the vehicle.',
         d.declarationPenalty && Number(d.declarationPenalty) > 0
           ? `If the above declarations prove untrue, the Seller shall pay the Buyer the damage demonstrably incurred and a contractual penalty of CZK ${amt(d.declarationPenalty)}.`
@@ -137,7 +154,7 @@ function en(d: StoredContractData, hasPremium: boolean): ParaPair[] {
           ], '. ');
           return parts ? `${parts}.` : '';
         })(),
-        d.carFirstRegistration ? `Date of first registration: ${txt(d.carFirstRegistration)}.` : '',
+        d.carFirstRegistration ? `Date of first registration: ${dateIn('en', d.carFirstRegistration)}.` : '',
       ],
     },
     {
@@ -160,7 +177,7 @@ function en(d: StoredContractData, hasPremium: boolean): ParaPair[] {
           const details: string[] = ['The Buyer confirms having duly become acquainted with the technical condition of the vehicle before signing the Agreement'];
           if (d.testDriveCompleted) details.push('having taken a test drive');
           if (d.mechanicInspectionOffered) details.push('and having had the opportunity to have the vehicle checked by the Buyer’s own mechanic or by diagnostics');
-          return `${details.join(', ')}; the Buyer accepts the vehicle in this condition (§ 2104 of the Civil Code).`;
+          return `${details.join(', ')}; the Buyer accepts the vehicle in this condition (§ 2103 of the Civil Code).`;
         })(),
         `The Seller declares that the Seller is aware of the following defects and limitations of the vehicle: ${txt(d.knownDefects, 'No apparent defects beyond ordinary wear and tear corresponding to the age and mileage')}.`,
         d.odometerGuaranteed === false
@@ -174,9 +191,11 @@ function en(d: StoredContractData, hasPremium: boolean): ParaPair[] {
           : 'The Seller declares that the vehicle IS NOT subject to a lease or any other obligation towards a financial institution.',
         d.hasThirdPartyRights
           ? 'The vehicle IS ENCUMBERED by rights of third parties — details agreed separately.'
-          : 'The Seller declares that the vehicle IS NOT encumbered by any rights of third parties.',
+          : f.hasEncumbrance
+            ? 'The Seller declares that, apart from the rights and obligations stated above, the vehicle IS NOT encumbered by any other rights of third parties.'
+            : 'The Seller declares that the vehicle IS NOT encumbered by any rights of third parties.',
         d.strictWarranties
-          ? 'The Seller provides a contractual quality warranty for 6 months from handover. During the warranty period the Seller is liable for defects that existed at the time the risk of damage passed.'
+          ? 'The Seller provides a quality warranty for 6 months from handover: the Seller undertakes that, with ordinary use, the vehicle will retain the characteristics stated in this Agreement for this period and will remedy free of charge any defect that becomes apparent during it; if repair is not possible, the Seller will provide a reasonable reduction of the purchase price. The warranty does not cover ordinary wear and tear, defects stated in this Agreement or damage caused after handover. The statutory rights arising from defective performance are not affected (§ 2113 et seq. of the Civil Code).'
           : 'The vehicle is sold as used, in a condition corresponding to its age, previous use and mileage. The Seller provides no contractual quality warranty beyond the statutory framework and is liable only for defects to the extent laid down by law and by this Agreement.',
       ],
     },
@@ -184,9 +203,10 @@ function en(d: StoredContractData, hasPremium: boolean): ParaPair[] {
       title: 'V. OBLIGATIONS AFTER HANDOVER AND REGISTRATION TRANSFER OF THE VEHICLE',
       body: [
         'The contracting parties shall, without delay and no later than 10 working days after ownership passes, file an application for registration of the change of the vehicle owner with the competent municipal office of a municipality with extended powers (§ 8(2) of Act No. 56/2001 Coll.).',
+        'For the change of owner to be registered, the conditions of § 10(1) of Act No. 56/2001 Coll. must be met, in particular a valid registration inspection (evidenční kontrola) and motor third-party liability insurance. Before filing the application, the parties shall agree who will arrange and pay for the registration inspection, if it is needed.',
         'The Seller shall hand over to the Buyer all documents relating to the vehicle, the keys and the equipment as listed in this Agreement.',
-        'The Seller’s insurance contracts do not pass to the Buyer. The Buyer shall arrange the Buyer’s own motor third-party liability insurance without any gap in cover, at the latest before operating the vehicle or registering the change; the Seller shall terminate and settle the Seller’s existing insurance. Comprehensive (collision) insurance is optional.',
-        'After takeover, the Buyer shall carry out a reasonable inspection and notify the Seller of apparent defects without undue delay (§ 2104 of the Civil Code). If the Buyer is a consumer, this provision does not shorten the statutory period for claiming defects or any other mandatory consumer rights.',
+        'The Seller’s insurance contracts do not pass to the Buyer. The Buyer shall arrange the Buyer’s own motor third-party liability insurance without any gap in cover, before the application for registration of the change of owner is filed and before the vehicle is first used; the Seller shall notify the Seller’s insurer of the change of ownership without undue delay. Comprehensive (collision) insurance is optional.',
+        'After takeover, the Buyer shall carry out a reasonable inspection and notify the Seller of apparent defects without undue delay (§ 2104 and § 2112 of the Civil Code). If the Buyer is a consumer, this provision does not shorten the statutory period for claiming defects or any other mandatory consumer rights.',
       ],
     },
     ...premium,
@@ -225,14 +245,14 @@ function en(d: StoredContractData, hasPremium: boolean): ParaPair[] {
     sections.push({
       title: 'ANNEX NO. 2 – POWER OF ATTORNEY FOR REGISTRATION OF THE CHANGE OF VEHICLE OWNER',
       body: [
-        'Principal (the party not attending the transfer): [ ] Seller  [ ] Buyer — tick who grants the authorisation.',
+        'Principal (the party not filing the application in person): [ ] Seller  [ ] Buyer — tick who grants the authorisation.',
         `Seller: ${txt(d.sellerName)}, date of birth / Company ID: ${txt(d.sellerId)}, residence / registered office: ${txt(d.sellerAddress)}`,
         `Buyer: ${txt(d.buyerName)}, date of birth / Company ID: ${txt(d.buyerId)}, residence / registered office: ${txt(d.buyerAddress)}`,
         `Vehicle: ${txt(d.carMake)} ${txt(d.carModel)}, VIN: ${txt(d.carVIN)}${d.carPlate ? `, registration plate: ${txt(d.carPlate)}` : ''}.`,
         'The Principal hereby authorises the other contracting party named above to represent the Principal in the proceedings for registration of the change of owner of a road vehicle under § 8 et seq. of Act No. 56/2001 Coll., on the Conditions for the Operation of Vehicles on Roads, in particular to file the application, supplement documents, collect documents and perform other acts connected with this registration.',
         'The authorisation is granted only for the transfer of the vehicle identified above under the attached purchase agreement and expires upon registration of the change of owner or upon written revocation by the Principal.',
         'The Agent accepts the authorisation.',
-        'Under § 441(2) of the Civil Code, a power of attorney must be in the form required for the legal act for which it is granted. The competent municipal office of a municipality with extended powers usually requires a power of attorney with the Principal’s officially certified signature; certification can be done at a notary, at a Czech POINT or at a registry office. The office may require its own form or further particulars beyond the law — before filing we recommend checking the current requirements of the specific office.',
+        'Under § 441(2) of the Civil Code, a power of attorney must be in the form required for the legal act for which it is granted. The Principal’s signature on this power of attorney must be officially certified (§ 8(8) of Act No. 56/2001 Coll.); certification is carried out by a notary, a Czech POINT or a municipal office. Certification is not needed if the power of attorney is recorded in the information system of authorisations to represent or is signed electronically in a manner that has the effect of a handwritten signature vis-à-vis the state.',
         'The application for registration of the change of owner must be filed within 10 working days after ownership passes (§ 8(2) of Act No. 56/2001 Coll.).',
         'In ................................ on ................................',
         'Principal’s signature: ................................  Agent’s signature: ................................',
@@ -242,16 +262,17 @@ function en(d: StoredContractData, hasPremium: boolean): ParaPair[] {
       title: 'ANNEX NO. 3 – CHECKLIST FOR HANDOVER OF THE VEHICLE AND DOCUMENTS',
       body: [
         '[ ] The identity of the other party was verified against an identity document and the details match the Agreement.',
-        '[ ] The VIN on the vehicle matches the VIN stated in the Agreement and in the vehicle technical card.',
+        '[ ] The VIN on the vehicle matches the VIN stated in the Agreement and in the vehicle registration certificate.',
         '[ ] The odometer reading at handover was recorded in the handover protocol.',
-        '[ ] The vehicle technical card and the vehicle registration certificate (small technical card) were handed over.',
+        '[ ] The vehicle registration certificate and the vehicle technical card, if one was issued, were handed over.',
         '[ ] All vehicle keys, including spare keys, and any remote controls were handed over.',
         '[ ] The service book, service records and other documentation were handed over, if available.',
         '[ ] The validity of the technical inspection and emissions test was checked.',
+        '[ ] The validity of the registration inspection (evidenční kontrola) needed to register the change of owner was checked.',
         '[ ] It was checked whether the vehicle is subject to a lien, lease, security transfer of title or enforcement proceedings.',
         '[ ] The purchase price was paid in the agreed manner and the payment can be evidenced.',
         '[ ] The application for registration of the change of owner was filed within 10 working days after ownership passed.',
-        '[ ] The Seller terminated the Seller’s motor third-party liability insurance only after the change of owner was registered; the Buyer took out the Buyer’s own insurance before putting the vehicle into operation.',
+        '[ ] The Buyer has motor third-party liability insurance in place; the Seller has notified the Seller’s insurer of the change of ownership.',
         '[ ] Both parties have a signed counterpart of the Agreement and of the handover protocol.',
         'Check carried out by: ................................  Date: ................................  Signature: ................................',
       ],
@@ -261,12 +282,13 @@ function en(d: StoredContractData, hasPremium: boolean): ParaPair[] {
 }
 
 // ── UA ─────────────────────────────────────────────────────────────────────
-function ua(d: StoredContractData, hasPremium: boolean): ParaPair[] {
+function ua(data: StoredContractData, hasPremium: boolean): ParaPair[] {
+  const d = withTranslatedDefaults(data, 'ua');
   const f = flags(d);
   const paymentText =
     d.paymentMethod === 'cash'
       ? f.cashOverLimit
-        ? 'Увага: купівельна ціна перевищує 270 000 крон; оплата готівкою виключена (§ 4 Закону № 254/2004 Sb., про обмеження готівкових платежів). Сторони зобов’язані обрати безготівкову оплату до підписання Договору.'
+        ? 'Безготівковим переказом на рахунок продавця, повідомлений під час підписання Договору; купівельна ціна перевищує 270 000 крон, тому її не можна сплатити готівкою (§ 4 Закону № 254/2004 Sb., про обмеження готівкових платежів).'
         : 'Готівкою під час підписання Договору, але не пізніше фактичної передачі транспортного засобу. Сторони беруть до відома, що оплата готівкою понад 270 000 крон відповідно до Закону № 254/2004 Sb. виключена.'
       : d.bankAccount
         ? `Банківським переказом на рахунок продавця № ${txt(d.bankAccount)}${d.variableSymbol ? `, варіабельний символ: ${txt(d.variableSymbol)}` : ''}, протягом ${txt(d.paymentDueDays, '3')} робочих днів з дня підписання Договору.`
@@ -291,8 +313,8 @@ function ua(d: StoredContractData, hasPremium: boolean): ParaPair[] {
         })(),
         (() => {
           const parts = joinParts([
-            d.stkValidUntil ? `технічний огляд (STK) дійсний до ${txt(d.stkValidUntil)}` : '',
-            d.emissionsValidUntil ? `контроль викидів дійсний до ${txt(d.emissionsValidUntil)}` : '',
+            d.stkValidUntil ? `технічний огляд (STK) дійсний до ${dateIn('ua', d.stkValidUntil)}` : '',
+            d.emissionsValidUntil ? `контроль викидів дійсний до ${dateIn('ua', d.emissionsValidUntil)}` : '',
           ]);
           return parts ? `Чинність технічного огляду та контролю викидів: ${parts}.` : '';
         })(),
@@ -307,14 +329,14 @@ function ua(d: StoredContractData, hasPremium: boolean): ParaPair[] {
         `Історія ДТП: ${d.accidentHistory ? 'транспортний засіб був учасником ДТП, ремонт — згідно із сервісною документацією' : 'продавцю не відомі жодні ДТП чи серйозні кузовні ремонти'}.`,
         d.equipmentIncluded ? `Передане оснащення та приладдя: ${txt(d.equipmentIncluded)}.` : 'Передане оснащення та приладдя: відповідно до фактичного стану на момент передачі.',
         d.tiresInfo ? `Шини: ${txt(d.tiresInfo)}.` : '',
-        d.documentsIncluded ? `Передані документи: ${txt(d.documentsIncluded)}.` : 'Передані документи: технічний паспорт, свідоцтво про реєстрацію транспортного засобу.',
+        d.documentsIncluded ? `Передані документи: ${txt(d.documentsIncluded)}.` : 'Передані документи: свідоцтво про реєстрацію транспортного засобу та технічний паспорт, якщо його було видано.',
         d.keysCount ? `Кількість переданих ключів: ${txt(d.keysCount)}.` : '',
       ],
     },
     {
       title: 'VII. ДОГОВІРНІ ШТРАФИ ТА ВІДПОВІДАЛЬНІСТЬ ЗА ПРИХОВАНІ ДЕФЕКТИ',
       body: [
-        'Продавець відповідає перед покупцем за дефекти, які річ мала в момент переходу ризику випадкового пошкодження до покупця, навіть якщо вони проявляться пізніше. Якщо продавець є підприємцем, а покупець — споживачем, можна заявити про дефект, що проявився протягом двох років після прийняття; для вживаної речі сторони можуть скоротити цей строк до одного року. Цей Договір не обмежує імперативних прав споживача.',
+        'Продавець відповідає перед покупцем за дефекти, які річ мала в момент переходу ризику випадкового пошкодження до покупця, навіть якщо вони проявляться пізніше. Якщо продавець є підприємцем, а покупець — споживачем, можна заявити про дефект, що проявився протягом двох років після прийняття; для вживаної речі сторони можуть скоротити цей строк до одного року. Для договорів, укладених з 1 січня 2027 року, після усунення дефекту ремонтом цей строк становить три роки; якщо для вживаної речі його було скорочено, при першому ремонті він продовжується на один рік (§ 2165 ч. 4 і § 2168 ч. 2 ЦК). Цей Договір не обмежує імперативних прав споживача.',
         d.hiddenDefectPenalty && Number(d.hiddenDefectPenalty) > 0
           ? `Якщо продавець свідомо приховає дефект, про який не повідомив, він зобов’язаний сплатити покупцю договірний штраф у розмірі ${amt(d.hiddenDefectPenalty)} крон. Сплата штрафу не зачіпає права на відшкодування шкоди та прав, що випливають з дефектів.`
           : 'Якщо продавець свідомо приховає дефект, про який не повідомив, він зобов’язаний відшкодувати покупцю завдану шкоду в повному обсязі, включно з витратами на усунення дефекту; це не зачіпає прав, що випливають з неналежного виконання відповідно до § 1914 і наступних ЦК.',
@@ -322,16 +344,16 @@ function ua(d: StoredContractData, hasPremium: boolean): ParaPair[] {
         d.sellerLatePenalty && Number(d.sellerLatePenalty) > 0
           ? `Договірний штраф за прострочення продавцем передачі транспортного засобу після погодженого строку: ${amt(d.sellerLatePenalty)} крон за кожен день прострочення.`
           : 'У разі прострочення продавцем передачі транспортного засобу після погодженого строку покупець має право вимагати відшкодування шкоди (зокрема витрат на заміщувальний транспорт і введення транспортного засобу в експлуатацію) в доведеному розмірі.',
-        'Продавець заявляє, що, наскільки йому відомо, транспортний засіб не є предметом виконавчого провадження, застави чи іншого обмеження розпорядження; за правдивість цієї заяви він відповідає в межах переддоговірної відповідальності відповідно до § 1728 і наступних ЦК.',
+        `${f.hasEncumbrance ? 'За винятком прав і зобов’язань, зазначених у ст. IV, продавець заявляє' : 'Продавець заявляє'}, що, наскільки йому відомо, транспортний засіб не є предметом виконавчого провадження, застави чи іншого обмеження розпорядження. Якщо ця заява виявиться неправдивою, покупець має права, що випливають з неналежного виконання (§ 1916 ч. 1 ЦК), і право на відшкодування шкоди.`,
       ],
     },
     {
       title: 'VIII. СТРАХОВІ ВИПАДКИ, ВІДСУТНІСТЬ БОРГІВ ТА САНКЦІЇ ПРИ ПЕРЕРЕЄСТРАЦІЇ',
       body: [
-        'Сторони договору взаємно уповноважують одна одну на представництво у справі переоформлення права власності на транспортний засіб у реєстрі дорожніх транспортних засобів. Якщо одна зі сторін не з’явиться в погоджений строк для переоформлення, інша сторона має право здійснити переоформлення самостійно на підставі цього Договору та довіреності, яка для цієї мети надається цим Договором.',
+        'Сторони договору взаємно уповноважують одна одну подати заяву про внесення зміни власника транспортного засобу. Орган визнає повноваження, лише якщо підпис довірителя офіційно засвідчено, якщо довіреність внесено до інформаційної системи повноважень на представництво або якщо її підписано електронно у спосіб, зазначений у § 8 ч. 8 Закону № 56/2001 Sb.; тому сторони за потреби підпишуть окрему довіреність. Якщо одна зі сторін не надасть необхідного сприяння протягом 10 робочих днів, інша сторона може подати заяву самостійно відповідно до § 8a ч. 1 того самого Закону.',
         'Якщо продавець без поважної причини не з’явиться для переоформлення права власності у строк відповідно до ст. V, він зобов’язаний сплатити покупцю договірний штраф у розмірі 200 крон за кожен день прострочення та відшкодувати доцільно понесені витрати, пов’язані зі здійсненням прав.',
-        'З моменту переходу права власності покупець зобов’язаний укласти новий договір обов’язкового страхування цивільної відповідальності власників транспортних засобів. Продавець забезпечить припинення чинного страхування відповідальності з дня переходу права власності.',
-        'Продавець заявляє, що транспортний засіб не обтяжений жодним неврегульованим зобов’язанням перед лізинговою компанією, банком чи іншою третьою особою, що випливає з попереднього фінансування транспортного засобу.',
+        'Покупець укладе договір страхування цивільної відповідальності до подання заяви про внесення зміни власника та до першого використання транспортного засобу. Продавець без зайвої затримки повідомить свою страхову компанію про зміну власника (§ 24 ч. 2 Закону № 30/2024 Sb.); сторони дбають про те, щоб транспортний засіб не залишився без страхування.',
+        `${f.hasEncumbrance ? 'За винятком прав і зобов’язань, зазначених у ст. IV, продавець заявляє' : 'Продавець заявляє'}, що транспортний засіб не обтяжений жодним неврегульованим зобов’язанням перед лізинговою компанією, банком чи іншою третьою особою, що випливає з попереднього фінансування транспортного засобу.`,
         'Продавець також заявляє, що станом на день підписання цього Договору йому не відомі жодні триваючі чи неврегульовані страхові випадки щодо транспортного засобу.',
         d.declarationPenalty && Number(d.declarationPenalty) > 0
           ? `У разі неправдивості наведених вище заяв продавець зобов’язаний відшкодувати покупцю доведено завдану шкоду та сплатити договірний штраф у розмірі ${amt(d.declarationPenalty)} крон.`
@@ -376,7 +398,7 @@ function ua(d: StoredContractData, hasPremium: boolean): ParaPair[] {
           ], '. ');
           return parts ? `${parts}.` : '';
         })(),
-        d.carFirstRegistration ? `Дата першої реєстрації: ${txt(d.carFirstRegistration)}.` : '',
+        d.carFirstRegistration ? `Дата першої реєстрації: ${dateIn('ua', d.carFirstRegistration)}.` : '',
       ],
     },
     {
@@ -399,7 +421,7 @@ function ua(d: StoredContractData, hasPremium: boolean): ParaPair[] {
           const details: string[] = ['Покупець підтверджує, що до підписання Договору належним чином ознайомився з технічним станом транспортного засобу'];
           if (d.testDriveCompleted) details.push('здійснив тест-драйв');
           if (d.mechanicInspectionOffered) details.push('мав можливість доручити перевірку транспортного засобу власному механіку або діагностиці');
-          return `${details.join(', ')}; він приймає транспортний засіб у цьому стані (§ 2104 ЦК).`;
+          return `${details.join(', ')}; він приймає транспортний засіб у цьому стані (§ 2103 ЦК).`;
         })(),
         `Продавець заявляє, що йому відомі такі дефекти та обмеження транспортного засобу: ${txt(d.knownDefects, 'Жодних очевидних дефектів понад звичайне зношення, що відповідає віку та пробігу')}.`,
         d.odometerGuaranteed === false
@@ -413,9 +435,11 @@ function ua(d: StoredContractData, hasPremium: boolean): ParaPair[] {
           : 'Продавець заявляє, що транспортний засіб НЕ є предметом лізингу чи іншого зобов’язання перед фінансовою установою.',
         d.hasThirdPartyRights
           ? 'Транспортний засіб ОБТЯЖЕНИЙ правами третіх осіб — подробиці погоджено окремо.'
-          : 'Продавець заявляє, що транспортний засіб НЕ обтяжений жодними правами третіх осіб.',
+          : f.hasEncumbrance
+            ? 'Продавець заявляє, що, крім зазначених вище прав і зобов’язань, транспортний засіб НЕ обтяжений жодними іншими правами третіх осіб.'
+            : 'Продавець заявляє, що транспортний засіб НЕ обтяжений жодними правами третіх осіб.',
         d.strictWarranties
-          ? 'Продавець надає договірну гарантію якості строком 6 місяців з дня передачі. Протягом гарантійного строку продавець відповідає за дефекти, які існували в момент переходу ризику випадкового пошкодження.'
+          ? 'Продавець надає гарантію якості строком 6 місяців з дня передачі: він зобов’язується, що за звичайного використання транспортний засіб протягом цього строку збереже властивості, зазначені в цьому Договорі, а дефект, який проявиться в цей строк, безкоштовно усуне ремонтом; якщо ремонт неможливий, надасть розумну знижку з купівельної ціни. Гарантія не поширюється на звичайне зношення, на дефекти, зазначені в цьому Договорі, та на пошкодження, завдані після передачі. Права, що випливають з неналежного виконання за законом, не зачіпаються (§ 2113 і наступні ЦК).'
           : 'Транспортний засіб продається як вживаний, у стані, що відповідає його віку, попередньому використанню та пробігу. Продавець не надає договірної гарантії якості понад межі, встановлені законом, і відповідає лише за дефекти в обсязі, встановленому правовими нормами та цим Договором.',
       ],
     },
@@ -423,9 +447,10 @@ function ua(d: StoredContractData, hasPremium: boolean): ParaPair[] {
       title: 'V. ОБОВ’ЯЗКИ ПІСЛЯ ПЕРЕДАЧІ ТА ПЕРЕРЕЄСТРАЦІЯ ТРАНСПОРТНОГО ЗАСОБУ',
       body: [
         'Сторони договору зобов’язані негайно, не пізніше ніж протягом 10 робочих днів з дня переходу права власності, подати заяву про внесення зміни власника транспортного засобу до компетентного муніципального органу муніципалітету з розширеними повноваженнями (§ 8 ч. 2 Закону № 56/2001 Sb.).',
+        'Для внесення зміни власника необхідно виконати умови § 10 ч. 1 Закону № 56/2001 Sb., зокрема мати чинний реєстраційний контроль (evidenční kontrola) і страхування цивільної відповідальності. До подання заяви сторони домовляться, хто забезпечить і оплатить реєстраційний контроль, якщо він потрібен.',
         'Продавець зобов’язаний передати покупцю всі документи на транспортний засіб, ключі та оснащення згідно з переліком у цьому Договорі.',
-        'Договори страхування продавця до покупця не переходять. Покупець забезпечить власне страхування цивільної відповідальності без перерви в покритті, не пізніше ніж до початку експлуатації транспортного засобу або внесення зміни до реєстру; продавець припинить і врегулює своє чинне страхування. Страхування КАСКО є добровільним.',
-        'Після прийняття покупець проведе розумний огляд і без зайвої затримки повідомить продавця про очевидні дефекти (§ 2104 ЦК). Якщо покупець є споживачем, це положення не скорочує встановленого законом строку для заявлення про дефект та інших імперативних прав споживача.',
+        'Договори страхування продавця до покупця не переходять. Покупець забезпечить власне страхування цивільної відповідальності без перерви в покритті, до подання заяви про внесення зміни власника та до першого використання транспортного засобу; продавець без зайвої затримки повідомить свою страхову компанію про зміну власника. Страхування КАСКО є добровільним.',
+        'Після прийняття покупець проведе розумний огляд і без зайвої затримки повідомить продавця про очевидні дефекти (§ 2104 і § 2112 ЦК). Якщо покупець є споживачем, це положення не скорочує встановленого законом строку для заявлення про дефект та інших імперативних прав споживача.',
       ],
     },
     ...premium,
@@ -464,14 +489,14 @@ function ua(d: StoredContractData, hasPremium: boolean): ParaPair[] {
     sections.push({
       title: 'ДОДАТОК № 2 – ДОВІРЕНІСТЬ НА ВНЕСЕННЯ ЗМІНИ ВЛАСНИКА ТРАНСПОРТНОГО ЗАСОБУ',
       body: [
-        'Довіритель (сторона, яка не бере участі в переоформленні): [ ] продавець  [ ] покупець — позначте, хто надає повноваження.',
+        'Довіритель (сторона, яка не подає заяву особисто): [ ] продавець  [ ] покупець — позначте, хто надає повноваження.',
         `Продавець: ${txt(d.sellerName)}, дата народження / IČO: ${txt(d.sellerId)}, місце проживання / місцезнаходження: ${txt(d.sellerAddress)}`,
         `Покупець: ${txt(d.buyerName)}, дата народження / IČO: ${txt(d.buyerId)}, місце проживання / місцезнаходження: ${txt(d.buyerAddress)}`,
         `Транспортний засіб: ${txt(d.carMake)} ${txt(d.carModel)}, VIN: ${txt(d.carVIN)}${d.carPlate ? `, номерний знак: ${txt(d.carPlate)}` : ''}.`,
         'Довіритель цим уповноважує іншу зазначену вище сторону договору представляти його в провадженні щодо внесення зміни власника дорожнього транспортного засобу відповідно до § 8 і наступних Закону № 56/2001 Sb., про умови експлуатації транспортних засобів на дорогах, зокрема подати заяву, доповнити документи, отримати документи та вчинити інші дії, пов’язані з цим внесенням.',
         'Повноваження надається лише для переоформлення зазначеного вище транспортного засобу відповідно до доданого договору купівлі-продажу та припиняється внесенням зміни власника або письмовим відкликанням довірителем.',
         'Повірений приймає повноваження.',
-        'Відповідно до § 441 ч. 2 ЦК довіреність повинна мати форму, що відповідає юридичній дії, для якої її видано. Компетентний муніципальний орган муніципалітету з розширеними повноваженнями, як правило, вимагає довіреність з офіційно засвідченим підписом довірителя; засвідчення можна здійснити у нотаріуса, у пункті Czech POINT або в органі реєстрації актів цивільного стану (matrika). Орган може понад вимоги закону вимагати власний бланк або додаткові реквізити — перед поданням рекомендуємо перевірити актуальні вимоги конкретного органу.',
+        'Відповідно до § 441 ч. 2 ЦК довіреність повинна мати форму, що відповідає юридичній дії, для якої її видано. Підпис довірителя на цій довіреності має бути офіційно засвідчений (§ 8 ч. 8 Закону № 56/2001 Sb.); засвідчення здійснює нотаріус, пункт Czech POINT або муніципальний орган. Засвідчення не потрібне, якщо довіреність внесено до інформаційної системи повноважень на представництво або підписано електронно у спосіб, який щодо держави має силу власноручного підпису.',
         'Заяву про внесення зміни власника необхідно подати протягом 10 робочих днів з дня переходу права власності (§ 8 ч. 2 Закону № 56/2001 Sb.).',
         'У ................................ дата ................................',
         'Підпис довірителя: ................................  Підпис повіреного: ................................',
@@ -481,16 +506,17 @@ function ua(d: StoredContractData, hasPremium: boolean): ParaPair[] {
       title: 'ДОДАТОК № 3 – ЧЕК-ЛИСТ ПЕРЕДАЧІ ТРАНСПОРТНОГО ЗАСОБУ ТА ДОКУМЕНТІВ',
       body: [
         '[ ] Особу іншої сторони перевірено за документом, що посвідчує особу, і дані відповідають Договору.',
-        '[ ] VIN на транспортному засобі збігається з VIN, зазначеним у Договорі та в технічному паспорті.',
+        '[ ] VIN на транспортному засобі збігається з VIN, зазначеним у Договорі та у свідоцтві про реєстрацію транспортного засобу.',
         '[ ] Показання одометра при передачі внесено до акта приймання-передачі.',
-        '[ ] Передано технічний паспорт і свідоцтво про реєстрацію транспортного засобу (малий технічний паспорт).',
+        '[ ] Передано свідоцтво про реєстрацію транспортного засобу та технічний паспорт, якщо його було видано.',
         '[ ] Передано всі ключі від транспортного засобу, включно із запасними, та можливі пульти.',
         '[ ] Передано сервісну книжку, документи про обслуговування та іншу документацію, якщо вони є.',
         '[ ] Перевірено чинність технічного огляду та вимірювання викидів.',
+        '[ ] Перевірено чинність реєстраційного контролю (evidenční kontrola), потрібного для внесення зміни власника.',
         '[ ] Перевірено, чи не обтяжений транспортний засіб заставою, лізингом, забезпечувальною передачею права власності чи виконавчим провадженням.',
         '[ ] Купівельну ціну сплачено погодженим способом, і оплату можна підтвердити документально.',
         '[ ] Заяву про внесення зміни власника подано протягом 10 робочих днів з дня переходу права власності.',
-        '[ ] Продавець припинив своє страхування цивільної відповідальності лише після внесення зміни власника; покупець уклав власне страхування до початку експлуатації транспортного засобу.',
+        '[ ] Покупець має укладений договір страхування цивільної відповідальності; продавець повідомив свою страхову компанію про зміну власника.',
         '[ ] Обидві сторони мають підписаний примірник Договору та акта приймання-передачі.',
         'Перевірку здійснив(ла): ................................  Дата: ................................  Підпис: ................................',
       ],

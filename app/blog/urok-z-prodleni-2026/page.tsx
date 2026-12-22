@@ -94,8 +94,8 @@ export default function UrokZProdleniPage() {
           povinnosti. Obojí lze za splnění podmínek uplatnit vedle sebe.
         </p>
         <p>
-          Mezi podnikateli lze výši úroku z prodlení ujednat odchylně. Vůči spotřebiteli ale nelze sjednat
-          úrok nižší, než stanoví nařízení — ujednání v jeho neprospěch by bylo neplatné.
+          Mezi podnikateli lze výši úroku z prodlení ujednat odchylně. Vůči spotřebiteli
+          může být nepřiměřeně vysoký úrok zneužívajícím ujednáním (§ 1813 OZ).
         </p>
       </section>
       <ArticleInlineCta

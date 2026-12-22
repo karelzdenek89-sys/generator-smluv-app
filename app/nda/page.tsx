@@ -24,6 +24,8 @@ import {
   builderSectionClass,
 } from '@/app/components/BuilderFormParts';
 
+import { getNonCompeteIssue } from '@/lib/non-compete';
+
 type NdaFormData = {
   ndaType: 'unilateral' | 'bilateral';
   disclosingName: string;
@@ -128,6 +130,9 @@ export default function NdaBuilderPage() {
     }
   }, [formData]);
 
+  const nonCompeteIssue = getNonCompeteIssue(formData);
+  const nonCompeteHint = (field: string) => (nonCompeteIssue?.field === field ? nonCompeteIssue.message : undefined);
+
   const handleSubmit = async (addOns: string[], authorization: CheckoutAuthorization) => {
     if (!formData.disclosingName || !formData.receivingName) {
       alert('Vyplňte prosím jména obou smluvních stran.');
@@ -135,6 +140,10 @@ export default function NdaBuilderPage() {
     }
     if (!formData.confidentialInfoDesc.trim()) {
       alert('Vyplňte prosím popis důvěrných informací.');
+      return;
+    }
+    if (nonCompeteIssue) {
+      alert(nonCompeteIssue.message);
       return;
     }
     setIsProcessing(true);
@@ -189,7 +198,7 @@ export default function NdaBuilderPage() {
             'Dobu trvání závazku mlčenlivosti',
             'Smluvní pokutu za porušení mlčenlivosti',
             'Volitelný zákaz konkurence (non-compete)',
-            'Závěrečná ustanovení, GDPR a vyšší moc',
+            'Závěrečná ustanovení a vyšší moc',
           ]}
           whenSuitable={[
             'Před obchodním jednáním, kde sdílíte citlivé informace',
@@ -204,7 +213,7 @@ export default function NdaBuilderPage() {
           faq={[
             { q: 'Co je NDA a kdy ho potřebuji?', a: 'NDA (Non-Disclosure Agreement) neboli smlouva o mlčenlivosti zavazuje příjemce informací k jejich utajení. Potřebujete ji vždy, když sdílíte citlivé informace — obchodní plány, technická řešení, klientské databáze — s někým, kdo není vázán jiným závazkem.' },
             { q: 'Jaký je rozdíl mezi jednostranným a vzájemným NDA?', a: 'Jednostranné NDA zavazuje pouze jednu stranu (typicky příjemce informací). Vzájemné NDA zavazuje obě strany — vhodné, pokud obě strany sdílejí citlivé informace navzájem.' },
-            { q: 'Jak dlouho může závazek mlčenlivosti trvat?', a: 'Zákon délku neomezuje. Doporučujeme 2–5 let pro obchodní informace, u obchodního tajemství může být závazek sjednán bez časového omezení.' },
+            { q: 'Jak dlouho může závazek mlčenlivosti trvat?', a: 'Zákon pevný limit nestanoví. Závazek uzavřený bez vážného důvodu na dobu delší než deset let ale lze po deseti letech navrhnout soudu ke zrušení (§ 2000 OZ). Doporučujeme 2–5 let pro obchodní informace, u obchodního tajemství může být závazek sjednán bez časového omezení.' },
             { q: 'Je NDA vymahatelné?', a: 'Ano, při porušení závazku má sdělující strana právo na náhradu škody a při sjednané smluvní pokutě i na její zaplacení. Písemná forma je pro vymahatelnost zásadní.' },
             { q: 'Dostanu dokument ihned po zaplacení?', a: 'Ano, PDF je k dispozici ke stažení okamžitě po dokončení platby.' },
           ]}
@@ -326,13 +335,13 @@ export default function NdaBuilderPage() {
                   <CheckRow checked={formData.nonCompete} onChange={e => set('nonCompete', e.target.checked)} label="Zákaz konkurence" />
                   {formData.nonCompete && (
                     <div className="space-y-4 pb-4 pl-8 pt-4">
-                      <Field label="Délka zákazu konkurence">
+                      <Field label="Délka zákazu konkurence *" hint={nonCompeteHint('nonCompetePeriod') ?? 'Nejvýše 5 let (§ 2975 OZ).'}>
                         <input value={formData.nonCompetePeriod} onChange={e => set('nonCompetePeriod', e.target.value)} placeholder="24 měsíců" aria-label="Délka zákazu konkurence" className={inputClass} />
                       </Field>
-                      <Field label="Rozsah / odvětví">
-                        <input value={formData.nonCompeteScope} onChange={e => set('nonCompeteScope', e.target.value)} placeholder="Vývoj CRM softwaru pro pojišťovny v ČR" aria-label="Rozsah / odvětví" className={inputClass} />
+                      <Field label="Zakázaná činnost / odvětví *" hint={nonCompeteHint('nonCompeteScope')}>
+                        <input value={formData.nonCompeteScope} onChange={e => set('nonCompeteScope', e.target.value)} placeholder="Vývoj CRM softwaru pro pojišťovny v ČR" aria-label="Zakázaná činnost / odvětví" className={inputClass} />
                       </Field>
-                      <Field label="Územní rozsah">
+                      <Field label="Územní rozsah *" hint={nonCompeteHint('nonCompeteTerritory')}>
                         <input value={formData.nonCompeteTerritory} onChange={e => set('nonCompeteTerritory', e.target.value)} placeholder="Česká republika" aria-label="Územní rozsah" className={inputClass} />
                       </Field>
                     </div>

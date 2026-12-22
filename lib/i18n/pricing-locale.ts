@@ -1,5 +1,6 @@
 import { normalizeLocale } from '@/lib/locale';
 import {
+  BASIC_ARCHIVE_DAYS,
   COMPLETE_ARCHIVE_DAYS,
   PRICING_TIER_CONFIG,
   PRICING_UPSELL_COPY,
@@ -20,7 +21,6 @@ export type LocalizedCheckoutCopy = {
   packageIncludesHeading: string;
   variantIncludesHeading: string;
   basicItems: readonly string[];
-  completeExtraItems: readonly string[];
   upsellTitle: string;
   upsellDescription: string;
   upsellCta: string;
@@ -40,16 +40,69 @@ const CHECKOUT_BASE_UK = [
   'Завантаження одразу після підтвердженої оплати',
 ] as const;
 
-const LEASE_COMPLETE_EXTRA_EN = [
-  'Extended clauses on service of documents, penalties and party obligations',
-  'Annex with signing instructions and apartment handover checklist',
-  `Download link available for ${COMPLETE_ARCHIVE_DAYS} days`,
+/** Obsah rozšířené varianty podle typu smlouvy — odpovídá completeIncludes v lib/tier-copy.ts. */
+const COMPLETE_EXTRA_EN: Record<string, readonly string[]> = {
+  lease: [
+    'Extended clauses on service of documents, penalties and party obligations',
+    'Annex with signing instructions and apartment handover checklist',
+  ],
+  sublease: [
+    'Extended clauses on the link to the head lease, penalties and service of documents',
+    'Annex with signing instructions and premises handover checklist',
+  ],
+  employment: [
+    'Extended clauses on confidentiality, non-competition and employer protection',
+    'Annex with signing instructions and onboarding checklist',
+  ],
+  dpp: [
+    'Extended clauses on confidentiality, work results and termination',
+    'Annex with signing instructions and onboarding checklist',
+  ],
+  power_of_attorney: [
+    'Extended clauses on signature certification, liability and use towards third parties',
+    'Annex with signing instructions and checklist for official use',
+  ],
+  car_sale: [
+    'Extended clauses on vehicle condition, documents and the seller’s declarations',
+    'Annex with transfer instructions and vehicle handover checklist',
+  ],
+};
+
+const COMPLETE_EXTRA_UK: Record<string, readonly string[]> = {
+  lease: [
+    'Розширені умови про вручення документів, санкції та обов’язки сторін',
+    'Додаток з інструкціями для підпису та чеклістом передачі квартири',
+  ],
+  sublease: [
+    'Розширені умови щодо зв’язку з основним договором оренди, санкцій та вручення документів',
+    'Додаток з інструкціями для підпису та чеклістом передачі приміщення',
+  ],
+  employment: [
+    'Розширені умови щодо конфіденційності, застереження про неконкуренцію та захисту роботодавця',
+    'Додаток з інструкціями для підпису та чеклістом виходу на роботу',
+  ],
+  dpp: [
+    'Розширені умови щодо конфіденційності, результатів роботи та припинення угоди',
+    'Додаток з інструкціями для підпису та чеклістом початку роботи',
+  ],
+  power_of_attorney: [
+    'Розширені умови щодо засвідчення підпису, відповідальності та використання щодо третіх осіб',
+    'Додаток з інструкціями для підпису та чеклістом для подання до установ',
+  ],
+  car_sale: [
+    'Розширені умови щодо стану автомобіля, документів і заяв продавця',
+    'Додаток з інструкціями щодо переоформлення та чеклістом передачі автомобіля',
+  ],
+};
+
+const DEFAULT_COMPLETE_EXTRA_EN = [
+  'Extended clauses depending on the document type',
+  'Annex with signing instructions and a checklist',
 ] as const;
 
-const LEASE_COMPLETE_EXTRA_UK = [
-  'Розширені умови про вручення документів, санкції та обов’язки сторін',
-  'Додаток з інструкціями для підпису та чеклістом передачі квартири',
-  `Посилання для завантаження доступне ${COMPLETE_ARCHIVE_DAYS} днів`,
+const DEFAULT_COMPLETE_EXTRA_UK = [
+  'Розширені умови залежно від типу документа',
+  'Додаток з інструкціями для підпису та чеклістом',
 ] as const;
 
 const PACKAGE_EN: Record<
@@ -166,9 +219,18 @@ function localizedPackageKey(value?: string | null): ThematicPackageKey | null {
     : null;
 }
 
-function leaseCompleteExtraForLocale(loc: ReturnType<typeof normalizeLocale>) {
-  if (loc === 'ua') return LEASE_COMPLETE_EXTRA_UK;
-  return LEASE_COMPLETE_EXTRA_EN;
+function completeExtraItems(contractType: string | null | undefined, loc: 'en' | 'ua'): readonly string[] {
+  const key = contractType ?? '';
+  return loc === 'ua'
+    ? COMPLETE_EXTRA_UK[key] ?? DEFAULT_COMPLETE_EXTRA_UK
+    : COMPLETE_EXTRA_EN[key] ?? DEFAULT_COMPLETE_EXTRA_EN;
+}
+
+function downloadAvailability(tier: PricingTier, loc: 'en' | 'ua'): string {
+  const days = tier === 'complete' ? COMPLETE_ARCHIVE_DAYS : BASIC_ARCHIVE_DAYS;
+  return loc === 'ua'
+    ? `Посилання для завантаження доступне ${days} днів`
+    : `Download link available for ${days} days`;
 }
 
 export function getLocalizedPricingTier(
@@ -214,7 +276,6 @@ export function getLocalizedCheckoutCopy(locale?: string | null): LocalizedCheck
       packageIncludesHeading: 'Součástí balíčku je',
       variantIncludesHeading: 'Součástí varianty je',
       basicItems: getTierIncludedItems('lease', 'basic'),
-      completeExtraItems: [],
       upsellTitle: PRICING_UPSELL_COPY.title,
       upsellDescription: PRICING_UPSELL_COPY.description,
       upsellCta: PRICING_UPSELL_COPY.cta,
@@ -228,7 +289,6 @@ export function getLocalizedCheckoutCopy(locale?: string | null): LocalizedCheck
       packageIncludesHeading: 'Пакет включає',
       variantIncludesHeading: 'У цьому рівні',
       basicItems: CHECKOUT_BASE_UK,
-      completeExtraItems: LEASE_COMPLETE_EXTRA_UK,
       upsellTitle: 'Потрібен сильніший захист?',
       upsellDescription:
         'Розширений рівень додає детальніші умови та практичні додатки для чутливіших ситуацій.',
@@ -242,7 +302,6 @@ export function getLocalizedCheckoutCopy(locale?: string | null): LocalizedCheck
     packageIncludesHeading: 'Package includes',
     variantIncludesHeading: 'Included in this level',
     basicItems: CHECKOUT_BASE_EN,
-    completeExtraItems: LEASE_COMPLETE_EXTRA_EN,
     upsellTitle: 'Need broader protection?',
     upsellDescription:
       'The extended level adds more detailed clauses and practical annexes for sensitive situations.',
@@ -276,14 +335,8 @@ function localizedIncludedItems(
   }
   if (loc !== 'cs') {
     const copy = getLocalizedCheckoutCopy(loc);
-    const leaseExtra = leaseCompleteExtraForLocale(loc);
-    if (tier === 'complete' && contractType === 'lease') {
-      return [...copy.basicItems, ...leaseExtra];
-    }
-    if (tier === 'complete') {
-      return [...copy.basicItems, ...copy.completeExtraItems];
-    }
-    return copy.basicItems;
+    const extra = tier === 'complete' ? completeExtraItems(contractType, loc) : [];
+    return [...copy.basicItems, ...extra, downloadAvailability(tier, loc)];
   }
   return getTierIncludedItems(contractType, tier);
 }

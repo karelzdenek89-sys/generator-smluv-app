@@ -126,11 +126,11 @@ export default function ElektronickyPodpisElegalizace2026Page() {
         <ul>
           <li>
             <a
-              href="https://www.elegalizace.cz"
+              href="https://portal.gov.cz/sluzby-vs/S102705"
               rel="noopener noreferrer"
               target="_blank"
             >
-              eLegalizace.cz
+              Portál veřejné správy: ověření podpisu na elektronickém dokumentu
             </a>
           </li>
           <li>

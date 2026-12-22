@@ -12,7 +12,7 @@ export default function SmlouvaODiloFreelancer2026Page() {
       dateLabel="1. července 2026"
       breadcrumbLabel="Smlouva o dílo pro freelancera"
       slug="smlouva-o-dilo-freelancer-2026"
-      title="Smlouva o dílo pro freelancera 2026: Ochrana před nezaplacením a převod autorských práv"
+      title="Smlouva o dílo pro freelancera 2026: Ochrana před nezaplacením a licence k výsledku"
       intro="Freelancer nebo OSVČ bez smlouvy spoléhá na ústní dohodu — a ta se při sporu špatně dokazuje. Smlouva o dílo by měla jasně popsat, co se dodá, kdy se platí, kdo vlastní výsledek a jak se řeší změny rozsahu. Tento průvodce shrnuje praktické body pro rok 2026."
       toc={[
         { href: '#proc-smlouva', label: 'Proč freelancer potřebuje smlouvu o dílo' },
@@ -88,15 +88,16 @@ export default function SmlouvaODiloFreelancer2026Page() {
           3. Autorská práva a licence
         </h2>
         <p>
-          Autor díla je zpravidla zhotovitel — freelancer. Objednatel získá práva až smlouvou:
-          buď licencí (oprávnění užívat dílo) nebo převodem autorských práv. U běžných
+          Autor díla je zpravidla zhotovitel — freelancer. Majetková autorská práva
+          převést nelze, objednatel proto získává licenci, tedy oprávnění dílo užít. U běžných
           zakázek stačí nevýhradní licence pro daný účel; u exkluzivního užití je třeba
-          výslovně sjednat výhradní licenci nebo převod.
+          výslovně sjednat výhradní licenci.
         </p>
         <p>
-          Bez ustanovení o autorských právech zůstává výsledek ve prospěch autora a objednatel
-          může mít problém s legálním užitím — například publikovat web, tisknout materiály
-          nebo upravovat kód.
+          Bez ujednání platí, že autor díla na objednávku poskytl licenci k účelu smlouvy
+          (§ 61 autorského zákona). Užití k jinému účelu, úpravy nebo předání dalším osobám
+          pak mohou být sporné, proto rozsah licence sjednejte výslovně. Pro počítačové programy
+          na objednávku platí zvláštní pravidlo (§ 58 odst. 7 autorského zákona).
         </p>
       </section>
       <section id="viceprace">

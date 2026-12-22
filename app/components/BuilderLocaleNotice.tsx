@@ -70,7 +70,15 @@ export function useBuilderDocumentTitle(locale: AppLocale, titles: { en: string;
   useEffect(() => {
     if (locale === 'cs') return;
     const title = locale === 'ua' ? ua : en;
-    if (title) document.title = title;
+    if (!title) return;
+    const apply = () => {
+      if (document.title !== title) document.title = title;
+    };
+    apply();
+    // Next vloží český <title> z metadat až po hydrataci a náš by přepsal.
+    const observer = new MutationObserver(apply);
+    observer.observe(document.head, { childList: true, subtree: true, characterData: true });
+    return () => observer.disconnect();
   }, [locale, en, ua]);
 }
 

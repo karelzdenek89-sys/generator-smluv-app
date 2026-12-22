@@ -5,10 +5,11 @@ import {
   scrypt as nodeScrypt,
   timingSafeEqual,
 } from 'node:crypto';
+import { CHECKOUT_PRIVACY_VERSION, CHECKOUT_TERMS_VERSION } from '@/lib/checkout-authorization';
 import { redis } from '@/lib/redis';
 
-export const ACCOUNT_TERMS_VERSION = '2026-09-18';
-export const ACCOUNT_PRIVACY_VERSION = '2026-09-18';
+export const ACCOUNT_TERMS_VERSION = CHECKOUT_TERMS_VERSION;
+export const ACCOUNT_PRIVACY_VERSION = CHECKOUT_PRIVACY_VERSION;
 export const ACCOUNT_SESSION_TTL_SECONDS = 60 * 60 * 24 * 14;
 const VERIFY_TTL_SECONDS = 60 * 60 * 24;
 const RESET_TTL_SECONDS = 60 * 60;

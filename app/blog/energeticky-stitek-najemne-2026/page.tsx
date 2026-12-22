@@ -202,8 +202,8 @@ export default function EnergetickyStitekNajemne2026Page() {
             Nájemce má lhůtu pro vznesení námitek (zpravidla 30 dnů od doručení).
           </li>
           <li>
-            Přeplatek se vrací typicky do 4 měsíců od skončení reklamačního období,
-            nedoplatek bývá splatný ve stejné lhůtě.
+            Přeplatek i nedoplatek se vyrovnají v dohodnuté lhůtě, nejpozději do 4 měsíců
+            od doručení vyúčtování (§ 7 odst. 3 zákona č. 67/2013 Sb.).
           </li>
           <li>
             Rozúčtování tepla mezi nájemce v domě se řídí samostatnou vyhláškou — část

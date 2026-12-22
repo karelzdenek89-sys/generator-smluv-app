@@ -133,22 +133,21 @@ export default function SmlouvaOZapujcce2026Page() {
         <h2>3. Úrok — jak ho nastavit správně</h2>
         <p>
           Zápůjčka může být bezúročná nebo úročená. Zákon výši úroku neomezuje pevnou hranicí,
-          ale extrémní úroky jsou v rozporu s dobrými mravy a soud je může snížit.
+          ale úrok výrazně převyšující obvyklou bankovní sazbu může být neplatný pro rozpor s dobrými mravy.
         </p>
         <div className="rows">
           <div>
             <p><strong>Bezúročná zápůjčka</strong></p>
             <p>
               Pokud smlouva úrok nezmiňuje, je zápůjčka bezúročná. Dlužník vrací pouze jistinu.
-              U zápůjček příbuzným nebo blízkým osobám je bezúročnost běžná — nevzniká tím žádný zdanitelný příjem.
+              U zápůjček příbuzným nebo blízkým osobám je bezúročnost běžná.
             </p>
           </div>
           <div>
             <p><strong>Sjednaný úrok</strong></p>
             <p>
-              Úrok se sjednává jako roční procentní sazba (p.a.) — např. 5 % p.a. Nad 20 % p.a. hrozí
-              napadení smlouvy jako lichevní. Praxi soudy posuzují případ od případu, ale přiměřenost
-              se odvíjí od průměrných bankovních sazeb (v ČR cca 5–8 % p.a. pro spotřebitelské úvěry).
+              Úrok se sjednává jako roční procentní sazba (p.a.) — např. 5 % p.a. Pevná hranice
+              neexistuje; soudy posuzují případ od případu a srovnávají úrok s obvyklou bankovní sazbou.
             </p>
             <p className="post-small">
               Příklad: půjčka 100 000 Kč na 1 rok při 6 % p.a. = úrok 6 000 Kč, dlužník vrátí 106 000 Kč.
@@ -157,9 +156,9 @@ export default function SmlouvaOZapujcce2026Page() {
           <div>
             <p><strong>Daňové aspekty úroku</strong></p>
             <p>
-              Přijatý úrok je příjmem věřitele a musí být zahrnut do daňového přiznání. Bezúročná zápůjčka
-              příbuznému (přímá linie, manžel) je od daně osvobozena. U dalších osob záleží na výši
-              a okolnostech — doporučujeme ověřit s daňovým poradcem.
+              Přijatý úrok je příjmem věřitele a musí být zahrnut do daňového přiznání. U bezúročné zápůjčky je
+              prospěch dlužníka osvobozen u příbuzných uvedených v § 4a písm. m) zákona o daních z příjmů,
+              u ostatních do 100 000 Kč ročně od téhož poplatníka.
             </p>
           </div>
         </div>
@@ -183,7 +182,7 @@ export default function SmlouvaOZapujcce2026Page() {
         </p>
         <ul>
           <li>
-            <strong>Zástavní právo k věci</strong> — dlužník ručí konkrétní věcí (auto, šperky). Zástavní právo musí být zapsáno v registru (u vozidel v CRV).
+            <strong>Zástavní právo k věci</strong> — dluh je zajištěn konkrétní věcí (auto, šperky). Zástavní právo k movité věci vznikne jejím odevzdáním věřiteli, označením jako zastavené, nebo zápisem do rejstříku zástav vedeného notáři (§ 1317 a § 1319 OZ).
           </li>
           <li>
             <strong>Ručení třetí osoby</strong> — ručitel se zavazuje splnit dluh, pokud dlužník nesplatí. Smlouva o ručení musí být písemná.
@@ -202,21 +201,22 @@ export default function SmlouvaOZapujcce2026Page() {
             <p>
               Zašlete písemnou výzvu k úhradě (e-mailem s potvrzením přijetí nebo doporučeně poštou).
               Uveďte výši dluhu, číslo smlouvy, datum splatnosti a lhůtu k úhradě (typicky 15–30 dnů).
-              Bez výzvy nelze přistoupit k vymáhání.
+              Bez výzvy odeslané aspoň 7 dnů před podáním žaloby riskujete, že vám soud nepřizná náhradu
+              nákladů řízení (§ 142a občanského soudního řádu).
             </p>
           </li>
           <li>
             <p><strong>Uznání dluhu</strong></p>
             <p>
               Pokud hrozí promlčení (3 roky od splatnosti), požádejte dlužníka o podpis uznání dluhu
-              (§ 2053 OZ). Uznání prodlouží promlčecí dobu na 10 let od uznání.
+              (§ 2053 OZ). Uznáním začne běžet nová desetiletá promlčecí lhůta; určí-li dlužník dobu plnění, běží od jejího posledního dne (§ 639 OZ).
             </p>
           </li>
           <li>
             <p><strong>Soudní vymáhání</strong></p>
             <p>
-              U nižších částek (do 50 000 Kč) lze podat návrh na vydání platebního rozkazu — soud
-              rozhodne bez jednání. Platební rozkaz se stane podkladem pro exekuci, pokud dlužník
+              U peněžitého dluhu lze podat návrh na vydání platebního rozkazu — soud může
+              rozhodnout bez jednání. Platební rozkaz se stane podkladem pro exekuci, pokud dlužník
               nepodá odpor do 15 dnů od doručení.
             </p>
           </li>
@@ -235,7 +235,7 @@ export default function SmlouvaOZapujcce2026Page() {
             { n: '1', title: 'Pouze ústní dohoda nebo SMS', body: 'Věřitel půjčí na základě ústní dohody nebo textové zprávy. Dlužník pak tvrdí, že šlo o dar. Bez písemné smlouvy s podpisy je vymáhání extrémně obtížné — i pokud máte SMS jako důkaz, soud posuzuje jeho věrohodnost.' },
             { n: '2', title: 'Neurčená splatnost', body: 'Smlouva říká „dlužník vrátí, jak to půjde" nebo „do konce roku" bez konkrétního data. Bez přesného data splatnosti nelze počítat promlčecí dobu ani uplatnit smluvní pokutu za prodlení.' },
             { n: '3', title: 'Chybějící uznání závazku', body: 'Věřitel půjčí peníze bez písemné smlouvy a spoléhá na dobrou vůli dlužníka. Tři roky po splatnosti se dluh promlčí a věřitel přichází o možnost vymáhání. Řešení: uzavřete smlouvu nebo si alespoň nechte podepsat uznání dluhu.' },
-            { n: '4', title: 'Příliš vysoký úrok', body: 'Věřitel sjedná úrok 30–50 % p.a. Soud může takový úrok snížit jako rozporný s dobrými mravy nebo označit smlouvu za lichevní. Přiměřený úrok v roce 2026 je orientačně do 15 % p.a. pro soukromé půjčky.' },
+            { n: '4', title: 'Příliš vysoký úrok', body: 'Věřitel sjedná úrok 30–50 % p.a. Pevná hranice neexistuje, ale úrok výrazně převyšující obvyklou bankovní sazbu může být neplatný pro rozpor s dobrými mravy, případně může jít o lichvu (§ 1796 OZ).' },
             { n: '5', title: 'Platba v hotovosti bez dokladu', body: 'Věřitel předá peníze v hotovosti a ve smlouvě je pouze „dlužník přijal peníze". Po sporech dlužník tvrdí, že peníze nedostal. Potvrďte předání peněz podpisem v den předání nebo proveďte převod na účet, který slouží jako důkaz.' },
           ].map(c => (
             <div key={c.n}>
@@ -260,7 +260,7 @@ export default function SmlouvaOZapujcce2026Page() {
           {[
             'Vždy uzavírejte písemnou smlouvu — ústní dohoda nebo SMS není dostatečná',
             'Uveďte přesnou výši, datum poskytnutí a datum splatnosti',
-            'Úrok nastavte přiměřeně (do 15 % p.a.) — extrémní úroky soud může snížit',
+            'Úrok nastavte přiměřeně obvyklým bankovním sazbám — výrazně vyšší může být neplatný',
             'Pro vyšší částky použijte splátkový kalendář a zvažte zajištění (ručení, zástavní právo)',
             'Pokud dlužník nezaplatí, jednejte do 3 let od splatnosti — jinak se dluh promlčí',
             'Notářský zápis s doložkou vykonatelnosti umožní přímou exekuci bez soudu',

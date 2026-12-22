@@ -215,11 +215,33 @@ async function auditDocx(data: StoredContractData, label: string) {
   return { bytes: docx.length };
 }
 
+const ARTICLE_NUMBERS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI'];
+/** Volby, které přidávají nebo vypouštějí celé články. */
+const ARTICLE_TOGGLES: ReadonlyArray<Record<string, unknown>> = [
+  {},
+  { nonCompete: true, nonCompeteScope: 'vývoj softwaru' },
+  { nonSolicitation: true },
+  { ipOwnership: 'split' },
+  { securityType: 'none' },
+  { interestRate: '5' },
+];
+
+/** Číslování článků musí jít po sobě i tehdy, když se nepovinný článek netiskne. */
+function assertConsecutiveArticles(data: StoredContractData, label: string) {
+  const numbers = buildContractSections(data)
+    .map((section) => section.title.match(/^([IVX]+)\. /)?.[1])
+    .filter((value): value is string => Boolean(value));
+  assert.deepEqual(numbers, ARTICLE_NUMBERS.slice(0, numbers.length), `${label}: article numbering has a gap`);
+}
+
 async function main() {
   const rows: string[] = [];
 
   for (const contractType of CONTRACT_TYPES) {
     for (const tier of TIERS) {
+      for (const toggle of ARTICLE_TOGGLES) {
+        assertConsecutiveArticles({ ...sample(contractType), ...toggle, tier } as StoredContractData, `${contractType}/${tier}/${JSON.stringify(toggle)}`);
+      }
       const data = { ...sample(contractType), tier };
       const pdf = await auditPdf(data, `${contractType}/${tier}/pdf`);
       rows.push(`PDF  ${contractType.padEnd(20)} ${tier.padEnd(12)} ${String(pdf.pages).padStart(2)} pages ${(pdf.bytes / 1024).toFixed(1).padStart(6)} KB`);

@@ -72,9 +72,10 @@ export default function VypovedZNajmuBytu2026Page() {
           </h2>
           <p>
             Pronajímatel může u nájmu bytu dát výpověď jen z důvodů, které občanský zákoník taxativně
-            vymezuje v § 2288. Jde zejména o situace, kdy pronajímatel potřebuje byt pro sebe nebo osobu
-            blízkou, kdy má záměr prodat dům jako celek, kdy je nutná rozsáhlá rekonstrukce, nebo kdy nájemce
-            hrubě porušuje své povinnosti.
+            vymezuje v § 2288. Jde zejména o situace, kdy nájemce hrubě porušuje své povinnosti nebo kdy je
+            třeba byt vyklidit z důvodu veřejného zájmu, protože ho nebude možné užívat. U nájmu na dobu
+            neurčitou může být důvodem i to, že pronajímatel potřebuje byt pro sebe nebo pro příbuzné, které
+            zákon vyjmenovává. Samotný záměr dům nebo byt prodat výpovědním důvodem není.
           </p>
           <p>
             Výpověď bez uvedení konkrétního zákonného důvodu zákon u nájmu bytu ze strany pronajímatele
@@ -126,8 +127,13 @@ export default function VypovedZNajmuBytu2026Page() {
             o převzetí.
           </p>
           <p>
-            Smluvní strany mohou výpovědní lhůtu v nájemní smlouvě prodloužit, nemohou ji však zkrátit
-            pod zákonné minimum tří měsíců.
+            Výpovědní dobu u výpovědi pronajímatele nelze ve smlouvě zkrátit pod tři měsíce. K ujednání, které zkracuje
+            práva nájemce daná zákonem, se nepřihlíží (§ 2235 OZ).
+          </p>
+          <p>
+            Bez výpovědní doby může pronajímatel vypovědět nájem jen tehdy, když nájemce poruší povinnost
+            zvlášť závažným způsobem, například dluží nájemné a služby za alespoň tři měsíce. Musí ho předem
+            vyzvat k nápravě a porušení ve výpovědi popsat, jinak se k výpovědi nepřihlíží (§ 2291 OZ).
           </p>
         </section>
         <section id="co-mit-ve-smlouve">

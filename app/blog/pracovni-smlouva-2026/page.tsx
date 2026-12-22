@@ -105,7 +105,7 @@ export default function PracovniSmlouvaVzor2026Page() {
         <p>
           Pracovní smlouva se řídí <strong>zákonem č. 262/2006 Sb. (zákoník práce)</strong>.
           Na rozdíl od smluv dle občanského zákoníku je zákoník práce kogentní — mnohá jeho ustanovení
-          nelze smluvně obejít, a to ani v neprospěch zaměstnance.
+          nelze smluvně obejít v neprospěch zaměstnance.
         </p>
         <p>
           Zákon v <strong>§ 34 odst. 1 zákoníku práce</strong> stanoví tři povinné
@@ -242,9 +242,9 @@ export default function PracovniSmlouvaVzor2026Page() {
         </p>
         <ul>
           <li>Max. 8 hodin přesčasů týdně, max. 150 hodin ročně na příkaz zaměstnavatele</li>
-          <li>Dalších 125 hodin ročně lze sjednat individuálně se zaměstnancem</li>
+          <li>Další přesčas je možný jen po dohodě se zaměstnancem; celkem nejvýše 8 hodin týdně v průměru za období nejvýše 26 týdnů, podle kolektivní smlouvy až 52 týdnů (§ 93 odst. 3 a 4 ZP)</li>
           <li>Přesčas se kompenzuje příplatkem 25 % nebo náhradním volnem (po dohodě)</li>
-          <li>U vedoucích lze sjednat mzdu „s přihlédnutím k přesčasům" — ale pouze do rozsahu 150/325 hodin ročně</li>
+          <li>Mzdu s přihlédnutím k přesčasům lze sjednat nejvýše v rozsahu 150 hodin ročně, u vedoucích zaměstnanců v mezích celkového rozsahu práce přesčas (§ 114 odst. 3 ZP)</li>
         </ul>
         <p className="post-note">
           <strong>Tip:</strong> Benefity (stravenkový paušál, sick days, příspěvek na sport) nelze přímo vymáhat,
@@ -285,7 +285,7 @@ export default function PracovniSmlouvaVzor2026Page() {
             {
               n: '2',
               title: 'Neexistence konkurenční doložky',
-              body: 'Zaměstnavatel investuje do zaměstnance a školení, zaměstnanec pak odejde ke konkurenci a využije vše, co se naučil. Bez sjednané konkurenční doložky (§ 310 ZP) se tomu nelze bránit. Doložku je nutné sjednat přímo v pracovní smlouvě — dodatečně lze, ale jen se souhlasem zaměstnance.',
+              body: 'Zaměstnavatel investuje do zaměstnance a školení, zaměstnanec pak odejde ke konkurenci a využije vše, co se naučil. Bez sjednané konkurenční doložky (§ 310 ZP) se tomu nelze bránit. Doložka musí být písemná, může platit nejdéle 1 rok po skončení zaměstnání a zaměstnavatel za ni platí vyrovnání nejméně ve výši poloviny průměrného výdělku za každý měsíc.',
             },
             {
               n: '3',
@@ -300,12 +300,12 @@ export default function PracovniSmlouvaVzor2026Page() {
             {
               n: '5',
               title: 'Neurčitá nebo neplatná výpovědní lhůta',
-              body: 'Zákonná výpovědní lhůta je 2 měsíce (§ 51 ZP). Smlouvou ji lze prodloužit, ale jen symetricky — stejně pro zaměstnavatele i zaměstnance. Nelze sjednat delší lhůtu jen pro zaměstnance. Neplatná ujednání se jednoduše ignorují a uplatní se zákonná lhůta.',
+              body: 'Zákonná výpovědní doba je nejméně 2 měsíce, u výpovědi zaměstnavatele z důvodů podle § 52 písm. f) až h) ZP nejméně 1 měsíc, a běží od doručení výpovědi (§ 51 ZP). Smlouvou ji lze prodloužit, ale jen symetricky — stejně pro zaměstnavatele i zaměstnance. Nelze sjednat delší lhůtu jen pro zaměstnance. Neplatná ujednání se jednoduše ignorují a uplatní se zákonná lhůta.',
             },
             {
               n: '6',
               title: 'Podpis smlouvy až po nástupu',
-              body: 'Zákon (§ 34 odst. 3 ZP) vyžaduje písemnou pracovní smlouvu. Pokud zaměstnanec nastoupí bez podepsané smlouvy a zaměstnavatel mu ji dá podepsat za týden, existuje právní nejistota o podmínkách pracovního poměru za ten týden. Smlouva musí být podepsána nejpozději v den nástupu.',
+              body: 'Zákon (§ 34 odst. 2 ZP) vyžaduje písemnou pracovní smlouvu. Pokud zaměstnanec nastoupí bez podepsané smlouvy a zaměstnavatel mu ji dá podepsat za týden, existuje právní nejistota o podmínkách pracovního poměru za ten týden. Smlouva musí být podepsána nejpozději v den nástupu.',
             },
           ].map(c => (
             <div key={c.n}>

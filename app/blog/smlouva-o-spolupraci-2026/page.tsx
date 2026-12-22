@@ -225,7 +225,7 @@ export default function SmlouvaOSpolupraci2026Page() {
         <div className="rows">
           {[
             { n: '1', title: 'Vágní předmět spolupráce', body: 'Smlouva říká „marketingová podpora" bez konkrétního popisu výkonů. Klient pak očekává víc, než OSVČ plánovala dodat, a spor o honorář je na světě. Vždy popište konkrétní výkony, rozsah a výstupy.' },
-            { n: '2', title: 'Žádná splatnost ani úrok z prodlení', body: 'Smlouva neobsahuje splatnost faktur ani sankci za prodlení. OSVČ pak čeká na platbu 60–90 dní bez zákonného nároku na penále. Sjednejte splatnost 14–30 dní a úrok z prodlení.' },
+            { n: '2', title: 'Žádná splatnost ani úrok z prodlení', body: 'Smlouva neobsahuje splatnost faktur ani sankci za prodlení. Mezi podnikateli je pak cena splatná do 30 dnů (§ 1963 OZ) a při prodlení náleží zákonný úrok (§ 1970 OZ). Vlastní splatnost 14–30 dní a sankce ale předejdou dohadům.' },
             { n: '3', title: 'Nevyřešená autorská práva', body: 'OSVČ dodá web, texty nebo grafiku a smlouva mlčí o vlastnictví. Klient předpokládá, že je vše jeho. OSVČ si myslí, že si ponechává práva. Vždy autorská práva ve smlouvě explicitně ošetřete.' },
             { n: '4', title: 'Žádná výpovědní podmínka', body: 'Spolupráce se pokazí a ani jedna strana neví, jak ji ukončit. Bez výpovědní doby mohou nastat spory o to, zda smlouva trvá a zda vznikl nárok na odměnu. Sjednejte výpovědní dobu a podmínky.' },
             { n: '5', title: 'Ústní dohoda bez smlouvy', body: 'Spolupráce funguje na důvěře a e-mailech. Klient neplatí, OSVČ nemá co předložit soudu. Smlouva musí být písemná — i prostá e-mailová korespondence může být důkazem, ale je to nejisté.' },

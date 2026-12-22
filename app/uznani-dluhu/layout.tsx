@@ -7,7 +7,7 @@ const BASE_URL = SITE_URL;
 export const metadata: Metadata = {
   title: 'Uznání dluhu online 2026',
   description:
-    'Vytvořte uznání dluhu online dle § 2053 OZ. Obnoví desetiletou promlčecí dobu, umožní sjednat splátky i smluvní pokutu. PDF ihned ke stažení, od 99 Kč.',
+    'Vytvořte uznání dluhu online dle § 2053 OZ. Uznáním začne běžet nová desetiletá promlčecí lhůta. Splátky i smluvní pokuta. PDF ihned ke stažení, od 99 Kč.',
   keywords: [
     'uznání dluhu vzor 2026',
     'uznání dluhu online',

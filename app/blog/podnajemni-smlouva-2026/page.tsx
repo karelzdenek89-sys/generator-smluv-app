@@ -237,8 +237,8 @@ export default function PodnajemniSmlouvaPage() {
           {[
             { n: '1', title: 'Podnájem bez souhlasu pronajímatele', body: 'Nájemce přenechá celý byt podnájemci bez souhlasu vlastníka. Výsledek: výpověď z nájmu, která automaticky ukončí i podnájem — a podnájemce skončí na ulici bez právní ochrany.' },
             { n: '2', title: 'Žádná předávací dokumentace', body: 'Byt se předá bez protokolu a fotodokumentace. Při skončení podnájmu nastane spor o stav bytu a vrácení kauce — bez důkazů se těžko hájí nájemce i podnájemce.' },
-            { n: '3', title: 'Podnájem na delší dobu než nájemní smlouva', body: 'Nájemní smlouva nájemce je do 31. 12. 2026 a podnájemní smlouva je uzavřena do 30. 6. 2027. Překrytí je neplatné — podnájem nemůže trvat déle než nájem sám.' },
-            { n: '4', title: 'Žádná výpovědní podmínka', body: 'Smlouva výpovědní podmínky neobsahuje. Zákon výpovědní dobu u podnájmu nestanoví — bez sjednání vládne právní nejistota o tom, jak podnájem skončit.' },
+            { n: '3', title: 'Podnájem na delší dobu než nájemní smlouva', body: 'Nájemní smlouva nájemce je do 31. 12. 2026 a podnájemní smlouva je uzavřena do 30. 6. 2027. Podnájem přesto skončí nejpozději s nájmem (§ 2278 OZ), i když je sjednán na delší dobu.' },
+            { n: '4', title: 'Žádná výpovědní podmínka', body: 'Smlouva výpovědní podmínky neobsahuje. Zvláštní pravidla pro výpověď podnájmu bytu zákon nemá, takže bez ujednání může vzniknout spor o to, jak a kdy podnájem skončí.' },
             { n: '5', title: 'Podnájemné vyšší než nájemné', body: 'Nájemce si chce na podnájmu vydělat více, než platí vlastníkovi. To samo o sobě zákon nezakazuje, ale může být v rozporu s nájemní smlouvou — vždy zkontrolujte, co nájemní smlouva říká.' },
           ].map(c => (
             <div key={c.n}>
@@ -255,9 +255,9 @@ export default function PodnajemniSmlouvaPage() {
           {[
             'Podnájem celého bytu (bez nájemce) vyžaduje písemný souhlas pronajímatele',
             'Podnájemní smlouva nemůže dát podnájemci více práv, než má nájemce sám',
-            'Doba podnájmu nesmí přesáhnout dobu nájemní smlouvy nájemce',
+            'Podnájem skončí nejpozději s nájmem, i když je sjednán na delší dobu',
             'Vždy sepište předávací protokol s fotodokumentací',
-            'Sjednejte výpovědní podmínky — zákon výpovědní dobu u podnájmu nestanoví',
+            'Sjednejte výpovědní podmínky — zvláštní pravidla pro výpověď podnájmu bytu zákon nemá',
             'Skončením nájmu nájemce automaticky zaniká i podnájem — podnájemce nemá ochranu vůči vlastníkovi',
           ].map(t => (
             <li key={t}>

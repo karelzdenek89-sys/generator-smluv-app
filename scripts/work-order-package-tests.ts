@@ -74,9 +74,10 @@ function testPackageAppendices() {
   assert.match(text, /180\s000\sKč/);
   assert.match(text, /123456789\/0800/);
   // Záruka v protokolu odpovídá záruce sjednané ve smlouvě.
-  assert.match(text, /24 měsíců a počíná běžet dnem podpisu tohoto protokolu/);
-  // Vícepráce zůstávají navázané na písemné odsouhlasení podle § 2597 OZ.
-  assert.match(text, /§ 2597 OZ/);
+  assert.match(text, /24 měsíců a počíná běžet předáním díla/);
+  // Vícepráce zůstávají navázané na písemné odsouhlasení; § 2597 OZ o nich není.
+  assert.match(text, /Zhotovitel nemá nárok na zvýšení ceny za neodsouhlasené vícepráce/);
+  assert.doesNotMatch(text, /§ 2597/);
   // Změnový list se stává číslovaným dodatkem podle § 564 OZ.
   assert.match(text, /§ 564 OZ/);
 }
@@ -128,7 +129,7 @@ function testVehiclePackageExtras() {
   assert.match(text, /TMBJB41Z9C2123456/);
   assert.match(text, /§ 441 odst\. 2 OZ/);
   assert.match(text, /56\/2001 Sb\./);
-  assert.match(text, /úředně ověřeným podpisem/);
+  assert.match(text, /podpis zmocnitele úředně ověřen/);
 
   // Samostatný dokument bez balíčku tyto přílohy nedostane.
   const standalone = combinedText({ ...car, packageKey: null });

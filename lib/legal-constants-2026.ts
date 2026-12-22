@@ -13,8 +13,8 @@
 //   3. Doplnit CHANGELOG na konci souboru
 // ═══════════════════════════════════════════════════════════════════════
 
-export const LEGAL_VERSION = '2026.2';
-export const LEGAL_REVIEWED_AT = '2026-07-15';
+export const LEGAL_VERSION = '2026.3';
+export const LEGAL_REVIEWED_AT = '2026-12-22';
 
 /**
  * Krátký disclaimer do patičky každé stránky PDF.
@@ -37,7 +37,7 @@ export const LEGAL_FULL_DISCLAIMER =
 // ───────────────────────────────────────────────────────────────────────
 
 /**
- * Max. zkušební doba dle § 35 odst. 1 ZP ve znění novely č. 120/2025 Sb.
+ * Max. zkušební doba dle § 35 odst. 2 a 3 ZP ve znění novely č. 120/2025 Sb.
  * (flexinovela, účinnost od 1. 6. 2025).
  *
  * - 4 měsíce u běžného zaměstnance
@@ -48,10 +48,22 @@ export const ZP_TRIAL_MONTHS_STANDARD = 4;
 export const ZP_TRIAL_MONTHS_LEADERSHIP = 8;
 export const ZP_TRIAL_FIXED_TERM_MAX_RATIO = 0.5;
 
-/** Min. dovolená u hlavního pracovního poměru — 4 týdny dle § 213 ZP. */
+/** Min. dovolená u hlavního pracovního poměru — 4 týdny dle § 212 odst. 1 ZP. */
 export const ZP_VACATION_MIN_WEEKS = 4;
 
-/** DPP — max. rozsah u jednoho zaměstnavatele za kalendářní rok (§ 75 odst. 2 ZP). */
+/** Max. stanovená týdenní pracovní doba (§ 79 odst. 1 ZP). */
+export const ZP_WEEKLY_HOURS_MAX = 40;
+
+/** Min. přestávka na jídlo a oddech (§ 88 odst. 1 ZP). */
+export const ZP_BREAK_MIN_MINUTES = 30;
+
+/** Max. délka jednoho pracovního poměru na dobu určitou — 3 roky (§ 39 odst. 2 ZP). */
+export const ZP_FIXED_TERM_MAX_MONTHS = 36;
+
+/** Max. délka konkurenční doložky — 1 rok (§ 310 odst. 1 ZP). */
+export const ZP_NON_COMPETE_MAX_MONTHS = 12;
+
+/** DPP — max. rozsah u jednoho zaměstnavatele za kalendářní rok (§ 75 odst. 1 a 2 ZP). */
 export const DPP_MAX_HOURS_PER_YEAR = 300;
 
 /**
@@ -72,17 +84,18 @@ export const DPP_MONTHLY_THRESHOLD_2026_CZK = 12000;
 export const MIN_WAGE_MONTHLY_2026_CZK = 22400;
 export const MIN_WAGE_HOURLY_2026_CZK = 134.4;
 
-/** DPČ — rozhodný příjem (§ 7 odst. 2 zák. o nem. pojištění). */
+/** DPČ a zaměstnání malého rozsahu — rozhodný příjem pro účast na pojištění (ČSSZ). */
 export const DPC_MONTHLY_THRESHOLD_2026_CZK = 4500;
+export const DPC_MONTHLY_THRESHOLD_2027_CZK = 5000;
 
 export const DPP_THRESHOLD_NOTE = `Pro rok 2026 činí rozhodný příjem pro účast zaměstnance činného na základě dohody o provedení práce na nemocenském a důchodovém pojištění ${DPP_MONTHLY_THRESHOLD_2026_CZK.toLocaleString('cs-CZ')} Kč hrubého měsíčně u jednoho zaměstnavatele. Při dosažení nebo překročení této částky vzniká účast na pojištění a související odvodové povinnosti zaměstnavatele.`;
 
 /**
- * Klauzule o dovolené z DPP po novele § 77a a § 213 ZP účinné od 1. 1. 2024.
- * Fikce 20 h/týden pro výpočet nároku.
+ * Klauzule o dovolené z DPP: § 77 odst. 8 ZP (pro účely dovolené 20 h týdně)
+ * a § 213 odst. 3 a 4 ZP (poměrná část dovolené).
  */
 export const DPP_VACATION_NOTE =
-  'Zaměstnanci pracujícímu na základě dohody o provedení práce vzniká nárok na dovolenou za podmínek § 77a ZP (účinné od 1. 1. 2024): dohoda musí trvat nepřetržitě alespoň 4 týdny u téhož zaměstnavatele a zaměstnanec musí odpracovat alespoň 4násobek fiktivní stanovené týdenní pracovní doby (20 h). Konkrétní výpočet provádí zaměstnavatel dle § 213 a § 77a ZP.';
+  'Zaměstnanci pracujícímu na základě dohody o provedení práce vzniká právo na poměrnou část dovolené, trvá-li dohoda u téhož zaměstnavatele v kalendářním roce nepřetržitě alespoň 4 týdny a odpracuje-li zaměstnanec v tomto roce alespoň 80 hodin, tj. čtyřnásobek týdenní pracovní doby 20 hodin, která pro účely dovolené platí podle § 77 odst. 8 ZP (§ 213 odst. 3 ZP). Délku dovolené zaměstnavatel vypočte podle § 213 odst. 4 ZP.';
 
 // ───────────────────────────────────────────────────────────────────────
 // OBČANSKÝ ZÁKONÍK (89/2012 Sb.) — nájem bytu
@@ -97,7 +110,7 @@ export const DPP_VACATION_NOTE =
 export const LEASE_MINOR_REPAIR_SINGLE_LIMIT_CZK = 1500;
 export const LEASE_MINOR_REPAIR_ANNUAL_PER_M2_CZK = 150;
 
-export const LEASE_MINOR_REPAIRS_NOTE = `Nájemce hradí běžnou údržbu bytu a drobné opravy související s užíváním bytu (§ 2257 OZ) v rozsahu stanoveném nařízením vlády č. 308/2015 Sb., ve znění pozdějších předpisů. Za drobnou opravu podle výše nákladů se považuje oprava, jejíž náklad nepřesáhne ${LEASE_MINOR_REPAIR_SINGLE_LIMIT_CZK.toLocaleString('cs-CZ')} Kč. Celkový roční limit těchto nákladů činí ${LEASE_MINOR_REPAIR_ANNUAL_PER_M2_CZK} Kč za m² podlahové plochy bytu za kalendářní rok.`;
+export const LEASE_MINOR_REPAIRS_NOTE = `Nájemce hradí běžnou údržbu bytu a drobné opravy související s užíváním bytu (§ 2257 OZ) v rozsahu stanoveném nařízením vlády č. 308/2015 Sb., ve znění pozdějších předpisů. Za drobnou opravu podle výše nákladů se považuje oprava, jejíž náklad nepřesáhne ${LEASE_MINOR_REPAIR_SINGLE_LIMIT_CZK.toLocaleString('cs-CZ')} Kč. Celkový roční limit nákladů na drobné opravy činí ${LEASE_MINOR_REPAIR_ANNUAL_PER_M2_CZK} Kč za m² podlahové plochy bytu za kalendářní rok.`;
 
 /** Úrok z prodlení — nařízení vlády č. 351/2013 Sb. */
 export const LATE_INTEREST_REGULATION = 'nařízení vlády č. 351/2013 Sb.';
@@ -112,11 +125,19 @@ export const LATE_INTEREST_REGULATION = 'nařízení vlády č. 351/2013 Sb.';
  * zneužívající ve smyslu § 1813 OZ.
  */
 export const LOAN_ASSIGNMENT_CONSUMER_SAFE =
-  'Věřitel je oprávněn postoupit svou pohledávku třetí osobě v souladu s § 1879 a násl. OZ. Je-li vydlužitel spotřebitelem, postoupení se řídí též ustanoveními na ochranu spotřebitele (zejména § 1810 a násl. OZ a zákonem č. 257/2016 Sb., o spotřebitelském úvěru, je-li dle své povahy aplikovatelný); ujednání, která by byla v rozporu s § 1813 OZ (zneužívající ujednání), jsou neplatná. Věřitel je povinen postoupení bez zbytečného odkladu vydlužiteli písemně oznámit.';
+  'Věřitel je oprávněn postoupit svou pohledávku třetí osobě v souladu s § 1879 a násl. OZ. Je-li vydlužitel spotřebitelem, postoupení se řídí též ustanoveními na ochranu spotřebitele (zejména § 1810 a násl. OZ a zákonem č. 257/2016 Sb., o spotřebitelském úvěru, je-li dle své povahy aplikovatelný); ke zneužívajícím ujednáním (§ 1813 OZ) se nepřihlíží, ledaže se jich spotřebitel dovolá (§ 1815 OZ). Věřitel je povinen postoupení bez zbytečného odkladu vydlužiteli písemně oznámit.';
 
 // ───────────────────────────────────────────────────────────────────────
 // CHANGELOG
 // ───────────────────────────────────────────────────────────────────────
+// 2026-12-22 (v2026.3):
+//   - Všechny šablony porovnány s textem zákonů účinným v prosinci 2026
+//     a s úpravou účinnou od 1. 1. 2027 (OZ, ZP, zákon č. 56/2001 Sb.).
+//   - Opraveny nepřesné odkazy na paragrafy a ujednání v rozporu s kogentní
+//     úpravou (pracovní smlouva, DPP, nájem, podnájem, plná moc, dílo,
+//     služby, spolupráce, NDA, koupě, vozidlo, dar, zápůjčka, uznání dluhu).
+//   - Kontrola je redakční, nejde o posouzení advokátem.
+//
 // 2026-07-15 (v2026.2):
 //   - Zpětně doplněné záznamy: níže uvedené změny proběhly bez posunu verze,
 //     takže LEGAL_REVIEWED_AT nadále ukazoval na 2026-05-15 a soubor tvrdil

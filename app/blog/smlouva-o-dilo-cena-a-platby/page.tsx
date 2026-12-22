@@ -116,9 +116,9 @@ export default function SmlouvaODiloCenaAPlatbyPage() {
             2. Zálohy a jejich splatnost
           </h2>
           <p>
-            Zákon zálohy u smlouvy o dílo výslovně neupravuje — jde o věc smluvní svobody.
-            Zhotovitel může zálohu požadovat, ale jen pokud je sjednána ve smlouvě. Bez výslovného
-            ujednání vzniká nárok na odměnu až po dokončení a předání díla.
+            Zálohu si strany sjednávají ve smlouvě. Není-li sjednána, vzniká nárok na odměnu zpravidla
+            až po dokončení a předání díla. Provádí-li se však dílo po částech nebo se značnými náklady,
+            může zhotovitel i bez ujednání požadovat během provádění přiměřenou část odměny (§ 2611 OZ).
           </p>
           <p>
             V praxi se zálohy pohybují v rozmezí 20–50 % z celkové ceny díla. Smlouva by měla

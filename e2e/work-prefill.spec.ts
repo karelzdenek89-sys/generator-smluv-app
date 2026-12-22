@@ -43,7 +43,7 @@ for (const width of [390, 1360]) {
     await expect(page.locator(title)).toHaveValue('Výměna výplní otvorů');
     await expect(page.locator('[name="workDescription"]')).toHaveValue('Výměna výplní otvorů v rozsahu 3 ks.');
     await expect(page.locator(price)).toHaveValue('45000');
-    await expect(page.locator('#f-dilo-vat')).toBeChecked();
+    await expect(page.getByRole('button', { name: 'Cena včetně DPH' })).toHaveAttribute('aria-pressed', 'true');
     await page.reload();
     await expect(page.locator(price)).toHaveValue('45000');
     await expect(dialog).toHaveCount(0);

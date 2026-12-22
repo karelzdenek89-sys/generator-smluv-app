@@ -1,21 +1,10 @@
 import type { ExpatContractType } from '@/lib/locale';
 import { EXPAT_CONTRACT_ROUTES } from '@/lib/locale';
+import { CZECH_SEO_LANDING_BY_CONTRACT } from '@/lib/i18n/expat-routes';
 import { SITE_URL } from '@/lib/seo/site';
 import { getExpatSeoSlug } from '@/lib/i18n/expat-seo-landings';
 
-/**
- * Canonical Czech equivalents for hreflang `cs`.
- * Consolidated clusters point directly to the builder; the remaining clusters
- * keep a distinct Czech SEO landing where its intent is still unique.
- */
-export const CZECH_SEO_LANDING_BY_CONTRACT: Record<ExpatContractType, string> = {
-  lease: '/najem',
-  employment: '/pracovni',
-  dpp: '/dpp',
-  sublease: '/podnajemni-smlouva',
-  power_of_attorney: '/plna-moc-online',
-  car_sale: '/prodej-vozidla',
-};
+export { CZECH_SEO_LANDING_BY_CONTRACT };
 
 /** Czech builder URLs with EN/UA SEO landing alternates (sitemap + metadata). */
 export const EXPAT_BUILDER_SITEMAP: { path: string; contractKey: ExpatContractType }[] = [

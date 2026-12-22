@@ -96,7 +96,7 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     term: 'Podnájem',
     category: 'bydleni',
     definition:
-      'Vztah, ve kterém nájemce přenechává najatou věc do užívání třetí osobě (podnájemci). U nájmu bytu vyžaduje podnájem souhlas pronajímatele, pokud nájemce v bytě sám trvale nebydlí. Pokud v bytě bydlí, postačí oznámení.',
+      'Vztah, ve kterém nájemce přenechává najatou věc do užívání třetí osobě (podnájemci). U nájmu bytu vyžaduje podnájem písemný souhlas pronajímatele, pokud nájemce v bytě sám trvale nebydlí. Pokud v bytě trvale bydlí, může jeho část podnajmout i bez souhlasu.',
     legalReference: '§ 2274–2278 zákona č. 89/2012 Sb.',
     relatedHref: '/blog/podnajemni-smlouva-2026',
     relatedLabel: 'Podnájemní smlouva — průvodce',
@@ -170,7 +170,7 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     term: 'Kupní smlouva',
     category: 'koupe-prodej',
     definition:
-      'Smlouva, kterou prodávající převádí na kupujícího vlastnické právo k věci a kupující zaplatí kupní cenu. Smlouva může mít obecně i ústní formu, u nemovitostí je zákonem vyžadována písemná forma s úředně ověřenými podpisy. U vozidel a hodnotných movitých věcí je písemná forma silně doporučená.',
+      'Smlouva, kterou prodávající převádí na kupujícího vlastnické právo k věci a kupující zaplatí kupní cenu. Smlouva může mít obecně i ústní formu, u nemovitostí zákon vyžaduje písemnou formu a pro vklad do katastru se podpisy úředně ověřují. U vozidel a hodnotných movitých věcí je písemná forma silně doporučená.',
     legalReference: '§ 2079–2183 zákona č. 89/2012 Sb.',
     relatedHref: '/kupni',
     relatedLabel: 'Kupní smlouva online',
@@ -190,8 +190,8 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     aliases: ['odpovědnost za vady', 'reklamace'],
     category: 'koupe-prodej',
     definition:
-      'Zjevné vady jsou ty, které lze rozpoznat při běžné prohlídce. Skryté vady se projeví až později. Prodávající odpovídá za vady, které měla věc v době přechodu nebezpečí škody na kupujícího. U spotřebitelů platí zvláštní ochrana — zákonná lhůta pro uplatnění práva z vadného plnění je obvykle 24 měsíců od převzetí věci.',
-    legalReference: '§ 2099 a násl., § 2161 a násl. zákona č. 89/2012 Sb. (spotřebitelská záruka)',
+      'Zjevné vady jsou ty, které lze rozpoznat při běžné prohlídce. Skryté vady se projeví až později. Prodávající odpovídá za vady, které měla věc v době přechodu nebezpečí škody na kupujícího. Kupuje-li spotřebitel od podnikatele, může vytknout vadu, která se projeví do dvou let od převzetí; u použité věci lze tuto dobu zkrátit až na jeden rok. U smluv uzavřených od 1. 1. 2027 činí doba po odstranění vady opravou tři roky.',
+    legalReference: '§ 2099 a násl., § 2158 a násl. zákona č. 89/2012 Sb.',
   },
   {
     slug: 'darovaci-smlouva',
@@ -220,7 +220,7 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     term: 'Smlouva o poskytování služeb',
     category: 'koupe-prodej',
     definition:
-      'Obecný typ smlouvy, kterou se poskytovatel zavazuje vykonávat určitou činnost ve prospěch příkazce. Liší se od smlouvy o dílo tím, že nepředpokládá hmotně zachytitelný výsledek — odměna se hradí za činnost, ne za výsledek. Typicky se používá pro freelance, IT služby, marketing.',
+      'Obecný typ smlouvy, kterou se poskytovatel zavazuje vykonávat určitou činnost ve prospěch objednatele. Liší se od smlouvy o dílo tím, že nepředpokládá hmotně zachytitelný výsledek — odměna se hradí za činnost, ne za výsledek. Typicky se používá pro freelance, IT služby, marketing.',
     legalReference: '§ 2430–2444 zákona č. 89/2012 Sb. (příkazní smlouva, blízce příbuzná)',
     relatedHref: '/sluzby',
     relatedLabel: 'Smlouva o poskytování služeb online',
@@ -293,7 +293,7 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     term: 'Smluvní pokuta',
     category: 'finance',
     definition:
-      'Peněžní částka, kterou je dlužník povinen zaplatit věřiteli pro případ porušení smluvní povinnosti. Zaplacením smluvní pokuty zaniká povinnost porušené smluvní povinnosti, není-li ujednáno jinak. Soud má v odůvodněných případech pravomoc nepřiměřeně vysokou smluvní pokutu snížit.',
+      'Peněžní částka, kterou je dlužník povinen zaplatit věřiteli pro případ porušení smluvní povinnosti. Zaplacení pokuty nezbavuje dlužníka povinnosti splnit utvrzený dluh (§ 2049 OZ). Vedle pokuty nelze žádat náhradu téže škody, není-li ujednáno jinak (§ 2050 OZ). Nepřiměřeně vysokou pokutu může soud na návrh dlužníka snížit (§ 2051 OZ).',
     legalReference: '§ 2048–2052 zákona č. 89/2012 Sb.',
   },
   {

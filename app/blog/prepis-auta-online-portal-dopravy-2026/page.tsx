@@ -54,8 +54,8 @@ export default function PrepisAutaOnlinePortalDopravy2026Page() {
           1. Co lze řešit online přes Portál dopravy
         </h2>
         <p>
-          Portál dopravy (portál občana v agendě dopravy) umožňuje podat žádost o změnu
-          držitele nebo vlastníka vozidla, ověřit stav registrace a v některých situacích
+          Portál dopravy (portál občana v agendě dopravy) umožňuje podat žádost o zápis změny
+          vlastníka nebo provozovatele vozidla, ověřit stav registrace a v některých situacích
           zjednodušit komunikaci s registrem vozidel. Pro fyzické osoby s bankovní identitou
           nebo datovou schránkou je cesta výrazně rychlejší než osobní návštěva úřadu.
         </p>
@@ -70,14 +70,14 @@ export default function PrepisAutaOnlinePortalDopravy2026Page() {
           2. Lhůta 10 pracovních dnů a podklady
         </h2>
         <p>
-          Držitel vozidla (typicky kupující) má povinnost nahlásit změnu do 10 pracovních dnů od
-          okamžiku, kdy se stal držitelem. V praxi jde o den podpisu kupní smlouvy nebo jiný
-          sjednaný okamžik převodu — podle toho, co je ve smlouvě uvedeno.
+          Dosavadní a nový vlastník podávají společnou žádost do 10 pracovních dnů od převodu
+          vlastnického práva (§ 8 zákona č. 56/2001 Sb.). V praxi jde o den podpisu kupní smlouvy nebo
+          jiný sjednaný okamžik převodu — podle toho, co je ve smlouvě uvedeno.
         </p>
         <ul>
           {[
             'kupní smlouva nebo jiný doklad o nabytí vozidla',
-            'technický průkaz vozidla (malý TP)',
+            'osvědčení o registraci vozidla (malý technický průkaz) a technický průkaz, byl-li vydán',
             'osobní doklady prodávajícího a kupujícího',
             'potvrzení o převzetí vozidla a dokladů (doporučeno)',
             'plná moc, pokud za stranu jedná zástupce',
@@ -95,7 +95,7 @@ export default function PrepisAutaOnlinePortalDopravy2026Page() {
         <p>
           Online žádost řeší registraci u úřadu, ne vztah mezi prodávajícím a kupujícím. Kupní
           smlouva stanoví cenu, stav vozidla, známé vady a okamžik převodu. Předávací protokol
-          zachytí stav tachometru, předané klíče, technický průkaz a případné nedostatky při
+          zachytí stav tachometru, předané klíče, doklady k vozidlu a případné nedostatky při
           předání.
         </p>
         <p>
@@ -114,8 +114,9 @@ export default function PrepisAutaOnlinePortalDopravy2026Page() {
           RZ), rozsah oprávnění a doba platnosti.
         </p>
         <p>
-          U některých úkonů může úřad vyžadovat ověřený podpis. V takovém případě nestačí
-          obyčejná plná moc — podpis je třeba ověřit na Czech POINTu nebo u notáře.
+          Obyčejná plná moc nestačí. Musí mít úředně ověřený podpis zmocnitele (Czech POINT, notář),
+          být zapsána v informačním systému oprávnění k zastupování, nebo být podepsána elektronicky
+          způsobem, který zákon uznává za vlastnoruční podpis vůči státu (§ 8 odst. 8 zákona č. 56/2001 Sb.).
         </p>
       </section>
       <section id="oficialni-zdroje">

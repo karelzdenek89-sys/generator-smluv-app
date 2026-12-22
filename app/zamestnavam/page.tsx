@@ -25,6 +25,9 @@ import { DEFAULT_OG_IMAGE, canonicalUrl } from '@/lib/seo/site';
 const situation = getPortalSituation('zamestnavam');
 const EMPLOYER_START = THEMATIC_PACKAGE_CONFIG.employer_start;
 
+/** Stav položek radaru se mění dnem účinnosti, stránka se proto průběžně obnovuje. */
+export const revalidate = 3600;
+
 export const metadata: Metadata = {
   title: { absolute: 'Zaměstnávám: pracovní smlouva, DPP, OSVČ, ukončení — co potřebujete vyřešit | SmlouvaHned' },
   description:

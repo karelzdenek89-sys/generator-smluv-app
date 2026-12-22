@@ -226,10 +226,10 @@ export default function ZakazkaHubPage() {
           <EscalationNotice text="Spor o kvalitu díla, nejasné vlastnictví pozemku nebo stavby, významná odpovědnost za škodu, veřejná zakázka nebo neobvyklé rozdělení rizik — tam může situace vyžadovat individuální právní posouzení." />
           <OfficialSourceList
             sources={[
-              { label: 'Občanský zákoník (zákon č. 89/2012 Sb., § 2586–2650 smlouva o dílo) — e-Sbírka', href: 'https://www.e-sbirka.cz/sb/2012/89' },
-              { label: 'Stavební zákon (zákon č. 283/2021 Sb., § 166 stavební deník) — e-Sbírka', href: 'https://www.e-sbirka.cz/sb/2021/283' },
-              { label: 'Vyhláška č. 131/2024 Sb., o dokumentaci staveb — e-Sbírka', href: 'https://www.e-sbirka.cz/sb/2024/131' },
-              { label: 'Zákon o dani z přidané hodnoty (zákon č. 235/2004 Sb., § 48, § 48a, § 92e) — e-Sbírka', href: 'https://www.e-sbirka.cz/sb/2004/235' },
+              { label: 'Občanský zákoník (zákon č. 89/2012 Sb., § 2586–2635 smlouva o dílo) — e-Sbírka', href: 'https://e-sbirka.gov.cz/sb/2012/89' },
+              { label: 'Stavební zákon (zákon č. 283/2021 Sb., § 166 stavební deník) — e-Sbírka', href: 'https://e-sbirka.gov.cz/sb/2021/283' },
+              { label: 'Vyhláška č. 131/2024 Sb., o dokumentaci staveb (účinná do 31. 12. 2026) — e-Sbírka', href: 'https://e-sbirka.gov.cz/sb/2024/131' },
+              { label: 'Zákon o dani z přidané hodnoty (zákon č. 235/2004 Sb., § 48, § 48a, § 49, § 92e) — e-Sbírka', href: 'https://e-sbirka.gov.cz/sb/2004/235' },
             ]}
           />
           <PortalDisclaimer />

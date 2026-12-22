@@ -1,3 +1,4 @@
+import { SLUG_BY_CONTRACT } from '@/lib/i18n/expat-routes';
 import type { AppLocale, ExpatContractType } from '@/lib/locale';
 import { EXPAT_CONTRACT_ROUTES } from '@/lib/locale';
 import { SITE_URL } from '@/lib/seo/site';
@@ -290,7 +291,7 @@ const SUBLEASE_EN: LocalePack = {
   kicker: 'Subletting in Czechia',
   h1: 'Sublease Agreement in the Czech Republic',
   subtitle:
-    'If you rent a flat and sublet a room or the whole unit, use a Czech sublease with landlord consent (Civil Code § 2274). English form; the PDF includes a complete English translation of every article.',
+    'If you rent a flat and sublet a room or the whole unit, use a Czech sublease with landlord consent where required (Civil Code § 2275). English form; the PDF includes a complete English translation of every article.',
   cta: 'Create sublease agreement',
   backToExpats: 'All expat contracts',
   faq: [
@@ -306,7 +307,7 @@ const SUBLEASE_UA: LocalePack = {
   metadata: {
     title: 'Піднайм Чехія | Піднаймна угода | SmlouvaHned',
     description:
-      'Чеський піднайм (podnájemní smlouva) з формою українською. Згода власника, завдаток, строк і оплата. Чеський PDF з повним українським перекладом.',
+      'Чеський піднайм (podnájemní smlouva) з формою українською. Згода власника, застава, строк і оплата. Чеський PDF з повним українським перекладом.',
     keywords: ['піднайм Чехія', 'podnájemní smlouva', 'суборенда Прага', 'піднайм квартири'],
     openGraphTitle: 'Піднайм Чехія | SmlouvaHned',
     openGraphDescription: 'Піднайм з формою українською та повним перекладом.',
@@ -321,7 +322,7 @@ const SUBLEASE_UA: LocalePack = {
   faq: [
     { q: 'Чи потрібна згода власника?', a: 'Зазвичай так; форма фіксує згоду.' },
     { q: 'Відмінність від оренди?', a: 'Піднайм між орендарем і піднаймачем; основний договір окремо.' },
-    { q: 'Завдаток?', a: 'Вказуєте в формі разом із орендною платою.' },
+    { q: 'Застава?', a: 'Вказуєте в формі разом із орендною платою.' },
     { q: 'Переклад?', a: 'Повний, але пояснювальний; перевага чеської версії.' },
   ],
   legalBullets: ['Не юридична консультація.', 'Перевірте основний договір оренди.'],
@@ -454,12 +455,12 @@ const CAR_UA: LocalePack = {
   faq: [
     { q: 'Нотаріус?', a: 'Зазвичай не потрібен для звичайного продажу між фізособами.' },
     {
-      q: 'Перепис авто?',
+      q: 'Переоформлення авто?',
       a: 'Після продажу попередній і новий власник загалом подають спільну заяву про зміну власника протягом 10 робочих днів. Звернутися можна до будь-якого ORP (муніципального органу з розширеною компетенцією).',
     },
     {
       q: 'Які документи потрібні?',
-      a: 'Для стандартного переоформлення Міністерство транспорту вказує спільну заяву, оригінал документа, що посвідчує особу, свідоцтво про реєстрацію та технічний паспорт, якщо його було видано. Орган перевіряє обов’язкове страхування і чинну evidenční kontrolu під час розгляду. Підписаний договір є корисним доказом продажу, але не названий у цьому стандартному переліку як універсально обов’язковий документ. Перед візитом перевірте актуальні вимоги.',
+      a: 'Для стандартного переоформлення Міністерство транспорту вказує спільну заяву, оригінал документа, що посвідчує особу, свідоцтво про реєстрацію та технічний паспорт, якщо його було видано. Орган перевіряє обов’язкове страхування і чинну реєстраційну перевірку (evidenční kontrola) під час розгляду. Підписаний договір є корисним доказом продажу, але не названий у цьому стандартному переліку як універсально обов’язковий документ. Перед візитом перевірте актуальні вимоги.',
     },
     { q: 'VIN і пробіг?', a: 'Форма фіксує дані та відомі вади.' },
     { q: 'Переклад?', a: 'Повний, але пояснювальний; перевага чеської версії.' },
@@ -467,14 +468,6 @@ const CAR_UA: LocalePack = {
   legalBullets: ['Не юридична консультація.', 'Перевірте заставу та STK.'],
 };
 
-const SLUG_BY_CONTRACT: Record<ExpatContractType, string> = {
-  lease: 'rental-agreement-czech-republic',
-  employment: 'employment-contract-czech-republic',
-  dpp: 'dpp-agreement-czech-republic',
-  sublease: 'sublease-agreement-czech-republic',
-  power_of_attorney: 'power-of-attorney-czech-republic',
-  car_sale: 'car-sale-agreement-czech-republic',
-};
 
 const CONTENT: Record<ExpatContractType, { en: LocalePack; ua: LocalePack }> = {
   lease: { en: LEASE_EN, ua: LEASE_UA },

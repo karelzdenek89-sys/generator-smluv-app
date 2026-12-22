@@ -115,7 +115,7 @@ export default function DppVzorZdarmaPage() {
           {[
             {
               problem: 'Chybí vymezení místa výkonu práce',
-              dopad: 'Zákoník práce (§ 75) vyžaduje uvedení místa nebo oblasti. Bez toho je dohoda neúplná a zaměstnanec může odmítnout práci kdekoliv.',
+              dopad: 'Místo výkonu práce není podle § 75 ZP povinnou náležitostí dohody, zaměstnavatel o něm ale musí zaměstnance písemně informovat do 7 dnů od započetí práce (§ 77a ZP). Praktické je uvést ho rovnou v dohodě.',
             },
             {
               problem: 'Není uveden způsob odměňování',

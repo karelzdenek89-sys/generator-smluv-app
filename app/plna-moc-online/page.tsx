@@ -31,11 +31,11 @@ const faq = [
   },
   {
     q: 'Může zmocněnec jednat i sám za sebe?',
-    a: 'Zmocněnec by neměl jednat jménem zmocnitele v záležitostech, kde má protichůdný zájem (například prodávat svůj majetek sobě jako zmocněnci druhé strany). Takové jednání je ze zákona neplatné, pokud to zmocnitel výslovně nepřipustil.',
+    a: 'Zastoupit nemůže ten, jehož zájmy jsou v rozporu se zájmy zmocnitele, ledaže o tom zmocnitel věděl nebo musel vědět. Věděla-li o rozporu i třetí osoba, se kterou zmocněnec jednal, nebo musela-li o něm vědět, může se toho zmocnitel dovolat (§ 437 OZ). Rozpor zájmů se předpokládá, jedná-li zmocněnec i za tuto třetí osobu nebo ve vlastní záležitosti.',
   },
   {
     q: 'Je rozdíl mezi plnou mocí a substitucí?',
-    a: 'Plná moc je přímé zmocnění od zmocnitele zmocněnci. Substituce je situace, kdy zmocněnec přenese svá oprávnění na třetí osobu — to je přípustné jen pokud to plná moc výslovně dovoluje nebo pokud to vyžaduje povaha věci.',
+    a: 'Plná moc je přímé zmocnění od zmocnitele zmocněnci. Substituce je situace, kdy zmocněnec přenese svá oprávnění na třetí osobu — to je přípustné jen pokud to plná moc výslovně dovoluje nebo vyžaduje-li to nutná potřeba (§ 438 OZ).',
   },
 ];
 

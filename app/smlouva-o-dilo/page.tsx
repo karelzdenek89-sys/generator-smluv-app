@@ -62,6 +62,7 @@ type WorkContractData = {
   priceAmount: string;
   currency: string;
   vatIncluded: boolean;
+  vatNonPayer: boolean;
   paymentType: PaymentType;
   depositAmount: string;
   depositDueDays: string;
@@ -108,6 +109,7 @@ const defaultData: WorkContractData = {
   priceAmount: '',
   currency: 'Kč',
   vatIncluded: false,
+  vatNonPayer: false,
   paymentType: 'after_completion',
   depositAmount: '',
   depositDueDays: '5',
@@ -345,7 +347,11 @@ export default function WorkContractPage() {
         {draftReady && (
           <WorkPrefillDialog
             draft={formData}
-            onApply={(fields) => setFormData((current) => ({ ...current, ...fields }))}
+            onApply={(fields) => setFormData((current) => ({
+              ...current,
+              ...fields,
+              vatNonPayer: fields.vatIncluded === undefined && current.vatNonPayer,
+            }))}
           />
         )}
 
@@ -355,7 +361,7 @@ export default function WorkContractPage() {
           h1Accent="online"
           subtitle="Vytvořte smlouvu o dílo pro zhotovení konkrétního výsledku — stavební práce, řemeslné dílo, webová stránka nebo jiný hmotný či nehmotný výstup. Dokument pokrývá cenu, termín, předání a záruční podmínky."
           benefits={[
-            { text: 'Sestaveno dle § 2586–2650 OZ — smlouva o zhotovení díla' },
+            { text: 'Sestaveno dle § 2586–2635 OZ — smlouva o zhotovení díla' },
             { text: 'PDF ke stažení ihned po ověřené platbě' },
             { text: 'Vhodné pro řemeslníky, stavitele, vývojáře i designéry' },
             { text: 'Jasně vymezená cena, termín dokončení a akceptační postup' },
@@ -368,7 +374,7 @@ export default function WorkContractPage() {
             'Postup předání a akceptace díla',
             'Záruční podmínky a odpovědnost za vady',
             'Smluvní pokuty za prodlení',
-            'Závěrečná ustanovení, GDPR a vyšší moc',
+            'Závěrečná ustanovení a vyšší moc',
           ]}
           whenSuitable={[
             'Stavební a rekonstrukční práce (zhotovitel = řemeslník nebo firma)',
@@ -382,7 +388,7 @@ export default function WorkContractPage() {
           ]}
           faq={[
             { q: 'Jaký je rozdíl mezi smlouvou o dílo a smlouvou o službách?', a: 'Smlouva o dílo je zaměřena na konkrétní výsledek — dílo, které se zhotovuje, předává a akceptuje. Smlouva o poskytování služeb pokrývá průběžné plnění bez nutnosti konkrétního výsledku (IT správa, marketing).' },
-            { q: 'Musí být cena díla pevná?', a: 'Zákon nevyžaduje pevnou cenu. Lze sjednat hodinovou sazbu, odhad nebo pevnou cenu. U pevné ceny (§ 2622 OZ) zhotovitel nese riziko vyšší ceny, u hodinové sazby objednatel.' },
+            { q: 'Musí být cena díla pevná?', a: 'Zákon nevyžaduje pevnou cenu. Lze sjednat hodinovou sazbu, odhad nebo pevnou cenu. U pevné ceny (§ 2620 odst. 1 OZ) nese riziko vyšších nákladů zhotovitel, u hodinové sazby objednatel.' },
             { q: 'Co je akceptační postup?', a: 'Formální předání díla a jeho přijetí objednatelem. Akceptace potvrzuje, že dílo splňuje smluvní podmínky a spouští záruční dobu. Bez formálního předání mohou být záruční a platební podmínky sporné.' },
             { q: 'Dostanu dokument ihned po zaplacení?', a: 'Ano, PDF je k dispozici ke stažení okamžitě po dokončení platby.' },
           ]}
@@ -421,7 +427,10 @@ export default function WorkContractPage() {
 
               <div className="grid md:grid-cols-2 gap-8">
                 <section className={cardClass}>
-                  <SectionTitle title="Objednatel" />
+                  <SectionTitle
+                    title="Objednatel"
+                    subtitle="Je-li objednatel spotřebitel a smlouva se uzavírá na dálku nebo mimo provozovnu, musí před podpisem dostat informace podle § 1820 OZ včetně poučení o právu odstoupit (zpravidla do 14 dnů, § 1829 OZ). Smlouva toto poučení neobsahuje."
+                  />
                   <div className="space-y-4">
                     <div>
                       <label htmlFor="f-dilo-client-name" className="site-form-label">Jméno / Název firmy objednatele</label>
@@ -751,11 +760,15 @@ export default function WorkContractPage() {
                     />
                   </div>
                   <div className="md:col-span-2">
-                    <CheckRow
-                      id="f-dilo-vat"
-                      checked={formData.vatIncluded}
-                      onChange={(e) => updateField('vatIncluded', e.target.checked)}
-                      label="Cena včetně DPH (jinak bez DPH)"
+                    <ChoiceButtons
+                      label="DPH"
+                      value={formData.vatNonPayer ? 'none' : formData.vatIncluded ? 'incl' : 'excl'}
+                      onChange={(vat) => setFormData((prev) => ({ ...prev, vatIncluded: vat === 'incl', vatNonPayer: vat === 'none' }))}
+                      options={[
+                        { value: 'excl', label: 'Cena bez DPH', hint: 'DPH se připočte. Spotřebiteli uveďte cenu včetně DPH.' },
+                        { value: 'incl', label: 'Cena včetně DPH' },
+                        { value: 'none', label: 'Zhotovitel není plátcem DPH', hint: 'Cena je konečná.' },
+                      ]}
                     />
                   </div>
 
@@ -885,12 +898,12 @@ export default function WorkContractPage() {
                   </div>
 
                   <ChoiceButtons
-                    label="Vlastnictví výstupů"
+                    label="Práva k výsledku (autorská díla, software, návrhy)"
                     value={formData.ipAssignment}
                     onChange={(opt) => updateField('ipAssignment', opt)}
                     options={[
-                      { value: 'client', label: 'Objednatel (dílo patří klientovi)' },
-                      { value: 'contractor', label: 'Zhotovitel (licence klientovi)' },
+                      { value: 'client', label: 'Výhradní licence objednateli', hint: 'Smí výsledek upravovat a licenci převést.' },
+                      { value: 'contractor', label: 'Nevýhradní licence objednateli', hint: 'Práva si ponechává zhotovitel.' },
                     ]}
                   />
                 </div>

@@ -218,7 +218,7 @@ function contractArticleUa(
     slug: opts.slug,
     audience: 'ua',
     contractKey: contract,
-    category: 'Для інозemців (UA)',
+    category: 'Для іноземців (UA)',
     readTime: opts.readTime,
     dateLabel: '17 травня 2026',
     dateTime: '2026-05-17',
@@ -286,7 +286,7 @@ const EXPAT_BLOG_ARTICLES: ExpatBlogArticle[] = [
         title: 'Core contracts with an English form and translation',
         paragraphs: ['Open the guide for your situation, then start the form:'],
         bullets: [
-          'Rental agreement — lease + handover protocol + complete English translation',
+          'Rental agreement — lease + complete English translation, optional handover protocol',
           'Employment contract — Czech employment relationship',
           'DPP agreement — short-term work up to statutory limits',
           'Sublease — room or apartment with landlord consent',
@@ -332,7 +332,7 @@ const EXPAT_BLOG_ARTICLES: ExpatBlogArticle[] = [
     slug: HUB_GUIDE_UA,
     audience: 'ua',
     contractKey: 'hub',
-    category: 'Для інозemців (UA)',
+    category: 'Для іноземців (UA)',
     readTime: '6 хв',
     dateLabel: '17 травня 2026',
     dateTime: '2026-05-17',
@@ -363,7 +363,7 @@ const EXPAT_BLOG_ARTICLES: ExpatBlogArticle[] = [
         title: 'Основні договори',
         paragraphs: ['Відкрийте гід або форму:'],
         bullets: [
-          'Договір оренди — + протокол передачі (+ український додаток)',
+          'Договір оренди — з українським додатком; протокол передачі за бажанням',
           'Трудовий договір',
           'DPP — короткострокова праця',
           'Піднайм',
@@ -418,7 +418,7 @@ const EXPAT_BLOG_ARTICLES: ExpatBlogArticle[] = [
         id: 'basics',
         title: 'What the lease must cover',
         paragraphs: [
-          'Czech apartment leases are governed by the Civil Code (especially § 2235 et seq.). Written form is standard practice.',
+          'Czech apartment leases are governed by the Civil Code (especially § 2235 et seq.). The lease must be in writing (§ 2237).',
           'Key points: parties, apartment address, rent and utilities, deposit, term, rules (pets, subletting), and handover.',
         ],
         bullets: [
@@ -438,7 +438,7 @@ const EXPAT_BLOG_ARTICLES: ExpatBlogArticle[] = [
     ],
     primaryCta: {
       title: 'Create your Czech rental agreement',
-      body: 'English form → Czech PDF + complete English translation + handover protocol.',
+      body: 'English form → Czech PDF + complete English translation, optional handover protocol.',
       buttonLabel: 'Open rental form (EN) →',
     },
     trust: {
@@ -462,7 +462,7 @@ const EXPAT_BLOG_ARTICLES: ExpatBlogArticle[] = [
         id: 'basics',
         title: 'Що має бути в договорі',
         paragraphs: [
-          'Оренда житла регулюється цивільним кодексом (§ 2235 та наст.). Письмова форма — стандарт.',
+          'Оренда житла регулюється цивільним кодексом (§ 2235 та наст.). Договір має бути письмовим (§ 2237).',
           'Ключове: сторони, адреса, оренда і комунальні, застава, строк, правила (тварини, піднайм), передача.',
         ],
         bullets: [
@@ -481,7 +481,7 @@ const EXPAT_BLOG_ARTICLES: ExpatBlogArticle[] = [
     ],
     primaryCta: {
       title: 'Створити договір оренди',
-      body: 'Форма українською → чеський PDF + повний український переклад + протокол передачі.',
+      body: 'Форма українською → чеський PDF + повний український переклад, протокол передачі за бажанням.',
       buttonLabel: 'Відкрити форму оренди (UA) →',
     },
     trust: {
@@ -865,7 +865,7 @@ const EXPAT_BLOG_ARTICLES: ExpatBlogArticle[] = [
         title: 'When is a Power of Attorney necessary for expats?',
         paragraphs: [
           'Foreigners in Czechia frequently use a Power of Attorney (Plná moc) for interactions they cannot perform in person. Typical situations include visa filings at the Ministry of the Interior, opening bank accounts, setting up utility contracts, or registering a newly purchased car at the vehicle registry.',
-          'Under the Czech Civil Code, the power of attorney must be in writing if the authorized act itself requires written form. To avoid disputes, it is highly recommended to always use a written document.'
+          'Under the Czech Civil Code, the power of attorney must be in writing if it is not limited to one specific act, or if the authorized act itself requires written form (§ 441). To avoid disputes, it is highly recommended to always use a written document.'
         ]
       },
       {
@@ -910,7 +910,7 @@ const EXPAT_BLOG_ARTICLES: ExpatBlogArticle[] = [
         title: 'Коли іноземцю потрібна довіреність?',
         paragraphs: [
           'Іноземці у Чехії часто використовують довіреність (Plná moc) для справ, які не можуть вирішити особисто. Це можуть бути питання проживання в МВС ЧР (OAMP), відкриття банківських рахунків, підключення комунальних послуг або переоформлення автомобіля в реєстрі транспортних засобів.',
-          'Відповідно до Цивільного кодексу Чехії, довіреність має бути письмовою, якщо сама дія потребує письмової форми. Щоб уникнути непорозумінь, завжди рекомендується складати її в письмовій формі.'
+          'Відповідно до Цивільного кодексу Чехії, довіреність має бути письмовою, якщо вона не обмежена однією конкретною дією або якщо сама дія потребує письмової форми (§ 441). Щоб уникнути непорозумінь, завжди рекомендується складати її в письмовій формі.'
         ]
       },
       {
@@ -977,7 +977,7 @@ const EXPAT_BLOG_ARTICLES: ExpatBlogArticle[] = [
     ],
     primaryCta: {
       title: 'Create a Car Purchase Agreement',
-      body: 'Generate a Czech vehicle purchase contract with an English form, a complete English translation and a handover protocol.',
+      body: 'Generate a Czech vehicle purchase contract with an English form and a complete English translation. The handover protocol is an optional add-on.',
       buttonLabel: 'Open Car Sale form (EN) →'
     },
     trust: {
@@ -1000,7 +1000,7 @@ const EXPAT_BLOG_ARTICLES: ExpatBlogArticle[] = [
         title: 'Основні елементи договору купівлі-продажу авто',
         paragraphs: [
           'Договір купівлі-продажу автомобіля (Kupní smlouva na auto) є правовою основою угоди. За цивільним кодексом Чехії він має містити точну ідентифікацію автомобіля за VIN-кодом, поточний пробіг, ціну та детальний перелік відомих технічних несправностей.',
-          'До договору обов’язково додається протокол прийому-передачі (Předávací protokol), де фіксується фактичний стан автомобіля, кількість переданих ключів та документів на момент продажу.'
+          'До договору рекомендується додати протокол передачі (Předávací protokol), де фіксується фактичний стан автомобіля, кількість переданих ключів та документів на момент продажу.'
         ]
       },
       {
@@ -1022,7 +1022,7 @@ const EXPAT_BLOG_ARTICLES: ExpatBlogArticle[] = [
     ],
     primaryCta: {
       title: 'Створити договір купівлі-продажу авто',
-      body: 'Створіть договір чеською мовою з формою українською, повним українським перекладом і протоколом передачі.',
+      body: 'Створіть договір чеською мовою з формою українською та повним українським перекладом. Протокол передачі — необов’язкове доповнення.',
       buttonLabel: 'Форма купівлі авто (UA) →'
     },
     trust: {
@@ -1053,7 +1053,7 @@ const EXPAT_BLOG_ARTICLES: ExpatBlogArticle[] = [
         title: 'The Landlord Consent Pitfall',
         paragraphs: [
           'Under § 2275 of the Civil Code, if the tenant does not permanently live in the apartment with you, they MUST obtain written consent from the property owner to sublet.',
-          'If you sign a sublease without the owner\'s written consent, it is a severe breach of the main lease, which can lead to immediate eviction for both the tenant and you.'
+          'If you sign a sublease without the owner\'s written consent, it is a gross breach of the tenant\'s duties (§ 2276). The owner can terminate the main lease with three months\' notice (§ 2288), and your sublease ends together with it.'
         ]
       },
       {
@@ -1098,7 +1098,7 @@ const EXPAT_BLOG_ARTICLES: ExpatBlogArticle[] = [
         title: 'Пастка згоди власника квартири',
         paragraphs: [
           'Згідно з § 2275 Цивільного кодексу, якщо орендар сам не проживає в квартирі разом з вами, він ЗОБОВ’ЯЗАНИЙ отримати письмову згоду власника на піднайм.',
-          'Підписання договору піднайму без згоди власника є грубим порушенням оренди, що може призвести до негайного виселення як орендаря, так і вас.'
+          'Підписання договору піднайму без згоди власника є грубим порушенням обов’язків орендаря (§ 2276). Власник може розірвати основний договір оренди з тримісячним строком попередження (§ 2288), а разом з ним закінчиться і ваш піднайм.'
         ]
       },
       {

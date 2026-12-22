@@ -102,12 +102,12 @@ export default function SmlouvaODiloPage() {
           Praktická zkušenost ukazuje, že spory vznikají téměř výhradně tam,
           kde smlouva tyto body neošetřuje dostatečně konkrétně.
         </p>
-        <h3>Zákonné minimum</h3>
+        <h3>Základní obsah</h3>
         <div className="rows">
           {[
             { t: 'Identifikace stran', d: 'Objednatel a zhotovitel — jméno/název, adresa, IČO (u podnikatelů). U fyzické osoby datum narození.' },
             { t: 'Vymezení díla', d: 'Co přesně má být provedeno — co nejkonkrétnější popis. Vágní popis je zárodkem každého sporu.' },
-            { t: 'Cena díla', d: 'Buď pevná cena, nebo způsob jejího určení (rozpočet, hodinová sazba, nákladová základna + zisk). Bez ceny je smlouva neúplná.' },
+            { t: 'Cena díla', d: 'Buď pevná cena, nebo způsob jejího určení (rozpočet, hodinová sazba, nákladová základna + zisk). Bez určení ceny platí cena obvyklá (§ 2586 odst. 2 OZ) a hrozí spor o její výši.' },
             { t: 'Čas provedení', d: 'Termín dokončení nebo dílčí milníky. Bez termínu nelze uplatnit sankce za prodlení.' },
           ].map(i => (
             <div key={i.t}>
@@ -133,7 +133,8 @@ export default function SmlouvaODiloPage() {
           </li>
           <li>
             <strong>Záruční podmínky</strong> — délka záruky, způsob uplatnění reklamace,
-            lhůta pro odstranění vady. Zákonná záruční lhůta je 2 roky (u staveb 5 let pro skryté vady).
+            lhůta pro odstranění vady. Bez sjednané záruky platí zákonná odpovědnost za vady: vady je nutné oznámit
+            bez zbytečného odkladu, nejpozději do 2 let od předání, skryté vady stavby do 5 let od převzetí.
           </li>
           <li>
             <strong>Postup při vícepracích</strong> — jak se zachází se změnami rozsahu (change request),
@@ -224,7 +225,7 @@ export default function SmlouvaODiloPage() {
         </ol>
         <p className="post-note">
           <strong>Dobré vědět:</strong> Smlouva o dílo ze SmlouvaHned obsahuje
-          kompletní akceptační postup včetně lhůt, způsobu odmítnutí a fikce přijetí —
+          akceptační postup včetně lhůt, způsobu odmítnutí a následků bezdůvodného odmítnutí —
           nemusíte ho složitě formulovat sami.
         </p>
       </section>
@@ -256,7 +257,7 @@ export default function SmlouvaODiloPage() {
             {
               n: '5',
               title: 'Chybí ujednání o vlastnictví výsledku',
-              body: 'Zejména u duševního vlastnictví (software, design, grafika) je klíčové sjednat, zda výsledek přechází do vlastnictví objednatele a za jakých podmínek. Bez tohoto ujednání zůstávají autorská práva u zhotovitele.',
+              body: 'Zejména u duševního vlastnictví (software, design, grafika) je klíčové sjednat, jakou licenci objednatel získá a za jakých podmínek. Bez tohoto ujednání má objednatel zpravidla jen licenci k účelu smlouvy (§ 61 autorského zákona).',
             },
             {
               n: '6',
@@ -291,7 +292,7 @@ export default function SmlouvaODiloPage() {
             <p><strong>Smlouva o dílo (§ 2586 OZ)</strong></p>
             <ul>
               <li>Závazek k výsledku — konkrétní dílo</li>
-              <li>Záruka za vady díla (2 roky, stavby 5 let)</li>
+              <li>Oznámení vad do 2 let od předání, skryté vady stavby do 5 let</li>
               <li>Právo objednatele na slevu nebo odstoupení při vadách</li>
               <li>Cena splatná při převzetí díla</li>
               <li>Příklady: rekonstrukce, vývoj webu, zakázková výroba</li>

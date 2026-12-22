@@ -1,5 +1,6 @@
 import type { AppLocale, ExpatContractType } from '@/lib/locale';
 import { LEGAL_NOTICE } from '@/lib/locale';
+import { LABOR_RATES_2026, LABOR_RATES_2027 } from '@/lib/legal/labor-rates';
 import { getEmploymentWorkEligibilityNotice } from '@/lib/i18n/safety-copy';
 import {
   getExpatBuilderLanding,
@@ -175,7 +176,7 @@ function employmentUi(locale: AppLocale): ExpatBuilderFormUi {
         hourlyRate: 'Погодинна (Kč/год)',
         payDay: 'День виплати',
         bonusDesc: 'Бонуси',
-        nonCompete: 'Конкурентна угода',
+        nonCompete: 'Застереження про неконкуренцію',
         nonCompetePeriod: 'Тривалість (міс.)',
         socialSecurityAuthority: 'Орган соціального забезпечення *',
         payMethod: 'Спосіб і місце виплати *',
@@ -441,7 +442,7 @@ function dppUi(locale: AppLocale): ExpatBuilderFormUi {
       totalRemuneration: 'Celková odměna (Kč) *',
       hourlyRate: 'Hodinová sazba (Kč/hod.) *',
       paymentAccount: 'Číslo účtu (výplata)',
-      paymentDays: 'Výplata do (dní po splnění)',
+      paymentDays: 'Výplata do (dní po splnění / skončení měsíce)',
     },
     options: {
       durationFixed: 'Na dobu určitou',
@@ -449,7 +450,7 @@ function dppUi(locale: AppLocale): ExpatBuilderFormUi {
       payFixed: 'Paušální (za celý úkol)',
       payHourly: 'Hodinová sazba',
       toolsEmployer: 'Poskytne zaměstnavatel',
-      toolsEmployee: 'Zajistí pracovník',
+      toolsEmployee: 'Zaměstnanec použije vlastní (za náhradu)',
       toolsShared: 'Dohodou stran',
     },
     risk: { good: 'Bez rizik', average: 'Drobná rizika', needsWork: 'Doporučená doplnění' },
@@ -487,14 +488,14 @@ function dppUi(locale: AppLocale): ExpatBuilderFormUi {
             employee: { title: 'Worker (assignee)' },
             task: { title: 'Work task', subtitle: 'Describe precisely to avoid disputes.' },
             term: { title: 'Duration and deadline' },
-            pay: { title: 'Remuneration', subtitle: '2026: insurance applies from CZK 12,000 gross/month with one employer.' },
+            pay: { title: 'Remuneration', subtitle: `Insurance applies from CZK ${LABOR_RATES_2026.dppMonthlyThreshold.toLocaleString('en-GB')} gross/month with one employer in 2026 and from CZK ${LABOR_RATES_2027.dppMonthlyThreshold.toLocaleString('en-GB')} from 1 January 2027.` },
           }
         : {
             employer: { title: 'Роботодавець' },
             employee: { title: 'Працівник' },
             task: { title: 'Завдання', subtitle: 'Опишіть якомога точніше.' },
             term: { title: 'Строк виконання' },
-            pay: { title: 'Винагорода', subtitle: '2026: страхування від 12 000 Kč брутто/міс.' },
+            pay: { title: 'Винагорода', subtitle: `Страхування: у 2026 році від ${LABOR_RATES_2026.dppMonthlyThreshold.toLocaleString('cs-CZ')} Kč брутто/міс., з 1 січня 2027 року від ${LABOR_RATES_2027.dppMonthlyThreshold.toLocaleString('cs-CZ')} Kč.` },
           },
     fields:
       locale === 'en'
@@ -520,7 +521,7 @@ function dppUi(locale: AppLocale): ExpatBuilderFormUi {
             totalRemuneration: 'Lump sum (CZK) *',
             hourlyRate: 'Hourly rate (CZK/h) *',
             paymentAccount: 'Bank account',
-            paymentDays: 'Pay within (days after completion)',
+            paymentDays: 'Pay within (days after completion / month end)',
           }
         : {
             employerName: 'Роботодавець *',
@@ -554,7 +555,7 @@ function dppUi(locale: AppLocale): ExpatBuilderFormUi {
             payFixed: 'Lump sum (whole task)',
             payHourly: 'Hourly rate',
             toolsEmployer: 'Provided by the employer',
-            toolsEmployee: 'Provided by the worker',
+            toolsEmployee: 'Worker uses own tools (compensated)',
             toolsShared: 'By mutual agreement',
           }
         : {
@@ -563,12 +564,18 @@ function dppUi(locale: AppLocale): ExpatBuilderFormUi {
             payFixed: 'Паушальна (за все завдання)',
             payHourly: 'Погодинна',
             toolsEmployer: 'Надає роботодавець',
-            toolsEmployee: 'Забезпечує працівник',
+            toolsEmployee: 'Працівник використовує власні (з компенсацією)',
             toolsShared: 'За домовленістю сторін',
           },
     risk: base.risk,
   });
 }
+
+const GENERIC_DOCUMENT_LABEL = {
+  sublease: { en: 'Sublease agreement', ua: 'Договір піднайму' },
+  car_sale: { en: 'Vehicle purchase agreement', ua: 'Договір купівлі-продажу авто' },
+  power_of_attorney: { en: 'Power of attorney', ua: 'Довіреність' },
+} as const;
 
 function genericUi(
   contract: Exclude<ExpatContractType, 'lease' | 'employment' | 'dpp'>,
@@ -588,7 +595,7 @@ function genericUi(
     header: { ...cs.header, docType: (locale === 'en' ? enLanding : uaLanding).h1Main },
     notices: base.notices,
     landing: locale === 'en' ? enLanding : uaLanding,
-    form: { ...cs.form, ...base.form, documentLabel: cs.form.documentLabel },
+    form: { ...cs.form, ...base.form, documentLabel: GENERIC_DOCUMENT_LABEL[contract][locale] },
     sections: pack?.sections ?? cs.sections,
     fields: pack?.fields ?? cs.fields,
     options: pack?.options ?? cs.options,
@@ -692,7 +699,7 @@ const carUi = (locale: AppLocale) =>
       guideLabel: 'Car sale guide',
     },
     {
-      badge: '§ 2079 OZ',
+      badge: '§ 2079 ЦК ЧР',
       h1Main: 'Купівля авто',
       h1Accent: '',
       subtitle: 'Чеська угода з формою українською та повним українським перекладом у PDF.',
@@ -752,7 +759,7 @@ const poaUi = (locale: AppLocale): ExpatBuilderFormUi => {
       guideLabel: 'POA guide',
     },
     {
-      badge: '§ 441 OZ',
+      badge: '§ 441 ЦК ЧР',
       h1Main: 'Довіреність',
       h1Accent: 'онлайн',
       subtitle: 'Чеська довіреність з формою українською та повним українським перекладом у PDF.',

@@ -38,6 +38,7 @@ export const DOCUMENT_REVIEW_INTERVAL_DAYS = 180;
 
 const VALID_FROM_BY_VERSION: Record<string, string> = {
   '2026.2': '2026-07-15',
+  '2026.3': '2026-12-22',
 };
 
 export function getDocumentLegalVersion(contractType: ContractType, now: Date = new Date()): DocumentLegalVersion {
@@ -47,7 +48,11 @@ export function getDocumentLegalVersion(contractType: ContractType, now: Date = 
   // Šablona potřebuje revizi, když je stará, nebo když se jí týká změna
   // ověřená po posledním ověření šablony a už účinná.
   const newerEffectiveChange = relatedChanges.some(
-    (change) => change.status === 'in_force' && change.effectiveFrom !== null && change.effectiveFrom > verifiedAt,
+    (change) =>
+      change.status === 'in_force' &&
+      change.effectiveFrom !== null &&
+      change.effectiveFrom > verifiedAt &&
+      Date.parse(change.effectiveFrom) <= now.getTime(),
   );
   return {
     contractType,

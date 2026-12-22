@@ -62,7 +62,7 @@ export default function DokladyPriProdejiAuta2026Page() {
           <ul>
             {[
               'klíče a dálkové ovladače',
-              'technické doklady a další podklady k provozu vozidla',
+              'osvědčení o registraci vozidla a technický průkaz, byl-li vydán',
               'servisní dokumentace, pokud je k dispozici',
               'doklady o pravidelných kontrolách nebo údržbě',
               'další příslušenství, které bylo součástí dohody',

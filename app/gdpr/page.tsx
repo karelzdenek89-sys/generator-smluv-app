@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getLegalHreflangLanguages } from '@/lib/i18n/expat-hreflang';
+import { CHECKOUT_PRIVACY_VERSION } from '@/lib/checkout-authorization';
 import { SITE_URL } from '@/lib/seo/site';
 import LegalLayout, {
   legalHeading,
@@ -54,7 +55,7 @@ export default function GdprPage() {
   return (
     <LegalLayout
       title="Ochrana osobních údajů"
-      version="Verze 2026-12-20 • Dle nařízení EU 2016/679 (GDPR)"
+      version={`Verze ${CHECKOUT_PRIVACY_VERSION} • Dle nařízení EU 2016/679 (GDPR)`}
       tocLabel="Obsah"
       toc={TOC}
       footerText="SmlouvaHned © 2026"

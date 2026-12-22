@@ -56,7 +56,7 @@ export default function PredavaciProtokolVzor2026Page() {
         </p>
         <p>
           U nájmu bytu jde o stav bytu, měřidla, klíče a vybavení. U prodeje auta o stav vozu,
-          tachometr, klíče, technický průkaz a servisní dokumentaci.
+          tachometr, klíče, doklady k vozidlu a servisní dokumentaci.
         </p>
       </section>
       <section id="kdy-pouzit">

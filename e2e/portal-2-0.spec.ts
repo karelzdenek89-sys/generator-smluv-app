@@ -73,7 +73,7 @@ test('answer-first page, tools index and legal radar render server-side content 
   expect(html).toContain('Stručná odpověď');
   expect(html).toContain('Co máte udělat');
   expect(html).toContain('Oficiální zdroje');
-  expect(html).toContain('e-sbirka.cz');
+  expect(html).toContain('e-sbirka.gov.cz');
   expect(html).toContain('Právní stav ověřen');
   expect(html).toContain('"@type":"FAQPage"');
   expect(html).toContain('rel="canonical" href="https://www.smlouvahned.cz/zakazka/remeslnik-nedodrzel-termin"');

@@ -105,11 +105,11 @@ export default function UznanidluhuPage() {
     badge: '§ 2053 a násl. občanského zákoníku',
     h1Main: 'Uznání dluhu',
     h1Accent: 'online',
-    subtitle: 'Vytvořte uznání dluhu pro písemné potvrzení existujícího závazku a nastavení podmínek jeho splacení. Dokument posiluje právní pozici věřitele a obnovuje promlčecí dobu.',
+    subtitle: 'Vytvořte uznání dluhu pro písemné potvrzení existujícího závazku a nastavení podmínek jeho splacení. Dokument posiluje právní pozici věřitele a uznáním začne běžet nová desetiletá promlčecí lhůta.',
     benefits: [
       { text: 'Sestaveno dle § 2053 OZ — uznání závazku co do důvodu a výše' },
       { text: 'Okamžité PDF ke stažení po zaplacení' },
-      { text: 'Obnovuje 10letou promlčecí dobu — klíčové pro věřitele' },
+      { text: 'Uznáním začne běžet nová desetiletá promlčecí lhůta (§ 639 OZ)' },
       { text: 'Pokrývá jednorázové splacení i splátkový kalendář' },
     ],
     contents: [
@@ -124,7 +124,7 @@ export default function UznanidluhuPage() {
     ],
     whenSuitable: [
       'Dluh existuje, ale chybí písemný doklad — obě strany si přejí situaci vyjasnit',
-      'Blíží se promlčení dluhu — uznání obnovuje promlčecí dobu',
+      'Blíží se promlčení dluhu — uznáním začne běžet nová promlčecí lhůta',
       'Věřitel chce písemný základ pro případné vymáhání pohledávky',
       'Dlužník souhlasí se splátkovým kalendářem a chce upravit podmínky splacení',
     ],
@@ -133,7 +133,7 @@ export default function UznanidluhuPage() {
     ],
     faq: [
       { q: 'Jaký je rozdíl mezi uznáním dluhu a smlouvou o půjčce?', a: 'Smlouva o zápůjčce zakládá nový dluhový vztah. Uznání dluhu se používá, když dluh již existuje — dlužník pouze písemně potvrzuje, že dluh uznává, a sjednávají se podmínky splacení.' },
-      { q: 'Jak uznání dluhu ovlivňuje promlčení?', a: 'Uznáním dluhu dle § 2053 OZ se promlčecí doba přerušuje a začíná běžet znovu — v délce 10 let. To je klíčové, pokud se blíží původní promlčení pohledávky.' },
+      { q: 'Jak uznání dluhu ovlivňuje promlčení?', a: 'Uznal-li dlužník dluh, promlčí se právo za deset let ode dne uznání. Určí-li v uznání i dobu, do které splní, běží lhůta od posledního dne této doby (§ 639 OZ).' },
       { q: 'Musí uznání dluhu podepsat obě strany?', a: 'Stačí podpis dlužníka — uznání dluhu je jednostranný právní akt. Podpis věřitele je doporučen pro potvrzení přijetí dokumentu, ale zákonem není vyžadován.' },
       { q: 'Co se stane, pokud dlužník nesplácí i přes uznání dluhu?', a: 'Věřitel může zahájit soudní vymáhání pohledávky. Písemné uznání dluhu je zásadním důkazem. Při pravomocném rozsudku může věřitel iniciovat exekuci.' },
       { q: 'Dostanu dokument ihned po zaplacení?', a: 'Ano, PDF je k dispozici ke stažení okamžitě po dokončení platby.' },
@@ -155,7 +155,7 @@ export default function UznanidluhuPage() {
           <div id="formular" className="min-w-0">
             <BuilderFormHeading title="Vyplňte údaje dokumentu" hint="Všechna povinná pole jsou označena *" />
             <p className="mb-10 max-w-[65ch] text-sm leading-6 text-sand">
-              Uznáním dluhu se obnovuje promlčecí lhůta na 10 let (§ 639 OZ). Věřitel získává silný nástroj pro vymáhání.
+              Uznáním dluhu začne běžet nová desetiletá promlčecí lhůta (§ 639 OZ). Věřitel získává silný nástroj pro vymáhání.
             </p>
             <section className={cardClass}>
               <SectionTitle title="Věřitel" />
@@ -194,7 +194,7 @@ export default function UznanidluhuPage() {
                 <Field label="Datum vzniku dluhu"><input className={inputClass} name="debtDate" value={form.debtDate} onChange={set} type="date" /></Field>
                 {form.debtOrigin === 'invoice' && <div className="sm:col-span-2"><Field label="Číslo faktury"><input className={inputClass} name="invoiceNumber" value={form.invoiceNumber} onChange={set} placeholder="2026001" /></Field></div>}
                 {form.debtOrigin === 'other' && <div className="sm:col-span-2"><Field label="Popis vzniku dluhu *"><input className={inputClass} name="debtOriginCustom" value={form.debtOriginCustom} onChange={set} placeholder="Bezdůvodné obohacení / škoda na věci…" /></Field></div>}
-                <div className="sm:col-span-2"><Field label="Úrok z prodlení (% p.a., 0 = bezúročné)"><input className={inputClass} name="interestRate" value={form.interestRate} onChange={set} type="number" placeholder="0" /></Field></div>
+                <div className="sm:col-span-2"><Field label="Úrok z prodlení (% p.a.; prázdné nebo 0 = zákonná výše)"><input className={inputClass} name="interestRate" value={form.interestRate} onChange={set} type="number" placeholder="0" /></Field></div>
               </div>
             </section>
 

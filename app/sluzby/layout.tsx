@@ -37,7 +37,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <ProductSchemas
         appName="Smlouva o poskytování služeb — formulář online"
         slug="/sluzby"
-        description="Online generátor smlouvy o poskytování služeb dle § 2430 OZ. SLA, fakturace, mlčenlivost, IP."
+        description="Online generátor smlouvy o poskytování služeb dle § 1746 odst. 2 OZ. SLA, fakturace, mlčenlivost, IP."
         breadcrumbLabel="Smlouva o poskytování služeb"
       />
       {children}

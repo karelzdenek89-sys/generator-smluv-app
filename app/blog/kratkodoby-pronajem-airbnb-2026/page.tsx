@@ -67,9 +67,9 @@ export default function KratkodobyPronajemAirbnb2026Page() {
           blíží ubytovací službě.
         </p>
         <p>
-          Pokud nájemce byt pronajímá dál, může jít o podnájem podle § 2274 občanského
-          zákoníku — ten obvykle vyžaduje souhlas pronajímatele, pokud smlouva nestanoví
-          jinak. Pokud nájemce sám provozuje krátkodobé ubytování hostů, může být posuzován
+          Pokud nájemce byt pronajímá dál, může jít o podnájem. Část bytu může
+          nájemce podnajmout bez souhlasu, jen pokud v bytě sám trvale bydlí (§ 2274 občanského
+          zákoníku); jinak potřebuje písemný souhlas pronajímatele (§ 2275). Pokud nájemce sám provozuje krátkodobé ubytování hostů, může být posuzován
           jinak: jako porušení smluveného účelu nájmu (bydlení vs. ubytovací provoz) nebo
           jako provoz, který podléhá dalším pravidlům pro ubytovací služby.
         </p>

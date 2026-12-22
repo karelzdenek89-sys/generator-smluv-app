@@ -10,6 +10,7 @@ import BuilderCheckoutSummary from '@/app/components/BuilderCheckoutSummary';
 import BuilderTierSelector from '@/app/components/BuilderTierSelector';
 import { buildContractSections } from '@/lib/contracts';
 import type { StoredContractData } from '@/lib/contracts';
+import { isCashOverLimit } from '@/lib/money';
 import PaymentModal from '@/app/components/LazyPaymentModal';
 import BuilderHeader from '@/app/components/BuilderHeader';
 import {
@@ -103,6 +104,8 @@ export default function GiftContractPage() {
   const textareaClass = 'site-textarea';
   const cardClass = builderSectionClass;
 
+  const cashOverLimit = formData.giftType === 'money' && formData.transferMethod === 'cash' && isCashOverLimit(formData.amount, formData.currency);
+
   const riskAnalysis = useMemo(() => {
     let score = 100;
     const warnings: string[] = [];
@@ -133,9 +136,14 @@ export default function GiftContractPage() {
       warnings.push('Doporučujeme doplnit popis darované věci.');
     }
 
+    if (cashOverLimit) {
+      score -= 25;
+      warnings.push('Platba v hotovosti nad 270 000 Kč není možná. Zvolte bankovní převod.');
+    }
+
     if (score < 0) score = 0;
     return { score, warnings };
-  }, [formData]);
+  }, [formData, cashOverLimit]);
 
   const previewSections = useMemo(() => {
     try {
@@ -156,9 +164,14 @@ export default function GiftContractPage() {
     if (formData.giftType === 'money' && !formData.amount.trim()) missingFields.push('darovanou částku');
     if (formData.giftType === 'car' && !formData.carVIN.trim()) missingFields.push('VIN vozidla');
     if (formData.giftType === 'thing' && !formData.thingDescription.trim()) missingFields.push('popis darované věci');
+    if (formData.withReservation && !formData.reservationDescription.trim()) missingFields.push('popis podmínky daru');
 
     if (missingFields.length > 0) {
       alert(`Vyplňte prosím: ${missingFields.join(', ')}.`);
+      return;
+    }
+    if (cashOverLimit) {
+      alert('Platba v hotovosti nad 270 000 Kč není možná. Zvolte bankovní převod.');
       return;
     }
 
@@ -214,14 +227,14 @@ export default function GiftContractPage() {
             { text: 'Pokrývá darování peněz, vozidla i jiné movité věci' },
             { text: 'Sestaveno dle § 2055 OZ — bezplatný převod vlastnického práva' },
             { text: 'PDF ke stažení ihned po ověřené platbě' },
-            { text: 'Volitelná podmínka vrácení daru (odvolání daru)' },
+            { text: 'Volitelná podmínka daru' },
           ]}
           contents={[
             'Identifikaci dárce a obdarovaného',
             'Přesný popis předmětu daru (peníze, věc, vozidlo)',
             'Potvrzení bezplatnosti převodu vlastnického práva',
             'Datum darování a podmínky předání',
-            'Volitelnou podmínku vrácení daru (§ 2068–2075 OZ)',
+            'Volitelnou podmínku daru a právo dar odvolat (§ 2068 a násl. OZ)',
             'Závěrečná ustanovení, GDPR a vyšší moc',
           ]}
           whenSuitable={[
@@ -237,14 +250,14 @@ export default function GiftContractPage() {
           faq={[
             { q: 'Lze vytvořit smlouvu pro darování nemovitosti?', a: 'Generátor je určený pro peníze, vozidla a jiné movité věci. Smlouvu pro darování nemovitosti a zápis do katastru doporučujeme připravit s advokátem.' },
             { q: 'Musí být darovací smlouva písemná?', a: 'U movitých věcí předaných ihned písemná forma nutná není. Doporučujeme ji vždy — zejména u vyšší hodnoty daru (peníze, vozidlo), kde je dobré mít doložitelný právní základ.' },
-            { q: 'Platí se daň z darování?', a: 'Darování mezi osobami blízkými (§ 22 zákona o daních z příjmů) je zpravidla osvobozeno od daně. U darování jiným osobám záleží na hodnotě daru a vztahu stran — doporučujeme konzultaci s daňovým poradcem.' },
-            { q: 'Lze dar odvolat?', a: 'Ano, § 2068–2075 OZ umožňuje odvolání daru, pokud se obdarovaný zachová vůči dárci způsobem, který hrubě porušuje dobré mravy. Tento mechanismus lze do smlouvy výslovně zahrnout.' },
+            { q: 'Platí se daň z darování?', a: 'Dary od příbuzných v přímé linii, sourozenců, strýců, tet, synovců, neteří, manžela a dalších osob uvedených v § 10 odst. 3 písm. c) zákona o daních z příjmů jsou osvobozeny. U ostatních je osvobozen příležitostný dar, pokud dary od téhož dárce nepřesáhnou 50 000 Kč ročně. Osvobozený dar nad 5 000 000 Kč je třeba oznámit finančnímu úřadu (§ 38v téhož zákona).' },
+            { q: 'Lze dar odvolat?', a: 'Ano, ze dvou důvodů: pro nouzi dárce (§ 2068 a násl. OZ) a pro nevděk, ublížil-li obdarovaný dárci úmyslně nebo z hrubé nedbalosti a zjevně tím porušil dobré mravy (§ 2072 a násl. OZ). Těchto práv se dárce nemůže předem vzdát (§ 2076 OZ).' },
             { q: 'Dostanu dokument ihned po zaplacení?', a: 'Ano, PDF je k dispozici ke stažení okamžitě po dokončení platby.' },
           ]}
           ctaLabel="Vytvořit darovací smlouvu"
           formId="formular"
           guideHref="/darovaci-smlouva"
-          guideLabel="Průvodce darovací smlouvou — peníze, auto, nemovitost a odvolání daru"
+          guideLabel="Průvodce darovací smlouvou — peníze, auto a odvolání daru"
         />
 
         <div className={builderLayoutClass}>
@@ -404,6 +417,9 @@ export default function GiftContractPage() {
                       { value: 'transfer', label: 'Bankovním převodem' },
                     ]}
                   />
+                  {cashOverLimit && (
+                    <p role="alert" className="text-sm leading-6 text-red-400">Platba v hotovosti nad 270 000 Kč není možná. Zvolte bankovní převod.</p>
+                  )}
                   {formData.transferMethod === 'transfer' && (
                     <Field label="Číslo účtu obdarovaného" hint="Nepovinné, lze doplnit při podpisu.">
                       <input
@@ -505,20 +521,20 @@ export default function GiftContractPage() {
               <CheckRow
                 checked={formData.withReservation}
                 onChange={(e) => updateField('withReservation', e.target.checked)}
-                label="Daruji s výminkem (doživotní užívání, renta apod.)"
+                label="Daruji s podmínkou (doživotní užívání, renta apod.)"
               />
 
               {formData.withReservation && (
                 <div className="space-y-3">
-                  <Field label="Popis výminku...">
+                  <Field label="Popis podmínky">
                     <textarea
-                      aria-label="Popis výminku..."
+                      aria-label="Popis podmínky"
                       className={textareaClass}
                       value={formData.reservationDescription}
                       onChange={(e) => updateField('reservationDescription', e.target.value)}
                     />
                   </Field>
-                  <Field label="Lhůta pro splnění podmínky">
+                  <Field label="Lhůta pro splnění podmínky" hint="Nepovinné; u trvalé podmínky nechte prázdné.">
                     <input
                       type="date"
                       aria-label="Lhůta pro splnění podmínky"

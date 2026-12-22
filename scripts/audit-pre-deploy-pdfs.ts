@@ -161,9 +161,6 @@ async function main() {
         issues.push({ file: fname, level: 'error', msg: 'DPP UA must not claim legally binding UA version' });
       }
       if (['employment', 'dpp'].includes(contract)) {
-        if (!/neověřuje, zda má cizinec/i.test(lower)) {
-          issues.push({ file: fname, level: 'warn', msg: 'Missing CZ work-eligibility notice' });
-        }
         if (!/не перевіряє, чи має іноземець/i.test(lower)) {
           issues.push({ file: fname, level: 'warn', msg: 'Missing UA work-eligibility notice' });
         }

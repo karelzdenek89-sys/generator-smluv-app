@@ -2,7 +2,12 @@ import {
   DPP_MAX_HOURS_PER_YEAR,
   ZP_TRIAL_FIXED_TERM_MAX_RATIO,
   ZP_TRIAL_MONTHS_LEADERSHIP,
+  ZP_BREAK_MIN_MINUTES,
+  ZP_FIXED_TERM_MAX_MONTHS,
+  ZP_NON_COMPETE_MAX_MONTHS,
   ZP_TRIAL_MONTHS_STANDARD,
+  ZP_VACATION_MIN_WEEKS,
+  ZP_WEEKLY_HOURS_MAX,
 } from '@/lib/legal-constants-2026';
 import { getLaborRates, getProportionalMonthlyMinimum, parseLaborDate } from '@/lib/legal/labor-rates';
 import { parseMoney } from '@/lib/money';
@@ -14,6 +19,11 @@ export type LaborValidationIssue = {
     | 'hourly_wage_below_minimum'
     | 'monthly_wage_below_minimum'
     | 'weekly_hours_not_positive'
+    | 'weekly_hours_above_maximum'
+    | 'break_below_minimum'
+    | 'vacation_below_minimum'
+    | 'non_compete_period_out_of_range'
+    | 'fixed_term_above_maximum'
     | 'notice_period_below_minimum'
     | 'trial_period_invalid'
     | 'trial_period_above_role_maximum'
@@ -43,7 +53,11 @@ type EmploymentLegalData = {
   isManager?: unknown;
   isExecutive?: unknown;
   isLeader?: unknown;
-  jobTitle?: unknown;
+  breakMinutes?: unknown;
+  vacationWeeks?: unknown;
+  nonCompete?: unknown;
+  nonCompetePeriod?: unknown;
+  tier?: unknown;
 };
 
 type DppLegalData = {
@@ -84,8 +98,8 @@ function addCalendarMonths(date: Date, months: number): Date {
 }
 
 function isLeadershipRole(data: EmploymentLegalData): boolean {
-  return /vedouc|ředitel|manager|director/i.test(String(data.jobTitle ?? ''))
-    || Boolean(data.isManager || data.isExecutive || data.isLeader);
+  // § 11 ZP: rozhoduje oprávnění řídit podřízené, ne název pozice.
+  return Boolean(data.isManager || data.isExecutive || data.isLeader);
 }
 
 export function getMaximumFixedTermTrialMonths(
@@ -99,7 +113,7 @@ export function getMaximumFixedTermTrialMonths(
 
   // The fixed term includes its final calendar day. The probation period is
   // expressed by the builder in whole calendar months and must fit into one
-  // half of that inclusive term (§ 35(5) ZP).
+  // half of that inclusive term (§ 35(3) ZP).
   const fixedTermDuration = endDate.getTime() + DAY_MS - startDate.getTime();
   const latestTrialEndExclusive = startDate.getTime()
     + fixedTermDuration * ZP_TRIAL_FIXED_TERM_MAX_RATIO;
@@ -133,6 +147,28 @@ export function getEmploymentLegalIssues(data: EmploymentLegalData): LaborValida
   const rates = getLaborRates(data.startDate, fixedEndDate);
   const weeklyHours = finiteNumber(data.workHours) ?? 40;
   if (weeklyHours <= 0) issues.push({ code: 'weekly_hours_not_positive', field: 'workHours' });
+  if (weeklyHours > ZP_WEEKLY_HOURS_MAX) {
+    issues.push({ code: 'weekly_hours_above_maximum', field: 'workHours', actual: weeklyHours, maximum: ZP_WEEKLY_HOURS_MAX });
+  }
+  const breakMinutes = finiteNumber(data.breakMinutes);
+  if (breakMinutes !== null && breakMinutes < ZP_BREAK_MIN_MINUTES) {
+    issues.push({ code: 'break_below_minimum', field: 'breakMinutes', actual: breakMinutes, minimum: ZP_BREAK_MIN_MINUTES });
+  }
+  const vacationWeeks = finiteNumber(data.vacationWeeks);
+  if (vacationWeeks !== null && vacationWeeks < ZP_VACATION_MIN_WEEKS) {
+    issues.push({ code: 'vacation_below_minimum', field: 'vacationWeeks', actual: vacationWeeks, minimum: ZP_VACATION_MIN_WEEKS });
+  }
+  // V základní variantě se doložka do smlouvy netiskne a pole není vidět.
+  const nonCompetePeriod = data.nonCompete && data.tier !== 'basic' ? finiteNumber(data.nonCompetePeriod) : null;
+  if (nonCompetePeriod !== null
+    && (!Number.isInteger(nonCompetePeriod) || nonCompetePeriod < 1 || nonCompetePeriod > ZP_NON_COMPETE_MAX_MONTHS)) {
+    issues.push({ code: 'non_compete_period_out_of_range', field: 'nonCompetePeriod', actual: nonCompetePeriod, maximum: ZP_NON_COMPETE_MAX_MONTHS });
+  }
+  const termStart = parseLaborDate(data.startDate);
+  const termEnd = parseLaborDate(fixedEndDate);
+  if (termStart && termEnd && termEnd.getTime() >= addCalendarMonths(termStart, ZP_FIXED_TERM_MAX_MONTHS).getTime()) {
+    issues.push({ code: 'fixed_term_above_maximum', field: 'endDate' });
+  }
   const salaryType = data.salaryType === 'hourly'
     || (!String(data.salary ?? '').trim() && String(data.hourlyRate ?? '').trim())
     ? 'hourly'
@@ -304,10 +340,15 @@ export function getLaborValidationMessage(
       hourly_wage_below_minimum: `Hodinová mzda nebo odměna musí být v roce ${issue.year} alespoň ${czk(issue.minimum, locale)} Kč.`,
       monthly_wage_below_minimum: `Zadaná měsíční mzda je pod poměrnou minimální mzdou ${czk(issue.minimum, locale)} Kč pro uvedený týdenní úvazek v roce ${issue.year}.`,
       weekly_hours_not_positive: 'Týdenní pracovní doba musí být kladná.',
+      weekly_hours_above_maximum: `Týdenní pracovní doba může činit nejvýše ${issue.maximum} hodin (§ 79 odst. 1 ZP).`,
+      break_below_minimum: `Přestávka na jídlo a oddech musí trvat nejméně ${issue.minimum} minut (§ 88 odst. 1 ZP).`,
+      vacation_below_minimum: `Dovolená musí činit nejméně ${issue.minimum} týdny v kalendářním roce (§ 212 odst. 1 ZP).`,
+      non_compete_period_out_of_range: `Délku konkurenční doložky zadejte v celých měsících od 1 do ${issue.maximum} (§ 310 odst. 1 ZP).`,
+      fixed_term_above_maximum: 'Pracovní poměr na dobu určitou lze sjednat nejdéle na 3 roky (§ 39 odst. 2 ZP). Zvolte dřívější datum konce nebo dobu neurčitou.',
       notice_period_below_minimum: 'Obecná výpovědní doba musí být zadána v celých měsících a činit nejméně 2 měsíce; zvláštní jednoměsíční minimum podle § 52 písm. f) až h) se uplatní podle skutečného důvodu výpovědi.',
       trial_period_invalid: 'Zkušební dobu zadejte jako nezáporný počet celých měsíců.',
       trial_period_above_role_maximum: `Zkušební doba může činit nejvýše ${issue.maximum} měsíců (§ 35 ZP).`,
-      trial_period_above_fixed_term_half: `U zadané doby určité lze ve formuláři sjednat zkušební dobu nejvýše ${issue.maximum} měsíců, aby nepřesáhla polovinu pracovního poměru (§ 35 odst. 5 ZP).`,
+      trial_period_above_fixed_term_half: `U zadané doby určité lze ve formuláři sjednat zkušební dobu nejvýše ${issue.maximum} měsíců, aby nepřesáhla polovinu pracovního poměru (§ 35 odst. 3 ZP).`,
       fixed_term_dates_invalid: 'Datum konce doby určité nesmí předcházet dni nástupu.',
       labor_date_invalid: 'Zadejte platné datum.',
       dpp_hours_required_for_fixed_remuneration: 'U pevné odměny doplňte předpokládaný počet hodin, aby bylo možné ověřit minimální hodinovou odměnu.',
@@ -318,10 +359,15 @@ export function getLaborValidationMessage(
       hourly_wage_below_minimum: `Hourly pay must be at least CZK ${czk(issue.minimum, locale)} in ${issue.year}.`,
       monthly_wage_below_minimum: `The monthly pay is below the proportional minimum of CZK ${czk(issue.minimum, locale)} for the stated weekly hours in ${issue.year}.`,
       weekly_hours_not_positive: 'Weekly working hours must be greater than zero.',
+      weekly_hours_above_maximum: `Weekly working hours may not exceed ${issue.maximum} (Section 79(1)).`,
+      break_below_minimum: `The meal and rest break must be at least ${issue.minimum} minutes (Section 88(1)).`,
+      vacation_below_minimum: `Holiday must be at least ${issue.minimum} weeks per calendar year (Section 212(1)).`,
+      non_compete_period_out_of_range: `Enter the non-compete period in whole months from 1 to ${issue.maximum} (Section 310(1)).`,
+      fixed_term_above_maximum: 'Fixed-term employment may be agreed for at most 3 years (Section 39(2)). Choose an earlier end date or an indefinite term.',
       notice_period_below_minimum: 'Enter the general notice period as a whole number of at least 2 months; the special one-month statutory minimum under Section 52(f)–(h) depends on the actual reason for notice.',
       trial_period_invalid: 'Enter probation as a non-negative whole number of months.',
       trial_period_above_role_maximum: `Probation may not exceed ${issue.maximum} months (Section 35).`,
-      trial_period_above_fixed_term_half: `For this fixed term, the builder permits at most ${issue.maximum} whole months of probation so it does not exceed half of the employment term (Section 35(5)).`,
+      trial_period_above_fixed_term_half: `For this fixed term, the builder permits at most ${issue.maximum} whole months of probation so it does not exceed half of the employment term (Section 35(3)).`,
       fixed_term_dates_invalid: 'The fixed-term end date must not precede the start date.',
       labor_date_invalid: 'Enter a valid date.',
       dpp_hours_required_for_fixed_remuneration: 'For fixed remuneration, add estimated hours so the minimum hourly pay can be checked.',
@@ -332,10 +378,15 @@ export function getLaborValidationMessage(
       hourly_wage_below_minimum: `Погодинна оплата у ${issue.year} році має становити щонайменше ${czk(issue.minimum, locale)} Kč.`,
       monthly_wage_below_minimum: `Місячна зарплата нижча за пропорційний мінімум ${czk(issue.minimum, locale)} Kč для зазначеного тижневого часу у ${issue.year} році.`,
       weekly_hours_not_positive: 'Кількість робочих годин на тиждень має бути більшою за нуль.',
+      weekly_hours_above_maximum: `Тижневий робочий час не може перевищувати ${issue.maximum} годин (§ 79(1)).`,
+      break_below_minimum: `Перерва для харчування та відпочинку має тривати щонайменше ${issue.minimum} хвилин (§ 88(1)).`,
+      vacation_below_minimum: `Відпустка має становити щонайменше ${issue.minimum} тижні на календарний рік (§ 212(1)).`,
+      non_compete_period_out_of_range: `Вкажіть тривалість застереження про неконкуренцію в повних місяцях від 1 до ${issue.maximum} (§ 310(1)).`,
+      fixed_term_above_maximum: 'Трудові відносини на визначений строк можна укласти щонайбільше на 3 роки (§ 39(2)). Оберіть ранішу дату закінчення або невизначений строк.',
       notice_period_below_minimum: 'Загальний строк попередження вкажіть цілою кількістю щонайменше 2 місяці; спеціальний мінімум один місяць за § 52(f)–(h) залежить від фактичної підстави.',
       trial_period_invalid: 'Вкажіть випробувальний строк як невід’ємну цілу кількість місяців.',
       trial_period_above_role_maximum: `Випробувальний строк не може перевищувати ${issue.maximum} місяців (§ 35).`,
-      trial_period_above_fixed_term_half: `Для цього строкового договору форма допускає не більше ${issue.maximum} повних місяців випробування, щоб не перевищити половину строку (§ 35(5)).`,
+      trial_period_above_fixed_term_half: `Для цього строкового договору форма допускає не більше ${issue.maximum} повних місяців випробування, щоб не перевищити половину строку (§ 35(3)).`,
       fixed_term_dates_invalid: 'Дата закінчення строкового договору не може передувати даті початку.',
       labor_date_invalid: 'Вкажіть дійсну дату.',
       dpp_hours_required_for_fixed_remuneration: 'Для фіксованої винагороди вкажіть орієнтовні години, щоб перевірити мінімальну погодинну оплату.',

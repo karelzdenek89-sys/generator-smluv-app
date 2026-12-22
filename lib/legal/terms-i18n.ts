@@ -3,8 +3,10 @@ import {
   COMPLETE_ARCHIVE_DAYS,
   PRICING_TIER_CONFIG,
 } from '@/lib/pricing';
-import { isThematicPackageAvailable, THEMATIC_PACKAGE_CONFIG } from '@/lib/packages';
-import { CHECKOUT_ADDON_CONFIG } from '@/lib/checkout-addons';
+import { isThematicPackageAvailable, THEMATIC_PACKAGE_CONFIG, type ThematicPackageKey } from '@/lib/packages';
+import { CHECKOUT_ADDON_CONFIG, localizeAddon } from '@/lib/checkout-addons';
+import { CHECKOUT_TERMS_VERSION } from '@/lib/checkout-authorization';
+import { getLocalizedPackagePresentation, getLocalizedPricingTier } from '@/lib/i18n/pricing-locale';
 import { isFeatureEnabled } from '@/lib/feature-flags';
 import { CASE_DOCUMENT_PRICE_LABEL } from '@/lib/cases/documents';
 import type { LegalDocument, LegalSection } from '@/lib/legal/types';
@@ -21,27 +23,50 @@ import type { LegalDocument, LegalSection } from '@/lib/legal/types';
  * jazykové verze nemůžou rozejít při změně ceníku.
  */
 
-export const TERMS_VERSION = '2026-09-17';
+export const TERMS_VERSION = CHECKOUT_TERMS_VERSION;
 
-function priceRows(): Array<{ label: string; value: string }> {
+type TermsLocale = 'en' | 'ua';
+
+function packageTitle(key: ThematicPackageKey, locale: TermsLocale): string {
+  return getLocalizedPackagePresentation(key, locale)?.title ?? THEMATIC_PACKAGE_CONFIG[key].title;
+}
+
+/** Názvy musí odpovídat tomu, co kupující vidí v objednávce, ne českým názvům produktů. */
+function priceRows(locale: TermsLocale): Array<{ label: string; value: string }> {
   const rows = [
-    { label: PRICING_TIER_CONFIG.basic.title, value: PRICING_TIER_CONFIG.basic.priceLabel },
-    { label: PRICING_TIER_CONFIG.complete.title, value: PRICING_TIER_CONFIG.complete.priceLabel },
-    { label: THEMATIC_PACKAGE_CONFIG.landlord.title, value: THEMATIC_PACKAGE_CONFIG.landlord.priceLabel },
-    { label: THEMATIC_PACKAGE_CONFIG.employer_start.title, value: THEMATIC_PACKAGE_CONFIG.employer_start.priceLabel },
+    { label: getLocalizedPricingTier('basic', locale).title, value: PRICING_TIER_CONFIG.basic.priceLabel },
+    { label: getLocalizedPricingTier('complete', locale).title, value: PRICING_TIER_CONFIG.complete.priceLabel },
+    {
+      label: `${locale === 'ua' ? 'Тематичний пакет' : 'Thematic package'} (${packageTitle('landlord', locale)}, ${packageTitle('vehicle_sale', locale)})`,
+      value: THEMATIC_PACKAGE_CONFIG.landlord.priceLabel,
+    },
+    { label: packageTitle('employer_start', locale), value: THEMATIC_PACKAGE_CONFIG.employer_start.priceLabel },
   ];
   if (isThematicPackageAvailable('work_order')) {
     rows.push({
-      label: THEMATIC_PACKAGE_CONFIG.work_order.title,
+      label: packageTitle('work_order', locale),
       value: THEMATIC_PACKAGE_CONFIG.work_order.priceLabel,
+    });
+  }
+  if (CASE_ENGINE_ON) {
+    rows.push({
+      label: locale === 'ua'
+        ? `Супутній документ у Moje zakázka (поза пакетом «${packageTitle('work_order', locale)}»)`
+        : `Follow-up document in Moje zakázka (outside the ${packageTitle('work_order', locale)})`,
+      value: CASE_DOCUMENT_PRICE_LABEL,
     });
   }
   return rows;
 }
 
-function addonRows(): Array<{ label: string; value: string }> {
+const BILINGUAL_ANNEX_NOTE: Record<TermsLocale, string> = {
+  en: ' (only for orders placed in Czech; the translation of the six supported contracts ordered in English or Ukrainian is included in their price)',
+  ua: ' (лише для замовлень чеською; переклад шести підтримуваних договорів, замовлених англійською чи українською, включено в їхню ціну)',
+};
+
+function addonRows(locale: TermsLocale): Array<{ label: string; value: string }> {
   return Object.values(CHECKOUT_ADDON_CONFIG).map((addon) => ({
-    label: addon.title,
+    label: `${localizeAddon(addon, locale).title}${addon.key === 'bilingual_annex' ? BILINGUAL_ANNEX_NOTE[locale] : ''}`,
     value: addon.priceLabel,
   }));
 }
@@ -107,6 +132,11 @@ function enSections(): LegalSection[] {
           text:
             'The PDF opens in any current PDF reader and prints on A4. The optional DOCX is intended for current Microsoft Word, LibreOffice or another editor supporting Office Open XML; the appearance may differ slightly between editors. The files carry no DRM and require neither an account nor a subscription.',
         },
+        {
+          kind: 'note',
+          text:
+            'The customer account is a voluntary supplementary feature. It enables signing in with a user name or e-mail and a password, managing a profile and, after the e-mail is verified, secure linking with the documents and cases kept under the same address. The user is responsible for keeping the login details secret and must not make the account available to a third party. The account can be deleted at any time; deleting the account does not in itself delete separate orders and cases, which are governed by their own availability and retention periods. The original access through a secure e-mail link remains available without an account.',
+        },
       ],
     },
     {
@@ -129,8 +159,8 @@ function enSections(): LegalSection[] {
       id: 'prices',
       heading: '04. Prices and payment terms',
       blocks: [
-        { kind: 'rows', label: 'Documents and packages', rows: priceRows() },
-        { kind: 'rows', label: 'Optional add-ons at checkout', rows: addonRows() },
+        { kind: 'rows', label: 'Documents and packages', rows: priceRows('en') },
+        { kind: 'rows', label: 'Optional add-ons at checkout', rows: addonRows('en') },
         { kind: 'note', text: 'The Provider is not a VAT payer. The prices stated are final.' },
         {
           kind: 'p',
@@ -141,7 +171,18 @@ function enSections(): LegalSection[] {
           kind: 'callout',
           label: 'Digital content and the right of withdrawal',
           text:
-            'The performance consists of digital content (the generated PDF, and where ordered the DOCX) delivered immediately after payment is confirmed. In accordance with Section 1837(l) of the Czech Civil Code, before completing the order the Customer expressly confirms consent to performance beginning immediately and acknowledges that, upon complete delivery of the digital content, the Customer loses the right to withdraw from the contract within 14 days under Section 1829 of the Czech Civil Code. The time and the version of this confirmation are recorded with the order and the Customer receives them in the confirmation e-mail on a durable medium.',
+            'The performance consists of digital content (the generated PDF, and where ordered the DOCX) delivered immediately after payment is confirmed. In accordance with Section 1837(l) of the Czech Civil Code, before completing the order the Customer expressly confirms consent to performance beginning immediately and acknowledges that, upon complete delivery of the digital content, the Customer loses the right to withdraw from the contract within 14 days under Section 1829 of the Czech Civil Code. The time and the version of this confirmation are recorded with the order and the Customer receives them in the confirmation e-mail on a durable medium. Without the prior express consent, the information about its effect and this confirmation, the right of withdrawal does not lapse.',
+        },
+        {
+          kind: 'p',
+          text:
+            'While the consumer’s right of withdrawal lasts, the consumer can withdraw by any unambiguous statement, for example by e-mail to info@smlouvahned.cz. The Provider returns the money received without undue delay, no later than 14 days after the withdrawal, by the same means by which it was received. The consumer may use the following model form, but it is not obligatory:',
+        },
+        {
+          kind: 'callout',
+          label: 'Notice of withdrawal from the contract',
+          text:
+            'To: Karel Zdeněk, Plzeňská 189, 345 61 Staňkov, info@smlouvahned.cz. I hereby give notice that I withdraw from the contract for the supply of digital content: (name of the document or order number). Ordered on: (…). Name of the consumer: (…). Address of the consumer: (…). Date: (…). Signature of the consumer: (only if the form is sent on paper).',
         },
       ],
     },
@@ -151,7 +192,7 @@ function enSections(): LegalSection[] {
       blocks: [
         {
           kind: 'p',
-          text: `The link for downloading the document and any ordered add-ons is active for ${BASIC_ARCHIVE_DAYS} days (${PRICING_TIER_CONFIG.basic.title}) or ${COMPLETE_ARCHIVE_DAYS} days (${PRICING_TIER_CONFIG.complete.title} and thematic packages) from the moment of payment. If the Customer purchases the 90-day availability add-on, the link is available for 90 days from payment. After that period the document may become unavailable because the temporary storage is deleted automatically. We recommend saving the document in a safe place immediately after downloading it. If you encounter any problem, contact us at info@smlouvahned.cz.`,
+          text: `The link for downloading the document and any ordered add-ons is active for ${BASIC_ARCHIVE_DAYS} days (${getLocalizedPricingTier('basic', 'en').title}) or ${COMPLETE_ARCHIVE_DAYS} days (${getLocalizedPricingTier('complete', 'en').title} and thematic packages) from the moment of payment. If the Customer purchases the 90-day availability add-on, the link is available for 90 days from payment. After that period the document may become unavailable because the temporary storage is deleted automatically. We recommend saving the document in a safe place immediately after downloading it. If you encounter any problem, contact us at info@smlouvahned.cz.`,
         },
       ],
     },
@@ -172,7 +213,7 @@ function enSections(): LegalSection[] {
         {
           kind: 'p',
           text:
-            'The Provider’s total liability for damage incurred by the Customer in connection with a single order is limited to the amount actually paid by the Customer for that order, unless mandatory law provides otherwise. This limitation does not apply in the case of intent or gross negligence on the part of the Provider.',
+            'Where the Customer is a business, the Provider’s total liability for damage incurred by the Customer in connection with a single order is limited to the amount actually paid by the Customer for that order. This limitation does not apply to harm caused intentionally or by gross negligence, to harm to a person’s natural rights, or where the law excludes it. The rights of a Customer who is a consumer to compensation for harm and from defective performance are not limited by it.',
         },
       ],
     },
@@ -183,7 +224,12 @@ function enSections(): LegalSection[] {
         {
           kind: 'p',
           text:
-            'Submit a complaint to info@smlouvahned.cz. We will handle a complaint within 30 days of its delivery.',
+            'Submit a complaint to info@smlouvahned.cz. We will handle a complaint within a reasonable time, no later than 30 days from its delivery.',
+        },
+        {
+          kind: 'p',
+          text:
+            'We are liable to the consumer for defects of the digital content under Section 2389a et seq. of the Czech Civil Code. The consumer can notify a defect that appears within two years of the document being made available and request its removal, unless that is impossible or disproportionately costly. If we do not remove the defect, if it appears again or if it is a material breach of the contract, the consumer can request a reasonable discount or withdraw from the contract; withdrawal is not possible for an insignificant defect.',
         },
         {
           kind: 'p',
@@ -216,12 +262,12 @@ function enSections(): LegalSection[] {
         },
         {
           kind: 'p',
-          text: `Within a job the Customer can create follow-up documents (handover protocol, change order, confirmation of additional work, defect record, notice of defects and request for their removal) from the details the Customer supplies. For jobs opened from the Zakázka Plus package these documents are included in the package price; otherwise each document costs ${CASE_DOCUMENT_PRICE_LABEL} and constitutes digital content under clause 04 (express consent to immediate delivery, loss of the right of withdrawal upon complete delivery). The document is available for download for the duration of the job.`,
+          text: `Within a job the Customer can create follow-up documents (handover protocol, change order, confirmation of additional work, defect record, notice of defects and request for their removal) from the details the Customer supplies. For jobs opened from the ${packageTitle('work_order', 'en')} these documents are included in the package price; otherwise each document costs ${CASE_DOCUMENT_PRICE_LABEL} and constitutes digital content under clause 04 (express consent to immediate delivery, loss of the right of withdrawal upon complete delivery under the conditions stated there). The document is available for download for the duration of the job.`,
         },
         {
           kind: 'note',
           text:
-            'A job with no activity is deleted automatically 12 months after the last change, a closed job 6 months after closing (a fixed date); an unpaid draft follow-up document stops being displayed 30 days after creation and is removed automatically no later than the following day. The content of the contract, the counterparty’s contact details and the payment identifier are not copied into the job. The Provider is not responsible for the Customer meeting deadlines; the reminders are a supporting tool, not a legal service.',
+            'A job with no activity is deleted automatically 12 months after the last change, a closed job 6 months after closing (a fixed date); an unpaid draft follow-up document stops being displayed 30 days after creation and is removed automatically no later than the following day. A paid follow-up document is immutable: a later change of the job’s deadline or name does not affect it. The content of the contract, the counterparty’s contact details and the payment identifier are not copied into the job. The Provider is not responsible for the Customer meeting deadlines; the reminders are a supporting tool, not a legal service.',
         },
       ],
     });
@@ -319,6 +365,11 @@ function uaSections(): LegalSection[] {
           text:
             'PDF відкривається у звичайному сучасному переглядачі PDF і друкується на форматі A4. Необов’язковий DOCX призначений для сучасного Microsoft Word, LibreOffice або іншого редактора з підтримкою Office Open XML; вигляд між редакторами може дещо відрізнятися. Файли не захищені DRM, для їх використання не потрібні ані обліковий запис, ані передплата.',
         },
+        {
+          kind: 'note',
+          text:
+            'Обліковий запис клієнта є добровільною додатковою функцією. Він дає змогу входити за ім’ям користувача або e-mail і паролем, керувати профілем і після підтвердження e-mail безпечно пов’язати обліковий запис із документами та справами, що ведуться під тією самою адресою. Користувач відповідає за збереження даних для входу в таємниці й не має права надавати доступ до облікового запису третій особі. Обліковий запис можна будь-коли видалити; саме видалення облікового запису не видаляє окремі замовлення та справи, для яких діють власні строки доступності та зберігання. Початковий доступ через безпечне посилання з e-mail залишається доступним і без облікового запису.',
+        },
       ],
     },
     {
@@ -341,8 +392,8 @@ function uaSections(): LegalSection[] {
       id: 'prices',
       heading: '04. Ціни та умови оплати',
       blocks: [
-        { kind: 'rows', label: 'Документи та пакети', rows: priceRows() },
-        { kind: 'rows', label: 'Необов’язкові доповнення на оплаті', rows: addonRows() },
+        { kind: 'rows', label: 'Документи та пакети', rows: priceRows('ua') },
+        { kind: 'rows', label: 'Необов’язкові доповнення на оплаті', rows: addonRows('ua') },
         { kind: 'note', text: 'Надавач не є платником ПДВ. Наведені ціни є остаточними.' },
         {
           kind: 'p',
@@ -353,7 +404,18 @@ function uaSections(): LegalSection[] {
           kind: 'callout',
           label: 'Цифровий вміст і право на відмову від договору',
           text:
-            'Предметом виконання є цифровий вміст (створений PDF, за замовленням також DOCX), який доставляється одразу після підтвердження оплати. Відповідно до § 1837 літ. l) Цивільного кодексу ЧР Замовник перед завершенням замовлення прямо підтверджує згоду з негайним початком виконання та усвідомлює, що з повною доставкою цифрового вмісту втрачає право відмовитися від договору протягом 14 днів за § 1829 Цивільного кодексу ЧР. Час і версія цього підтвердження фіксуються при замовленні, і Замовник отримує їх у підтверджувальному листі на довговічному носії.',
+            'Предметом виконання є цифровий вміст (створений PDF, за замовленням також DOCX), який доставляється одразу після підтвердження оплати. Відповідно до § 1837 літ. l) Цивільного кодексу ЧР Замовник перед завершенням замовлення прямо підтверджує згоду з негайним початком виконання та усвідомлює, що з повною доставкою цифрового вмісту втрачає право відмовитися від договору протягом 14 днів за § 1829 Цивільного кодексу ЧР. Час і версія цього підтвердження фіксуються при замовленні, і Замовник отримує їх у підтверджувальному листі на довговічному носії. Без попередньої прямої згоди, повідомлення про її наслідки та цього підтвердження право на відмову не припиняється.',
+        },
+        {
+          kind: 'p',
+          text:
+            'Доки право споживача на відмову триває, він може відмовитися від договору будь-якою однозначною заявою, наприклад листом на info@smlouvahned.cz. Надавач повертає отримані кошти без зайвої затримки, не пізніше ніж за 14 днів від відмови, тим самим способом, яким їх отримав. Споживач може скористатися цим зразком форми, але це не обов’язково:',
+        },
+        {
+          kind: 'callout',
+          label: 'Повідомлення про відмову від договору',
+          text:
+            'Адресат: Karel Zdeněk, Plzeňská 189, 345 61 Staňkov, info@smlouvahned.cz. Повідомляю, що цим відмовляюся від договору про надання цифрового вмісту: (назва документа або номер замовлення). Дата замовлення: (…). Ім’я та прізвище споживача: (…). Адреса споживача: (…). Дата: (…). Підпис споживача: (лише якщо форма надсилається на папері).',
         },
       ],
     },
@@ -363,7 +425,7 @@ function uaSections(): LegalSection[] {
       blocks: [
         {
           kind: 'p',
-          text: `Посилання для завантаження документа та замовлених доповнень активне протягом ${BASIC_ARCHIVE_DAYS} днів (${PRICING_TIER_CONFIG.basic.title}) або ${COMPLETE_ARCHIVE_DAYS} днів (${PRICING_TIER_CONFIG.complete.title} і тематичні пакети) з моменту оплати. Якщо Замовник придбає доповнення «Доступність 90 днів», посилання діє 90 днів з моменту оплати. Після спливу цього строку документ може стати недоступним через автоматичне очищення тимчасового сховища. Рекомендуємо зберегти документ у безпечному місці одразу після завантаження. У разі проблем звертайтеся на info@smlouvahned.cz.`,
+          text: `Посилання для завантаження документа та замовлених доповнень активне протягом ${BASIC_ARCHIVE_DAYS} днів (${getLocalizedPricingTier('basic', 'ua').title}) або ${COMPLETE_ARCHIVE_DAYS} днів (${getLocalizedPricingTier('complete', 'ua').title} і тематичні пакети) з моменту оплати. Якщо Замовник придбає доповнення «Доступність 90 днів», посилання діє 90 днів з моменту оплати. Після спливу цього строку документ може стати недоступним через автоматичне очищення тимчасового сховища. Рекомендуємо зберегти документ у безпечному місці одразу після завантаження. У разі проблем звертайтеся на info@smlouvahned.cz.`,
         },
       ],
     },
@@ -384,7 +446,7 @@ function uaSections(): LegalSection[] {
         {
           kind: 'p',
           text:
-            'Сукупна відповідальність Надавача за шкоду, заподіяну Замовнику у зв’язку з одним замовленням, обмежується сумою, фактично сплаченою Замовником за це замовлення, якщо імперативні норми не встановлюють інше. Це обмеження не застосовується у разі умислу або грубої необережності Надавача.',
+            'Якщо Замовник є підприємцем, сукупна відповідальність Надавача за шкоду, заподіяну Замовнику у зв’язку з одним замовленням, обмежується сумою, фактично сплаченою Замовником за це замовлення. Це обмеження не застосовується до шкоди, заподіяної умисно або з грубої необережності, до шкоди природним правам людини, а також там, де його виключає закон. Права Замовника, який є споживачем, на відшкодування шкоди та з неналежного виконання цим не обмежуються.',
         },
       ],
     },
@@ -394,7 +456,12 @@ function uaSections(): LegalSection[] {
       blocks: [
         {
           kind: 'p',
-          text: 'Рекламацію або скаргу надсилайте на info@smlouvahned.cz. Розглянемо її протягом 30 днів від отримання.',
+          text: 'Рекламацію або скаргу надсилайте на info@smlouvahned.cz. Розглянемо її в розумний строк, не пізніше ніж за 30 днів від отримання.',
+        },
+        {
+          kind: 'p',
+          text:
+            'За недоліки цифрового вмісту ми відповідаємо перед споживачем за § 2389a і наступними Цивільного кодексу ЧР. Споживач може заявити про недолік, який виявиться протягом двох років від надання доступу до документа, і вимагати його усунення, крім випадків, коли це неможливо або непропорційно дорого. Якщо ми недолік не усунемо, він виявиться знову або є істотним порушенням договору, споживач може вимагати відповідної знижки або відмовитися від договору; через незначний недолік відмовитися не можна.',
         },
         {
           kind: 'p',
@@ -427,12 +494,12 @@ function uaSections(): LegalSection[] {
         },
         {
           kind: 'p',
-          text: `У замовленні можна створювати супутні документи (протокол передання-приймання, лист змін, підтвердження додаткових робіт, акт про недоліки, повідомлення про недоліки з вимогою їх усунення) з даних, які доповнює Замовник. Для замовлень, створених із пакета Zakázka Plus, ці документи входять у ціну пакета; в іншому разі кожен документ коштує ${CASE_DOCUMENT_PRICE_LABEL} і є цифровим вмістом за ст. 04 (пряма згода з негайною доставкою, втрата права на відмову при повній доставці). Документ доступний для завантаження протягом строку існування замовлення.`,
+          text: `У замовленні можна створювати супутні документи (протокол передання-приймання, лист змін, підтвердження додаткових робіт, акт про недоліки, повідомлення про недоліки з вимогою їх усунення) з даних, які доповнює Замовник. Для замовлень, створених із пакета «${packageTitle('work_order', 'ua')}», ці документи входять у ціну пакета; в іншому разі кожен документ коштує ${CASE_DOCUMENT_PRICE_LABEL} і є цифровим вмістом за ст. 04 (пряма згода з негайною доставкою, втрата права на відмову при повній доставці за умов, зазначених у тій самій статті). Документ доступний для завантаження протягом строку існування замовлення.`,
         },
         {
           kind: 'note',
           text:
-            'Замовлення без активності автоматично видаляється через 12 місяців від останньої зміни, закрите замовлення — через 6 місяців від закриття (фіксований строк); неоплачений чернетковий супутній документ перестає відображатися через 30 днів від створення і щонайпізніше наступного дня видаляється автоматично. У замовлення не копіюється ані зміст договору, ані контактні дані другої сторони, ані ідентифікатор платежу. Надавач не відповідає за дотримання строків Замовником; нагадування — це допоміжний інструмент, а не юридична послуга.',
+            'Замовлення без активності автоматично видаляється через 12 місяців від останньої зміни, закрите замовлення — через 6 місяців від закриття (фіксований строк); неоплачений чернетковий супутній документ перестає відображатися через 30 днів від створення і щонайпізніше наступного дня видаляється автоматично. Оплачений супутній документ є незмінним: пізніша зміна терміну чи назви замовлення на нього не впливає. У замовлення не копіюється ані зміст договору, ані контактні дані другої сторони, ані ідентифікатор платежу. Надавач не відповідає за дотримання строків Замовником; нагадування — це допоміжний інструмент, а не юридична послуга.',
         },
       ],
     });
