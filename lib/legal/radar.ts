@@ -562,6 +562,11 @@ export function getLegalChangesForContract(contractType: ContractType): LegalCha
 
 export const LEGAL_AUDIENCE_LIST = LEGAL_AUDIENCES.map((key) => LEGAL_AUDIENCE_HUBS[key]);
 
+/** Nejnovější datum kontroly napříč radarem — pro „Aktualizováno“. */
+export function getRadarUpdatedAt(): string {
+  return LEGAL_CHANGES.reduce((latest, change) => (change.verifiedAt > latest ? change.verifiedAt : latest), VERIFIED);
+}
+
 /** Nejstarší datum kontroly napříč radarem — pro „Právní stav ověřen“. */
 export function getRadarVerifiedAt(): string {
   return LEGAL_CHANGES.reduce((oldest, change) => (change.verifiedAt < oldest ? change.verifiedAt : oldest), VERIFIED);

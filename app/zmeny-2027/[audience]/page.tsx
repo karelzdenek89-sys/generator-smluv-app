@@ -8,7 +8,7 @@ import {
   LEGAL_AUDIENCE_HUBS,
   LEGAL_AUDIENCE_LIST,
   getLegalChangesForAudience,
-  getRadarVerifiedAt,
+  getRadarUpdatedAt, getRadarVerifiedAt,
   type LegalAudience,
 } from '@/lib/legal/radar';
 import { DEFAULT_OG_IMAGE, canonicalUrl } from '@/lib/seo/site';
@@ -56,6 +56,7 @@ export default async function LegalRadarAudiencePage({ params }: RouteProps) {
   const hub = LEGAL_AUDIENCE_HUBS[key];
   const changes = getLegalChangesForAudience(key);
   const verifiedAt = getRadarVerifiedAt();
+  const updatedAt = getRadarUpdatedAt();
 
   return (
     <PortalShell
@@ -66,7 +67,7 @@ export default async function LegalRadarAudiencePage({ params }: RouteProps) {
       ]}
       title={hub.title}
       lead={hub.description}
-      updatedAt={verifiedAt}
+      updatedAt={updatedAt}
       verifiedAt={verifiedAt}
       aside={
         <>
