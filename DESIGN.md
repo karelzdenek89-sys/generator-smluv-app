@@ -42,7 +42,8 @@ Papír (náhled smlouvy) je krémový s tmavým inkoustem; na něm zlatý text n
   do kamene, takže rytina je u nich přirozená. Jediný řez (400); tučnost se nesimuluje.
   Azbuku doplňuje **Forum** ze stejné tradice.
 - **Inter** — vše ostatní. Tělo 16 px / 1.6, nejmenší text 12 px.
-- H1 40–60 px, H2 28–38 px. Klid dělá prázdný prostor, ne velikost.
+- H1 40–60 px, H2 28–38 px. Klid dělá prázdný prostor, ne velikost. Výjimka: H1 na homepage
+  („Smlouvy online“, 44–88 px, na desktopu dva řádky).
 - Věty, ne verzálky. Žádné prostrkané štítky nad nadpisy.
 - Měřítko řádku 45–75 znaků, čísla `tabular-nums`.
 
@@ -68,18 +69,24 @@ rytinu vypíná.
 ## Homepage — co zůstává a co se schovává
 | Obsah | Rozhodnutí |
 |---|---|
-| Slib, hlavní akce, cena, rozsah služby | hero |
+| Nápis „Smlouvy online“, jeden údaj o ceně a postupu, hlavní akce | hero |
 | Situace + hledání | viditelné, seznam |
 | Dokumenty + balíčky | viditelné, seznam s cenou; zbytek pod „Zobrazit všechny smlouvy“ |
-| Čtyři kroky | viditelné, jeden řádek bez karet |
-| Překlad EN/UA, Moje případy, pomoc zdarma, změny zákonů, jak dokument vzniká, FAQ | rozbalovací řádky |
+| Jak to funguje (kroky a srovnání se vzorem), překlad EN/UA, termíny po nákupu, checklisty a návody, změny zákonů, FAQ | rozbalovací řádky bez podtitulků |
+| Rozsah služby | patička a FAQ, ne podruhé na stránce |
 | Dlaždice s počty, závěrečná výzva, štítek „aktualizováno“ | odstraněno |
+
+## Texty
+- Nadpis je název, ne slogan. Sekce se jmenují stejně jako položky v panelu.
+- Každý údaj je na obrazovce jednou. Popis řádku říká, co dokument obsahuje, ne proč je skvělý.
+- Tlačítko pojmenuje výsledek („Vytvořit smlouvu o dílo“), ne pocit („Vyřešit zaměstnávání“).
+- Bez řečnických otázek, bez pomlčky před pointou, bez „celý průběh“, „na jednom místě“, „pod kontrolou“.
 
 ## Podpisový moment
 Po příchodu na homepage se rozevřou kožené desky a plnicí pero podepíše smlouvu (4,9 s, jednou
 za relaci). Scéna je vlastní render (Blender Cycles, zdroj v `design/hero-scene`), podpis je smyšlený tah.
 - Nikdy neblokuje: nadpis a tlačítko jsou HTML a fungují od prvního vykreslení.
-- Tlačítko „Přeskočit animaci“ / „Přehrát znovu“.
+- Tlačítko „Přeskočit animaci“; po skončení jen tichá ikona s názvem „Přehrát animaci znovu“.
 - `prefers-reduced-motion`, úsporný režim, odmítnuté přehrávání: rovnou poslední snímek.
 - Rozpočet: video ≤ 2 MB desktop, ≤ 1 MB mobil, poster ≤ 90 kB.
 

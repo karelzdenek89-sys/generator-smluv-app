@@ -25,8 +25,10 @@ export type PortalLink = { href: string; label: string; note?: string };
 export type PortalSituation = {
   key: PortalSituationKey;
   area: PortalAreaKey;
-  /** Formulace v první osobě pro rozcestník. */
+  /** Věcný název řádku v rozcestníku. */
   label: string;
+  /** Slova, která lidé píší do hledání; nikde se nezobrazují. */
+  searchPhrase: string;
   title: string;
   description: string;
   hubHref: string;
@@ -44,13 +46,14 @@ export const PORTAL_SITUATIONS: readonly PortalSituation[] = [
   {
     key: 'zakazka',
     area: 'podnikani',
-    label: 'Řeším zakázku',
+    label: 'Zakázka',
+    searchPhrase: 'řeším zakázku',
     title: 'Zakázka od smlouvy po předání',
     description:
-      'Smlouva o dílo, vícepráce, změny rozsahu, předání a vady — jeden průběh s dokumenty, termíny a připomínkami.',
+      'Smlouva o dílo, vícepráce, změny rozsahu, předání a vady díla.',
     hubHref: '/zakazka',
-    primaryCta: { href: '/smlouva-o-dilo', label: 'Začít zakázku' },
-    secondaryCta: { href: '/zakazka', label: 'Jak zakázka probíhá' },
+    primaryCta: { href: '/smlouva-o-dilo', label: 'Vytvořit smlouvu o dílo' },
+    secondaryCta: { href: '/zakazka', label: 'Průběh zakázky' },
     documents: [
       { href: '/smlouva-o-dilo', label: 'Smlouva o dílo' },
       { href: '/balicek-zakazka', label: 'Zakázka Plus — celá dokumentace' },
@@ -80,12 +83,13 @@ export const PORTAL_SITUATIONS: readonly PortalSituation[] = [
   {
     key: 'zamestnavam',
     area: 'prace',
-    label: 'Zaměstnávám',
+    label: 'Zaměstnávání',
+    searchPhrase: 'zaměstnávám',
     title: 'Zaměstnávám — jaký vztah a jaké dokumenty',
     description:
-      'Pracovní smlouva, DPP, spolupráce s OSVČ, mlčenlivost, změna podmínek i ukončení. Rozhodovací průvodce místo paragrafů.',
+      'Pracovní smlouva, DPP, spolupráce s OSVČ, mlčenlivost, změna podmínek a ukončení.',
     hubHref: '/zamestnavam',
-    primaryCta: { href: '/zamestnavam', label: 'Vyřešit zaměstnávání' },
+    primaryCta: { href: '/zamestnavam', label: 'Dokumenty pro zaměstnavatele' },
     secondaryCta: { href: '/nastroje/jaky-vztah-potrebuji', label: 'Jaký vztah potřebuji?' },
     documents: [
       { href: '/pracovni', label: 'Pracovní smlouva' },
@@ -113,13 +117,14 @@ export const PORTAL_SITUATIONS: readonly PortalSituation[] = [
   {
     key: 'pronajimam',
     area: 'bydleni',
-    label: 'Pronajímám',
+    label: 'Pronájem',
+    searchPhrase: 'pronajímám',
     title: 'Pronájem bytu nebo domu',
     description:
-      'Nájemní smlouva, předání bytu, kauce, zvýšení nájemného, prodloužení i ukončení nájmu — celý průběh pronájmu.',
+      'Nájemní smlouva, předání bytu, kauce, zvýšení nájemného, prodloužení a ukončení nájmu.',
     hubHref: '/pro-pronajimatele',
     primaryCta: { href: '/najem', label: 'Vytvořit nájemní smlouvu' },
-    secondaryCta: { href: '/pro-pronajimatele', label: 'Řešení pro pronajímatele' },
+    secondaryCta: { href: '/pro-pronajimatele', label: 'Průběh pronájmu' },
     documents: [
       { href: '/najem', label: 'Nájemní smlouva' },
       { href: '/balicek-pronajimatel', label: 'Balíček pro pronajímatele' },
@@ -140,13 +145,14 @@ export const PORTAL_SITUATIONS: readonly PortalSituation[] = [
   {
     key: 'auto',
     area: 'auto',
-    label: 'Prodávám nebo kupuji auto',
+    label: 'Prodej a koupě auta',
+    searchPhrase: 'prodávám nebo kupuji auto',
     title: 'Prodej a koupě auta s jasnými pravidly',
     description:
-      'Kupní smlouva na vozidlo, předání, přepis a vady ojetého auta — co potřebujete a v jakém pořadí.',
+      'Kupní smlouva na vozidlo, předání, přepis a vady ojetého auta.',
     hubHref: '/prodej-vozidla',
     primaryCta: { href: '/auto', label: 'Vytvořit kupní smlouvu na auto' },
-    secondaryCta: { href: '/prodej-vozidla', label: 'Jak prodej auta probíhá' },
+    secondaryCta: { href: '/prodej-vozidla', label: 'Průběh prodeje' },
     documents: [
       { href: '/auto', label: 'Kupní smlouva na vozidlo' },
       { href: '/balicek-prodej-vozidla', label: 'Balíček pro prodej vozidla' },
@@ -171,10 +177,11 @@ export const PORTAL_SITUATIONS: readonly PortalSituation[] = [
   {
     key: 'pujcuji',
     area: 'penize',
-    label: 'Půjčuji peníze',
+    label: 'Půjčka',
+    searchPhrase: 'půjčuji peníze',
     title: 'Půjčka mezi lidmi a uznání dluhu',
     description:
-      'Smlouva o zápůjčce, splátkový kalendář, úrok z prodlení a uznání dluhu, když už dluh existuje.',
+      'Smlouva o zápůjčce, splátkový kalendář, úrok z prodlení a uznání dluhu.',
     hubHref: '/pujcka-smlouva',
     primaryCta: { href: '/pujcka', label: 'Vytvořit smlouvu o zápůjčce' },
     secondaryCta: { href: '/uznani-dluhu', label: 'Uznání dluhu' },
@@ -192,10 +199,11 @@ export const PORTAL_SITUATIONS: readonly PortalSituation[] = [
   {
     key: 'majetek',
     area: 'majetek',
-    label: 'Daruji nebo převádím majetek',
+    label: 'Darování a převod majetku',
+    searchPhrase: 'daruji nebo převádím majetek',
     title: 'Darování a převod movitých věcí',
     description:
-      'Darovací smlouva, kupní smlouva na movitou věc a plná moc pro zastoupení při převodu.',
+      'Darovací smlouva, kupní smlouva na movitou věc a plná moc.',
     hubHref: '/darovaci-smlouva',
     primaryCta: { href: '/darovaci', label: 'Vytvořit darovací smlouvu' },
     secondaryCta: { href: '/kupni', label: 'Kupní smlouva' },
@@ -214,10 +222,11 @@ export const PORTAL_SITUATIONS: readonly PortalSituation[] = [
   {
     key: 'zmeny-2027',
     area: 'legislativa',
-    label: 'Sleduji změny zákonů',
+    label: 'Změny zákonů',
+    searchPhrase: 'sleduji změny zákonů',
     title: 'Legislativní radar 2027',
     description:
-      'Co platí, co je schválené a co se teprve projednává — pro zaměstnavatele, OSVČ, spotřebitele, řidiče a smlouvy online.',
+      'Platné, schválené a projednávané změny pro zaměstnavatele, OSVČ, spotřebitele, řidiče a smlouvy online.',
     hubHref: '/zmeny-2027',
     primaryCta: { href: '/zmeny-2027', label: 'Otevřít radar 2027' },
     documents: [],

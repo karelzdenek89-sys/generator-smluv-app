@@ -224,7 +224,7 @@ function testSituationsAndTools() {
     for (const link of [...situation.documents, ...situation.tools, ...situation.articles]) assertInternalLink(link.href, ctx);
     if (situation.caseFlow) assertInternalLink(situation.caseFlow.href, ctx);
   }
-  eq(getPortalSituation('zakazka').primaryCta.label, 'Začít zakázku', 'zakázka CTA copy');
+  eq(getPortalSituation('zakazka').primaryCta.label, 'Vytvořit smlouvu o dílo', 'zakázka CTA copy');
 
   eq(PORTAL_TOOLS.length, 14, 'fourteen tools (13 checklists + 1 wizard)');
   eq(new Set(PORTAL_TOOLS.map((tool) => tool.slug)).size, PORTAL_TOOLS.length, 'tool slugs unique');

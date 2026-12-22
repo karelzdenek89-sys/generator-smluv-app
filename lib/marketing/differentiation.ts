@@ -1,40 +1,11 @@
 import type { ContractType } from '@/lib/contracts';
 import type { AppLocale } from '@/lib/locale';
 
-export type DifferentiationPillar = {
-  icon: string;
-  title: string;
-  desc: string;
-};
-
 export type ComparisonColumn = {
   label: string;
   lines: string[];
   positive?: boolean;
 };
-
-export const DIFFERENTIATION_PILLARS: readonly DifferentiationPillar[] = [
-  {
-    icon: '§',
-    title: 'Právní opora u důležitých ustanovení',
-    desc: 'U vybraných klauzulí PDF uvádí, na který paragraf navazují.',
-  },
-  {
-    icon: '⚠',
-    title: 'Kontrola při vyplňování',
-    desc: 'Upozorní na neobvyklé nebo rizikové volby.',
-  },
-  {
-    icon: '✓',
-    title: 'Širší varianta, když ji potřebujete',
-    desc: 'Rozšířená varianta přidá ustanovení a podklady navíc.',
-  },
-  {
-    icon: '→',
-    title: 'Náhled před objednávkou',
-    desc: 'Dokument i cenu vidíte ještě před platbou.',
-  },
-];
 
 /** Kratší srovnání pro SEO landing pages a buildery */
 export const LANDING_COMPARISON: {
@@ -67,18 +38,18 @@ export const DIFFERENTIATION_COMPARISON: {
     lines: [
       'Údaje doplňujete ručně',
       'Bez průběžného náhledu',
-      'Bez kontroly voleb ve formuláři',
-      'Jeden soubor bez navazujících kroků',
+      'Bez upozornění na neobvyklé volby',
+      'Bez odkazů na zákon u ustanovení',
     ],
   },
   ours: {
     label: 'SmlouvaHned',
     positive: true,
     lines: [
-      'Dokument sestavený z vašeho formuláře',
-      'Právní opora u vybraných klauzulí',
+      'Dokument sestaví formulář z vašich údajů',
+      'Náhled i cena před platbou',
       'Upozornění u některých voleb',
-      'Náhled, cena a další kroky na jednom místě',
+      'Paragraf u vybraných ustanovení',
     ],
   },
 };

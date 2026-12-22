@@ -5,7 +5,7 @@ test('homepage search handles Czech accents and leads to a useful answer', async
   page.on('request', request => requests.push(`${request.url()} ${request.postData() ?? ''}`));
   await page.route('**/api/analytics', route => route.fulfill({ json: { ok: true } }));
   await page.goto('/');
-  const search = page.getByRole('searchbox', { name: 'Hledáte něco konkrétního?' });
+  const search = page.getByRole('searchbox', { name: 'Hledat dokument, návod nebo nástroj' });
   await search.fill('viceprace');
   await expect(page.getByRole('status')).toHaveText(/^Nalezen[oy]? [1-9]\d* (výsledek|výsledky|výsledků)\.$/);
   const results = page.locator('[id$="-results"]');
@@ -27,7 +27,7 @@ test('homepage search handles Czech accents and leads to a useful answer', async
 test('mobile homepage exposes the main action and a working menu without overflow', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/');
-  const cta = page.getByRole('link', { name: 'Vybrat, co řeším', exact: true }).first();
+  const cta = page.getByRole('link', { name: 'Vybrat podle situace', exact: true }).first();
   await expect(cta).toBeVisible();
   const cookieDialog = page.getByRole('dialog', { name: 'Informace o cookies' });
   await expect(cookieDialog.getByRole('button', { name: 'Odmítnout' })).toBeVisible();
@@ -50,7 +50,7 @@ test('service preview explains each stage and supports reduced motion', async ({
   await page.addInitScript(() => localStorage.setItem('sh-language-suggestion', 'dismissed'));
   await page.goto('/');
   // Ukázka je od redesignu 2026-12-22 v rozbalovacím řádku.
-  await page.locator('summary').filter({ hasText: 'Termíny, checklist a připomínky po nákupu' }).click();
+  await page.locator('summary').filter({ hasText: 'Termíny a připomínky po nákupu' }).click();
   const preview = page.locator('[aria-label="Interaktivní ukázka služby Moje zakázka"]');
   await expect(preview).toContainText('Příklad: zakázka');
   await preview.getByRole('button', { name: 'Předání', exact: true }).click();

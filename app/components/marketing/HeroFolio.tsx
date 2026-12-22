@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useRef, useState, useSyncExternalStore } from 'react';
+import { RotateCcw } from 'lucide-react';
 import styles from './homepage.module.css';
 
 const SEEN_KEY = 'sh-folio-seen';
@@ -128,8 +129,8 @@ export default function HeroFolio() {
       </div>
       {/* Po stisku „Přehrát znovu“ tlačítko zůstává, aby se neztratil fokus klávesnice. */}
       {still || visible || override === 'play' ? (
-        <button type="button" className={styles.stageControl} onClick={still || finished ? replay : showStill}>
-          {still || finished ? 'Přehrát znovu' : 'Přeskočit animaci'}
+        <button type="button" className={styles.stageControl} onClick={still || finished ? replay : showStill} aria-label={still || finished ? 'Přehrát animaci znovu' : undefined} title={still || finished ? 'Přehrát animaci znovu' : undefined}>
+          {still || finished ? <RotateCcw size={17} aria-hidden="true" /> : 'Přeskočit animaci'}
         </button>
       ) : null}
     </div>

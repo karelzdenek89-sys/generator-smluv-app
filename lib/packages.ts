@@ -37,6 +37,8 @@ export type ThematicPackageConfig = {
   intro: string;
   perex: string;
   comparisonNote: string;
+  /** Obsah balíčku jednou větou pro řádek na homepage. */
+  contentsNote: string;
   suitableFor: string;
   cta: string;
   builderTitle: string;
@@ -68,6 +70,7 @@ export const THEMATIC_PACKAGE_CONFIG: Record<
       'Balíček navazuje na nájemní smlouvu v komplexní variantě a doplňuje ji o podklady, které se při předání bytu používají nejčastěji.',
     comparisonNote:
       'Oproti samostatné nájemní smlouvě obsahuje i související podklady pro standardní předání bytu a převzetí kauce.',
+    contentsNote: 'Nájemní smlouva, předávací protokol a potvrzení o převzetí kauce.',
     suitableFor:
       'Vhodné pro pronajímatele, kteří chtějí připravit hlavní dokument i navazující podklady k podpisu a předání bytu v jednom kroku.',
     cta: 'Pokračovat k balíčku pro pronajímatele',
@@ -102,6 +105,7 @@ export const THEMATIC_PACKAGE_CONFIG: Record<
       'Balíček navazuje na kupní smlouvu na vozidlo v komplexní variantě a doplňuje ji o související podklady, které se při předání a převodu používají nejčastěji.',
     comparisonNote:
       'Oproti samostatné kupní smlouvě na vozidlo obsahuje i podklady pro fyzické předání vozidla, klíčů a dokladů.',
+    contentsNote: 'Kupní smlouva, předávací protokol a potvrzení o převzetí vozidla, klíčů a dokladů.',
     suitableFor:
       'Vhodné pro prodávající i kupující, kteří chtějí zachytit standardní převod vozidla přehledně a v návaznosti na předání všech důležitých podkladů.',
     cta: 'Pokračovat k balíčku pro prodej vozidla',
@@ -136,6 +140,7 @@ export const THEMATIC_PACKAGE_CONFIG: Record<
       'Balíček navazuje na pracovní smlouvu v rozšířené variantě a doplňuje ji o dokumenty, které zaměstnavatel při standardním nástupu zaměstnance typicky potřebuje předat, potvrdit nebo archivovat.',
     comparisonNote:
       'Oproti samostatné pracovní smlouvě obsahuje informační list podle § 37 ZP, podklady k práci na dálku a vybavení, nástupní checklist a editovatelný DOCX.',
+    contentsNote: 'Pracovní smlouva, informace podle § 37 ZP, protokol k vybavení a nástupní checklist. PDF i DOCX.',
     suitableFor:
       'Vhodné pro malé zaměstnavatele a HR, kteří nabírají zaměstnance do standardního pracovního poměru v České republice a chtějí připravit hlavní dokument i navazující personální podklady v jednom toku.',
     cta: 'Připravit balíček Zaměstnavatel Start',
@@ -173,6 +178,7 @@ export const THEMATIC_PACKAGE_CONFIG: Record<
       'Balíček navazuje na smlouvu o dílo v rozšířené variantě a doplňuje ji o podklady, které se v průběhu zakázky používají nejčastěji — od odsouhlasení víceprací po předání a akceptaci díla.',
     comparisonNote:
       'Rozšířený dokument řeší vícepráce a předání díla ustanoveními uvnitř smlouvy. Balíček k tomu navíc přidává samostatné dokumenty, které se používají v průběhu zakázky: předávací a akceptační protokol, formulář víceprací, změnový list a přehled platebního harmonogramu.',
+    contentsNote: 'Smlouva o dílo, předávací protokol, formulář víceprací, změnový list a platební harmonogram.',
     suitableFor:
       'Vhodné pro řemeslníky, freelancery a menší firmy, které chtějí mít u běžné zakázky připravenou nejen smlouvu, ale i podklady pro změny rozsahu a předání díla.',
     cta: 'Připravit dokumentaci k zakázce',

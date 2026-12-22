@@ -19,7 +19,10 @@
   right: 12px;
   bottom: 8px;
   z-index: 3;
+  display: grid;
+  min-width: 44px;
   min-height: 44px;
+  place-items: center;
   padding: 0 12px;
   border-radius: 8px;
   font-size: 0.8125rem;
@@ -30,8 +33,9 @@
 .stageControl:hover { color: var(--cream); }
 
 .heroText { position: relative; z-index: 2; padding: 12px 24px 0; }
-.heroText h1 { font-size: clamp(2rem, 4.7cqi, 3.5rem); line-height: 1.1; }
-.heroLead { margin-top: 20px; max-width: 40ch; font-size: 1.0625rem; line-height: 1.6; color: var(--sand); text-wrap: pretty; }
+.heroText h1 { font-size: clamp(2.75rem, 7cqi, 5.5rem); line-height: 1; }
+.heroLead { margin-top: 24px; font-size: 1.0625rem; line-height: 1.6; color: var(--sand); text-wrap: pretty; }
+.heroLead span { display: block; }
 .heroActions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; margin-top: 28px; }
 .heroSecondary,
 .rowAction,
@@ -49,7 +53,6 @@
 .heroSecondary { text-decoration-color: var(--line-strong); }
 .rowSecondary { color: var(--sand-dim); }
 :is(.heroSecondary, .rowAction, .rowSecondary):hover { text-decoration-color: currentColor; }
-.heroNote { margin-top: 20px; font-size: 0.875rem; color: var(--sand-dim); }
 
 @media (max-width: 767px) {
   .stageFrame { mask-image: linear-gradient(180deg, #000 72%, transparent); }
@@ -78,6 +81,7 @@
 }
 /* Malý tablet a úzký desktop: text se nesmí dotknout desek. */
 @media (min-width: 768px) and (max-width: 1399px) {
+  .hero { min-height: min(460px, calc(100svh - 56px)); }
   .stage { width: 74%; }
   .heroText { width: 44%; }
 }
@@ -87,20 +91,9 @@
 @media (min-width: 768px) { .content { padding-inline: 40px; } }
 @media (min-width: 1400px) { .content { padding-inline: 64px; } }
 
-.languages {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 24px;
-  margin-top: 32px;
-  font-size: 0.875rem;
-  color: var(--sand-dim);
-}
-
 .section { padding-top: 72px; scroll-margin-top: 16px; }
 @media (min-width: 768px) { .section { padding-top: 112px; } }
 .section > h2 { margin-bottom: 28px; font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.375rem); line-height: 1.18; }
-.sectionLead { margin: -16px 0 28px; }
 
 /* Hledání */
 .finder { position: relative; margin-bottom: 28px; max-width: 640px; }
@@ -123,7 +116,6 @@
 .finderInput input::-webkit-search-cancel-button { display: none; }
 .finderInput button { display: grid; width: 44px; height: 44px; place-items: center; cursor: pointer; }
 .finderInput button:hover { color: var(--cream); }
-.searchPrivacy { margin-top: 8px; font-size: 0.8125rem; color: var(--sand-dim); }
 .finderResults { margin-top: 12px; border-bottom: 1px solid var(--line); }
 .finderResults a {
   display: flex;
@@ -141,7 +133,7 @@
 /* Situace */
 .situation { display: grid; gap: 4px 40px; padding: 20px 0; }
 .situation h3 { font-size: 1.0625rem; font-weight: 500 !important; line-height: 1.4; }
-.situation p { margin-top: 4px; max-width: 62ch; font-size: 0.9375rem; line-height: 1.55; }
+.situation p { margin-top: 4px; max-width: 72ch; font-size: 0.9375rem; line-height: 1.55; }
 .situationLinks { display: flex; flex-wrap: wrap; gap: 0 28px; }
 @media (min-width: 900px) {
   .situation { grid-template-columns: minmax(0, 1fr) 240px; align-items: center; }
@@ -158,7 +150,7 @@
   transition: background-color 160ms ease;
 }
 .documentName { font-size: 1.0625rem; font-weight: 500; line-height: 1.4; color: var(--cream); transition: color 160ms ease; }
-.documentHint { grid-column: 1 / -1; font-size: 0.9375rem; line-height: 1.55; }
+.documentHint { grid-column: 1 / -1; font-size: 0.9375rem; line-height: 1.55; text-wrap: pretty; }
 .documentHint strong { font-weight: 600; color: var(--gold-light); }
 .documentPrice { grid-column: 2; grid-row: 1; white-space: nowrap; font-size: 0.9375rem; font-variant-numeric: tabular-nums; color: var(--gold-light); }
 .document:hover .documentName { color: var(--gold-light); }
@@ -190,7 +182,6 @@
 .faq dt { font-weight: 500; color: var(--cream); }
 .faq dd { margin-top: 6px; max-width: 68ch; font-size: 0.9375rem; line-height: 1.6; }
 @media (min-width: 900px) { .faq { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.scope { margin-top: 40px; font-size: 0.875rem; color: var(--sand-dim); }
 
 /* ─── Ukázka Moje zakázka ─────────────────────────────────────────────────── */
 .journey { min-width: 0; }

@@ -46,18 +46,18 @@ async function stubAnalytics(page: Page) {
 test('homepage leads from a situation to the document builder and to the case hub', async ({ page }) => {
   await stubAnalytics(page);
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 }).first()).toContainText('Smlouvy online');
-  await expect(page.getByText('Od první dohody až po poslední předání.')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 }).first()).toHaveText('Smlouvy online');
+  await expect(page.getByText('Náhled před platbou, PDF ihned, bez registrace.')).toBeVisible();
   await expect(page.locator('#situace')).toBeVisible();
   const situationLinks = page.locator('#situace a');
-  await expect(situationLinks.filter({ hasText: 'Začít zakázku' })).toHaveAttribute('href', '/smlouva-o-dilo');
-  await expect(situationLinks.filter({ hasText: 'Vyřešit zaměstnávání' })).toHaveAttribute('href', '/zamestnavam');
+  await expect(situationLinks.filter({ hasText: 'Vytvořit smlouvu o dílo' })).toHaveAttribute('href', '/smlouva-o-dilo');
+  await expect(situationLinks.filter({ hasText: 'Dokumenty pro zaměstnavatele' })).toHaveAttribute('href', '/zamestnavam');
   await expect(page.locator('#smlouvy')).toBeVisible();
-  await page.locator('summary').filter({ hasText: 'Pomoc zdarma' }).click();
+  await page.locator('summary').filter({ hasText: 'Checklisty a návody zdarma' }).click();
   await expect(page.locator('#pomoc-zdarma')).toBeVisible();
   await expect(page.locator('#pomoc-zdarma a[href="/nastroje"]').first()).toBeVisible();
 
-  await situationLinks.filter({ hasText: 'Jak zakázka probíhá' }).click();
+  await situationLinks.filter({ hasText: 'Průběh zakázky' }).click();
   await expect(page).toHaveURL(/\/zakazka$/);
   await expect(page.locator('main h1')).toHaveText('Zakázka od smlouvy po předání');
   await expect(page.locator('#moje-zakazka')).toBeVisible();

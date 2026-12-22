@@ -126,6 +126,13 @@ function CzechDirectory() {
             </nav>
           );
         })}
+        <nav aria-label="Web v jiném jazyce">
+          <p className="mb-2 text-sand-dim">Jiný jazyk</p>
+          <ul>
+            <li><Link href="/en" hrefLang="en" lang="en" className="inline-block py-1">English</Link></li>
+            <li><Link href="/ua" hrefLang="uk" lang="uk" className="inline-block py-1">Українська</Link></li>
+          </ul>
+        </nav>
         <div>
           <NewsletterSignup />
         </div>

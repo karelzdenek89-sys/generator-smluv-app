@@ -33,7 +33,7 @@ export function buildSearchIndex(): SearchItem[] {
   }
   for (const situation of HOMEPAGE_SITUATIONS) {
     for (const document of situation.documents) {
-      const context = `${situation.area} ${situation.label} ${situation.title}`;
+      const context = `${situation.area} ${situation.label} ${situation.searchPhrase} ${situation.title}`;
       const existing = documentMap.get(document.href);
       documentMap.set(document.href, existing
         ? { ...existing, keywords: `${existing.keywords} ${context}` }

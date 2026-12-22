@@ -59,7 +59,7 @@ test('prices are visible before a customer opens checkout', async ({ page }) => 
   // Homepage i builder říkají cenu dřív, než zákazník cokoli vyplní.
   // Katalogová karta chrání nejsilnější invariant: konkrétní základní cenu.
   await page.goto('/');
-  await expect(page.getByText('Dokumenty od 99 Kč')).toBeVisible();
+  await expect(page.getByText('14 typů smluv od 99 Kč.')).toBeVisible();
   await expect(page.locator('#smlouvy a[href="/najem"]')).toContainText('od 99 Kč');
   await page.goto('/najem');
   await expect(page.getByTestId('paid-document-notice')).toContainText('99 Kč');
