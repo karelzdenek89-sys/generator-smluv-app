@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  Fragment,
   createContext,
   useContext,
   useEffect,
@@ -87,56 +88,48 @@ export function BuilderLocaleNotice({ contractType }: { contractType: ContractTy
 
   if (!supported) {
     return (
-      <div className="mx-auto max-w-7xl px-4 pb-4 lg:px-8">
-        <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-5 text-sm leading-7 text-amber-50">
-          <div className="font-bold text-amber-200">
-            {locale === 'ua' ? 'Лише чеська форма' : 'Czech-only form'}
-          </div>
-          <p className="mt-1">{getUnsupportedFormNotice(locale)}</p>
-          <p className="mt-2 text-amber-100/90">{LEGAL_NOTICE[locale]}</p>
+      <div className="site-frame pb-12">
+        <div className="max-w-[65ch] space-y-2 text-sm leading-6 text-sand">
+          <h2 className="text-lg">{locale === 'ua' ? 'Лише чеська форма' : 'Czech-only form'}</h2>
+          <p>{getUnsupportedFormNotice(locale)}</p>
+          <p className="text-sand-dim">{LEGAL_NOTICE[locale]}</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-6 lg:px-8">
-      <div className="rounded-2xl border border-sky-400/25 bg-sky-400/10 p-5 text-sm leading-7 text-sky-50">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <div>
-            <div className="font-bold text-sky-100">{copy?.title ?? labels.guidedTitleFallback}</div>
-            <p className="mt-1">{copy?.description ?? getFallbackUiNotice(locale)}</p>
-            <p className="mt-2 text-sky-100/90">{LEGAL_NOTICE[locale]}</p>
-            {contractType === 'lease' ? (
-              <p className="mt-2 text-sky-100/90">{getLeaseUseNotice(locale)}</p>
-            ) : null}
-            {contractType === 'employment' || contractType === 'dpp' ? (
-              <p className="mt-2 text-sky-100/90">{getEmploymentWorkEligibilityNotice(locale)}</p>
-            ) : null}
-            <p className="mt-2 text-sky-100/90">{labels.safetyStrip}</p>
-          </div>
-          {copy ? (
-            <div className="grid min-w-0 gap-3 text-xs text-sky-100/90 sm:grid-cols-2 lg:w-[34rem]">
-              <div className="rounded-xl border border-white/10 bg-white/5 p-3">
-                <div className="mb-2 font-bold uppercase tracking-widest text-sky-200">{labels.steps}</div>
-                <ul className="space-y-1">
-                  {copy.steps.slice(0, 8).map((step) => (
-                    <li key={step}>{step}</li>
-                  ))}
-                </ul>
-              </div>
-              <div className="rounded-xl border border-white/10 bg-white/5 p-3">
-                <div className="mb-2 font-bold uppercase tracking-widest text-sky-200">{labels.keyFields}</div>
-                <ul className="space-y-1">
-                  {copy.fields.slice(0, 8).map((field) => (
-                    <li key={field}>{field}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          ) : null}
-        </div>
+    <div className="site-frame pb-12">
+      <div className="max-w-[75ch] space-y-3 text-sm leading-6 text-sand">
+        <h2 className="text-lg">{copy?.title ?? labels.guidedTitleFallback}</h2>
+        <p>{copy?.description ?? getFallbackUiNotice(locale)}</p>
+        <p>{LEGAL_NOTICE[locale]}</p>
+        {contractType === 'lease' ? <p>{getLeaseUseNotice(locale)}</p> : null}
+        {contractType === 'employment' || contractType === 'dpp' ? (
+          <p>{getEmploymentWorkEligibilityNotice(locale)}</p>
+        ) : null}
+        <p className="text-sand-dim">{labels.safetyStrip}</p>
       </div>
+      {copy ? (
+        <dl className="mt-6 max-w-[75ch] space-y-3 text-sm leading-6 text-sand">
+          {[
+            { term: labels.steps, items: copy.steps },
+            { term: labels.keyFields, items: copy.fields },
+          ].map(({ term, items }) => (
+            <div key={term}>
+              <dt className="font-semibold text-cream">{term}</dt>
+              <dd>
+                {items.slice(0, 8).map((item, index) => (
+                  <Fragment key={item}>
+                    {index > 0 ? ', ' : null}
+                    <span>{item}</span>
+                  </Fragment>
+                ))}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
     </div>
   );
 }

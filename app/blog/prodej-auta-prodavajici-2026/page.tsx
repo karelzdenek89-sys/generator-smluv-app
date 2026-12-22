@@ -47,22 +47,21 @@ export default function ProdejAutaProdavajici2026Page() {
         { href: '/blog/prepis-auta-online-portal-dopravy-2026', label: 'Přepis auta přes Portál dopravy' },
       ]}
     >
-      <section id="pred-podpisem" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">1. Co připravit před podpisem</h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+      <section id="pred-podpisem">
+        <h2>1. Co připravit před podpisem</h2>
+        <p>
           Zkontrolujte, že údaje ve smlouvě odpovídají dokladům a skutečnému vozidlu. Základem je identifikace stran,
           značka a model, VIN, registrační značka, stav tachometru, kupní cena a domluvený okamžik předání.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           Před podpisem má smysl sepsat známé vady a nedostatky konkrétně. Obecná věta o tom, že kupující vozidlo
           „viděl“, nenahradí popis toho, co strany skutečně zaznamenaly. U platby si předem ujasněte způsob, datum a
           potvrzení o převzetí peněz.
         </p>
       </section>
-
-      <section id="smlouva" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">2. Co zachytit v kupní smlouvě</h2>
-        <ul className="space-y-3 text-slate-400">
+      <section id="smlouva">
+        <h2>2. Co zachytit v kupní smlouvě</h2>
+        <ul>
           {[
             'přesnou identifikaci prodávajícího a kupujícího,',
             'jednoznačnou identifikaci vozidla včetně VIN,',
@@ -70,11 +69,10 @@ export default function ProdejAutaProdavajici2026Page() {
             'známé vady, stav tachometru a případné příslušenství,',
             'okamžik předání vozidla, klíčů a dokladů.',
           ].map((item) => (
-            <li key={item} className="flex items-start gap-3"><span className="mt-1 text-amber-500">•</span><span>{item}</span></li>
+            <li key={item}>{item}</li>
           ))}
         </ul>
       </section>
-
       <ArticleInlineCta
         title="Sestavte kupní smlouvu na vozidlo online"
         body="Formulář vede přes VIN, kupní cenu, stav vozidla, známé vady a podmínky předání."
@@ -83,36 +81,33 @@ export default function ProdejAutaProdavajici2026Page() {
         variant="subtle"
         articleSlug="prodej-auta-prodavajici-2026"
       />
-
-      <section id="predani" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">3. Předávací protokol oddělí podpis od skutečného předání</h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+      <section id="predani">
+        <h2>3. Předávací protokol oddělí podpis od skutečného předání</h2>
+        <p>
           Do protokolu zapište datum a čas předání, stav tachometru, počet klíčů, předané doklady a výbavu. Doplňte i
           stav paliva a viditelné poškození, ideálně s fotodokumentací. Jde o praktický důkaz, jaký byl stav vozu v
           okamžiku, kdy jej kupující převzal.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           Pokud se kupní cena platí při předání, nechte si příjem peněz potvrdit přímo ve smlouvě nebo v samostatném
           potvrzení. Záznam by měl uvádět částku, způsob platby a datum.
         </p>
       </section>
-
-      <section id="prepis" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">4. Po podpisu následuje přepis</h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+      <section id="prepis">
+        <h2>4. Po podpisu následuje přepis</h2>
+        <p>
           Ministerstvo dopravy uvádí, že žádost o zápis změny vlastníka se podává do 10 pracovních dnů od převodu
           vlastnického práva. Standardně jde o společnou žádost dosavadního a nového vlastníka; jednat lze i přes
           zmocněnce. Úkon lze řešit na kterémkoli obecním úřadě obce s rozšířenou působností.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           Nespoléhejte pouze na ústní domluvu, že přepis vyřídí druhá strana. Do smlouvy nebo protokolu je praktické
           napsat, kdo, kdy a s jakými podklady bude součinnost zajišťovat.
         </p>
       </section>
-
-      <section id="checklist" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">5. Rychlý checklist prodávajícího</h2>
-        <ul className="space-y-3 text-slate-400">
+      <section id="checklist">
+        <h2>5. Rychlý checklist prodávajícího</h2>
+        <ul>
           {[
             'Porovnat VIN a registrační údaje s doklady.',
             'Popsat známé vady a stav tachometru konkrétně.',
@@ -120,11 +115,11 @@ export default function ProdejAutaProdavajici2026Page() {
             'Sepsat předávací protokol, klíče, doklady a výbavu.',
             'Navázat podpis na včasnou součinnost při přepisu.',
           ].map((item) => (
-            <li key={item} className="flex items-start gap-3"><span className="mt-1 text-amber-500">•</span><span>{item}</span></li>
+            <li key={item}>{item}</li>
           ))}
         </ul>
-        <p className="mt-6 text-sm leading-relaxed text-slate-400">
-          Zdroj: <a className="text-amber-400 hover:text-amber-300" href="https://md.gov.cz/Zivotni-situace/Registr-vozidel/zmena-vlastnika" target="_blank" rel="noreferrer">Ministerstvo dopravy - změna vlastníka vozidla</a>.
+        <p className="post-small">
+          Zdroj: <a href="https://md.gov.cz/Zivotni-situace/Registr-vozidel/zmena-vlastnika" target="_blank" rel="noreferrer">Ministerstvo dopravy - změna vlastníka vozidla</a>.
         </p>
       </section>
     </ArticlePageLayout>

@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import React, { useId, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import type { CheckoutAuthorization } from '@/lib/checkout-authorization';
 import { useBuilderDraft } from '@/lib/use-builder-draft';
 import ContractPreview from '@/app/components/ContractPreview';
@@ -12,6 +12,17 @@ import type { StoredContractData } from '@/lib/contracts';
 import PaymentModal from '@/app/components/LazyPaymentModal';
 import { isValidMoney } from '@/lib/money';
 import BuilderHeader from '@/app/components/BuilderHeader';
+import {
+  BuilderCheckoutPanel,
+  BuilderFormHeading,
+  BuilderMissing,
+  BuilderReview,
+  Field,
+  SectionTitle,
+  builderAsideClass,
+  builderLayoutClass,
+  builderSectionClass,
+} from '@/app/components/BuilderFormParts';
 
 type FormData = {
   sellerName: string; sellerId: string; sellerAddress: string; sellerEmail: string; sellerPhone: string; sellerBankAccount: string;
@@ -27,32 +38,8 @@ type FormData = {
   disputeResolution: 'court' | 'mediation';
 };
 
-const inputClass = 'w-full lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-[#e8d092]/70 focus:ring-2 focus:ring-[#e8d092]/15 transition';
-const cardClass = 'lg-card border border-white/[0.1] rounded-3xl p-6';
-
-function SectionTitle({ index, title, subtitle }: { index: string; title: string; subtitle?: string }) {
-  return (
-    <div className="mb-6">
-      <div className="builder-kicker">{index}. {title}</div>
-      {subtitle && <p className="builder-help mt-2 text-sm">{subtitle}</p>}
-    </div>
-  );
-}
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  const autoId = useId();
-  const child = React.isValidElement<{ id?: string }>(children)
-    ? React.cloneElement(children, { id: children.props.id ?? autoId })
-    : children;
-  const targetId = React.isValidElement<{ id?: string }>(child) ? child.props.id : autoId;
-  return (
-    <label htmlFor={targetId} className="block">
-      <span className="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wide">{label}</span>
-      {child}
-    </label>
-  );
-}
-
+const inputClass = 'site-input';
+const cardClass = builderSectionClass;
 
 export default function KupniPage() {
   const [form, setForm] = useBuilderDraft<FormData>({
@@ -117,75 +104,67 @@ export default function KupniPage() {
     } catch { alert('Chyba platební brány. Zkuste to prosím znovu.'); setIsProcessing(false); }
   };
 
-  const scoreColor = risk.score >= 85 ? 'text-emerald-400' : risk.score >= 65 ? 'text-amber-400' : 'text-amber-400';
-
   return (
     <>
-    <main className="min-h-screen bg-transparent text-slate-200 font-sans pb-24">
-      <BuilderHeader docType="Kupní smlouva — § 2079 OZ" />
+      <main className="site-page contract-builder pb-24">
+        <BuilderHeader docType="Kupní smlouva — § 2079 OZ" />
 
-      {/* ═══════════════════════════════════════════════════
+        {/* ═══════════════════════════════════════════════════
           LANDING SECTION (hero, obsah, FAQ)
-      ═══════════════════════════════════════════════════ */}
-      <ContractLandingSection
-        badge="§ 2079 občanského zákoníku"
-        h1Main="Kupní smlouva na"
-        h1Accent="movitou věc"
-        h1Suffix="online"
-        subtitle="Vytvořte kupní smlouvu pro soukromý prodej nábytku, elektroniky, jízdního kola, sportovního vybavení nebo jiné movité věci. Dokument přesně zachycuje prodávajícího, kupujícího, stav věci, kupní cenu a podmínky předání."
-        benefits={[
-          { icon: '⚖️', text: 'Sestaveno dle § 2079 OZ — kupní smlouva na movitou věc' },
-          { icon: '🛋️', text: 'Vhodné pro nábytek, elektroniku, kolo, sportovní vybavení i zboží' },
-          { icon: '📋', text: 'Kupní cena, stav věci, vady a podmínky předání v jednom dokumentu' },
-          { icon: '📄', text: 'Profesionální PDF ke stažení ihned po zaplacení' },
-        ]}
-        contents={[
-          'Identifikaci prodávajícího a kupujícího',
-          'Přesný popis prodávané věci včetně stavu',
-          'Kupní cenu a způsob úhrady',
-          'Ujednání o stavu věci a prohlášení o vadách',
-          'Datum a místo předání',
-          'Záruční podmínky a odpovědnost za vady',
-          'Závěrečná ustanovení, GDPR a vyšší moc',
-        ]}
-        whenSuitable={[
-          'Soukromý prodej nábytku, elektroniky nebo domácích spotřebičů',
-          'Prodej jízdního kola, sportovního vybavení nebo hobby vybavení',
-          'Prodej použitého zboží mezi fyzickými osobami',
-          'Případy, kde je třeba písemně doložit kupní cenu a stav věci',
-        ]}
-        whenOther={[
-          { label: 'Kupní smlouva na auto', href: '/auto', text: 'Pro prodej osobního automobilu, motocyklu nebo jiného motorového vozidla — specializovaný dokument s VIN, STK a emisemi.' },
-        ]}
-        faq={[
-          { q: 'Pro jaké situace je tato kupní smlouva vhodná?', a: 'Je určena pro soukromý prodej movité věci — například nábytku, elektroniky, kola, sportovního vybavení nebo jiných použitých věcí mezi fyzickými osobami.' },
-          { q: 'Je tato varianta vhodná i pro prodej auta?', a: 'Ne — pro prodej motorového vozidla doporučujeme specializovanou kupní smlouvu na auto, která pokrývá VIN, STK, emise a historii vozidla.' },
-          { q: 'Musím smlouvu uzavřít písemně?', a: 'Zákon písemnou formu kupní smlouvy u movité věci výslovně nevyžaduje, ale silně ji doporučujeme. Písemná smlouva je rozhodujícím důkazem v případě sporu o stav věci, cenu nebo podmínky předání.' },
-          { q: 'Dostanu dokument ihned po zaplacení?', a: 'Ano, PDF je k dispozici ke stažení okamžitě po dokončení platby.' },
-          { q: 'Co mám uvést do popisu předmětu?', a: 'Čím přesnější popis, tím silnější smlouva. Uveďte název, výrobce, model, rok výroby, barvu, rozměry nebo jiné identifikační znaky. Zároveň uveďte stav věci a všechny známé vady.' },
-        ]}
-        ctaLabel="Vytvořit kupní smlouvu na movitou věc"
-        formId="formular"
-        guideHref="/kupni-smlouva"
-        guideLabel="Průvodce kupní smlouvou — co musí obsahovat, záruky a nejčastější chyby"
-      />
+          ═══════════════════════════════════════════════════ */}
+        <ContractLandingSection
+          badge="§ 2079 občanského zákoníku"
+          h1Main="Kupní smlouva na"
+          h1Accent="movitou věc"
+          h1Suffix="online"
+          subtitle="Vytvořte kupní smlouvu pro soukromý prodej nábytku, elektroniky, jízdního kola, sportovního vybavení nebo jiné movité věci. Dokument přesně zachycuje prodávajícího, kupujícího, stav věci, kupní cenu a podmínky předání."
+          benefits={[
+            { text: 'Sestaveno dle § 2079 OZ — kupní smlouva na movitou věc' },
+            { text: 'Vhodné pro nábytek, elektroniku, kolo, sportovní vybavení i zboží' },
+            { text: 'Kupní cena, stav věci, vady a podmínky předání v jednom dokumentu' },
+            { text: 'Profesionální PDF ke stažení ihned po zaplacení' },
+          ]}
+          contents={[
+            'Identifikaci prodávajícího a kupujícího',
+            'Přesný popis prodávané věci včetně stavu',
+            'Kupní cenu a způsob úhrady',
+            'Ujednání o stavu věci a prohlášení o vadách',
+            'Datum a místo předání',
+            'Záruční podmínky a odpovědnost za vady',
+            'Závěrečná ustanovení, GDPR a vyšší moc',
+          ]}
+          whenSuitable={[
+            'Soukromý prodej nábytku, elektroniky nebo domácích spotřebičů',
+            'Prodej jízdního kola, sportovního vybavení nebo hobby vybavení',
+            'Prodej použitého zboží mezi fyzickými osobami',
+            'Případy, kde je třeba písemně doložit kupní cenu a stav věci',
+          ]}
+          whenOther={[
+            { label: 'Kupní smlouva na auto', href: '/auto', text: 'Pro prodej osobního automobilu, motocyklu nebo jiného motorového vozidla — specializovaný dokument s VIN, STK a emisemi.' },
+          ]}
+          faq={[
+            { q: 'Pro jaké situace je tato kupní smlouva vhodná?', a: 'Je určena pro soukromý prodej movité věci — například nábytku, elektroniky, kola, sportovního vybavení nebo jiných použitých věcí mezi fyzickými osobami.' },
+            { q: 'Je tato varianta vhodná i pro prodej auta?', a: 'Ne — pro prodej motorového vozidla doporučujeme specializovanou kupní smlouvu na auto, která pokrývá VIN, STK, emise a historii vozidla.' },
+            { q: 'Musím smlouvu uzavřít písemně?', a: 'Zákon písemnou formu kupní smlouvy u movité věci výslovně nevyžaduje, ale silně ji doporučujeme. Písemná smlouva je rozhodujícím důkazem v případě sporu o stav věci, cenu nebo podmínky předání.' },
+            { q: 'Dostanu dokument ihned po zaplacení?', a: 'Ano, PDF je k dispozici ke stažení okamžitě po dokončení platby.' },
+            { q: 'Co mám uvést do popisu předmětu?', a: 'Čím přesnější popis, tím silnější smlouva. Uveďte název, výrobce, model, rok výroby, barvu, rozměry nebo jiné identifikační znaky. Zároveň uveďte stav věci a všechny známé vady.' },
+          ]}
+          ctaLabel="Vytvořit kupní smlouvu na movitou věc"
+          formId="formular"
+          guideHref="/kupni-smlouva"
+          guideLabel="Průvodce kupní smlouvou — co musí obsahovat, záruky a nejčastější chyby"
+        />
 
-      {/* ═══════════════════════════════════════════════════
+        {/* ═══════════════════════════════════════════════════
           FORMULÁŘ + SIDEBAR
-      ═══════════════════════════════════════════════════ */}
-      <div id="formular" className="max-w-7xl mx-auto px-4 py-8 lg:px-8">
-        <div className="mb-6 border-t border-white/[0.08] pt-8">
-          <h2 className="text-lg font-black text-white uppercase tracking-wide">Vyplňte údaje smlouvy</h2>
-          <p className="text-sm text-slate-400 mt-1">Všechna povinná pole jsou označena *</p>
-        </div>
-
-        <div className="grid lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-7 space-y-6">
-
+          ═══════════════════════════════════════════════════ */}
+        <div className={builderLayoutClass}>
+          <div id="formular" className="min-w-0">
+            <BuilderFormHeading title="Vyplňte údaje smlouvy" hint="Všechna povinná pole jsou označena *" />
             {/* Prodávající */}
             <section className={cardClass}>
-              <SectionTitle index="01" title="Prodávající" subtitle="Přesná identifikace zajišťuje vymahatelnost smlouvy." />
-              <div className="grid sm:grid-cols-2 gap-4">
+              <SectionTitle title="Prodávající" subtitle="Přesná identifikace zajišťuje vymahatelnost smlouvy." />
+              <div className="grid sm:grid-cols-2 gap-5">
                 <Field label="Jméno / název firmy *"><input className={inputClass} name="sellerName" value={form.sellerName} onChange={set} placeholder="Jan Novák" required /></Field>
                 <Field label="Datum nar. / IČO *"><input className={inputClass} name="sellerId" value={form.sellerId} onChange={set} placeholder="01.01.1980 nebo 12345678" /></Field>
                 <Field label="Adresa / sídlo *"><input className={inputClass} name="sellerAddress" value={form.sellerAddress} onChange={set} placeholder="Ulice 1, Praha 1" /></Field>
@@ -197,8 +176,8 @@ export default function KupniPage() {
 
             {/* Kupující */}
             <section className={cardClass}>
-              <SectionTitle index="02" title="Kupující" />
-              <div className="grid sm:grid-cols-2 gap-4">
+              <SectionTitle title="Kupující" />
+              <div className="grid sm:grid-cols-2 gap-5">
                 <Field label="Jméno / název firmy *"><input className={inputClass} name="buyerName" value={form.buyerName} onChange={set} placeholder="Marie Svobodová" required /></Field>
                 <Field label="Datum nar. / IČO *"><input className={inputClass} name="buyerId" value={form.buyerId} onChange={set} placeholder="01.01.1985 nebo 87654321" /></Field>
                 <Field label="Adresa / sídlo *"><input className={inputClass} name="buyerAddress" value={form.buyerAddress} onChange={set} placeholder="Ulice 5, Brno" /></Field>
@@ -215,7 +194,7 @@ export default function KupniPage() {
 
             {/* Předmět */}
             <section className={cardClass}>
-              <SectionTitle index="03" title="Předmět prodeje" subtitle="Co prodáváte? Čím přesnější popis, tím silnější smlouva." />
+              <SectionTitle title="Předmět prodeje" subtitle="Co prodáváte? Čím přesnější popis, tím silnější smlouva." />
               <div className="space-y-4">
                 <Field label="Typ předmětu">
                   <select className={inputClass} name="itemType" value={form.itemType} onChange={set}>
@@ -226,12 +205,12 @@ export default function KupniPage() {
                 </Field>
                 {form.itemType !== 'car' && (
                   <>
-                    <Field label="Popis předmětu *"><textarea className="w-full min-h-[90px] resize-y lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-[#e8d092]/70 transition" name="itemDescription" value={form.itemDescription} onChange={set} placeholder="Např. Dřevěná zahradní lavička, hnědá, rozměry 180×60 cm, rok výroby 2022" required /></Field>
+                    <Field label="Popis předmětu *"><textarea className="site-textarea" name="itemDescription" value={form.itemDescription} onChange={set} placeholder="Např. Dřevěná zahradní lavička, hnědá, rozměry 180×60 cm, rok výroby 2022" required /></Field>
                     {form.itemType === 'electronics' && <Field label="Výrobní / sériové číslo"><input className={inputClass} name="serialNumber" value={form.serialNumber} onChange={set} placeholder="SN1234567890" /></Field>}
                   </>
                 )}
                 {form.itemType === 'car' && (
-                  <div className="grid sm:grid-cols-2 gap-4">
+                  <div className="grid sm:grid-cols-2 gap-5">
                     <Field label="Značka *"><input className={inputClass} name="carMake" value={form.carMake} onChange={set} placeholder="Škoda" /></Field>
                     <Field label="Model *"><input className={inputClass} name="carModel" value={form.carModel} onChange={set} placeholder="Octavia" /></Field>
                     <Field label="VIN *"><input className={inputClass} name="carVIN" value={form.carVIN} onChange={set} placeholder="TMBZZZ1Z0M1234567" /></Field>
@@ -250,16 +229,16 @@ export default function KupniPage() {
                     <option value="Vyžaduje opravu">Vyžaduje opravu</option>
                   </select>
                 </Field>
-                <Field label="Známé vady (nebo 'bez vad')">
-                  <textarea className="w-full min-h-[70px] resize-y lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-[#e8d092]/70 transition" name="knownDefects" value={form.knownDefects} onChange={set} placeholder="Např. Škrábance na levém boku, jinak bez vad" />
+                <Field label="Známé vady" hint="Pokud žádné nejsou, napište „bez vad“.">
+                  <textarea className="site-textarea" name="knownDefects" value={form.knownDefects} onChange={set} placeholder="Např. Škrábance na levém boku, jinak bez vad" />
                 </Field>
               </div>
             </section>
 
             {/* Cena */}
             <section className={cardClass}>
-              <SectionTitle index="04" title="Kupní cena a platba" />
-              <div className="grid sm:grid-cols-2 gap-4">
+              <SectionTitle title="Kupní cena a platba" />
+              <div className="grid sm:grid-cols-2 gap-5">
                 <Field label="Kupní cena *"><input className={inputClass} name="price" value={form.price} onChange={set} type="number" placeholder="15000" required /></Field>
                 <Field label="Měna"><select className={inputClass} name="currency" value={form.currency} onChange={set}><option>Kč</option><option>EUR</option></select></Field>
                 <Field label="Cena slovy"><input className={inputClass} name="priceWords" value={form.priceWords} onChange={set} placeholder="patnáct tisíc korun českých" /></Field>
@@ -277,11 +256,11 @@ export default function KupniPage() {
 
             {/* Předání a záruka */}
             <section className={cardClass}>
-              <SectionTitle index="05" title="Předání a záruka" />
-              <div className="grid sm:grid-cols-2 gap-4">
+              <SectionTitle title="Předání a záruka" />
+              <div className="grid sm:grid-cols-2 gap-5">
                 <Field label="Datum předání"><input className={inputClass} name="handoverDate" value={form.handoverDate} onChange={set} type="date" /></Field>
                 <Field label="Místo předání"><input className={inputClass} name="handoverPlace" value={form.handoverPlace} onChange={set} placeholder="Praha, adresa prodávajícího" /></Field>
-                <Field label="Záruka (měsíce, 0 = zákonná odpov.)"><input className={inputClass} name="warrantyMonths" value={form.warrantyMonths} onChange={set} type="number" placeholder="0" /></Field>
+                <Field label="Záruka (měsíce)" hint="0 = zákonná odpovědnost"><input className={inputClass} name="warrantyMonths" value={form.warrantyMonths} onChange={set} type="number" placeholder="0" /></Field>
                 <Field label="Datum smlouvy"><input className={inputClass} name="contractDate" value={form.contractDate} onChange={set} type="date" /></Field>
               </div>
             </section>
@@ -290,100 +269,80 @@ export default function KupniPage() {
             <section className={cardClass}>
               {/* Řešení sporů */}
               <div className="mb-6">
-                <div className="text-xs font-black uppercase tracking-widest text-slate-400 mb-3">Řešení sporů</div>
-                <select className={inputClass} name="disputeResolution" value={form.disputeResolution} onChange={set} aria-label="Řešení sporů">
-                  <option value="court">Obecný soud (výchozí)</option>
-                  <option value="mediation">Mediace (zákon č. 202/2012 Sb.)</option>
-                </select>
+                <Field label="Řešení sporů">
+                  <select className={inputClass} name="disputeResolution" value={form.disputeResolution} onChange={set} aria-label="Řešení sporů">
+                    <option value="court">Obecný soud (výchozí)</option>
+                    <option value="mediation">Mediace (zákon č. 202/2012 Sb.)</option>
+                  </select>
+                </Field>
               </div>
-              {/* === Vyberte úroveň zpracování dokumentu === */}
-              <div className="mt-6">
-                <BuilderTierSelector
-                  contractType="general_sale"
-                  tier={form.tier}
-                  onTierChange={(tier) =>
-                    setForm((prev) => ({ ...prev, tier, notaryUpsell: tier !== 'basic' }))
-                  }
-                />
-              </div>
+              <BuilderTierSelector
+                contractType="general_sale"
+                tier={form.tier}
+                onTierChange={(tier) =>
+                  setForm((prev) => ({ ...prev, tier, notaryUpsell: tier !== 'basic' }))
+                }
+              />
             </section>
           </div>
 
-          {/* Sidebar */}
-          <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-24">
-            {/* Watermarked document preview */}
+          <aside className={builderAsideClass}>
+            <BuilderReview
+              title="Analýza smlouvy"
+              verdict={risk.label}
+              score={risk.score}
+              warnings={risk.warnings}
+              okText="Smlouva je kompletní a silná."
+            />
+
             {previewSections.length > 0 && (
               <ContractPreview sections={previewSections} title="Kupní smlouva" />
             )}
-            {/* Risk */}
-            <div className={cardClass}>
-              <div className="builder-kicker mb-4">Analýza smlouvy</div>
-              <div className="flex items-center gap-4 mb-4">
-                <div className={`text-5xl font-black ${scoreColor}`}>{risk.score}</div>
-                <div>
-                  <div className={`font-bold ${scoreColor}`}>{risk.label}</div>
-                  <div className="text-xs text-slate-400">ze 100 bodů</div>
-                </div>
-              </div>
-              {risk.warnings.length === 0
-                ? <p className="text-sm text-emerald-400">✓ Smlouva je kompletní a silná.</p>
-                : <ul className="space-y-2">{risk.warnings.map((w, i) => (
-                    <li key={i} className={`text-xs rounded-lg px-3 py-2 ${w.level === 'high' ? 'bg-amber-500/10 text-amber-300' : w.level === 'medium' ? 'bg-white/[0.05] text-slate-300' : 'bg-white/[0.05] text-slate-300'}`}>
-                      {w.level === 'high' ? '○ ' : '○ '}{w.text}
-                    </li>
-                  ))}</ul>
-              }
-            </div>
-
-            {/* Shrnutí */}
-            <div className={cardClass}>
+            <BuilderCheckoutPanel>
               <BuilderCheckoutSummary
                 contractType="general_sale"
                 tier={form.tier}
                 documentLabel="Kupní smlouva"
                 onUpgrade={() => setForm((prev) => ({ ...prev, tier: 'complete', notaryUpsell: true }))}
               />
-
-              {(!form.sellerName || !form.buyerName || !form.price) && !isProcessing && (
-                <div className="mt-4 rounded-xl bg-white/[0.03] border border-white/[0.08] px-4 py-3 text-xs text-slate-400 space-y-1">
-                  <div className="font-semibold mb-1 text-slate-300">Před platbou vyplňte:</div>
-                  {!form.sellerName && <div>• Jméno prodávajícího</div>}
-                  {!form.buyerName && <div>• Jméno kupujícího</div>}
-                  {!form.price && <div>• Kupní cena (sekce 04)</div>}
-                </div>
+              {!isProcessing && (
+                <BuilderMissing
+                  title="Před platbou vyplňte:"
+                  items={[
+                    !form.sellerName && 'Jméno prodávajícího',
+                    !form.buyerName && 'Jméno kupujícího',
+                    !form.price && 'Kupní cena',
+                  ]}
+                />
               )}
-                              {/* Tlačítko generování */}
-                <button
-                  data-builder-generate=""
-                  onClick={() => setShowPreviewModal(true)}
-                  className="w-full py-5 bg-gradient-to-r from-[#b38d44] via-[#c9a852] to-[#e8d092] text-[#0a0c12] font-black text-base rounded-full hover:brightness-[1.06] transition-all shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_14px_36px_-12px_rgba(201,168,82,0.55)] active:scale-[0.98] uppercase tracking-tight"
-                >
-                  Vygenerovat smlouvu →
-                </button>
-
-                <p className="mt-3 text-center text-[11px] text-slate-400">
-                  Zobrazí se náhled dokumentu připraveného k odemčení
-                </p>
-            </div>
-          </div>
+              <button
+                type="button"
+                data-builder-generate=""
+                onClick={() => setShowPreviewModal(true)}
+                className="site-button-primary w-full"
+              >
+                Vygenerovat smlouvu
+              </button>
+              <p className="mt-3 text-center text-sm leading-6 text-sand-dim">
+                Zobrazí se náhled dokumentu připraveného k odemčení
+              </p>
+            </BuilderCheckoutPanel>
+          </aside>
         </div>
-      </div>
-    </main>
-    {showPreviewModal && (
-      <PaymentModal
-        sections={previewSections}
-        title="Kupní smlouva"
-        tier={form.tier}
-        onTierChange={(t) => setForm((prev) => ({ ...prev, tier: t }))}
-        contractType="general_sale"
-        onPay={handlePayment}
-        isProcessing={isProcessing}
-        onClose={() => setShowPreviewModal(false)}
-      />
-    )}
+      </main>
+      {showPreviewModal && (
+        <PaymentModal
+          sections={previewSections}
+          title="Kupní smlouva"
+          tier={form.tier}
+          onTierChange={(t) => setForm((prev) => ({ ...prev, tier: t }))}
+          contractType="general_sale"
+          onPay={handlePayment}
+          isProcessing={isProcessing}
+          onClose={() => setShowPreviewModal(false)}
+        />
+      )}
     </>
   );
 }
-
-
 

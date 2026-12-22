@@ -36,6 +36,8 @@ const COPY: Record<AppLocale, {
   verifyOne: string;
   session: string;
   show: string;
+  downloadPdf: string;
+  downloadDocx: string;
   loading: string;
   fallbackNote: string;
   invalidInput: string;
@@ -72,6 +74,8 @@ const COPY: Record<AppLocale, {
     verifyOne: 'Ověření jednoho dokumentu',
     session: 'ID relace (cs_…)',
     show: 'Zobrazit dokument',
+    downloadPdf: 'Stáhnout PDF',
+    downloadDocx: 'Stáhnout DOCX',
     loading: 'Ověřuji…',
     fallbackNote: 'ID relace je součástí odkazu ke stažení po nákupu. Pro běžnou obnovu přístupu doporučujeme bezpečný e-mailový odkaz výše.',
     invalidInput: 'Zadejte platný e-mail a ID relace začínající cs_.',
@@ -108,6 +112,8 @@ const COPY: Record<AppLocale, {
     verifyOne: 'Open one document',
     session: 'Checkout Session ID (cs_…)',
     show: 'Show document',
+    downloadPdf: 'Download PDF',
+    downloadDocx: 'Download DOCX',
     loading: 'Checking…',
     fallbackNote: 'The Session ID is part of the download link created after purchase. For normal access recovery, use the secure e-mail link above.',
     invalidInput: 'Enter a valid e-mail address and a Session ID beginning with cs_.',
@@ -144,6 +150,8 @@ const COPY: Record<AppLocale, {
     verifyOne: 'Відкрити один документ',
     session: 'ID платіжної сесії (cs_…)',
     show: 'Показати документ',
+    downloadPdf: 'Завантажити PDF',
+    downloadDocx: 'Завантажити DOCX',
     loading: 'Перевіряємо…',
     fallbackNote: 'ID сесії є частиною посилання для завантаження після покупки. Для звичайного відновлення доступу використовуйте безпечне посилання через e-mail вище.',
     invalidInput: 'Введіть дійсний e-mail та ID сесії, що починається з cs_.',
@@ -197,6 +205,8 @@ export default function CustomerZone() {
   const [downloadLang, setDownloadLang] = useState<Record<string, AppLocale>>({});
   const [errorMsg, setErrorMsg] = useState('');
   const [linkError, setLinkError] = useState('');
+  /** Jen pro zobrazení: chyba patří k formuláři, který ji vyvolal. */
+  const [fallbackUsed, setFallbackUsed] = useState(false);
   const autoFetchedAccess = useRef('');
 
   useEffect(() => {
@@ -356,97 +366,146 @@ export default function CustomerZone() {
     return `/stahnout?session_id=${encodeURIComponent(order.sessionId)}${langQuery}${formatQuery}${tokenFragment}`;
   };
 
+  const hasOrders = state === 'done' && orders.length > 0;
+  const portalLoading = state === 'loading' && !fallbackUsed;
+  const portalError = state === 'error' && !fallbackUsed && errorMsg;
+
   return (
-    <main lang={locale === 'ua' ? 'uk' : locale} className="relative min-h-screen bg-transparent px-5 py-14 text-slate-200 sm:px-6 sm:py-16">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_10%,rgba(201,168,82,0.06),transparent_35%)]" />
-      <div className="relative z-10 mx-auto max-w-2xl">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <Link href={withLocale('/', locale)} className="lg-chip transition hover:border-[#e8d092]/40 hover:text-[#e8d092]">← {copy.home}</Link>
-          {locale === 'cs' ? (
-            <div className="flex flex-wrap items-center gap-4">
-              <Link href="/moje" className="lg-chip text-[#e3c57d] transition hover:border-[#e8d092]/40 hover:text-[#e8d092]">Můj účet →</Link>
-              <Link href="/moje-pripady" className="lg-chip text-[#e3c57d] transition hover:border-[#e8d092]/40 hover:text-[#e8d092]">{copy.myCases} →</Link>
-            </div>
+    <main lang={locale === 'ua' ? 'uk' : locale} className="site-page py-8 sm:py-12">
+      <div className="site-frame">
+        <div className="max-w-xl">
+          <Link
+            href={withLocale('/', locale)}
+            aria-label={copy.home}
+            className="inline-flex min-h-11 items-center text-[1.375rem] text-gold transition-colors hover:text-gold-light [font-family:var(--font-display-stack)]"
+          >
+            SmlouvaHned
+          </Link>
+
+          <header className="mt-12 sm:mt-16">
+            <h1 className="site-heading-xl">{copy.title}</h1>
+            <p className="site-body-lg mt-4">{copy.intro}</p>
+          </header>
+
+          {portalLoading ? (
+            <p role="status" className="mt-8 text-base text-sand">{copy.loading}</p>
           ) : null}
-        </div>
+          {portalError ? (
+            <p role="alert" className="mt-8 text-base text-red-400">{errorMsg}</p>
+          ) : null}
 
-        <header className="mb-8">
-          <p className="site-kicker mb-3">SmlouvaHned</p>
-          <h1 className="font-serif text-4xl font-semibold tracking-tight text-[#f4ecd6] [text-wrap:balance] sm:text-5xl">{copy.title}</h1>
-          <p className="mt-3 max-w-xl text-[15px] leading-7 text-slate-300 [text-wrap:pretty]">{copy.intro}</p>
-        </header>
+          {state === 'done' && orders.length === 0 ? (
+            <section className="mt-10 border-y border-[var(--line)] py-8">
+              <h2 className="text-xl">{copy.emptyTitle}</h2>
+              <p className="site-body mt-2">{copy.emptyBody}</p>
+              <Link href={withLocale('/', locale)} className="site-button-secondary mt-6">{copy.newDocument}</Link>
+            </section>
+          ) : null}
 
-        <section className="mb-4 rounded-3xl border border-white/[0.1] lg-card p-6 sm:p-7" aria-labelledby="portal-recovery-title">
-          <h2 id="portal-recovery-title" className="font-serif text-xl font-semibold tracking-tight text-[#f4ecd6]">{copy.recoveryTitle}</h2>
-          <p className="mt-2 text-sm leading-7 text-slate-300">{copy.recoveryBody}</p>
-          {linkState === 'sent' ? (
-            <div role="status" className="mt-4 rounded-xl border border-emerald-400/25 bg-emerald-400/[0.07] p-4 text-sm leading-6 text-emerald-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">{copy.linkSent}</div>
-          ) : (
-            <form onSubmit={requestLink} className="mt-4 space-y-3">
-              <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" placeholder={copy.email} className="site-input w-full" />
-              <input type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
-              <button type="submit" disabled={linkState === 'sending'} className="site-button-primary w-full justify-center disabled:cursor-not-allowed disabled:opacity-60">{linkState === 'sending' ? copy.sendingLink : copy.sendLink}</button>
-              {linkState === 'error' ? <p role="alert" className="rounded-lg border border-rose-400/20 bg-rose-500/[0.07] px-3 py-2 text-xs text-rose-200">{linkError}</p> : null}
-            </form>
-          )}
-        </section>
-
-        <details className="group mb-6 rounded-2xl border border-white/[0.08] lg-card p-5">
-          <summary className="cursor-pointer text-sm font-semibold text-slate-200 transition hover:text-[#e8d092]">{copy.singleFallback}</summary>
-          <form onSubmit={handleSessionLookup} className="mt-4 space-y-3">
-            <label className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">{copy.verifyOne}</label>
-            <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" placeholder={copy.email} className="site-input w-full" />
-            <input type="text" value={sessionId} onChange={(event) => setSessionId(event.target.value)} autoComplete="off" placeholder={copy.session} className="site-input w-full" />
-            <button type="submit" disabled={state === 'loading'} className="site-button-secondary w-full justify-center disabled:cursor-not-allowed disabled:opacity-60">{state === 'loading' ? copy.loading : copy.show}</button>
-            {errorMsg ? <p role="alert" className="rounded-lg border border-rose-400/20 bg-rose-500/[0.07] px-3 py-2 text-xs text-rose-200">{errorMsg}</p> : null}
-            <p className="text-xs leading-6 text-slate-400">{copy.fallbackNote}</p>
-          </form>
-        </details>
-
-        {state === 'done' ? (
-          orders.length === 0 ? (
-            <div className="mb-6 rounded-3xl border border-white/[0.1] lg-card p-8 text-center sm:p-10">
-              <h2 className="font-serif text-xl font-semibold tracking-tight text-[#f4ecd6]">{copy.emptyTitle}</h2>
-              <p className="mx-auto mt-2 max-w-md text-sm leading-7 text-slate-300">{copy.emptyBody}</p>
-              <Link href={withLocale('/', locale)} className="site-button-primary mt-6">{copy.newDocument}</Link>
-            </div>
-          ) : (
-            <section className="mb-6 space-y-3" aria-label={copy.title}>
-              <div className="px-1 text-[11px] font-semibold uppercase tracking-[0.16em] tabular-nums text-slate-400">{copy.found(orders.length)}</div>
-              {orders.map((order) => {
-                const hasDocx = order.addOns?.includes('docx') ?? false;
-                const ttl = order.archiveDays ? `${order.archiveDays} ${locale === 'en' ? 'days' : locale === 'ua' ? 'днів' : 'dní'}` : '—';
-                return (
-                  <article key={order.sessionId} className="lg-card lg-interactive rounded-2xl border border-white/[0.1] p-5">
-                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                      <div className="min-w-0">
-                        <div className="font-semibold text-[#f4ecd6]">{order.packageLabel ?? order.contractName}</div>
-                        <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs tabular-nums text-slate-400">
-                          <span>{order.tier === 'basic' ? copy.tierBasic : copy.tierComplete}</span><span>·</span><span>{formatDate(order.paidAt, locale)}</span>
-                        </div>
-                        <div className="mt-1 text-xs tabular-nums text-slate-400">{copy.linkValidity}: {ttl}</div>
-                        <div className="mt-1 truncate font-mono text-[10px] text-slate-400">{order.sessionId}</div>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <select aria-label="PDF language" value={downloadLang[order.sessionId] ?? normalizeDownloadLang(order.lang)} onChange={(event) => setDownloadLang((prev) => ({ ...prev, [order.sessionId]: normalizeDownloadLang(event.target.value) }))} className="lg-field rounded-full border px-3 py-2 text-xs font-semibold text-slate-200 outline-none transition focus:border-[#e8d092]/60 [&>option]:bg-[#0b1120]">
+          {hasOrders ? (
+            <section className="mt-10" aria-label={copy.title}>
+              <p className="mb-3 text-sm tabular-nums text-sand-dim">{copy.found(orders.length)}</p>
+              <div className="rows">
+                {orders.map((order) => {
+                  const hasDocx = order.addOns?.includes('docx') ?? false;
+                  const ttl = order.archiveDays ? `${order.archiveDays} ${locale === 'en' ? 'days' : locale === 'ua' ? 'днів' : 'dní'}` : '—';
+                  return (
+                    <article key={order.sessionId} className="py-6">
+                      <h2 className="text-lg">{order.packageLabel ?? order.contractName}</h2>
+                      <p className="mt-1 text-sm tabular-nums text-sand">
+                        {order.tier === 'basic' ? copy.tierBasic : copy.tierComplete}, {formatDate(order.paidAt, locale)}
+                      </p>
+                      <p className="mt-1 text-sm tabular-nums text-sand-dim">{copy.linkValidity}: {ttl}</p>
+                      {order.includedItems?.length ? (
+                        <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-sand marker:text-gold">
+                          {order.includedItems.map((item) => <li key={item}>{item}</li>)}
+                        </ul>
+                      ) : null}
+                      <div className="mt-4 flex flex-wrap items-center gap-3">
+                        <a href={downloadUrl(order)} className={orders.length === 1 ? 'site-button-primary' : 'site-button-secondary'}>{copy.downloadPdf}</a>
+                        {hasDocx ? <a href={downloadUrl(order, 'docx')} className="site-button-secondary">{copy.downloadDocx}</a> : null}
+                        <select aria-label="PDF language" value={downloadLang[order.sessionId] ?? normalizeDownloadLang(order.lang)} onChange={(event) => setDownloadLang((prev) => ({ ...prev, [order.sessionId]: normalizeDownloadLang(event.target.value) }))} className="site-input !w-auto">
                           <option value="cs">CS</option><option value="en">EN</option><option value="ua">UA</option>
                         </select>
-                        <a href={downloadUrl(order)} className="rounded-full border border-[#e8d092]/40 bg-gradient-to-b from-[#e8d092] to-[#c9a852] px-4 py-2 text-xs font-bold uppercase tracking-wide text-[#0a0c12] shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_6px_18px_-8px_rgba(201,168,82,0.6)] transition hover:brightness-105">PDF</a>
-                        {hasDocx ? <a href={downloadUrl(order, 'docx')} className="rounded-full border border-white/[0.14] bg-white/[0.05] px-4 py-2 text-xs font-bold uppercase tracking-wide text-slate-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] transition hover:border-[#e8d092]/40 hover:text-[#e8d092]">DOCX</a> : null}
                       </div>
-                    </div>
-                    {order.includedItems?.length ? <div className="mt-3 flex flex-wrap gap-1">{order.includedItems.map((item) => <span key={item} className="rounded-full border border-[#c9a852]/20 bg-[#c9a852]/[0.06] px-2.5 py-0.5 text-[10px] font-medium text-[#e3c57d]">{item}</span>)}</div> : null}
-                  </article>
-                );
-              })}
+                      <p className="mt-3 truncate text-xs text-sand-dim">{order.sessionId}</p>
+                    </article>
+                  );
+                })}
+              </div>
             </section>
-          )
-        ) : null}
+          ) : null}
 
-        <aside className="rounded-2xl border border-white/[0.08] lg-card p-5">
-          <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#e3c57d]">{copy.important}</div>
-          <ul className="space-y-2 text-xs leading-6 text-slate-300"><li>• {copy.retention}</li><li>• {copy.safeAccess}</li><li>• {copy.support}</li></ul>
-        </aside>
+          <section className="mt-12" aria-labelledby="portal-recovery-title">
+            <h2 id="portal-recovery-title" className="text-xl">{copy.recoveryTitle}</h2>
+            <p className="site-body mt-2">{copy.recoveryBody}</p>
+            {linkState === 'sent' ? (
+              <p role="status" className="mt-6 border-l-2 border-gold pl-4 text-base leading-relaxed text-cream">{copy.linkSent}</p>
+            ) : (
+              <form onSubmit={requestLink} className="mt-6">
+                <label htmlFor="portal-email" className="site-form-label">{copy.email}</label>
+                <input
+                  id="portal-email"
+                  type="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  autoComplete="email"
+                  aria-invalid={linkState === 'error' ? true : undefined}
+                  aria-describedby={linkState === 'error' ? 'portal-email-error' : undefined}
+                  className="site-input"
+                />
+                <input type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
+                {linkState === 'error' ? <p id="portal-email-error" role="alert" className="mt-2 text-sm text-red-400">{linkError}</p> : null}
+                <button type="submit" disabled={linkState === 'sending'} className={`${hasOrders ? 'site-button-secondary' : 'site-button-primary'} mt-4 w-full sm:w-auto`}>{linkState === 'sending' ? copy.sendingLink : copy.sendLink}</button>
+              </form>
+            )}
+          </section>
+
+          <details className="fold mt-12">
+            <summary><span className="fold__title">{copy.singleFallback}</span></summary>
+            <div className="fold__body">
+              <p className="text-sm leading-relaxed text-sand-dim">{copy.fallbackNote}</p>
+              <form
+                onSubmit={(event) => {
+                  setFallbackUsed(true);
+                  void handleSessionLookup(event);
+                }}
+                aria-label={copy.verifyOne}
+                className="mt-4 space-y-4"
+              >
+                <div>
+                  <label htmlFor="lookup-email" className="site-form-label">{copy.email}</label>
+                  <input id="lookup-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" className="site-input" />
+                </div>
+                <div>
+                  <label htmlFor="lookup-session" className="site-form-label">{copy.session}</label>
+                  <input id="lookup-session" type="text" value={sessionId} onChange={(event) => setSessionId(event.target.value)} autoComplete="off" className="site-input" />
+                </div>
+                {fallbackUsed && errorMsg ? <p role="alert" className="text-sm text-red-400">{errorMsg}</p> : null}
+                <button type="submit" disabled={state === 'loading'} className="site-button-secondary w-full sm:w-auto">{state === 'loading' ? copy.loading : copy.show}</button>
+              </form>
+            </div>
+          </details>
+
+          <aside className="mt-12">
+            <h2 className="text-base">{copy.important}</h2>
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-sand marker:text-gold">
+              <li>{copy.retention}</li>
+              <li>{copy.safeAccess}</li>
+              <li>{copy.support}</li>
+            </ul>
+          </aside>
+
+          <nav className="mt-10 flex flex-wrap gap-x-6 border-t border-[var(--line)] pt-4" aria-label="SmlouvaHned">
+            {locale === 'cs' ? (
+              <>
+                <Link href="/moje" className="link-gold-elegant inline-flex min-h-11 items-center">Můj účet</Link>
+                <Link href="/moje-pripady" className="link-gold-elegant inline-flex min-h-11 items-center">{copy.myCases}</Link>
+              </>
+            ) : null}
+            <Link href={withLocale('/', locale)} className="link-gold-elegant inline-flex min-h-11 items-center">{copy.home}</Link>
+          </nav>
+        </div>
       </div>
     </main>
   );

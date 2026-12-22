@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import TrackView from '@/app/components/analytics/TrackView';
 import LegalChangeCard from '@/app/components/portal/LegalChangeCard';
@@ -62,37 +61,32 @@ export default async function LegalRadarAudiencePage({ params }: RouteProps) {
         { label: 'Změny 2027', href: '/zmeny-2027' },
         { label: hub.shortTitle, href: hub.href },
       ]}
-      kicker="Legislativní radar 2027"
       title={hub.title}
       lead={hub.description}
       updatedAt={verifiedAt}
       verifiedAt={verifiedAt}
       aside={
         <>
-          <div className="site-content-card rounded-2xl p-5">
-            <LinkList eyebrow="Další krok" items={hub.nextSteps} />
-          </div>
-          <div className="lg-card rounded-2xl border border-white/[0.08] p-5">
-            <LinkList
-              eyebrow="Ostatní přehledy"
-              items={LEGAL_AUDIENCE_LIST.filter((item) => item.key !== key).map((item) => ({ href: item.href, label: item.shortTitle }))}
-            />
-          </div>
+          <LinkList eyebrow="Další krok" items={hub.nextSteps} />
+          <LinkList
+            eyebrow="Ostatní přehledy"
+            items={[
+              ...LEGAL_AUDIENCE_LIST.filter((item) => item.key !== key).map((item) => ({ href: item.href, label: item.shortTitle })),
+              { href: '/zmeny-2027', label: 'Celý radar 2027' },
+            ]}
+          />
         </>
       }
     >
       <TrackView eventName="legal_change_viewed" eventParams={{ portal_situation: 'zmeny-2027', surface: 'legal_radar_hub', legal_change_key: hub.slug }} />
-      <div className="space-y-5">
-        {changes.length === 0 ? (
-          <p className="text-sm text-slate-400">Pro tuto skupinu zatím nesledujeme žádnou ověřenou změnu.</p>
-        ) : (
-          changes.map((change) => <LegalChangeCard key={change.key} change={change} />)
-        )}
-        <div className="pt-4">
-          <Link href="/zmeny-2027" className="text-xs font-semibold text-slate-400 transition hover:text-white">← Celý radar 2027</Link>
+      {changes.length === 0 ? (
+        <p className="text-base text-sand">Pro tuto skupinu zatím nesledujeme žádnou ověřenou změnu.</p>
+      ) : (
+        <div className="rows">
+          {changes.map((change) => <LegalChangeCard key={change.key} change={change} />)}
         </div>
-        <PortalDisclaimer />
-      </div>
+      )}
+      <PortalDisclaimer className="mt-14" />
     </PortalShell>
   );
 }

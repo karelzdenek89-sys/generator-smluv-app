@@ -1,5 +1,4 @@
-import Link from 'next/link';
-import RelatedContracts from '@/app/components/RelatedContracts';
+import DocumentLandingPage from '@/app/components/landing/DocumentLandingPage';
 import { landingPageMetadata } from '@/lib/seo/landing-page-metadata';
 
 export const metadata = landingPageMetadata({
@@ -42,7 +41,7 @@ const faq = [
 
 export default function PodnajemniSmlouvaPage() {
   return (
-    <main className="min-h-screen bg-transparent text-slate-200">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify({
@@ -54,121 +53,50 @@ export default function PodnajemniSmlouvaPage() {
           ],
         }).replace(/</g, '\\u003c') }}
       />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(234,179,8,0.07),transparent_30%)] pointer-events-none" />
-
-      <div className="relative z-10 mx-auto max-w-4xl px-6 py-16">
-        <nav className="mb-8 text-xs text-slate-400">
-          <Link href="/" className="hover:text-slate-300 transition">SmlouvaHned</Link>
-          <span className="mx-2">›</span>
-          <span className="text-slate-400">Podnájemní smlouva</span>
-        </nav>
-
-        <header className="mb-4 flex items-center gap-3">
-          <Link href="/" className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500 text-sm font-black text-black">SH</div>
-            <div className="font-black tracking-tight text-white">SmlouvaHned</div>
-          </Link>
-        </header>
-
-        <div className="mb-12">
-          <div className="mb-4 lg-chip px-3 py-1.5 text-[11px] font-black uppercase tracking-[0.2em] text-amber-400">
-            § 2274 a násl. Občanského zákoníku
-          </div>
-          <h1 className="text-4xl font-black tracking-tight text-white md:text-5xl leading-tight mb-4">
-            Podnájemní smlouva<br />
-            <span className="text-slate-400">vzor 2026</span>
-          </h1>
-          <p className="text-lg text-slate-400 leading-relaxed max-w-2xl mb-8">
-            Podnajímáte část nebo celý byt? Podnájemní smlouva vyžaduje souhlas pronajímatele a musí mít jasná pravidla pro kauce, pravidla bydlení a ukončení.
-          </p>
-          <div className="flex flex-wrap gap-3 mb-8">
-            <Link href="/podnajem"
-              className="inline-flex items-center gap-2 rounded-2xl bg-amber-500 px-6 py-3 text-sm font-black uppercase tracking-tight text-black shadow-[0_0_30px_rgba(245,158,11,0.25)] transition hover:bg-amber-400">
-              Vytvořit podnájemní smlouvu →
-            </Link>
-          </div>
-          <div className="text-sm text-slate-400">Od 99 Kč · PDF ihned · Dle § 2274 OZ</div>
-        </div>
-
-        <section className="mb-12 rounded-3xl border border-white/8 lg-card p-8">
-          <h2 className="text-2xl font-black text-white mb-6">Pro co podnájemní smlouva slouží</h2>
-          <div className="grid gap-4 md:grid-cols-2">
-            {[
-              { icon: '🏠', title: 'Podnájem celého bytu', desc: 'Nájemce odjíždí a podnajímá byt — vyžaduje souhlas pronajímatele a písemný doklad.' },
-              { icon: '🛏️', title: 'Podnájem pokoje', desc: 'Spolubydlícímu — sdílené bydlení, pravidla společných prostor, jasné hranice.' },
-              { icon: '⏰', title: 'Krátkodobý podnájem', desc: 'Dočasné ubytování s jasnou dobou trvání — například pro sezónní práci.' },
-              { icon: '🌍', title: 'Airbnb a pronájmy', desc: 'Krátkodobé pronájmy — vyžadují souhlas pronajímatele i písemnou smlouvu.' },
-            ].map(c => (
-              <div key={c.title} className="flex gap-3">
-                <span className="text-2xl flex-shrink-0">{c.icon}</span>
-                <div>
-                  <div className="font-bold text-white text-sm mb-1">{c.title}</div>
-                  <p className="text-xs text-slate-400 leading-relaxed">{c.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="mb-12">
-          <h2 className="text-2xl font-black text-white mb-6">Co podnájemní smlouva obsahuje</h2>
-          <div className="grid gap-3 md:grid-cols-2">
-            {[
-              'Identifikace podnajímatele a podnájemce',
-              'Adresa a popis bytu nebo části bytu',
-              'Výše podnájemného a způsob platby',
-              'Kauce — výše a podmínky vrácení',
-              'Souhlas pronajímatele s podnájmem',
-              'Pravidla bydlení a užívání společných prostor',
-              'Zákaz dalšího podnájmu',
-              'Doba trvání podnájmu a výpovědní podmínky',
-              'Předávací protokol se stavem bytu',
-              'Závěrečná установení a podpisy',
-            ].map(item => (
-              <div key={item} className="flex items-start gap-2 text-sm text-slate-300">
-                <span className="text-amber-400 flex-shrink-0 mt-0.5">✓</span>
-                <span>{item}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="mb-12">
-          <h2 className="text-2xl font-black text-white mb-6">Časté otázky k podnájemní smlouvě</h2>
-          <div className="space-y-3">
-            {faq.map(item => (
-              <details key={item.q} className="group rounded-2xl border border-white/8 lg-card p-5 open:border-amber-500/30">
-                <summary className="cursor-pointer list-none font-bold text-white text-sm flex items-center justify-between gap-4">
-                  <span>{item.q}</span>
-                  <span className="text-slate-400 group-open:rotate-45 transition flex-shrink-0">+</span>
-                </summary>
-                <p className="mt-3 text-sm text-slate-400 leading-relaxed">{item.a}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-
-        <section className="rounded-3xl border border-amber-500/20 bg-gradient-to-br from-amber-500/10 to-transparent p-8 text-center">
-          <h2 className="text-2xl font-black text-white mb-3">Sestavte podnájemní smlouvu</h2>
-          <p className="text-slate-400 text-sm mb-6 max-w-md mx-auto">
-            Formulář pro podnájem bytu nebo pokoje — se souhlasem pronajímatele, PDF ihned.
-          </p>
-          <div className="flex flex-wrap gap-3 justify-center">
-            <Link href="/podnajem"
-              className="inline-flex items-center gap-2 rounded-2xl bg-amber-500 px-6 py-3 text-sm font-black uppercase tracking-tight text-black transition hover:bg-amber-400">
-              Vytvořit podnájemní smlouvu →
-            </Link>
-          </div>
-          <div className="mt-3 text-xs text-slate-400">Od 99 Kč · § 2274 OZ · PDF ihned</div>
-        </section>
-
-        <div className="mt-12 pt-8 border-t border-white/8 flex flex-wrap gap-4 text-xs text-slate-400">
-          <Link href="/" className="hover:text-slate-300 transition">← Všechny smlouvy</Link>
-          <Link href="/najem" className="hover:text-slate-300 transition">Nájemní smlouva</Link>
-          <Link href="/darovaci" className="hover:text-slate-300 transition">Darovací smlouva</Link>
-        </div>
-      </div>
-      <RelatedContracts currentHref="/podnajemni-smlouva" cluster="bydleni" />
-    </main>
+      <DocumentLandingPage
+        path="/podnajemni-smlouva"
+        cluster="bydleni"
+        breadcrumbLabel="Podnájemní smlouva"
+        title="Podnájemní smlouva"
+        accent="vzor 2026"
+        lead="Podnajímáte část nebo celý byt? Podnájemní smlouva vyžaduje souhlas pronajímatele a musí mít jasná pravidla pro kauce, pravidla bydlení a ukončení."
+        price="Od 99 Kč · PDF ihned · § 2274 a násl. občanského zákoníku"
+        cta={{ href: '/podnajem', label: 'Vytvořit podnájemní smlouvu' }}
+        uses={{
+          title: 'Pro co podnájemní smlouva slouží',
+          items: [
+            { title: 'Podnájem celého bytu', text: 'Nájemce odjíždí a podnajímá byt — vyžaduje souhlas pronajímatele a písemný doklad.' },
+            { title: 'Podnájem pokoje', text: 'Spolubydlícímu — sdílené bydlení, pravidla společných prostor, jasné hranice.' },
+            { title: 'Krátkodobý podnájem', text: 'Dočasné ubytování s jasnou dobou trvání — například pro sezónní práci.' },
+            { title: 'Airbnb a pronájmy', text: 'Krátkodobé pronájmy — vyžadují souhlas pronajímatele i písemnou smlouvu.' },
+          ],
+        }}
+        contents={{
+          title: 'Co podnájemní smlouva obsahuje',
+          list: [
+            'Identifikace podnajímatele a podnájemce',
+            'Adresa a popis bytu nebo části bytu',
+            'Výše podnájemného a způsob platby',
+            'Kauce — výše a podmínky vrácení',
+            'Souhlas pronajímatele s podnájmem',
+            'Pravidla bydlení a užívání společných prostor',
+            'Zákaz dalšího podnájmu',
+            'Doba trvání podnájmu a výpovědní podmínky',
+            'Předávací protokol se stavem bytu',
+            'Závěrečná ustanovení a podpisy',
+          ],
+        }}
+        faq={{ title: 'Časté otázky k podnájemní smlouvě', items: faq }}
+        final={{
+          title: 'Sestavte podnájemní smlouvu',
+          text: 'Formulář pro podnájem bytu nebo pokoje — se souhlasem pronajímatele, PDF ihned.',
+          price: 'Od 99 Kč · § 2274 OZ · PDF ihned',
+        }}
+        links={[
+          { href: '/najem', label: 'Nájemní smlouva' },
+          { href: '/darovaci', label: 'Darovací smlouva' },
+        ]}
+      />
+    </>
   );
 }

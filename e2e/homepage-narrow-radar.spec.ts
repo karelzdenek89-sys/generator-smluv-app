@@ -13,6 +13,7 @@ for (const width of [320, 390, 768, 1440]) {
     await page.goto('/');
     await page.evaluate(() => document.fonts.ready);
 
+    await page.locator('summary').filter({ hasText: 'Změny v zákonech 2027' }).click();
     const radar = page.locator('ul').filter({ has: page.locator('a[href^="/zmeny-2027#"]') });
     await expect(radar).toHaveCount(1);
     await expect(radar.locator('li').first()).toBeVisible();

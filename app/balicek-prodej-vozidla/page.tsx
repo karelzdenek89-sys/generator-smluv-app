@@ -58,7 +58,6 @@ export default function BalicekProdejVozidlaPage() {
       />
       <GuideLandingPage
         breadcrumbLabel="Balíček pro prodej vozidla"
-        kicker="Tematický balíček"
         title="Balíček pro prodej vozidla"
         accent="pro standardní převod a předání vozidla"
         description="Praktické řešení pro situaci, kdy vedle samotné kupní smlouvy potřebujete i podklady k předání vozidla, klíčů, dokladů a navazujícímu převodu."
@@ -77,7 +76,6 @@ export default function BalicekProdejVozidlaPage() {
           'Praktické podklady k podpisu, předání a dalším krokům po převodu.',
         ]}
         decisionGuide={{
-          label: 'Kdy zvolit co',
           title: 'Jeden dokument, širší varianta nebo celé řešení převodu vozidla',
           intro:
             'Pokud řešíte jen samotnou kupní smlouvu, stačí samostatný dokument. Pokud vedle smlouvy potřebujete i podklady k předání vozidla, klíčů a dokladů, dává smysl tematický balíček.',
@@ -89,7 +87,7 @@ export default function BalicekProdejVozidlaPage() {
               description:
                 'Pro běžný převod vozidla, kdy potřebujete samotnou kupní smlouvu se standardním rozsahem.',
               href: '/auto',
-              cta: 'Pokračovat ke kupní smlouvě →',
+              cta: 'Pokračovat ke kupní smlouvě',
             },
             {
               key: 'vehicle-complete',
@@ -98,8 +96,7 @@ export default function BalicekProdejVozidlaPage() {
               description:
                 'Pro širší rozsah samostatné kupní smlouvy a detailnější zachycení stavu vozidla.',
               href: '/auto',
-              cta: 'Vybrat rozšířenou variantu →',
-              badge: 'Širší rozsah',
+              cta: 'Vybrat rozšířenou variantu',
             },
             {
               key: 'vehicle-package',
@@ -109,13 +106,10 @@ export default function BalicekProdejVozidlaPage() {
               description:
                 'Pro řešení celé situace kolem převodu vozidla, předání klíčů, dokladů a souvisejících podkladů.',
               href: '/auto?package=vehicle_sale',
-              cta: 'Otevřít balíček →',
-              badge: 'Celá situace',
-              highlight: true,
+              cta: 'Otevřít balíček',
             },
           ],
         }}
-        suitableSectionLabel="Pro jaké situace"
         suitableSectionTitle="Kdy se balíček obvykle hodí"
         suitableFor={[
           {
@@ -131,7 +125,6 @@ export default function BalicekProdejVozidlaPage() {
             text: 'Balíček je vhodný tam, kde je praktičtější připravit smlouvu i navazující dokumenty v jednom toku.',
           },
         ]}
-        contentsSectionLabel="Co balíček obsahuje"
         contentsSectionTitle="Výstup pro standardní převod vozidla v jednom kroku"
         contents={[
           {

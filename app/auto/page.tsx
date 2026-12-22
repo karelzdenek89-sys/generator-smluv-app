@@ -29,6 +29,22 @@ import BuilderUserRoleField from '@/app/components/partners/BuilderUserRoleField
 import CebiaBanner from '@/app/components/partners/CebiaBanner';
 import type { PartnerUserRole } from '@/lib/partners/types';
 import BuilderHeader from '@/app/components/BuilderHeader';
+import {
+  BuilderCheckoutPanel,
+  BuilderFormHeading,
+  BuilderPackageActive,
+  BuilderPackageFold,
+  BuilderProgress,
+  BuilderReview,
+  CheckRow,
+  Field,
+  OptionalFields,
+  PaperText,
+  SectionTitle,
+  builderAsideClass,
+  builderLayoutClass,
+  builderSectionClass,
+} from '@/app/components/BuilderFormParts';
 import { trackEvent } from '@/lib/analytics';
 
 type PaymentMethod = 'cash' | 'transfer';
@@ -106,7 +122,7 @@ const inputClass = 'site-input';
 
 const textareaClass = 'site-textarea';
 
-const cardClass = 'builder-card p-6';
+const cardClass = builderSectionClass;
 
 function CarSaleBuilderContent() {
   const [packageKeyFromUrl, setPackageKeyFromUrl] = useState<string | null>(null);
@@ -287,27 +303,6 @@ function CarSaleBuilderContent() {
     };
   }, [formData, priceNumber, builderLocale, ui.risk]);
 
-  const previewContract = useMemo(() => {
-    return `KUPNÍ SMLOUVA O PRODEJI OJETÉHO VOZIDLA
-
-Prodávající: ${formData.sellerName || '...'}
-Kupující: ${formData.buyerName || '...'}
-
-Vozidlo: ${formData.carMake || '...'} ${formData.carModel || '...'}
-VIN: ${formData.carVIN || '...'}
-SPZ: ${formData.carPlate || '...'}
-Rok výroby: ${formData.carYear || '...'}
-Stav tachometru: ${formData.carMileage || '0'} km
-
-Kupní cena: ${formData.priceAmount || '0'} Kč
-Způsob úhrady: ${formData.paymentMethod === 'transfer' ? 'Bankovní převod' : 'Hotovost'}
-Datum předání: ${formData.handoverDate || '...'}
-Místo předání: ${formData.handoverPlace || '...'}
-
-Známé vady:
-${formData.knownDefects || 'Bez výslovně uvedených vad.'}`.trim();
-  }, [formData]);
-
   const handoverProtocol = useMemo(() => {
     return `PŘEDÁVACÍ PROTOKOL K VOZIDLU
 
@@ -408,173 +403,63 @@ ${formData.knownDefects || 'Bez výslovně uvedených vad.'}`.trim();
     }
   }
 
-  function SectionTitle({
-    index,
-    title,
-    subtitle,
-  }: {
-    index: string;
-    title: string;
-    subtitle?: string;
-  }) {
-    return (
-      <div className="mb-6">
-        <div className="text-[11px] font-black uppercase tracking-[0.22em] text-[#e8d092]/90">
-          {index}. {title}
-        </div>
-        {subtitle ? <p className="mt-2 text-sm text-slate-400">{subtitle}</p> : null}
-      </div>
-    );
-  }
-
-  function ToggleCard({
-    name,
-    checked,
-    label,
-    hint,
-    danger = false,
-  }: {
-    name: keyof CarSaleFormData;
-    checked: boolean;
-    label: string;
-    hint?: string;
-    danger?: boolean;
-  }) {
-    return (
-      <label
-        className={`block rounded-2xl border p-4 cursor-pointer transition ${
-          danger
-            ? checked
-              ? 'border-red-500/70 bg-red-500/10'
-              : 'border-red-900/40 lg-field'
-            : checked
-              ? 'border-[#c9a852]/70 bg-[#c9a852]/[0.08] ring-1 ring-[#c9a852]/25'
-              : 'lg-card border-white/[0.1] hover:border-[#e8d092]/35'
-        }`}
-      >
-        <div className="flex items-start gap-3">
-          <input
-            type="checkbox"
-            name={String(name)}
-            checked={checked}
-            onChange={handleChange}
-            className={`mt-1 h-5 w-5 ${danger ? 'accent-red-500' : 'accent-amber-500'}`}
-          />
-          <div>
-            <div className="text-sm font-semibold text-white">{label}</div>
-            {hint ? <div className="mt-1 text-xs leading-relaxed text-slate-400">{hint}</div> : null}
-          </div>
-        </div>
-      </label>
-    );
-  }
-
   return (
     <>
-    <main className="site-page contract-builder pb-24">
-      <BuilderHeader docType={ui.header.docType} brand={ui.header.brand} locale={builderLocale} />
+      <main className="site-page contract-builder pb-24">
+        <BuilderHeader docType={ui.header.docType} brand={ui.header.brand} locale={builderLocale} />
 
-      <ContractLandingSection
-        badge={ui.landing.badge}
-        h1Main={ui.landing.h1Main}
-        h1Accent={ui.landing.h1Accent}
-        subtitle={ui.landing.subtitle}
-        benefits={ui.landing.benefits}
-        contents={ui.landing.contents}
-        whenSuitable={ui.landing.whenSuitable}
-        whenOther={ui.landing.whenOther}
-        faq={ui.landing.faq}
-        ctaLabel={ui.landing.ctaLabel}
-        formId="formular"
-        guideHref={ui.landing.guideHref}
-        guideLabel={ui.landing.guideLabel}
-      />
-
-      {builderLocale === 'cs' && (
-        <div className="mx-auto max-w-7xl px-4 lg:px-8">
-          <CebiaBanner sourcePage="auto" />
-        </div>
-      )}
-
-      {packageConfig ? (
-        <div className="max-w-7xl mx-auto px-4 pt-8 lg:px-8">
-          <div className="rounded-[1.75rem] border border-amber-500/20 bg-[rgba(255,255,255,0.04)] p-6">
-            <div className="text-[10px] font-black uppercase tracking-[0.18em] text-[#e8d092]">
-              {packageUpsell?.badge ?? packageConfig.badge}
-            </div>
-            <div className="mt-3 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-              <div className="max-w-3xl">
-                <h2 className="text-2xl font-semibold tracking-tight text-white">
-                  {packageUpsell?.title ?? packageConfig.builderTitle}
-                </h2>
-                <p className="mt-3 text-sm leading-relaxed text-slate-300">
-                  {packageUpsell?.body ?? packageConfig.builderDescription}
-                </p>
-              </div>
-              <div className="rounded-2xl border border-white/10 bg-white/4 px-5 py-4">
-                <div className="text-xs uppercase tracking-[0.18em] text-slate-400">
-                  {packageFlowCopy?.priceHeading}
-                </div>
-                <div className="mt-2 text-3xl font-black tracking-tight text-white">
-                  {packageConfig.priceLabel}
-                </div>
-                <Link
-                  href="/auto"
-                  className="mt-3 inline-block text-xs leading-relaxed text-[#cbbba0] transition hover:text-white"
-                >
-                  {packageFlowCopy?.backToStandalone}
+        <ContractLandingSection
+          badge={ui.landing.badge}
+          h1Main={ui.landing.h1Main}
+          h1Accent={ui.landing.h1Accent}
+          subtitle={ui.landing.subtitle}
+          benefits={ui.landing.benefits}
+          contents={ui.landing.contents}
+          whenSuitable={ui.landing.whenSuitable}
+          whenOther={ui.landing.whenOther}
+          faq={ui.landing.faq}
+          ctaLabel={ui.landing.ctaLabel}
+          formId="formular"
+          guideHref={ui.landing.guideHref}
+          guideLabel={ui.landing.guideLabel}
+          extraFolds={!packageConfig && packageUpsell ? (
+            <BuilderPackageFold
+              title={packageUpsell.title}
+              description={packageUpsell.body}
+              notice={packageUpsell.appendixNotice}
+              href="/balicek-prodej-vozidla"
+              linkLabel={packageUpsell.cta}
+            >
+              <p>
+                {packageFlowCopy?.relatedGuidePrompt}{' '}
+                <Link href="/prodej-vozidla" className="link-gold-elegant">
+                  {packageFlowCopy?.relatedGuideLabel}
                 </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      ) : packageUpsell ? (
-        <div className="max-w-7xl mx-auto px-4 pt-8 lg:px-8">
-          <div className="interactive-card block rounded-[1.75rem] border border-[rgba(197,160,89,0.18)] bg-[rgba(255,255,255,0.035)] p-6">
-            <div className="text-[10px] font-black uppercase tracking-[0.18em] text-[#e8d092]">
-              {packageUpsell.badge}
-            </div>
-            <div className="mt-3 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-              <div className="max-w-3xl">
-                <h2 className="text-2xl font-semibold tracking-tight text-white">
-                  {packageUpsell.title}
-                </h2>
-                <p className="mt-3 text-sm leading-relaxed text-slate-300">
-                  {packageUpsell.body}
-                </p>
-                {packageUpsell.appendixNotice ? (
-                  <p className="mt-3 text-xs leading-6 text-[#bba98c]">
-                    {packageUpsell.appendixNotice}
-                  </p>
-                ) : (
-                  <p className="mt-3 text-xs leading-6 text-[#bba98c]">
-                    Pokud si nejste jistí, kterou cestu zvolit, pomůže vám orientační stránka{' '}
-                    <Link href="/prodej-vozidla" className="link-gold-elegant">
-                      Podklady pro prodej vozidla
-                    </Link>
-                    .
-                  </p>
-                )}
-              </div>
-              <Link
-                href="/balicek-prodej-vozidla"
-                className="link-gold-elegant text-sm font-semibold"
-              >
-                {packageUpsell.cta}
-              </Link>
-            </div>
-          </div>
-        </div>
-      ) : null}
+                .
+              </p>
+            </BuilderPackageFold>
+          ) : undefined}
+        />
 
-      <div className="max-w-7xl mx-auto px-4 py-8 lg:px-8" id="formular">
-        <div className="mb-6 border-t border-white/[0.08] pt-8">
-          <h2 className="text-lg font-black text-white uppercase tracking-wide">{ui.form.title}</h2>
-          <p className="text-sm text-slate-400 mt-1">{ui.form.requiredHint}</p>
-        </div>
+        {packageConfig || builderLocale === 'cs' ? (
+          <div className="site-frame">
+            {packageConfig ? (
+              <BuilderPackageActive
+                title={packageUpsell?.title ?? packageConfig.builderTitle}
+                description={packageUpsell?.body ?? packageConfig.builderDescription}
+                priceHeading={packageFlowCopy?.priceHeading}
+                priceLabel={packageConfig.priceLabel}
+                backHref="/auto"
+                backLabel={packageFlowCopy?.backToStandalone}
+              />
+            ) : null}
+            {builderLocale === 'cs' ? <CebiaBanner sourcePage="auto" /> : null}
+          </div>
+        ) : null}
 
-        <div className="grid lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-7 space-y-6">
+        <div className={builderLayoutClass}>
+          <div id="formular" className="min-w-0">
+            <BuilderFormHeading title={ui.form.title} hint={ui.form.requiredHint} />
             <BuilderUserRoleField
               contractType="car_sale"
               locale={builderLocale}
@@ -583,234 +468,250 @@ ${formData.knownDefects || 'Bez výslovně uvedených vad.'}`.trim();
             />
             <section className={cardClass}>
               <SectionTitle
-                index="01"
                 title={sec('s01', 'Smluvní strany').title}
                 subtitle={sec('s01', 'Smluvní strany', 'Doplňte co nejpřesnější identifikaci obou stran. To je základ vymahatelnosti.').subtitle}
               />
               <div className="mb-4">
-                <input
-                  name="sellerName"
-                  value={formData.sellerName}
-                  onChange={handleChange}
-                  placeholder={fl('sellerName', 'Prodávající – celé jméno')}
-                  className={inputClass} aria-label={fl('sellerName', 'Prodávající – celé jméno')} required
-                />
+                <Field label={fl('sellerName', 'Prodávající – celé jméno')}>
+                  <input
+                    name="sellerName"
+                    value={formData.sellerName}
+                    onChange={handleChange}
+                    className={inputClass} aria-label={fl('sellerName', 'Prodávající – celé jméno')} required
+                  />
+                </Field>
               </div>
-              <details className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4">
-                <summary className="cursor-pointer text-sm font-semibold text-slate-200">
-                  {builderLocale === 'en' ? 'More seller details (optional)' : builderLocale === 'ua' ? 'Додаткові дані продавця (необов’язково)' : 'Další údaje prodávajícího (nepovinné)'}
-                </summary>
+              <OptionalFields title={builderLocale === 'en' ? 'More seller details (optional)' : builderLocale === 'ua' ? 'Додаткові дані продавця (необов’язково)' : 'Další údaje prodávajícího (nepovinné)'}>
                 <div className="mt-4 grid sm:grid-cols-2 gap-4 mb-4">
-                <input
-                  name="sellerId"
-                  value={formData.sellerId}
-                  onChange={handleChange}
-                  placeholder={fl('sellerId', 'Prodávající – RČ / datum narození')}
-                  className={inputClass} aria-label={fl('sellerId', 'Prodávající – RČ / datum narození')}
-                />
+                  <Field label={fl('sellerId', 'Prodávající – RČ / datum narození')}>
+                    <input
+                      name="sellerId"
+                      value={formData.sellerId}
+                      onChange={handleChange}
+                      className={inputClass} aria-label={fl('sellerId', 'Prodávající – RČ / datum narození')}
+                    />
+                  </Field>
                 </div>
-              <div className="grid sm:grid-cols-2 gap-4 mb-4">
-                <input
-                  name="sellerAddress"
-                  value={formData.sellerAddress}
-                  onChange={handleChange}
-                  placeholder={fl('sellerAddress', 'Prodávající – adresa')}
-                  className={inputClass} aria-label={fl('sellerAddress', 'Prodávající – adresa')}
-                />
-                <input
-                  name="sellerOP"
-                  value={formData.sellerOP}
-                  onChange={handleChange}
-                  placeholder={fl('sellerOP', 'Prodávající – číslo OP')}
-                  className={inputClass} aria-label={fl('sellerOP', 'Prodávající – číslo OP')}
-                />
-              </div>
-              <div className="grid sm:grid-cols-2 gap-4 mb-6">
-                <input
-                  type="email"
-                  name="sellerEmail"
-                  value={formData.sellerEmail}
-                  onChange={handleChange}
-                  placeholder={fl('sellerEmail', 'Prodávající – e-mail (volitelné)')}
-                  className={inputClass} aria-label={fl('sellerEmail', 'Prodávající – e-mail (volitelné)')}
-                />
-                <input
-                  name="sellerPhone"
-                  value={formData.sellerPhone}
-                  onChange={handleChange}
-                  placeholder={fl('sellerPhone', 'Prodávající – telefon (volitelné)')}
-                  className={inputClass} aria-label={fl('sellerPhone', 'Prodávající – telefon (volitelné)')}
-                />
-              </div>
-              </details>
+                <div className="grid sm:grid-cols-2 gap-5 mb-5">
+                  <Field label={fl('sellerAddress', 'Prodávající – adresa')}>
+                    <input
+                      name="sellerAddress"
+                      value={formData.sellerAddress}
+                      onChange={handleChange}
+                      className={inputClass} aria-label={fl('sellerAddress', 'Prodávající – adresa')}
+                    />
+                  </Field>
+                  <Field label={fl('sellerOP', 'Prodávající – číslo OP')}>
+                    <input
+                      name="sellerOP"
+                      value={formData.sellerOP}
+                      onChange={handleChange}
+                      className={inputClass} aria-label={fl('sellerOP', 'Prodávající – číslo OP')}
+                    />
+                  </Field>
+                </div>
+                <div className="grid sm:grid-cols-2 gap-5 mb-6">
+                  <Field label={fl('sellerEmail', 'Prodávající – e-mail (volitelné)')}>
+                    <input
+                      type="email"
+                      name="sellerEmail"
+                      value={formData.sellerEmail}
+                      onChange={handleChange}
+                      className={inputClass} aria-label={fl('sellerEmail', 'Prodávající – e-mail (volitelné)')}
+                    />
+                  </Field>
+                  <Field label={fl('sellerPhone', 'Prodávající – telefon (volitelné)')}>
+                    <input
+                      name="sellerPhone"
+                      value={formData.sellerPhone}
+                      onChange={handleChange}
+                      className={inputClass} aria-label={fl('sellerPhone', 'Prodávající – telefon (volitelné)')}
+                    />
+                  </Field>
+                </div>
+              </OptionalFields>
 
-              <div className="border-t border-white/5 pt-6">
+              <div className="mt-8">
                 <div className="mb-4">
-                  <input
-                    name="buyerName"
-                    value={formData.buyerName}
-                    onChange={handleChange}
-                    placeholder={fl('buyerName', 'Kupující – celé jméno')}
-                    className={inputClass} aria-label={fl('buyerName', 'Kupující – celé jméno')} required
-                  />
+                  <Field label={fl('buyerName', 'Kupující – celé jméno')}>
+                    <input
+                      name="buyerName"
+                      value={formData.buyerName}
+                      onChange={handleChange}
+                      className={inputClass} aria-label={fl('buyerName', 'Kupující – celé jméno')} required
+                    />
+                  </Field>
                 </div>
-                <details className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4">
-                  <summary className="cursor-pointer text-sm font-semibold text-slate-200">
-                    {builderLocale === 'en' ? 'More buyer details (optional)' : builderLocale === 'ua' ? 'Додаткові дані покупця (необов’язково)' : 'Další údaje kupujícího (nepovinné)'}
-                  </summary>
+                <OptionalFields title={builderLocale === 'en' ? 'More buyer details (optional)' : builderLocale === 'ua' ? 'Додаткові дані покупця (необов’язково)' : 'Další údaje kupujícího (nepovinné)'}>
                   <div className="mt-4 grid sm:grid-cols-2 gap-4 mb-4">
-                  <input
-                    name="buyerId"
-                    value={formData.buyerId}
-                    onChange={handleChange}
-                    placeholder={fl('buyerId', 'Kupující – RČ / datum narození')}
-                    className={inputClass} aria-label={fl('buyerId', 'Kupující – RČ / datum narození')}
-                  />
+                    <Field label={fl('buyerId', 'Kupující – RČ / datum narození')}>
+                      <input
+                        name="buyerId"
+                        value={formData.buyerId}
+                        onChange={handleChange}
+                        className={inputClass} aria-label={fl('buyerId', 'Kupující – RČ / datum narození')}
+                      />
+                    </Field>
                   </div>
-                <div className="grid sm:grid-cols-2 gap-4 mb-4">
-                  <input
-                    name="buyerAddress"
-                    value={formData.buyerAddress}
-                    onChange={handleChange}
-                    placeholder={fl('buyerAddress', 'Kupující – adresa')}
-                    className={inputClass} aria-label={fl('buyerAddress', 'Kupující – adresa')}
-                  />
-                  <input
-                    name="buyerOP"
-                    value={formData.buyerOP}
-                    onChange={handleChange}
-                    placeholder={fl('buyerOP', 'Kupující – číslo OP')}
-                    className={inputClass} aria-label={fl('buyerOP', 'Kupující – číslo OP')}
-                  />
-                </div>
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <input
-                    type="email"
-                    name="buyerEmail"
-                    value={formData.buyerEmail}
-                    onChange={handleChange}
-                    placeholder={fl('buyerEmail', 'Kupující – e-mail (volitelné)')}
-                    className={inputClass} aria-label={fl('buyerEmail', 'Kupující – e-mail (volitelné)')}
-                  />
-                  <input
-                    name="buyerPhone"
-                    value={formData.buyerPhone}
-                    onChange={handleChange}
-                    placeholder={fl('buyerPhone', 'Kupující – telefon (volitelné)')}
-                    className={inputClass} aria-label={fl('buyerPhone', 'Kupující – telefon (volitelné)')}
-                  />
-                </div>
-                </details>
+                  <div className="grid sm:grid-cols-2 gap-5 mb-5">
+                    <Field label={fl('buyerAddress', 'Kupující – adresa')}>
+                      <input
+                        name="buyerAddress"
+                        value={formData.buyerAddress}
+                        onChange={handleChange}
+                        className={inputClass} aria-label={fl('buyerAddress', 'Kupující – adresa')}
+                      />
+                    </Field>
+                    <Field label={fl('buyerOP', 'Kupující – číslo OP')}>
+                      <input
+                        name="buyerOP"
+                        value={formData.buyerOP}
+                        onChange={handleChange}
+                        className={inputClass} aria-label={fl('buyerOP', 'Kupující – číslo OP')}
+                      />
+                    </Field>
+                  </div>
+                  <div className="grid sm:grid-cols-2 gap-5">
+                    <Field label={fl('buyerEmail', 'Kupující – e-mail (volitelné)')}>
+                      <input
+                        type="email"
+                        name="buyerEmail"
+                        value={formData.buyerEmail}
+                        onChange={handleChange}
+                        className={inputClass} aria-label={fl('buyerEmail', 'Kupující – e-mail (volitelné)')}
+                      />
+                    </Field>
+                    <Field label={fl('buyerPhone', 'Kupující – telefon (volitelné)')}>
+                      <input
+                        name="buyerPhone"
+                        value={formData.buyerPhone}
+                        onChange={handleChange}
+                        className={inputClass} aria-label={fl('buyerPhone', 'Kupující – telefon (volitelné)')}
+                      />
+                    </Field>
+                  </div>
+                </OptionalFields>
               </div>
             </section>
 
             <section className={cardClass}>
               <SectionTitle
-                index="02"
                 title={sec('s02', 'Specifikace vozidla').title}
                 subtitle={sec('s02', 'Specifikace vozidla', 'Každá změna se okamžitě promítne do náhledu vpravo.').subtitle}
               />
-              <div className="grid sm:grid-cols-2 gap-4 mb-4">
-                <input
-                  name="carMake"
-                  value={formData.carMake}
-                  onChange={handleChange}
-                  placeholder={fl('carMake', 'Značka')}
-                  className={inputClass} aria-label={fl('carMake', 'Značka')} required
-                />
-                <input
-                  name="carModel"
-                  value={formData.carModel}
-                  onChange={handleChange}
-                  placeholder={fl('carModel', 'Model')}
-                  className={inputClass} aria-label={fl('carModel', 'Model')}
-                />
+              <div className="grid sm:grid-cols-2 gap-5 mb-5">
+                <Field label={fl('carMake', 'Značka')}>
+                  <input
+                    name="carMake"
+                    value={formData.carMake}
+                    onChange={handleChange}
+                    className={inputClass} aria-label={fl('carMake', 'Značka')} required
+                  />
+                </Field>
+                <Field label={fl('carModel', 'Model')}>
+                  <input
+                    name="carModel"
+                    value={formData.carModel}
+                    onChange={handleChange}
+                    className={inputClass} aria-label={fl('carModel', 'Model')}
+                  />
+                </Field>
               </div>
 
-              <input
-                name="carVIN"
-                value={formData.carVIN}
-                onChange={handleChange}
-                placeholder={fl('carVIN', 'VIN (17 znaků)')}
-                className={`${inputClass} font-mono tracking-widest mb-4`} aria-label={fl('carVIN', 'VIN (17 znaků)')} required
-              />
+              <Field className="mb-5" label={fl('carVIN', 'VIN (17 znaků)')}>
+                <input
+                  name="carVIN"
+                  value={formData.carVIN}
+                  onChange={handleChange}
+                  className={inputClass} aria-label={fl('carVIN', 'VIN (17 znaků)')} required
+                />
+              </Field>
 
-              <div className="grid sm:grid-cols-3 gap-4 mb-4">
-                <input
-                  type="number"
-                  name="carYear"
-                  value={formData.carYear}
-                  onChange={handleChange}
-                  placeholder={fl('carYear', 'Rok výroby')}
-                  className={inputClass} aria-label={fl('carYear', 'Rok výroby')}
-                />
-                <input
-                  type="number"
-                  name="carMileage"
-                  value={formData.carMileage}
-                  onChange={handleChange}
-                  placeholder={fl('carMileage', 'Nájezd (km)')}
-                  className={inputClass} aria-label={fl('carMileage', 'Nájezd (km)')}
-                />
-                <input
-                  name="carPlate"
-                  value={formData.carPlate}
-                  onChange={handleChange}
-                  placeholder={fl('carPlate', 'SPZ')}
-                  className={inputClass} aria-label={fl('carPlate', 'SPZ')}
-                />
+              <div className="grid sm:grid-cols-3 gap-5 mb-5">
+                <Field label={fl('carYear', 'Rok výroby')}>
+                  <input
+                    type="number"
+                    name="carYear"
+                    value={formData.carYear}
+                    onChange={handleChange}
+                    className={inputClass} aria-label={fl('carYear', 'Rok výroby')}
+                  />
+                </Field>
+                <Field label={fl('carMileage', 'Nájezd (km)')}>
+                  <input
+                    type="number"
+                    name="carMileage"
+                    value={formData.carMileage}
+                    onChange={handleChange}
+                    className={inputClass} aria-label={fl('carMileage', 'Nájezd (km)')}
+                  />
+                </Field>
+                <Field label={fl('carPlate', 'SPZ')}>
+                  <input
+                    name="carPlate"
+                    value={formData.carPlate}
+                    onChange={handleChange}
+                    className={inputClass} aria-label={fl('carPlate', 'SPZ')}
+                  />
+                </Field>
               </div>
 
-              <div className="grid sm:grid-cols-3 gap-4 mb-4">
-                <input
-                  name="carColor"
-                  value={formData.carColor}
-                  onChange={handleChange}
-                  placeholder={fl('carColor', 'Barva')}
-                  className={inputClass} aria-label={fl('carColor', 'Barva')}
-                />
-                <input
-                  name="fuelType"
-                  value={formData.fuelType}
-                  onChange={handleChange}
-                  placeholder={fl('fuelType', 'Palivo')}
-                  className={inputClass} aria-label={fl('fuelType', 'Palivo')}
-                />
-                <input
-                  name="carFirstRegistration"
-                  value={formData.carFirstRegistration}
-                  onChange={handleChange}
-                  placeholder={fl('carFirstRegistration', 'První registrace')}
-                  className={inputClass} aria-label={fl('carFirstRegistration', 'První registrace')}
-                />
+              <div className="grid sm:grid-cols-3 gap-5 mb-5">
+                <Field label={fl('carColor', 'Barva')}>
+                  <input
+                    name="carColor"
+                    value={formData.carColor}
+                    onChange={handleChange}
+                    className={inputClass} aria-label={fl('carColor', 'Barva')}
+                  />
+                </Field>
+                <Field label={fl('fuelType', 'Palivo')}>
+                  <input
+                    name="fuelType"
+                    value={formData.fuelType}
+                    onChange={handleChange}
+                    className={inputClass} aria-label={fl('fuelType', 'Palivo')}
+                  />
+                </Field>
+                <Field label={fl('carFirstRegistration', 'První registrace')}>
+                  <input
+                    name="carFirstRegistration"
+                    value={formData.carFirstRegistration}
+                    onChange={handleChange}
+                    className={inputClass} aria-label={fl('carFirstRegistration', 'První registrace')}
+                  />
+                </Field>
               </div>
 
-              <div className="grid sm:grid-cols-3 gap-4">
-                <input
-                  name="engineCapacity"
-                  value={formData.engineCapacity}
-                  onChange={handleChange}
-                  placeholder={fl('engineCapacity', 'Objem (cm³)')}
-                  className={inputClass} aria-label={fl('engineCapacity', 'Objem (cm³)')}
-                />
-                <input
-                  name="powerKW"
-                  value={formData.powerKW}
-                  onChange={handleChange}
-                  placeholder={fl('powerKW', 'Výkon (kW)')}
-                  className={inputClass} aria-label={fl('powerKW', 'Výkon (kW)')}
-                />
-                <input
-                  name="techCardNumber"
-                  value={formData.techCardNumber}
-                  onChange={handleChange}
-                  placeholder={fl('techCardNumber', 'Číslo technického průkazu')}
-                  className={inputClass} aria-label={fl('techCardNumber', 'Číslo technického průkazu')}
-                />
+              <div className="grid sm:grid-cols-3 gap-5 mb-5">
+                <Field label={fl('engineCapacity', 'Objem (cm³)')}>
+                  <input
+                    name="engineCapacity"
+                    value={formData.engineCapacity}
+                    onChange={handleChange}
+                    className={inputClass} aria-label={fl('engineCapacity', 'Objem (cm³)')}
+                  />
+                </Field>
+                <Field label={fl('powerKW', 'Výkon (kW)')}>
+                  <input
+                    name="powerKW"
+                    value={formData.powerKW}
+                    onChange={handleChange}
+                    className={inputClass} aria-label={fl('powerKW', 'Výkon (kW)')}
+                  />
+                </Field>
+                <Field label={fl('techCardNumber', 'Číslo technického průkazu')}>
+                  <input
+                    name="techCardNumber"
+                    value={formData.techCardNumber}
+                    onChange={handleChange}
+                    className={inputClass} aria-label={fl('techCardNumber', 'Číslo technického průkazu')}
+                  />
+                </Field>
               </div>
-              <div className="grid sm:grid-cols-2 gap-4 mb-4">
+              <div className="grid sm:grid-cols-2 gap-5 mb-5">
                 <div>
-                  <label htmlFor="f-auto-stk" className="block text-xs font-bold uppercase tracking-[0.10em] text-slate-400 mb-1.5">{fl('stkValidUntil', 'STK platná do')}</label>
+                  <label htmlFor="f-auto-stk" className="site-form-label">{fl('stkValidUntil', 'STK platná do')}</label>
                   <input
                     id="f-auto-stk"
                     type="date"
@@ -821,7 +722,7 @@ ${formData.knownDefects || 'Bez výslovně uvedených vad.'}`.trim();
                   />
                 </div>
                 <div>
-                  <label htmlFor="f-auto-emissions" className="block text-xs font-bold uppercase tracking-[0.10em] text-slate-400 mb-1.5">{fl('emissionsValidUntil', 'Emise platné do')}</label>
+                  <label htmlFor="f-auto-emissions" className="site-form-label">{fl('emissionsValidUntil', 'Emise platné do')}</label>
                   <input
                     id="f-auto-emissions"
                     type="date"
@@ -832,420 +733,314 @@ ${formData.knownDefects || 'Bez výslovně uvedených vad.'}`.trim();
                   />
                 </div>
               </div>
-              <div className="grid sm:grid-cols-2 gap-4">
-                <input
-                  type="number"
-                  name="previousOwnersCount"
-                  value={formData.previousOwnersCount}
-                  onChange={handleChange}
-                  placeholder={fl('previousOwnersCount', 'Počet předchozích vlastníků')}
-                  className={inputClass} aria-label={fl('previousOwnersCount', 'Počet předchozích vlastníků')}
-                />
-                <input
-                  name="vehicleOrigin"
-                  value={formData.vehicleOrigin}
-                  onChange={handleChange}
-                  placeholder={fl('vehicleOrigin', 'Původ vozidla')}
-                  className={inputClass} aria-label={fl('vehicleOrigin', 'Původ vozidla')}
-                />
+              <div className="grid sm:grid-cols-2 gap-5">
+                <Field label={fl('previousOwnersCount', 'Počet předchozích vlastníků')}>
+                  <input
+                    type="number"
+                    name="previousOwnersCount"
+                    value={formData.previousOwnersCount}
+                    onChange={handleChange}
+                    className={inputClass} aria-label={fl('previousOwnersCount', 'Počet předchozích vlastníků')}
+                  />
+                </Field>
+                <Field label={fl('vehicleOrigin', 'Původ vozidla')}>
+                  <input
+                    name="vehicleOrigin"
+                    value={formData.vehicleOrigin}
+                    onChange={handleChange}
+                    className={inputClass} aria-label={fl('vehicleOrigin', 'Původ vozidla')}
+                  />
+                </Field>
               </div>
             </section>
 
             <section className={cardClass}>
               <SectionTitle
-                index="03"
                 title={sec('s03', 'Cena, úhrada a předání').title}
                 subtitle={sec('s03', 'Cena, úhrada a předání', 'Tyto údaje se okamžitě propsají do smlouvy.').subtitle}
               />
-              <div className="grid sm:grid-cols-2 gap-4 mb-4">
-                <input
-                  type="number"
-                  name="priceAmount"
-                  value={formData.priceAmount}
-                  onChange={handleChange}
-                  placeholder={fl('priceAmount', 'Kupní cena (Kč)')}
-                  className={`${inputClass} text-xl font-bold`} aria-label={fl('priceAmount', 'Kupní cena (Kč)')} required
-                />
-                <input
-                  name="priceWords"
-                  value={formData.priceWords}
-                  onChange={handleChange}
-                  placeholder={fl('priceWords', 'Kupní cena slovy')}
-                  className={inputClass} aria-label={fl('priceWords', 'Kupní cena slovy')}
-                />
-                <select
-                  name="paymentMethod"
-                  value={formData.paymentMethod}
-                  onChange={handleChange}
-                  className={inputClass}
-                  aria-label={fl('paymentMethod', 'Způsob úhrady')}
-                >
-                  <option value="transfer">{fl('payment_transfer', 'Bankovní převod')}</option>
-                  <option value="cash">{fl('payment_cash', 'Hotovost')}</option>
-                </select>
+              <div className="grid sm:grid-cols-2 gap-5 mb-5">
+                <Field label={fl('priceAmount', 'Kupní cena (Kč)')}>
+                  <input
+                    type="number"
+                    name="priceAmount"
+                    value={formData.priceAmount}
+                    onChange={handleChange}
+                    className={inputClass} aria-label={fl('priceAmount', 'Kupní cena (Kč)')} required
+                  />
+                </Field>
+                <Field label={fl('priceWords', 'Kupní cena slovy')}>
+                  <input
+                    name="priceWords"
+                    value={formData.priceWords}
+                    onChange={handleChange}
+                    className={inputClass} aria-label={fl('priceWords', 'Kupní cena slovy')}
+                  />
+                </Field>
+                <Field label={{ cs: 'Způsob úhrady', en: 'Payment method', ua: 'Спосіб оплати' }[builderLocale]}>
+                  <select
+                    name="paymentMethod"
+                    value={formData.paymentMethod}
+                    onChange={handleChange}
+                    className={inputClass}
+                    aria-label={{ cs: 'Způsob úhrady', en: 'Payment method', ua: 'Спосіб оплати' }[builderLocale]}
+                  >
+                    <option value="transfer">{fl('payment_transfer', 'Bankovní převod')}</option>
+                    <option value="cash">{fl('payment_cash', 'Hotovost')}</option>
+                  </select>
+                </Field>
               </div>
 
               {formData.paymentMethod === 'transfer' ? (
-                <div className="grid sm:grid-cols-2 gap-4 mb-4">
-                  <input
-                    name="bankAccount"
-                    value={formData.bankAccount}
-                    onChange={handleChange}
-                    placeholder={fl('bankAccount', 'Číslo účtu prodávajícího')}
-                    className={inputClass} aria-label={fl('bankAccount', 'Číslo účtu prodávajícího')}
-                  />
-                  <input
-                    name="variableSymbol"
-                    value={formData.variableSymbol}
-                    onChange={handleChange}
-                    placeholder={fl('variableSymbol', 'Variabilní symbol')}
-                    className={inputClass} aria-label={fl('variableSymbol', 'Variabilní symbol')}
-                  />
-                  <input
-                    type="number"
-                    name="paymentDueDays"
-                    value={formData.paymentDueDays}
-                    onChange={handleChange}
-                    placeholder={fl('paymentDueDays', 'Splatnost převodu (pracovní dny)')}
-                    className={inputClass} aria-label={fl('paymentDueDays', 'Splatnost převodu (pracovní dny)')}
-                  />
+                <div className="grid sm:grid-cols-2 gap-5 mb-5">
+                  <Field label={fl('bankAccount', 'Číslo účtu prodávajícího')}>
+                    <input
+                      name="bankAccount"
+                      value={formData.bankAccount}
+                      onChange={handleChange}
+                      className={inputClass} aria-label={fl('bankAccount', 'Číslo účtu prodávajícího')}
+                    />
+                  </Field>
+                  <Field label={fl('variableSymbol', 'Variabilní symbol')}>
+                    <input
+                      name="variableSymbol"
+                      value={formData.variableSymbol}
+                      onChange={handleChange}
+                      className={inputClass} aria-label={fl('variableSymbol', 'Variabilní symbol')}
+                    />
+                  </Field>
+                  <Field label={fl('paymentDueDays', 'Splatnost převodu (pracovní dny)')}>
+                    <input
+                      type="number"
+                      name="paymentDueDays"
+                      value={formData.paymentDueDays}
+                      onChange={handleChange}
+                      className={inputClass} aria-label={fl('paymentDueDays', 'Splatnost převodu (pracovní dny)')}
+                    />
+                  </Field>
                 </div>
               ) : (
-                <div className="mb-4 rounded-2xl border border-amber-500/20 bg-amber-500/10 p-4 text-sm text-amber-100">
-                  {fl('cashLimitWarning', 'U hotovosti zkontrolujte zákonný limit. Nad 270 000 Kč checkout zablokuji.')}
-                </div>
+                  <p className="mb-5 max-w-[65ch] text-sm leading-6 text-sand">
+                    {fl('cashLimitWarning', 'U hotovosti zkontrolujte zákonný limit. Nad 270 000 Kč checkout zablokuji.')}
+                  </p>
               )}
 
-              <div className="grid sm:grid-cols-2 gap-4 mb-4">
-                <input
-                  type="date"
-                  name="handoverDate"
-                  value={formData.handoverDate}
-                  onChange={handleChange}
-                  aria-label={fl('handoverDate', 'Datum předání')}
-                  className={inputClass}
-                />
-                <input
-                  name="handoverPlace"
-                  value={formData.handoverPlace}
-                  onChange={handleChange}
-                  placeholder={fl('handoverPlace', 'Místo předání')}
-                  className={inputClass} aria-label={fl('handoverPlace', 'Místo předání')}
-                />
+              <div className="grid sm:grid-cols-2 gap-5 mb-5">
+                <Field label={fl('handoverDate', 'Datum předání')}>
+                  <input
+                    type="date"
+                    name="handoverDate"
+                    value={formData.handoverDate}
+                    onChange={handleChange}
+                    aria-label={fl('handoverDate', 'Datum předání')}
+                    className={inputClass}
+                  />
+                </Field>
+                <Field label={fl('handoverPlace', 'Místo předání')}>
+                  <input
+                    name="handoverPlace"
+                    value={formData.handoverPlace}
+                    onChange={handleChange}
+                    className={inputClass} aria-label={fl('handoverPlace', 'Místo předání')}
+                  />
+                </Field>
               </div>
 
-              <select
-                name="ownershipTransferMoment"
-                value={formData.ownershipTransferMoment}
-                onChange={handleChange}
-                className={inputClass}
-                aria-label={fl('ownershipTransferMoment', 'Okamžik přechodu vlastnictví')}
-              >
-                <option value="payment">{fl('ownershipTransfer_payment', 'Vlastnictví přechází zaplacením')}</option>
-                <option value="handover">{fl('ownershipTransfer_handover', 'Vlastnictví přechází předáním')}</option>
-              </select>
+              <Field label={{ cs: 'Okamžik přechodu vlastnictví', en: 'When ownership passes', ua: 'Момент переходу права власності' }[builderLocale]}>
+                <select
+                  name="ownershipTransferMoment"
+                  value={formData.ownershipTransferMoment}
+                  onChange={handleChange}
+                  className={inputClass}
+                  aria-label={{ cs: 'Okamžik přechodu vlastnictví', en: 'When ownership passes', ua: 'Момент переходу права власності' }[builderLocale]}
+                >
+                  <option value="payment">{fl('ownershipTransfer_payment', 'Vlastnictví přechází zaplacením')}</option>
+                  <option value="handover">{fl('ownershipTransfer_handover', 'Vlastnictví přechází předáním')}</option>
+                </select>
+              </Field>
             </section>
 
             <section className={cardClass}>
               <SectionTitle
-                index="04"
                 title={sec('s04', 'Technický stav a předání').title}
                 subtitle={sec('s04', 'Technický stav a předání', 'Tato část chrání hlavně prodávajícího proti budoucím sporům.').subtitle}
               />
-              <div className="grid sm:grid-cols-2 gap-4 mb-4">
-                <input
-                  type="number"
-                  name="keysCount"
-                  value={formData.keysCount}
-                  onChange={handleChange}
-                  placeholder="Počet klíčů"
-                  className={inputClass} aria-label="Počet klíčů"
-                />
-                <input
-                  name="tiresInfo"
-                  value={formData.tiresInfo}
-                  onChange={handleChange}
-                  placeholder="Pneumatiky / kola"
-                  className={inputClass} aria-label="Pneumatiky / kola"
-                />
+              <div className="grid sm:grid-cols-2 gap-5 mb-5">
+                <Field label={{ cs: 'Počet klíčů', en: 'Number of keys', ua: 'Кількість ключів' }[builderLocale]}>
+                  <input
+                    type="number"
+                    name="keysCount"
+                    value={formData.keysCount}
+                    onChange={handleChange}
+                    className={inputClass} aria-label={{ cs: 'Počet klíčů', en: 'Number of keys', ua: 'Кількість ключів' }[builderLocale]}
+                  />
+                </Field>
+                <Field label={{ cs: 'Pneumatiky / kola', en: 'Tyres / wheels', ua: 'Шини / колеса' }[builderLocale]}>
+                  <input
+                    name="tiresInfo"
+                    value={formData.tiresInfo}
+                    onChange={handleChange}
+                    className={inputClass} aria-label={{ cs: 'Pneumatiky / kola', en: 'Tyres / wheels', ua: 'Шини / колеса' }[builderLocale]}
+                  />
+                </Field>
               </div>
 
               <div className="mb-4">
-                <textarea
-                  name="knownDefects"
-                  value={formData.knownDefects}
-                  onChange={handleChange}
-                  placeholder="Popište všechny známé vady: lak, koroze, motor, převodovka, podvozek, elektronika, klima, interiér..."
-                  className={textareaClass} aria-label="Popište všechny známé vady: lak, koroze, motor, převodovka, podvozek, elektronika, klima, interiér..."
-                />
+                <Field label={{ cs: 'Známé vady', en: 'Known defects', ua: 'Відомі недоліки' }[builderLocale]}>
+                  <textarea
+                    name="knownDefects"
+                    value={formData.knownDefects}
+                    onChange={handleChange}
+                    className={textareaClass} aria-label={{ cs: 'Známé vady', en: 'Known defects', ua: 'Відомі недоліки' }[builderLocale]} placeholder={{ cs: 'Lak, koroze, motor, převodovka, podvozek, elektronika, klima, interiér', en: 'Paint, rust, engine, gearbox, chassis, electronics, air conditioning, interior', ua: 'Лак, корозія, двигун, коробка передач, шасі, електроніка, кондиціонер, салон' }[builderLocale]}
+                  />
+                </Field>
               </div>
 
               <div className="mb-4">
-                <textarea
-                  name="documentsIncluded"
-                  value={formData.documentsIncluded}
-                  onChange={handleChange}
-                  placeholder="Předané doklady"
-                  className={textareaClass} aria-label="Předané doklady"
-                />
+                <Field label={{ cs: 'Předané doklady', en: 'Documents handed over', ua: 'Передані документи' }[builderLocale]}>
+                  <textarea
+                    name="documentsIncluded"
+                    value={formData.documentsIncluded}
+                    onChange={handleChange}
+                    className={textareaClass} aria-label={{ cs: 'Předané doklady', en: 'Documents handed over', ua: 'Передані документи' }[builderLocale]}
+                  />
+                </Field>
               </div>
 
-              <textarea
-                name="equipmentIncluded"
-                value={formData.equipmentIncluded}
-                onChange={handleChange}
-                placeholder="Předané příslušenství a výbava: sada kol, rezervní klíč, střešní nosič, rádio, zimní pneu..."
-                className={textareaClass} aria-label="Předané příslušenství a výbava: sada kol, rezervní klíč, střešní nosič, rádio, zimní pneu..."
-              />
+              <Field label={{ cs: 'Předané příslušenství a výbava', en: 'Accessories and equipment handed over', ua: 'Передані аксесуари та обладнання' }[builderLocale]}>
+                <textarea
+                  name="equipmentIncluded"
+                  value={formData.equipmentIncluded}
+                  onChange={handleChange}
+                  className={textareaClass} aria-label={{ cs: 'Předané příslušenství a výbava', en: 'Accessories and equipment handed over', ua: 'Передані аксесуари та обладнання' }[builderLocale]} placeholder={{ cs: 'Sada kol, rezervní klíč, střešní nosič, rádio, zimní pneu', en: 'Set of wheels, spare key, roof rack, radio, winter tyres', ua: 'Комплект коліс, запасний ключ, багажник на дах, радіо, зимові шини' }[builderLocale]}
+                />
+              </Field>
             </section>
 
             <section className={cardClass}>
               <SectionTitle
-                index="05"
                 title={sec('s05', 'Právní nastavení').title}
                 subtitle={sec('s05', 'Právní nastavení', 'Přepínače mění obsah smlouvy i risk score.').subtitle}
               />
-              <div className="grid sm:grid-cols-2 gap-4">
-                <ToggleCard
+              <div className="rows">
+                <CheckRow onChange={handleChange}
                   name="serviceHistory"
                   checked={formData.serviceHistory}
                   label={fl('serviceHistory', 'Servisní historie k dispozici')}
-                  hint="Ve smlouvě se uvede, že je servisní historie nebo knížka předána."
+                  hint={{ cs: 'Ve smlouvě se uvede, že je servisní historie nebo knížka předána.', en: 'The contract will state that the service history or service book is handed over.', ua: 'У договорі буде зазначено, що сервісну історію або книжку передано.' }[builderLocale]}
                 />
-                <ToggleCard
+                <CheckRow onChange={handleChange}
                   name="accidentHistory"
                   checked={formData.accidentHistory}
                   label={fl('accidentHistory', 'Vozidlo bylo havarováno')}
-                  hint="Pokud ano, je lepší to přiznat výslovně a přesně."
-                  danger={formData.accidentHistory}
+                  hint={{ cs: 'Pokud ano, je lepší to přiznat výslovně a přesně.', en: 'If so, it is better to state it explicitly and precisely.', ua: 'Якщо так, краще зазначити це прямо й точно.' }[builderLocale]}
                 />
-                <ToggleCard
+                <CheckRow onChange={handleChange}
                   name="strictWarranties"
                   checked={formData.strictWarranties}
                   label={fl('strictWarranties', 'Přísnější právní prohlášení')}
-                  hint="Doporučená volba. Posiluje text o vadách, právních omezeních a stavu vozidla."
+                  hint={{ cs: 'Doporučená volba. Posiluje text o vadách, právních omezeních a stavu vozidla.', en: 'Recommended. Strengthens the wording on defects, legal restrictions and vehicle condition.', ua: 'Рекомендовано. Посилює текст про недоліки, правові обмеження та стан автомобіля.' }[builderLocale]}
                 />
-                <ToggleCard
+                <CheckRow onChange={handleChange}
                   name="odometerGuaranteed"
                   checked={formData.odometerGuaranteed}
                   label={fl('odometerGuaranteed', 'Garantovat stav tachometru')}
-                  hint="Silnější ochrana kupujícího, ale jen pokud jste si tím jisti."
+                  hint={{ cs: 'Silnější ochrana kupujícího, ale jen pokud jste si tím jisti.', en: 'Stronger protection for the buyer, but only if you are certain about it.', ua: 'Сильніший захист покупця, але лише якщо ви в цьому впевнені.' }[builderLocale]}
                 />
-                <ToggleCard
+                <CheckRow onChange={handleChange}
                   name="buyerInspectedVehicle"
                   checked={formData.buyerInspectedVehicle}
                   label={fl('buyerInspectedVehicle', 'Kupující vozidlo prohlédl')}
-                  hint="Doporučená volba. Snižuje prostor pro pozdější námitky."
+                  hint={{ cs: 'Doporučená volba. Snižuje prostor pro pozdější námitky.', en: 'Recommended. Leaves less room for later objections.', ua: 'Рекомендовано. Зменшує простір для пізніших заперечень.' }[builderLocale]}
                 />
-                <ToggleCard
+                <CheckRow onChange={handleChange}
                   name="testDriveCompleted"
                   checked={formData.testDriveCompleted}
                   label={fl('testDriveCompleted', 'Proběhla zkušební jízda')}
-                  hint="Zkušební jízda proběhla před podpisem smlouvy. Uvede se v sekci prohlídky."
+                  hint={{ cs: 'Zkušební jízda proběhla před podpisem smlouvy. Uvede se v sekci prohlídky.', en: 'The test drive took place before signing. It is stated in the inspection section.', ua: 'Тест-драйв відбувся до підписання договору. Зазначається в розділі огляду.' }[builderLocale]}
                 />
-                <ToggleCard
+                <CheckRow onChange={handleChange}
                   name="mechanicInspectionOffered"
                   checked={formData.mechanicInspectionOffered}
                   label={fl('mechanicInspectionOffered', 'Kupující měl možnost prověřit vozidlo mechanikem')}
-                  hint="Prodávající umožnil nezávislou technickou prohlídku. Posiluje postavení při případném sporu o vady."
+                  hint={{ cs: 'Prodávající umožnil nezávislou technickou prohlídku. Posiluje postavení při případném sporu o vady.', en: 'The seller allowed an independent technical inspection. Strengthens the position in a possible dispute over defects.', ua: 'Продавець дозволив незалежний технічний огляд. Зміцнює позицію в можливому спорі щодо недоліків.' }[builderLocale]}
                 />
-                <ToggleCard
+                <CheckRow onChange={handleChange}
                   name="isPledged"
                   checked={formData.isPledged}
                   label={fl('isPledged', 'Na vozidle vázne zástava')}
-                  hint="Musí být výslovně uvedeno."
-                  danger={formData.isPledged}
+                  hint={{ cs: 'Musí být výslovně uvedeno.', en: 'Must be stated explicitly.', ua: 'Має бути прямо зазначено.' }[builderLocale]}
                 />
-                <ToggleCard
+                <CheckRow onChange={handleChange}
                   name="isInLeasing"
                   checked={formData.isInLeasing}
                   label={fl('isInLeasing', 'Vozidlo je v leasingu / financování')}
-                  hint="Zásadní právní informace."
-                  danger={formData.isInLeasing}
+                  hint={{ cs: 'Zásadní právní informace.', en: 'Essential legal information.', ua: 'Важлива правова інформація.' }[builderLocale]}
                 />
-                <ToggleCard
+                <CheckRow onChange={handleChange}
                   name="hasThirdPartyRights"
                   checked={formData.hasThirdPartyRights}
                   label={fl('hasThirdPartyRights', 'Existují práva třetích osob')}
-                  hint="Např. společné vlastnictví, zajištění, omezení."
-                  danger={formData.hasThirdPartyRights}
+                  hint={{ cs: 'Např. společné vlastnictví, zajištění, omezení.', en: 'E.g. joint ownership, security interests, restrictions.', ua: 'Напр. спільна власність, забезпечення, обмеження.' }[builderLocale]}
                 />
               </div>
 
               <div className="mt-6 grid sm:grid-cols-2 gap-4">
-                <input
-                  name="buyerLatePenalty"
-                  value={formData.buyerLatePenalty}
-                  onChange={handleChange}
-                  placeholder={fl('buyerLatePenalty', 'Pokuta kupujícího za prodlení (% denně)')}
-                  className={inputClass} aria-label={fl('buyerLatePenalty', 'Pokuta kupujícího za prodlení (% denně)')}
-                />
-                <input
-                  type="number"
-                  name="sellerLatePenalty"
-                  value={formData.sellerLatePenalty}
-                  onChange={handleChange}
-                  placeholder={fl('sellerLatePenalty', 'Pokuta prodávajícího za pozdní předání (Kč/den)')}
-                  className={inputClass} aria-label={fl('sellerLatePenalty', 'Pokuta prodávajícího za pozdní předání (Kč/den)')}
-                />
-                <input
-                  type="number"
-                  name="hiddenDefectPenalty"
-                  value={formData.hiddenDefectPenalty}
-                  onChange={handleChange}
-                  placeholder={fl('hiddenDefectPenalty', 'Pokuta za vědomě zatajenou vadu (Kč)')}
-                  className={inputClass} aria-label={fl('hiddenDefectPenalty', 'Pokuta za vědomě zatajenou vadu (Kč)')}
-                />
-                <input
-                  type="number"
-                  name="declarationPenalty"
-                  value={formData.declarationPenalty}
-                  onChange={handleChange}
-                  placeholder={fl('declarationPenalty', 'Pokuta za nepravdivá prohlášení (Kč)')}
-                  className={inputClass} aria-label={fl('declarationPenalty', 'Pokuta za nepravdivá prohlášení (Kč)')}
-                />
+                <Field label={fl('buyerLatePenalty', 'Pokuta kupujícího za prodlení (% denně)')}>
+                  <input
+                    name="buyerLatePenalty"
+                    value={formData.buyerLatePenalty}
+                    onChange={handleChange}
+                    className={inputClass} aria-label={fl('buyerLatePenalty', 'Pokuta kupujícího za prodlení (% denně)')}
+                  />
+                </Field>
+                <Field label={fl('sellerLatePenalty', 'Pokuta prodávajícího za pozdní předání (Kč/den)')}>
+                  <input
+                    type="number"
+                    name="sellerLatePenalty"
+                    value={formData.sellerLatePenalty}
+                    onChange={handleChange}
+                    className={inputClass} aria-label={fl('sellerLatePenalty', 'Pokuta prodávajícího za pozdní předání (Kč/den)')}
+                  />
+                </Field>
+                <Field label={fl('hiddenDefectPenalty', 'Pokuta za vědomě zatajenou vadu (Kč)')}>
+                  <input
+                    type="number"
+                    name="hiddenDefectPenalty"
+                    value={formData.hiddenDefectPenalty}
+                    onChange={handleChange}
+                    className={inputClass} aria-label={fl('hiddenDefectPenalty', 'Pokuta za vědomě zatajenou vadu (Kč)')}
+                  />
+                </Field>
+                <Field label={fl('declarationPenalty', 'Pokuta za nepravdivá prohlášení (Kč)')}>
+                  <input
+                    type="number"
+                    name="declarationPenalty"
+                    value={formData.declarationPenalty}
+                    onChange={handleChange}
+                    className={inputClass} aria-label={fl('declarationPenalty', 'Pokuta za nepravdivá prohlášení (Kč)')}
+                  />
+                </Field>
               </div>
             </section>
-          </div>
 
-          <div className="lg:col-span-5 relative">
-            <div className="sticky top-24 space-y-6">
-              {/* Watermarked document preview */}
-              {previewSections.length > 0 && (
-                <ContractPreview sections={previewSections} title={ui.form.documentLabel} labels={previewLabels} />
-              )}
-              <div className={cardClass}>
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <div className="text-[11px] font-black uppercase tracking-[0.22em] text-slate-400">
-                      Stav vyplnění
-                    </div>
-                    <div className="mt-2 text-3xl font-black text-white">{completion}%</div>
-                    <div className="mt-1 text-sm text-slate-400">
-                      {builderLocale === 'en' ? 'Only required details count toward progress.' : builderLocale === 'ua' ? 'У прогресі враховуються лише обов’язкові дані.' : 'Počítají se jen povinné údaje.'}
-                    </div>
-                  </div>
-                  <div
-                    className={`shrink-0 rounded-2xl px-3 py-2 text-xs font-bold ${
-                      completion === 0
-                        ? 'bg-white/[0.05] text-slate-300 border border-white/[0.1]'
-                        : completion >= 85
-                        ? 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/20'
-                        : completion >= 60
-                          ? 'bg-amber-500/10 text-amber-300 border border-amber-500/20'
-                          : 'bg-red-500/10 text-red-300 border border-red-500/20'
-                    }`}
-                  >
-                    {completion === 100 ? (builderLocale === 'en' ? 'Ready to continue' : builderLocale === 'ua' ? 'Можна продовжити' : 'Připraveno k pokračování') : completion === 0 ? (builderLocale === 'en' ? 'Start filling in' : builderLocale === 'ua' ? 'Почніть заповнення' : 'Začněte vyplňovat') : completion >= 60 ? 'Dobré' : 'Doplňte údaje'}
-                  </div>
-                </div>
+            <section className={cardClass}>
+              <Field label={fl('disputeResolution', 'Řešení sporů')}>
+                <select className={inputClass} name="disputeResolution" value={formData.disputeResolution} onChange={(e) => setFormData(p => ({ ...p, disputeResolution: e.target.value as 'court' | 'mediation' }))} aria-label={fl('disputeResolution', 'Řešení sporů')}>
+                  <option value="court">{fl('dispute_court', 'Obecný soud (výchozí)')}</option>
+                  <option value="mediation">{fl('dispute_mediation', 'Mediace (zákon č. 202/2012 Sb.)')}</option>
+                </select>
+              </Field>
+            </section>
 
-                <div className="mt-4 h-3 rounded-full bg-white/[0.08] overflow-hidden">
-                  <div
-                    className={`h-full rounded-full transition-all ${
-                      completion >= 85 ? 'bg-emerald-400' : completion >= 60 ? 'bg-amber-400' : 'bg-slate-400'
-                    }`}
-                    style={{ width: `${completion}%` }}
-                  />
-                </div>
-              </div>
-
-              <div className={cardClass}>
-                <div className="flex justify-between items-start gap-4 mb-4">
-                  <div>
-                    <h3 className="font-black text-white text-sm uppercase tracking-[0.18em]">
-                      {builderLocale === 'en' ? 'Suggested checks' : builderLocale === 'ua' ? 'Рекомендовані перевірки' : 'Doporučené kontroly'}
-                    </h3>
-                    <p className="text-sm text-slate-400 mt-1">
-                      {requiredFieldsMissing.length === 0
-                        ? (builderLocale === 'en' ? 'Optional suggestions for a more precise document.' : builderLocale === 'ua' ? 'Необов’язкові рекомендації для точнішого документа.' : 'Nepovinná doporučení pro přesnější dokument.')
-                        : (builderLocale === 'en' ? 'Complete the required details first.' : builderLocale === 'ua' ? 'Спочатку заповніть обов’язкові дані.' : 'Nejdříve vyplňte povinné údaje.')}
-                    </p>
-                  </div>
-                </div>
-
-                {requiredFieldsMissing.length === 0 ? <div className="space-y-2">
-                  {riskAnalysis.warnings.length > 0 ? (
-                    riskAnalysis.warnings.map((w, i) => (
-                      <div
-                        key={i}
-                        className={`rounded-xl border p-3 text-xs leading-relaxed ${
-                          w.level === 'high'
-                            ? 'border-red-500/20 bg-red-500/10 text-red-200'
-                            : w.level === 'medium'
-                              ? 'border-amber-500/20 bg-amber-500/10 text-amber-100'
-                              : 'border-sky-500/20 bg-sky-500/10 text-sky-100'
-                        }`}
-                      >
-                        {w.text}
-                      </div>
-                    ))
-                  ) : (
-                    <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3 text-sm text-emerald-200">
-                      Smlouva je nastavena velmi dobře a obsahuje silná právní prohlášení.
-                    </div>
-                  )}
-                </div> : null}
-              </div>
-
-              <div className="bg-white rounded-3xl p-6 shadow-[0_20px_60px_rgba(0,0,0,0.28)] border border-slate-300 relative overflow-hidden">
-                <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-[#b38d44] via-[#c9a852] to-[#e8d092]" />
-                <div className="mb-3">
-                  <div className="text-[10px] font-black uppercase tracking-[0.24em] text-slate-600">
-                    Náhled výstupu
-                  </div>
-                  <div className="mt-1 text-xs text-slate-600">
-                    Každý klik i každé písmeno se okamžitě propíše sem.
-                  </div>
-                </div>
-
-                <div className="font-serif text-[11px] text-slate-800 leading-relaxed h-[430px] overflow-hidden relative">
-                  <pre className="whitespace-pre-wrap font-serif">{previewContract}</pre>
-                  <div className="absolute bottom-0 left-0 w-full h-28 bg-gradient-to-t from-white to-transparent" />
-                </div>
-              </div>
-
-              <div className={cardClass}>
-                <div className="mb-3">
-                  <div className="text-[11px] font-black uppercase tracking-[0.22em] text-slate-400">
-                    Předávací protokol
-                  </div>
-                  <div className="mt-1 text-sm text-slate-400">
-                    Automaticky generovaná příloha ke smlouvě.
-                  </div>
-                </div>
-
-                <div className="rounded-2xl border border-white/[0.12] lg-field p-4 max-h-56 overflow-auto">
-                  <pre className="whitespace-pre-wrap text-[11px] leading-relaxed text-slate-300">
-                    {handoverProtocol}
-                  </pre>
-                </div>
-              </div>
-
-              <div className={cardClass}>
-                {/* Řešení sporů */}
-                <div className="mb-6">
-                  <div className="text-xs font-black uppercase tracking-widest text-slate-400 mb-3">
-                    {fl('disputeResolution', 'Řešení sporů')}
-                  </div>
-                  <select className={inputClass} name="disputeResolution" value={formData.disputeResolution} onChange={(e) => setFormData(p => ({ ...p, disputeResolution: e.target.value as 'court' | 'mediation' }))} aria-label={fl('disputeResolution', 'Řešení sporů')}>
-                    <option value="court">{fl('dispute_court', 'Obecný soud (výchozí)')}</option>
-                    <option value="mediation">{fl('dispute_mediation', 'Mediace (zákon č. 202/2012 Sb.)')}</option>
-                  </select>
-                </div>
-                {packageConfig ? (
-                  <div className="rounded-2xl border border-amber-500/20 bg-amber-500/8 p-5">
-                    <div className="text-[10px] font-black uppercase tracking-[0.18em] text-[#e8d092]">
-                      {packageFlowCopy?.selectedProductLabel}
-                    </div>
-                    <div className="mt-2 text-lg font-semibold text-white">
-                      {packageConfig.title}
-                    </div>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-300">
-                      {packageFlowCopy?.selectedProductBody}
-                    </p>
-                  </div>
-                ) : (
+            <section className={cardClass}>
+              {packageConfig ? (
+                <>
+                  <SectionTitle title={packageFlowCopy?.selectedProductLabel ?? ''} />
+                  <p className="text-base text-cream">{packageConfig.title}</p>
+                  <p className="mt-1 max-w-[65ch] text-sm leading-6 text-sand">{packageFlowCopy?.selectedProductBody}</p>
+                </>
+              ) : (
                   <BuilderTierSelector
                     contractType="car_sale"
                     locale={builderLocale}
@@ -1254,79 +1049,100 @@ ${formData.knownDefects || 'Bez výslovně uvedených vad.'}`.trim();
                       setFormData((prev) => ({ ...prev, tier, notaryUpsell: tier !== 'basic' }))
                     }
                   />
-                )}
+              )}
+              {!packageConfig ? (
+                <p className="mt-6 max-w-[65ch] text-sm leading-6 text-sand-dim">
+                  {packageFlowCopy?.relatedPrompt}{' '}
+                  <Link href="/balicek-prodej-vozidla" className="link-gold-elegant">
+                    {packageFlowCopy?.relatedPackageLabel}
+                  </Link>
+                  .
+                </p>
+              ) : null}
+            </section>
+          </div>
 
-                {!packageConfig ? (
-                  <p className="mt-4 text-xs leading-relaxed text-[#b9c1d0]">
-                    {packageFlowCopy?.relatedPrompt}{' '}
-                    <Link href="/balicek-prodej-vozidla" className="link-gold-elegant">
-                      {packageFlowCopy?.relatedPackageLabel}
-                    </Link>
-                    . {packageFlowCopy?.relatedGuidePrompt}{' '}
-                    <Link href="/prodej-vozidla" className="link-gold-elegant">
-                      {packageFlowCopy?.relatedGuideLabel}
-                    </Link>
-                    .
-                  </p>
-                ) : null}
-
+          <aside className={builderAsideClass}>
+            <BuilderProgress
+              completion={completion}
+              locale={builderLocale}
+              hint={{ cs: 'Počítají se jen povinné údaje.', en: 'Only required details count toward progress.', ua: 'У прогресі враховуються лише обов’язкові дані.' }[builderLocale]}
+            />
+            <BuilderReview
+              title={{ cs: 'Doporučené kontroly', en: 'Suggested checks', ua: 'Рекомендовані перевірки' }[builderLocale]}
+              locale={builderLocale}
+              intro={requiredFieldsMissing.length === 0
+                ? { cs: 'Nepovinná doporučení pro přesnější dokument.', en: 'Optional suggestions for a more precise document.', ua: 'Необов’язкові рекомендації для точнішого документа.' }[builderLocale]
+                : { cs: 'Nejdříve vyplňte povinné údaje.', en: 'Complete the required details first.', ua: 'Спочатку заповніть обов’язкові дані.' }[builderLocale]}
+              warnings={requiredFieldsMissing.length === 0 ? riskAnalysis.warnings : null}
+              okText={{ cs: 'Smlouva je nastavena velmi dobře a obsahuje silná právní prohlášení.', en: 'No further suggestions.', ua: 'Додаткових рекомендацій немає.' }[builderLocale]}
+            />
+            {previewSections.length > 0 && (
+              <ContractPreview sections={previewSections} title={ui.form.documentLabel} labels={previewLabels} />
+            )}
+            <details className="fold">
+              <summary><span className="fold__title">{{ cs: 'Předávací protokol', en: 'Handover record', ua: 'Протокол передачі' }[builderLocale]}</span></summary>
+              <div className="fold__body">
+                <p className="mb-4 text-sm leading-6 text-sand-dim">
+                  {{ cs: 'Automaticky generovaná příloha ke smlouvě.', en: 'Automatically generated annex to the contract.', ua: 'Автоматично створений додаток до договору.' }[builderLocale]}
+                </p>
+                <PaperText text={handoverProtocol} />
               </div>
+            </details>
 
-              <div className={cardClass}>
-                <BuilderCheckoutSummary
-                  contractType="car_sale"
-                  tier={formData.tier}
-                  packageKey={packageConfig?.key ?? null}
-                  documentLabel={ui.form.documentLabel}
-                  locale={builderLocale}
-                  onUpgrade={() => setFormData((prev) => ({ ...prev, tier: 'complete', notaryUpsell: true }))}
-                />
+            <BuilderCheckoutPanel>
+              <BuilderCheckoutSummary
+                contractType="car_sale"
+                tier={formData.tier}
+                packageKey={packageConfig?.key ?? null}
+                documentLabel={ui.form.documentLabel}
+                locale={builderLocale}
+                onUpgrade={() => setFormData((prev) => ({ ...prev, tier: 'complete', notaryUpsell: true }))}
+              />
 
-                {/* GDPR souhlas */}
-                                {/* Tlačítko generování */}
-                <button
-                  data-builder-generate=""
-                  onClick={() => setShowPreviewModal(true)}
-                  disabled={requiredFieldsMissing.length > 0 || riskAnalysis.checkoutBlocked}
-                  aria-disabled={requiredFieldsMissing.length > 0 || riskAnalysis.checkoutBlocked}
-                  className="w-full py-5 bg-gradient-to-r from-[#b38d44] via-[#c9a852] to-[#e8d092] text-[#0a0c12] font-black text-base rounded-full hover:brightness-[1.06] transition-all shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_14px_36px_-12px_rgba(201,168,82,0.55)] active:scale-[0.98] uppercase tracking-tight disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:brightness-100 disabled:active:scale-100"
-                >
-                  {ui.form.generate}
-                </button>
+              {/* Tlačítko generování */}
+              <button
+                type="button"
+                data-builder-generate=""
+                onClick={() => setShowPreviewModal(true)}
+                disabled={requiredFieldsMissing.length > 0 || riskAnalysis.checkoutBlocked}
+                aria-disabled={requiredFieldsMissing.length > 0 || riskAnalysis.checkoutBlocked}
+                className="site-button-primary w-full"
+              >
+                {ui.form.generate.replace(/\s*→$/, '')}
+              </button>
 
-                {requiredFieldsMissing.length > 0 ? (
-                  <p className="mt-3 text-xs leading-relaxed text-amber-200/80">
-                    {ui.form.validationPrefix} {requiredFieldsMissing.join(', ')}.
-                  </p>
-                ) : riskAnalysis.checkoutBlocked ? (
-                  <p className="mt-3 text-xs leading-relaxed text-red-200">
+              {requiredFieldsMissing.length > 0 ? (
+                <p className="mt-3 text-sm leading-6 text-sand">
+                  {ui.form.validationPrefix} {requiredFieldsMissing.join(', ')}.
+                </p>
+              ) : riskAnalysis.checkoutBlocked ? (
+                  <p role="alert" className="mt-3 text-sm leading-6 text-red-400">
                     {builderLocale === 'en' ? 'Cash payment over CZK 270,000 is not allowed. Select bank transfer.' : builderLocale === 'ua' ? 'Готівка понад 270 000 Kč заборонена. Оберіть банківський переказ.' : 'Hotovost nad 270 000 Kč není možná. Zvolte bankovní převod.'}
                   </p>
                 ) : null}
 
-                <p className="mt-3 text-center text-[11px] text-slate-400">
-                  {ui.form.previewHint}
-                </p>
-              </div>
-            </div>
-          </div>
+              <p className="mt-3 text-center text-sm leading-6 text-sand-dim">
+                {ui.form.previewHint}
+              </p>
+            </BuilderCheckoutPanel>
+          </aside>
         </div>
-      </div>
-    </main>
-    {showPreviewModal && (
-      <PaymentModal
-        sections={previewSections}
-        title={ui.form.documentLabel}
-        tier={formData.tier}
-        onTierChange={(t) => setFormData((prev) => ({ ...prev, tier: t }))}
-        contractType="car_sale"
-        lang={builderLocale}
-        packageKey={packageConfig?.key ?? null}
-        onPay={handlePayment}
-        isProcessing={isProcessing}
-        onClose={() => setShowPreviewModal(false)}
-      />
-    )}
+      </main>
+      {showPreviewModal && (
+        <PaymentModal
+          sections={previewSections}
+          title={ui.form.documentLabel}
+          tier={formData.tier}
+          onTierChange={(t) => setFormData((prev) => ({ ...prev, tier: t }))}
+          contractType="car_sale"
+          lang={builderLocale}
+          packageKey={packageConfig?.key ?? null}
+          onPay={handlePayment}
+          isProcessing={isProcessing}
+          onClose={() => setShowPreviewModal(false)}
+        />
+      )}
     </>
   );
 }

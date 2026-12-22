@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import TrackView from '@/app/components/analytics/TrackView';
 import ChecklistToolView from '@/app/components/portal/ChecklistToolView';
@@ -8,7 +7,6 @@ import WizardToolView from '@/app/components/portal/WizardToolView';
 import PortalShell, {
   LinkList,
   OfficialSourceList,
-  PortalCard,
   PortalDisclaimer,
 } from '@/app/components/portal/PortalShell';
 import { getPortalSituation } from '@/lib/portal/situations';
@@ -73,9 +71,9 @@ export default async function ToolPage({ params }: RouteProps) {
         { label: 'Nástroje', href: '/nastroje' },
         { label: tool.title, href },
       ]}
-      kicker={tool.kind === 'wizard' ? 'Rozhodovací průvodce zdarma' : 'Checklist zdarma'}
       title={tool.title}
       lead={tool.description}
+      note={tool.kind === 'wizard' ? 'Rozhodovací průvodce zdarma' : 'Checklist zdarma'}
       updatedAt={tool.updatedAt}
       verifiedAt={tool.updatedAt}
       width="narrow"
@@ -83,28 +81,23 @@ export default async function ToolPage({ params }: RouteProps) {
       <TrackView eventName="situation_viewed" eventParams={{ portal_situation: tool.situation, surface: 'tool_page', tool_key: tool.slug, tool_kind: tool.kind }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(faqPageSchema(faq)) }} />
 
-      <div className="space-y-10">
-        <PortalCard highlighted>
-          <div className="mb-2 text-[10px] font-black uppercase tracking-widest text-[#c9a852]">Stručná odpověď</div>
-          <p className="text-base leading-8 text-white">{tool.answer}</p>
-          {tool.legalNote ? <p className="mt-3 text-xs leading-6 text-slate-400">{tool.legalNote}</p> : null}
-        </PortalCard>
+      <div className="space-y-16 md:space-y-20">
+        <section aria-labelledby="answer-title">
+          <h2 id="answer-title" className="text-base">Stručná odpověď</h2>
+          <p className="mt-2 max-w-[65ch] text-base leading-relaxed text-sand">{tool.answer}</p>
+          {tool.legalNote ? <p className="mt-3 max-w-[70ch] text-sm leading-relaxed text-sand-dim">{tool.legalNote}</p> : null}
+        </section>
 
         {tool.slug === 'pruvodce-vicepracemi' ? <ExtraWorkCalculator /> : null}
 
         {tool.kind === 'checklist' ? <ChecklistToolView tool={tool} /> : <WizardToolView tool={tool} />}
 
-        <OfficialSourceList sources={tool.sources} />
-
-        <section className="rounded-2xl border border-white/8 lg-card p-6" aria-labelledby="related-title">
-          <h2 id="related-title" className="font-serif text-xl font-bold text-white">Související</h2>
-          <div className="mt-4">
-            <LinkList items={[...tool.related, { href: situation.hubHref, label: situation.title }]} />
-          </div>
-          <Link href="/nastroje" className="mt-4 inline-block text-xs font-semibold text-slate-400 transition hover:text-white">
-            ← Všechny nástroje
-          </Link>
+        <section className="print:hidden" aria-labelledby="related-title">
+          <h2 id="related-title" className="mb-4 text-xl">Související</h2>
+          <LinkList items={[...tool.related, { href: situation.hubHref, label: situation.title }, { href: '/nastroje', label: 'Všechny nástroje' }]} />
         </section>
+
+        <OfficialSourceList sources={tool.sources} />
 
         <PortalDisclaimer />
       </div>

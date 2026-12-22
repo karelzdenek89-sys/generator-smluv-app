@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { breadcrumbSchema, jsonLdScript } from '@/lib/schemas';
+import type { ReactNode } from 'react';
+import PortalShell, { PortalSection, PortalStack } from '@/app/components/portal/PortalShell';
 import { BASIC_ARCHIVE_DAYS, COMPLETE_ARCHIVE_DAYS, PRICING_TIERS } from '@/lib/pricing';
 import { getAvailableThematicPackages } from '@/lib/packages';
 import { CHECKOUT_ADDONS } from '@/lib/checkout-addons';
@@ -39,160 +40,122 @@ export const metadata: Metadata = {
   },
 };
 
-const cardClass = 'rounded-3xl border border-white/[0.1] lg-card p-6';
-const headingClass = 'mb-5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#e3c57d]';
+/** Řádek ceníku: název, co obsahuje a cena vpravo. */
+function PriceRow({ title, price, children }: { title: string; price: string; children: ReactNode }) {
+  return (
+    <li className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 gap-y-2 py-6 lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)_7rem] lg:gap-x-10">
+      <h3 className="text-[1.0625rem] leading-snug">{title}</h3>
+      <p className="whitespace-nowrap text-right text-xl font-semibold leading-snug tabular-nums text-gold-light lg:col-start-3 lg:row-start-1">{price}</p>
+      <div className="col-span-2 max-w-[65ch] text-base leading-relaxed text-sand lg:col-span-1 lg:col-start-2 lg:row-start-1">{children}</div>
+    </li>
+  );
+}
+
+function Contents({ items }: { items: readonly string[] }) {
+  return (
+    <ul className="mt-2 list-disc space-y-1 pl-5 marker:text-gold">
+      {items.map((item) => <li key={item}>{item}</li>)}
+    </ul>
+  );
+}
 
 export default function PricingPage() {
   const packages = getAvailableThematicPackages();
   const caseEngine = isFeatureEnabled('caseEngine');
-  const breadcrumb = breadcrumbSchema([
-    { label: 'SmlouvaHned', href: '/' },
-    { label: 'Ceník', href: '/cenik' },
-  ]);
 
   return (
-    <main className="min-h-screen bg-transparent px-6 py-16 text-slate-200">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumb) }}
-      />
-
-      <div className="mx-auto max-w-3xl">
-        <nav className="mb-8 text-xs text-slate-400" aria-label="Breadcrumb">
-          <Link href="/" className="transition hover:text-[#e8d092]">
-            SmlouvaHned
-          </Link>
-          <span className="mx-2 text-slate-500">›</span>
-          <span className="text-slate-400">Ceník</span>
-        </nav>
-
-        <header className="mb-12">
-          <div className="site-kicker mb-3">
-            Ceník
-          </div>
-          <h1 className="mb-4 font-serif text-4xl font-semibold tracking-tight text-[#f4ecd6] [text-wrap:balance] md:text-5xl">
-            Ceník 2026
-          </h1>
-          <p className="max-w-2xl text-base leading-7 text-slate-300 [text-wrap:pretty]">
-            Platíte jednorázově za konkrétní dokument nebo balíček — bez registrace, předplatného
-            a skrytých poplatků. Uvedené ceny jsou konečné; prodávající není plátcem DPH.
-            Platba kartou, Apple Pay nebo Google Pay přes Stripe.
-          </p>
-        </header>
-
-        <div className="space-y-12">
-          <section aria-labelledby="cenik-dokumenty">
-            <h2 id="cenik-dokumenty" className={headingClass}>Jednotlivé dokumenty</h2>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {PRICING_TIERS.map((tier) => (
-                <div key={tier.key} className={`${cardClass} ${tier.highlighted ? 'border-[#c9a852]/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_0_0_1px_rgba(201,168,82,0.1),0_18px_44px_-20px_rgba(0,0,0,0.65)]' : ''}`}>
-                  <div className="flex items-baseline justify-between gap-3">
-                    <h3 className="text-base font-semibold text-[#f4ecd6]">{tier.title}</h3>
-                    <span className="whitespace-nowrap text-xl font-semibold tabular-nums text-[#e8d092]">{tier.priceLabel}</span>
-                  </div>
-                  <p className="mt-2 text-sm leading-6 text-slate-300">{tier.shortDescription}</p>
-                  <ul className="mt-4 space-y-1.5 text-sm text-slate-300">
-                    {tier.bullets.map((bullet) => (
-                      <li key={bullet} className="flex gap-2">
-                        <span className="text-emerald-300" aria-hidden>✓</span>
-                        <span>{bullet}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-            {FREE_BASIC_DPP ? (
-              <p className="mt-3 text-sm leading-6 text-slate-300">
-                Základní dohoda o provedení práce (DPP) je v aktivním experimentu zdarma; rozšířená DPP
-                stojí jako ostatní rozšířené dokumenty.
-              </p>
-            ) : null}
-          </section>
-
-          <section aria-labelledby="cenik-balicky">
-            <h2 id="cenik-balicky" className={headingClass}>Balíčky</h2>
-            <p className="mb-4 text-sm leading-7 text-slate-300">
-              Balíček obsahuje hlavní dokument v rozšířené variantě a navazující podklady pro danou
-              situaci. Odkaz ke stažení je dostupný {COMPLETE_ARCHIVE_DAYS} dní.
+    <PortalShell
+      crumbs={[{ label: 'SmlouvaHned', href: '/' }, { label: 'Ceník', href: '/cenik' }]}
+      title="Ceník 2026"
+      lead="Platíte jednorázově za konkrétní dokument nebo balíček, bez registrace, předplatného a skrytých poplatků. Ceny jsou konečné; prodávající není plátcem DPH."
+      action={<Link href="/#smlouvy" className="site-button-primary">Vybrat dokument</Link>}
+    >
+      <PortalStack>
+        <PortalSection id="cenik-dokumenty" title="Jednotlivé dokumenty">
+          <ul className="rows">
+            {PRICING_TIERS.map((tier) => (
+              <PriceRow key={tier.key} title={tier.title} price={tier.priceLabel}>
+                <p>{tier.shortDescription}</p>
+                <Contents items={tier.bullets} />
+              </PriceRow>
+            ))}
+          </ul>
+          {FREE_BASIC_DPP ? (
+            <p className="mt-4 max-w-[65ch] text-base leading-relaxed text-sand">
+              Základní dohoda o provedení práce (DPP) je v aktivním experimentu zdarma; rozšířená DPP
+              stojí jako ostatní rozšířené dokumenty.
             </p>
-            <div className="space-y-4">
-              {packages.map((pkg) => (
-                <div key={pkg.key} className={cardClass}>
-                  <div className="flex items-baseline justify-between gap-3">
-                    <h3 className="text-base font-semibold text-[#f4ecd6]">{pkg.title}</h3>
-                    <span className="whitespace-nowrap text-xl font-semibold tabular-nums text-[#e8d092]">{pkg.priceLabel}</span>
-                  </div>
-                  <p className="mt-2 text-sm leading-6 text-slate-300">{pkg.suitableFor}</p>
-                  <ul className="mt-4 space-y-1.5 text-sm text-slate-300">
-                    {pkg.includedOutputs.map((item) => (
-                      <li key={item} className="flex gap-2">
-                        <span className="text-emerald-300" aria-hidden>✓</span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <Link href={pkg.href} className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[#e3c57d] transition hover:text-[#e8d092]">
-                    Více o balíčku →
+          ) : null}
+        </PortalSection>
+
+        <PortalSection
+          id="cenik-balicky"
+          title="Balíčky"
+          lead={`Balíček obsahuje hlavní dokument v rozšířené variantě a navazující podklady pro danou situaci. Odkaz ke stažení je dostupný ${COMPLETE_ARCHIVE_DAYS} dní.`}
+        >
+          <ul className="rows">
+            {packages.map((pkg) => (
+              <PriceRow key={pkg.key} title={pkg.title} price={pkg.priceLabel}>
+                <p>{pkg.suitableFor}</p>
+                <div className="mt-1 flex flex-wrap items-start gap-x-7">
+                  <details className="open:w-full">
+                    <summary className="inline-flex min-h-11 cursor-pointer items-center text-gold-light underline decoration-gold/35 underline-offset-4 hover:decoration-current">
+                      Co balíček obsahuje
+                    </summary>
+                    <Contents items={pkg.includedOutputs} />
+                  </details>
+                  <Link href={pkg.href} className="link-gold-elegant inline-flex min-h-11 items-center">
+                    Více o balíčku<span className="sr-only"> {pkg.title}</span>
                   </Link>
                 </div>
-              ))}
-            </div>
-          </section>
+              </PriceRow>
+            ))}
+          </ul>
+        </PortalSection>
 
-          <section aria-labelledby="cenik-doplnky">
-            <h2 id="cenik-doplnky" className={headingClass}>Volitelné doplňky</h2>
-            <p className="mb-4 text-sm leading-7 text-slate-300">
-              Doplňky si přidáte v pokladně k hotovému dokumentu. Nabídka se řídí typem dokumentu
-              a zvolenou variantou — co už je ve variantě nebo balíčku zahrnuto, se znovu nenabízí.
-            </p>
-            <div className={`${cardClass} divide-y divide-white/[0.07]`}>
-              {CHECKOUT_ADDONS.map((addon) => (
-                <div key={addon.key} className="flex items-start justify-between gap-4 py-3 first:pt-0 last:pb-0">
-                  <div>
-                    <div className="text-sm font-semibold text-slate-100">{addon.title}</div>
-                    <div className="mt-1 text-xs leading-relaxed text-slate-400">{addon.description}</div>
-                  </div>
-                  <span className="lg-chip flex-shrink-0 whitespace-nowrap tabular-nums text-[#e8d092]">{addon.priceLabel}</span>
-                </div>
-              ))}
-            </div>
-          </section>
+        <PortalSection
+          id="cenik-doplnky"
+          title="Volitelné doplňky"
+          lead="Doplňky si přidáte v pokladně k hotovému dokumentu. Co už je ve variantě nebo balíčku zahrnuto, se znovu nenabízí."
+        >
+          <ul className="rows">
+            {CHECKOUT_ADDONS.map((addon) => (
+              <PriceRow key={addon.key} title={addon.title} price={addon.priceLabel}>
+                <p>{addon.description}</p>
+              </PriceRow>
+            ))}
+          </ul>
+        </PortalSection>
 
-          {caseEngine ? (
-            <section aria-labelledby="cenik-zakazka">
-              <h2 id="cenik-zakazka" className={headingClass}>Moje zakázka</h2>
-              <div className={cardClass}>
-                <div className="flex items-baseline justify-between gap-3">
-                  <h3 className="text-base font-semibold text-[#f4ecd6]">Navazující dokument k zakázce</h3>
-                  <span className="whitespace-nowrap text-xl font-semibold tabular-nums text-[#e8d092]">{CASE_DOCUMENT_PRICE_LABEL}</span>
-                </div>
-                <p className="mt-2 text-sm leading-6 text-slate-300">
+        {caseEngine ? (
+          <PortalSection id="cenik-zakazka" title="Moje zakázka">
+            <ul className="rows">
+              <PriceRow title="Navazující dokument k zakázce" price={CASE_DOCUMENT_PRICE_LABEL}>
+                <p>
                   Předávací protokol, změnový list, potvrzení víceprací a další dokumenty v průběhu
                   zakázky. U zakázky založené z balíčku Zakázka Plus jsou v ceně balíčku.
                 </p>
-              </div>
-            </section>
-          ) : null}
+              </PriceRow>
+            </ul>
+          </PortalSection>
+        ) : null}
 
-          <section className="rounded-3xl border border-white/[0.08] bg-white/[0.025] p-6 text-sm leading-7 text-slate-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
+        <section aria-labelledby="cenik-platba">
+          <h2 id="cenik-platba" className="text-xl">Platba a dostupnost</h2>
+          <div className="mt-3 max-w-[70ch] space-y-3 text-base leading-relaxed text-sand">
+            <p>Platba kartou, Apple Pay nebo Google Pay přes Stripe.</p>
             <p>
               Dostupnost odkazu ke stažení: základní dokument {BASIC_ARCHIVE_DAYS} dní, rozšířený
               dokument a balíčky {COMPLETE_ARCHIVE_DAYS} dní, s doplňkem archivace 90 dní.
               Podrobnosti o platbě, odstoupení a reklamaci jsou v{' '}
-              <Link href="/obchodni-podminky#ceny" className="text-[#e3c57d] underline decoration-[#e3c57d]/40 underline-offset-4 transition hover:text-[#e8d092]">
-                obchodních podmínkách
-              </Link>
+              <Link href="/obchodni-podminky#ceny" className="link-gold-elegant">obchodních podmínkách</Link>
               , odpovědi na časté otázky v{' '}
-              <Link href="/faq" className="text-[#e3c57d] underline decoration-[#e3c57d]/40 underline-offset-4 transition hover:text-[#e8d092]">
-                FAQ
-              </Link>
-              .
+              <Link href="/faq" className="link-gold-elegant">FAQ</Link>.
             </p>
-            <p className="mt-3 text-xs text-slate-400">Prodávající: {SELLER_IDENTIFICATION}.</p>
-          </section>
-        </div>
-      </div>
-    </main>
+            <p className="text-sm text-sand-dim">Prodávající: {SELLER_IDENTIFICATION}.</p>
+          </div>
+        </section>
+      </PortalStack>
+    </PortalShell>
   );
 }

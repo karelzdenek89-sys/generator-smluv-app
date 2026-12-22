@@ -47,67 +47,35 @@ export default function WhyNotGenericBlock({
     : copy.bullets;
 
   return (
-    <aside
-      className={`lg-card rounded-3xl border border-white/[0.08] ${compact ? 'p-5 md:p-6' : 'p-7 md:p-8'} ${className}`}
-      aria-labelledby="why-not-generic-title"
-    >
-      <p className="site-kicker">{copy.kicker}</p>
-      <h2
-        id="why-not-generic-title"
-        className={`mt-3 font-serif font-bold text-[#f2e7c8] ${compact ? 'text-xl' : 'text-2xl md:text-3xl'}`}
-      >
+    <aside className={className} aria-labelledby="why-not-generic-title">
+      <h2 id="why-not-generic-title" className={compact ? 'text-xl' : 'site-heading-lg max-w-[28ch]'}>
         {copy.title}
       </h2>
-      <p className={`mt-3 max-w-3xl leading-relaxed text-[#a79d89] ${compact ? 'text-sm' : 'text-base'}`}>
-        {intro}
-      </p>
+      <p className="mt-4 max-w-[65ch] leading-relaxed text-sand">{intro}</p>
 
       {showComparison ? (
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 text-sm">
-          <div className="rounded-2xl border border-white/[0.06] bg-white/[0.02] px-4 py-4">
-            <p className="text-[10px] font-black uppercase tracking-widest text-[#8f8472]">
-              {copy.generic.label}
-            </p>
-            <ul className="mt-3 space-y-2">
-              {copy.generic.lines.map((line) => (
-                <li key={line} className="flex items-start gap-2 text-[#9b8f7f]">
-                  <span aria-hidden className="shrink-0 text-[#705f49]">
-                    ✗
-                  </span>
-                  <span className="leading-6">{line}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="rounded-2xl border border-[#c9a852]/25 bg-[#c9a852]/[0.06] px-4 py-4">
-            <p className="text-[10px] font-black uppercase tracking-widest text-[#d6ac60]">
-              {copy.ours.label}
-            </p>
-            <ul className="mt-3 space-y-2">
-              {copy.ours.lines.map((line) => (
-                <li key={line} className="flex items-start gap-2 text-[#ddd5c9]">
-                  <span aria-hidden className="shrink-0 text-[#d6ac60]">
-                    ✓
-                  </span>
-                  <span className="leading-6">{line}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+        <div className={`grid gap-x-12 gap-y-8 sm:grid-cols-2 ${compact ? 'mt-6' : 'mt-8'}`}>
+          {[copy.generic, copy.ours].map((column) => (
+            <div key={column.label}>
+              <h3 className="text-base leading-normal">{column.label}</h3>
+              <ul className="rows mt-3">
+                {column.lines.map((line) => (
+                  <li key={line} className="py-3 leading-relaxed text-sand">{line}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
       ) : null}
 
-      <ul className={`mt-5 space-y-3 ${compact ? 'text-sm' : 'text-base'}`}>
+      <div className="mt-6 max-w-[65ch] space-y-3 leading-relaxed text-sand">
         {bullets.map((line) => (
-          <li key={line} className="flex items-start gap-3 text-[#ddd5c9]">
-            <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#d6ac60]" aria-hidden />
-            <span className="leading-7">{line}</span>
-          </li>
+          <p key={line}>{line}</p>
         ))}
-      </ul>
-      <p className="mt-5 text-sm leading-relaxed text-[#8f8472]">
+      </div>
+      <p className="mt-6 text-sm leading-relaxed text-sand-dim">
         {copy.footer}{' '}
-        <Link href="/o-projektu" className="text-[#d6ac60] underline-offset-2 hover:underline">
+        <Link href="/o-projektu" className="link-gold-elegant">
           {copy.footerLink}
         </Link>
       </p>

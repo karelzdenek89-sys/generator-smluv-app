@@ -220,11 +220,11 @@ function ContractCard({ contract, dppPriceLabel }: { contract: ContractItem; dpp
   return (
     <Link
       href={contract.href}
-      className="group relative flex flex-col overflow-hidden rounded-3xl border border-white/[0.08] lg-card lg-interactive p-6 hover:-translate-y-1 hover:shadow-[0_20px_60px_rgba(0,0,0,0.35)]"
+      className="group relative flex flex-col overflow-hidden rounded-3xl border border-white/[0.08] lg-card lg-interactive p-6 hover:-translate-y-1"
     >
       {/* Popular badge */}
       {contract.popular && (
-        <div className="lg-chip absolute right-4 top-4 px-2.5 py-0.5 text-[9px] font-black uppercase tracking-[0.18em] text-amber-400">
+        <div className="lg-chip absolute right-4 top-4 px-2.5 py-0.5 text-xs font-semibold text-amber-400">
           Nejčastější
         </div>
       )}
@@ -235,13 +235,13 @@ function ContractCard({ contract, dppPriceLabel }: { contract: ContractItem; dpp
       />
 
       <div className="relative z-10 flex h-full flex-col">
-        <div className="mb-1 text-[10px] font-bold uppercase tracking-[0.16em] text-amber-400">
+        <div className="mb-1 text-xs font-semibold text-amber-400">
           {contract.highlight}
         </div>
-        <h3 className="mb-1 text-sm font-black tracking-tight text-white leading-snug">
+        <h3 className="mb-1 text-sm font-semibold tracking-tight text-white leading-snug">
           {contract.title}
         </h3>
-        <div className="mb-3 text-[10px] font-medium text-slate-400">
+        <div className="mb-3 text-xs font-medium text-slate-400">
           {contract.paragraph}
         </div>
         <p className="mb-4 flex-grow text-xs leading-relaxed text-slate-400">
@@ -249,10 +249,10 @@ function ContractCard({ contract, dppPriceLabel }: { contract: ContractItem; dpp
         </p>
 
         <div className="mt-auto border-t border-white/8 pt-3 flex items-center justify-between gap-3">
-          <span className="text-xs font-black tabular-nums text-white">
+          <span className="text-xs font-semibold tabular-nums text-white">
             {contract.href === '/dpp' ? dppPriceLabel : contract.price}
           </span>
-          <span className="text-xs font-bold uppercase tracking-[0.12em] text-amber-400 transition group-hover:text-amber-300 flex items-center gap-1">
+          <span className="text-xs font-semibold text-amber-400 transition group-hover:text-amber-300 flex items-center gap-1">
             Vytvořit
             <span className="transition group-hover:translate-x-0.5">→</span>
           </span>
@@ -275,7 +275,7 @@ export default function ContractCatalog() {
           <div className="mb-5 flex items-center gap-3">
             <span className="text-xl">{group.icon}</span>
             <div>
-              <h3 className="text-sm font-black uppercase tracking-[0.14em] text-slate-300">
+              <h3 className="text-sm font-semibold text-slate-300">
                 {group.label}
               </h3>
               <p className="text-xs text-slate-400">{group.desc}</p>

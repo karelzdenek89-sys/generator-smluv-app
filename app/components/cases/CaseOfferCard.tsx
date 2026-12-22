@@ -12,7 +12,6 @@ type SupportedContractType = 'work_contract' | 'lease' | 'car_sale';
 
 const OFFER_COPY: Record<SupportedContractType, {
   kind: CaseKind;
-  kicker: string;
   title: string;
   body: string;
   cta: string;
@@ -21,7 +20,6 @@ const OFFER_COPY: Record<SupportedContractType, {
 }> = {
   work_contract: {
     kind: 'work_order',
-    kicker: 'Pokračovat v celé zakázce',
     title: 'Pokračovat jako zakázka',
     body: 'Uložte si termín, fázi a další kroky. Můžete zapnout připomínky před termínem a připravovat navazující dokumenty.',
     cta: 'Pokračovat jako zakázka',
@@ -30,7 +28,6 @@ const OFFER_COPY: Record<SupportedContractType, {
   },
   lease: {
     kind: 'rental',
-    kicker: 'Pokračovat v průběhu pronájmu',
     title: 'Uložit jako pronájem',
     body: 'Uložte si praktický průběh pronájmu, nejbližší termín a další kroky od předání bytu po ukončení a vypořádání kauce.',
     cta: 'Pokračovat v pronájmu',
@@ -39,7 +36,6 @@ const OFFER_COPY: Record<SupportedContractType, {
   },
   car_sale: {
     kind: 'vehicle_transfer',
-    kicker: 'Pokračovat po kupní smlouvě',
     title: 'Uložit převod vozidla',
     body: 'Uložte si předání vozidla, přepis a potvrzení dokončení. Případ slouží pro termíny, checklist a praktické kroky, ne pro právní posuzování sporů.',
     cta: 'Pokračovat v převodu vozidla',
@@ -119,31 +115,30 @@ export default function CaseOfferCard({
   const includedWorkDocs = supported === 'work_contract' && packageKey === 'work_order';
 
   return (
-    <section className="mt-6 rounded-3xl border border-[#c9a852]/30 bg-[linear-gradient(160deg,rgba(232,208,146,0.09),rgba(255,255,255,0.02))] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]" aria-labelledby="case-offer-title">
-      <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#e3c57d]">{copy.kicker}</div>
-      <h2 id="case-offer-title" className="mt-2 font-serif text-2xl font-semibold tracking-tight text-[#f4ecd6]">{copy.title}</h2>
-      <p className="mt-3 text-sm leading-7 text-slate-300">
+    <section className="site-content-card mt-8 p-5 sm:p-8" aria-labelledby="case-offer-title">
+      <h2 id="case-offer-title" className="text-xl">{copy.title}</h2>
+      <p className="mt-2 max-w-[65ch] text-base leading-relaxed text-sand">
         {copy.body}
         {supported === 'work_contract' ? ` ${includedWorkDocs ? 'Navazující dokumenty máte v ceně balíčku Zakázka Plus.' : 'Vybrané navazující dokumenty lze v zakázce vytvořit samostatně.'}` : ''}
       </p>
-      <ul className="mt-3 space-y-1 text-xs leading-6 text-slate-300">
-        <li>• Případ je volitelný a neblokuje stažení zaplaceného dokumentu.</li>
-        <li>• Obsah smlouvy ani citlivé identifikační údaje protistrany se do případu automaticky nekopírují.</li>
-        <li>• Případ můžete exportovat nebo kdykoli smazat.</li>
+      <ul className="mt-4 max-w-[65ch] list-disc space-y-1 pl-5 text-sm leading-relaxed text-sand-dim marker:text-gold">
+        <li>Případ je volitelný a neblokuje stažení zaplaceného dokumentu.</li>
+        <li>Obsah smlouvy ani citlivé identifikační údaje protistrany se do případu automaticky nekopírují.</li>
+        <li>Případ můžete exportovat nebo kdykoli smazat.</li>
       </ul>
 
       {state === 'created' && result ? (
-        <div className="mt-5 space-y-3" role="status">
-          <a href={`${result.path}#access=${encodeURIComponent(result.token)}`} className="site-button-primary justify-center">Otevřít případ →</a>
-          <p className="text-xs leading-6 text-slate-400">{result.emailSent ? 'Návratový odkaz jsme poslali na e-mail z objednávky.' : 'Nový návratový odkaz si můžete kdykoli vyžádat na stránce Moje případy.'}</p>
+        <div className="mt-6" role="status">
+          <a href={`${result.path}#access=${encodeURIComponent(result.token)}`} className="site-button-primary">Otevřít případ →</a>
+          <p className="mt-3 text-sm leading-relaxed text-sand-dim">{result.emailSent ? 'Návratový odkaz jsme poslali na e-mail z objednávky.' : 'Nový návratový odkaz si můžete kdykoli vyžádat na stránce Moje případy.'}</p>
         </div>
       ) : (
-        <div className="mt-5 flex flex-wrap items-center gap-3">
-          <button type="button" onClick={create} disabled={state === 'creating'} className="site-button-primary justify-center disabled:cursor-not-allowed disabled:opacity-60">{state === 'creating' ? 'Ukládám případ…' : copy.cta}</button>
-          <Link href={copy.infoHref} className="text-xs font-semibold text-slate-300 underline decoration-white/20 underline-offset-4 transition hover:text-[#e8d092]">{copy.infoLabel}</Link>
+        <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3">
+          <button type="button" onClick={create} disabled={state === 'creating'} className="site-button-secondary">{state === 'creating' ? 'Ukládám případ…' : copy.cta}</button>
+          <Link href={copy.infoHref} className="link-gold-elegant inline-flex min-h-11 items-center">{copy.infoLabel}</Link>
         </div>
       )}
-      {state === 'error' ? <p role="alert" className="mt-3 rounded-xl border border-rose-400/20 bg-rose-500/[0.07] px-4 py-2.5 text-sm text-rose-200">{error}</p> : null}
+      {state === 'error' ? <p role="alert" className="mt-4 text-base text-red-400">{error}</p> : null}
     </section>
   );
 }

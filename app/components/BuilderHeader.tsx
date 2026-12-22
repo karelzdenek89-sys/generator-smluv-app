@@ -50,28 +50,15 @@ export default function BuilderHeader({
   if (isForeign) {
     return (
       <header className="contract-builder-header" data-builder-header="branded">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 lg:px-8">
-          <Link href={backHref} className="flex min-w-0 items-center gap-3">
-            <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center lg-card rounded-xl border border-[#c9a852]/40 text-xs font-black text-[#c9a852]">
-              SH
-            </span>
-            <span className="min-w-0">
-              <span className="block font-serif text-sm font-semibold tracking-tight text-white">
-                {brand ?? 'SmlouvaHned'}
-              </span>
-              <span className="block truncate text-[11px] uppercase tracking-[0.18em] text-slate-400">
-                {docType}
-              </span>
-            </span>
+        <div className="site-frame flex h-16 items-center justify-between gap-4">
+          <Link href={backHref} className="flex min-h-11 min-w-0 flex-col justify-center">
+            <span className="font-[family-name:var(--font-display-stack)] text-xl leading-tight text-gold">{brand ?? 'SmlouvaHned'}</span>
+            <span className="truncate text-xs text-sand-dim">{docType}</span>
           </Link>
 
-          <div className="flex flex-shrink-0 items-center gap-3">
-            {badge ? (
-              <span className="hidden rounded-full border border-[#c9a852]/25 px-3 py-1 text-xs font-semibold text-[#c9a852] sm:inline-flex">
-                {badge}
-              </span>
-            ) : null}
-            <Link href={backHref} className="text-sm text-slate-300 transition-colors hover:text-white">
+          <div className="flex shrink-0 items-center gap-5 text-sm">
+            {badge ? <span className="hidden text-sand-dim sm:inline">{badge}</span> : null}
+            <Link href={backHref} className="flex min-h-11 items-center text-sand transition-colors hover:text-cream">
               {copy.back}
             </Link>
           </div>
@@ -82,16 +69,14 @@ export default function BuilderHeader({
 
   return (
     <div className="builder-context-bar" data-builder-header="context">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2.5 lg:px-8">
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="truncate text-[11px] font-semibold uppercase tracking-[0.18em] text-[#c9a852]">
-            {docType}
-          </span>
-          {note ? <span className="hidden text-[11px] text-slate-400 md:inline">{note}</span> : null}
+      <div className="site-frame flex flex-wrap items-center justify-between gap-x-6 text-sm">
+        <div className="flex min-w-0 items-center gap-4">
+          <span className="truncate text-sand">{docType}</span>
+          {note ? <span className="hidden text-sand-dim md:inline">{note}</span> : null}
         </div>
-        <div className="flex flex-shrink-0 items-center gap-4">
-          {badge ? <span className="text-[11px] font-semibold text-[#c9a852]">{badge}</span> : null}
-          <Link href={backHref} prefetch={false} className="text-[11px] text-slate-400 transition-colors hover:text-white">
+        <div className="flex shrink-0 items-center gap-5">
+          {badge ? <span className="text-sand-dim">{badge}</span> : null}
+          <Link href={backHref} prefetch={false} className="flex min-h-11 items-center text-sand transition-colors hover:text-cream">
             {copy.back}
           </Link>
         </div>

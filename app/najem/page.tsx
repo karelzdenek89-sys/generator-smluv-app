@@ -29,6 +29,22 @@ import { isValidMoney } from '@/lib/money';
 import BuilderUserRoleField from '@/app/components/partners/BuilderUserRoleField';
 import type { PartnerUserRole } from '@/lib/partners/types';
 import BuilderHeader from '@/app/components/BuilderHeader';
+import {
+  BuilderCheckoutPanel,
+  BuilderFormHeading,
+  BuilderPackageActive,
+  BuilderPackageFold,
+  BuilderProgress,
+  BuilderReview,
+  CheckRow,
+  Field,
+  OptionalFields,
+  PaperText,
+  SectionTitle,
+  builderAsideClass,
+  builderLayoutClass,
+  builderSectionClass,
+} from '@/app/components/BuilderFormParts';
 import { trackEvent } from '@/lib/analytics';
 import type { buildLeasePreviewSections } from '@/lib/i18n/lease-preview-sections';
 
@@ -103,12 +119,12 @@ const inputClass = 'site-input';
 
 const textareaClass = 'site-textarea';
 
-const cardClass = 'builder-card p-6';
+const cardClass = builderSectionClass;
 
 function RequiredLeaseLabel({ htmlFor, children }: { htmlFor: string; children: string }) {
   return (
     <label htmlFor={htmlFor} className="site-form-label">
-      {children}<span aria-hidden="true" className="ml-1 text-amber-200">*</span>
+      {children}<span aria-hidden="true"> *</span>
     </label>
   );
 }
@@ -494,156 +510,62 @@ function LeaseBuilderContent() {
     }
   };
 
-  function ToggleCard({
-    name,
-    checked,
-    label,
-    hint,
-    danger = false,
-  }: {
-    name: keyof LeaseFormData;
-    checked: boolean;
-    label: string;
-    hint?: string;
-    danger?: boolean;
-  }) {
-    return (
-      <label
-        className={`block rounded-2xl border p-4 cursor-pointer transition ${
-          danger
-            ? checked
-              ? 'border-red-500/70 bg-red-500/10'
-              : 'border-red-900/40 lg-field'
-            : checked
-              ? 'border-[#c9a852]/70 bg-[#c9a852]/[0.08] ring-1 ring-[#c9a852]/25'
-              : 'lg-card border-white/[0.1] hover:border-[#e8d092]/35'
-        }`}
-      >
-        <div className="flex items-start gap-3">
-          <input
-            type="checkbox"
-            name={String(name)}
-            checked={checked}
-            onChange={handleChange}
-            className={`mt-1 h-5 w-5 ${danger ? 'accent-red-500' : 'accent-amber-500'}`}
-          />
-          <div>
-            <div className="text-sm font-semibold text-white">{label}</div>
-            {hint ? <div className="mt-1 text-xs leading-relaxed text-slate-400">{hint}</div> : null}
-          </div>
-        </div>
-      </label>
-    );
-  }
-
-  function SectionTitle({
-    index,
-    title,
-    subtitle,
-  }: {
-    index: string;
-    title: string;
-    subtitle?: string;
-  }) {
-    return (
-      <div className="mb-6">
-        <div className="text-[11px] font-black uppercase tracking-[0.22em] text-[#e8d092]/90">
-          {index}. {title}
-        </div>
-        {subtitle ? <p className="mt-2 text-sm text-slate-400">{subtitle}</p> : null}
-      </div>
-    );
-  }
-
   return (
     <>
-    <main className="site-page contract-builder pb-24">
-      <BuilderHeader docType={ui.header.docType} locale={builderLocale} />
+      <main className="site-page contract-builder pb-24">
+        <BuilderHeader docType={ui.header.docType} locale={builderLocale} />
 
-      <ContractLandingSection
-        badge={ui.landing.badge}
-        h1Main={ui.landing.h1Main}
-        h1Accent={ui.landing.h1Accent}
-        subtitle={ui.landing.subtitle}
-        benefits={ui.landing.benefits}
-        contents={ui.landing.contents}
-        whenSuitable={ui.landing.whenSuitable}
-        whenOther={ui.landing.whenOther}
-        faq={ui.landing.faq}
-        ctaLabel={ui.landing.ctaLabel}
-        formId="formular"
-        guideHref={
-          builderLocale === 'en'
-            ? '/blog/expat/rental-agreement-czech-republic-guide-en'
-            : builderLocale === 'ua'
-              ? '/blog/expat/rental-agreement-czech-republic-guide-ua'
-              : '/blog/najemni-smlouva-vzor-2026'
-        }
-        guideLabel={ui.landing.guideLabel}
-      />
+        <ContractLandingSection
+          badge={ui.landing.badge}
+          h1Main={ui.landing.h1Main}
+          h1Accent={ui.landing.h1Accent}
+          subtitle={ui.landing.subtitle}
+          benefits={ui.landing.benefits}
+          contents={ui.landing.contents}
+          whenSuitable={ui.landing.whenSuitable}
+          whenOther={ui.landing.whenOther}
+          faq={ui.landing.faq}
+          ctaLabel={ui.landing.ctaLabel}
+          formId="formular"
+          guideHref={
+            builderLocale === 'en'
+              ? '/blog/expat/rental-agreement-czech-republic-guide-en'
+              : builderLocale === 'ua'
+                ? '/blog/expat/rental-agreement-czech-republic-guide-ua'
+                : '/blog/najemni-smlouva-vzor-2026'
+          }
+          guideLabel={ui.landing.guideLabel}
+          extraFolds={
+            <>
+              {builderLocale === 'cs' ? <LeaseBuilderSeoSection /> : null}
+              {!packageConfig ? (
+                <BuilderPackageFold
+                  title={ui.package.thematicTitle}
+                  description={ui.package.thematicDesc}
+                  notice={packageAppendixNotice}
+                  href="/balicek-pronajimatel"
+                  linkLabel={ui.package.thematicCta}
+                />
+              ) : null}
+            </>
+          }
+        />
 
-      {builderLocale === 'cs' ? <LeaseBuilderSeoSection /> : null}
-
-      {packageConfig ? (
-        <section className="mx-auto max-w-7xl px-4 pb-2 lg:px-8">
-          <div className="builder-card border-[rgba(214,172,96,0.22)] p-6">
-            <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-              <div className="max-w-3xl">
-                <div className="site-kicker">{packageConfig.badge}</div>
-                <h2 className="mt-3 text-2xl font-semibold tracking-[-0.03em] text-[#f2e7c8]">
-                  {packageConfig.builderTitle}
-                </h2>
-                <p className="mt-3 text-sm leading-7 text-[#d7d0c3]">{packageConfig.builderDescription}</p>
-              </div>
-              <div className="min-w-[180px] rounded-2xl border border-[rgba(214,172,96,0.18)] bg-[rgba(255,255,255,0.03)] px-5 py-4 text-left">
-                <div className="mt-2 text-xs leading-6 text-[#bba98c]">{ui.package.packageFlowNote}</div>
-                <Link
-                  href="/najem"
-                  className="mt-3 inline-block text-xs leading-6 text-[#cbbba0] transition hover:text-white"
-                >
-                  {ui.package.backToSingle}
-                </Link>
-              </div>
-            </div>
+        {packageConfig ? (
+          <div className="site-frame">
+            <BuilderPackageActive
+              title={packageConfig.builderTitle}
+              description={packageConfig.builderDescription}
+              note={ui.package.packageFlowNote}
+              backHref="/najem"
+              backLabel={ui.package.backToSingle}
+            />
           </div>
-        </section>
-      ) : (
-        <section className="mx-auto max-w-7xl px-4 pb-2 lg:px-8">
-          <Link
-            href="/balicek-pronajimatel"
-            className="builder-card group block border-[rgba(214,172,96,0.16)] p-6 transition hover:border-[rgba(214,172,96,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(214,172,96,0.45)]"
-          >
-            <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-              <div className="max-w-3xl">
-                <div className="site-kicker">{ui.package.thematicBadge}</div>
-                <h2 className="mt-3 text-2xl font-semibold tracking-[-0.03em] text-[#f2e7c8]">
-                  {ui.package.thematicTitle}
-                </h2>
-                {packageAppendixNotice ? (
-                  <p className="mt-3 text-xs leading-6 text-[#bba98c]">{packageAppendixNotice}</p>
-                ) : null}
-                <p className="mt-3 text-sm leading-7 text-[#d7d0c3]">
-                  {ui.package.thematicDesc}
-                </p>
-                <p className="mt-3 text-xs leading-6 text-[#bba98c]">
-                  {ui.package.thematicHint}{' '}
-                  <span className="link-gold-elegant underline">{ui.package.landlordBundleGuideLabel}</span>.
-                </p>
-              </div>
-              <div className="flex items-center gap-4">
-                <span className="link-gold-elegant text-sm font-semibold">
-                  {ui.package.thematicCta}
-                </span>
-              </div>
-            </div>
-          </Link>
-        </section>
-      )}
+        ) : null}
 
-      <div className="max-w-7xl mx-auto px-4 py-8 lg:px-8">
-        <div className="grid lg:grid-cols-12 gap-8 items-start">
-          <div id="formular" className="lg:col-span-7 space-y-6">
-            <div className="mb-6 border-t border-white/[0.08] pt-8"><h2 className="text-lg font-black text-white uppercase tracking-wide">{ui.form.title}</h2><p className="text-sm text-slate-400 mt-1">{ui.form.requiredHint}</p></div>
+        <div className={builderLayoutClass}>
+          <div id="formular" className="min-w-0">
+            <BuilderFormHeading title={ui.form.title} hint={ui.form.requiredHint} />
             <BuilderUserRoleField
               contractType="lease"
               locale={builderLocale}
@@ -652,7 +574,6 @@ function LeaseBuilderContent() {
             />
             <section className={cardClass}>
               <SectionTitle
-                index={ui.form.sections.landlord.index}
                 title={ui.form.sections.landlord.title}
                 subtitle={ui.form.sections.landlord.subtitle}
               />
@@ -668,58 +589,59 @@ function LeaseBuilderContent() {
                   required
                 />
               </div>
-              <details className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4">
-                <summary className="cursor-pointer text-sm font-semibold text-slate-200">
-                  {builderLocale === 'en' ? 'More landlord details (optional)' : builderLocale === 'ua' ? 'Додаткові дані орендодавця (необов’язково)' : 'Další údaje pronajímatele (nepovinné)'}
-                </summary>
+              <OptionalFields title={builderLocale === 'en' ? 'More landlord details (optional)' : builderLocale === 'ua' ? 'Додаткові дані орендодавця (необов’язково)' : 'Další údaje pronajímatele (nepovinné)'}>
                 <div className="mt-4 grid sm:grid-cols-2 gap-4 mb-4">
-                <input
-                  value={formData.landlordId}
-                  onChange={handleChange}
-                  name="landlordId"
-                  placeholder={ui.form.placeholders.birthId}
-                  className={inputClass} aria-label={ui.form.placeholders.birthId}
-                />
+                  <Field label={ui.form.placeholders.birthId}>
+                    <input
+                      value={formData.landlordId}
+                      onChange={handleChange}
+                      name="landlordId"
+                      className={inputClass} aria-label={ui.form.placeholders.birthId}
+                    />
+                  </Field>
                 </div>
-              <div className="grid sm:grid-cols-2 gap-4 mb-4">
-                <input
-                  value={formData.landlordAddress}
-                  onChange={handleChange}
-                  name="landlordAddress"
-                  placeholder={ui.form.placeholders.address}
-                  className={inputClass} aria-label={ui.form.placeholders.address}
-                />
-                <input
-                  value={formData.landlordOP}
-                  onChange={handleChange}
-                  name="landlordOP"
-                  placeholder={ui.form.placeholders.idCard}
-                  className={inputClass} aria-label={ui.form.placeholders.idCard}
-                />
-              </div>
-              <div className="grid sm:grid-cols-2 gap-4">
-                <input
-                  type="email"
-                  value={formData.landlordEmail}
-                  onChange={handleChange}
-                  name="landlordEmail"
-                  placeholder={ui.form.placeholders.emailOptional}
-                  className={inputClass} aria-label={ui.form.placeholders.emailOptional}
-                />
-                <input
-                  value={formData.landlordPhone}
-                  onChange={handleChange}
-                  name="landlordPhone"
-                  placeholder={ui.form.placeholders.phoneOptional}
-                  className={inputClass} aria-label={ui.form.placeholders.phoneOptional}
-                />
-              </div>
-              </details>
+                <div className="grid sm:grid-cols-2 gap-5 mb-5">
+                  <Field label={ui.form.placeholders.address}>
+                    <input
+                      value={formData.landlordAddress}
+                      onChange={handleChange}
+                      name="landlordAddress"
+                      className={inputClass} aria-label={ui.form.placeholders.address}
+                    />
+                  </Field>
+                  <Field label={ui.form.placeholders.idCard}>
+                    <input
+                      value={formData.landlordOP}
+                      onChange={handleChange}
+                      name="landlordOP"
+                      className={inputClass} aria-label={ui.form.placeholders.idCard}
+                    />
+                  </Field>
+                </div>
+                <div className="grid sm:grid-cols-2 gap-5">
+                  <Field label={ui.form.placeholders.emailOptional}>
+                    <input
+                      type="email"
+                      value={formData.landlordEmail}
+                      onChange={handleChange}
+                      name="landlordEmail"
+                      className={inputClass} aria-label={ui.form.placeholders.emailOptional}
+                    />
+                  </Field>
+                  <Field label={ui.form.placeholders.phoneOptional}>
+                    <input
+                      value={formData.landlordPhone}
+                      onChange={handleChange}
+                      name="landlordPhone"
+                      className={inputClass} aria-label={ui.form.placeholders.phoneOptional}
+                    />
+                  </Field>
+                </div>
+              </OptionalFields>
             </section>
 
             <section className={cardClass}>
               <SectionTitle
-                index={ui.form.sections.tenant.index}
                 title={ui.form.sections.tenant.title}
                 subtitle={ui.form.sections.tenant.subtitle}
               />
@@ -735,62 +657,63 @@ function LeaseBuilderContent() {
                   required
                 />
               </div>
-              <details className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4">
-                <summary className="cursor-pointer text-sm font-semibold text-slate-200">
-                  {builderLocale === 'en' ? 'More tenant details (optional)' : builderLocale === 'ua' ? 'Додаткові дані орендаря (необов’язково)' : 'Další údaje nájemce (nepovinné)'}
-                </summary>
+              <OptionalFields title={builderLocale === 'en' ? 'More tenant details (optional)' : builderLocale === 'ua' ? 'Додаткові дані орендаря (необов’язково)' : 'Další údaje nájemce (nepovinné)'}>
                 <div className="mt-4 grid sm:grid-cols-2 gap-4 mb-4">
-                <input
-                  value={formData.tenantId}
-                  onChange={handleChange}
-                  name="tenantId"
-                  placeholder={ui.form.placeholders.birthId}
-                  className={inputClass} aria-label={ui.form.placeholders.birthId}
-                />
+                  <Field label={ui.form.placeholders.birthId}>
+                    <input
+                      value={formData.tenantId}
+                      onChange={handleChange}
+                      name="tenantId"
+                      className={inputClass} aria-label={ui.form.placeholders.birthId}
+                    />
+                  </Field>
                 </div>
-              <div className="grid sm:grid-cols-2 gap-4 mb-4">
-                <input
-                  value={formData.tenantAddress}
-                  onChange={handleChange}
-                  name="tenantAddress"
-                  placeholder={ui.form.placeholders.address}
-                  className={inputClass} aria-label={ui.form.placeholders.address}
-                />
-                <input
-                  value={formData.tenantOP}
-                  onChange={handleChange}
-                  name="tenantOP"
-                  placeholder={ui.form.placeholders.idCard}
-                  className={inputClass} aria-label={ui.form.placeholders.idCard}
-                />
-              </div>
-              <div className="grid sm:grid-cols-2 gap-4">
-                <input
-                  type="email"
-                  value={formData.tenantEmail}
-                  onChange={handleChange}
-                  name="tenantEmail"
-                  placeholder={ui.form.placeholders.emailOptional}
-                  className={inputClass} aria-label={ui.form.placeholders.emailOptional}
-                />
-                <input
-                  value={formData.tenantPhone}
-                  onChange={handleChange}
-                  name="tenantPhone"
-                  placeholder={ui.form.placeholders.phoneOptional}
-                  className={inputClass} aria-label={ui.form.placeholders.phoneOptional}
-                />
-              </div>
-              </details>
+                <div className="grid sm:grid-cols-2 gap-5 mb-5">
+                  <Field label={ui.form.placeholders.address}>
+                    <input
+                      value={formData.tenantAddress}
+                      onChange={handleChange}
+                      name="tenantAddress"
+                      className={inputClass} aria-label={ui.form.placeholders.address}
+                    />
+                  </Field>
+                  <Field label={ui.form.placeholders.idCard}>
+                    <input
+                      value={formData.tenantOP}
+                      onChange={handleChange}
+                      name="tenantOP"
+                      className={inputClass} aria-label={ui.form.placeholders.idCard}
+                    />
+                  </Field>
+                </div>
+                <div className="grid sm:grid-cols-2 gap-5">
+                  <Field label={ui.form.placeholders.emailOptional}>
+                    <input
+                      type="email"
+                      value={formData.tenantEmail}
+                      onChange={handleChange}
+                      name="tenantEmail"
+                      className={inputClass} aria-label={ui.form.placeholders.emailOptional}
+                    />
+                  </Field>
+                  <Field label={ui.form.placeholders.phoneOptional}>
+                    <input
+                      value={formData.tenantPhone}
+                      onChange={handleChange}
+                      name="tenantPhone"
+                      className={inputClass} aria-label={ui.form.placeholders.phoneOptional}
+                    />
+                  </Field>
+                </div>
+              </OptionalFields>
             </section>
 
             <section className={cardClass}>
               <SectionTitle
-                index={ui.form.sections.property.index}
                 title={ui.form.sections.property.title}
                 subtitle={ui.form.sections.property.subtitle}
               />
-              <div className="grid sm:grid-cols-2 sm:items-end gap-4 mb-4">
+              <div className="grid sm:grid-cols-2 sm:items-end gap-5 mb-5">
                 <div>
                   <RequiredLeaseLabel htmlFor="f-lease-flat-address">{ui.form.placeholders.flatAddress}</RequiredLeaseLabel>
                   <input
@@ -803,69 +726,75 @@ function LeaseBuilderContent() {
                     required
                   />
                 </div>
-                <input
-                  value={formData.flatLayout}
-                  onChange={handleChange}
-                  name="flatLayout"
-                  placeholder={ui.form.placeholders.layout}
-                  className={inputClass} aria-label={ui.form.placeholders.layout}
-                />
+                <Field label={ui.form.placeholders.layout}>
+                  <input
+                    value={formData.flatLayout}
+                    onChange={handleChange}
+                    name="flatLayout"
+                    className={inputClass} aria-label={ui.form.placeholders.layout}
+                  />
+                </Field>
               </div>
-              <div className="grid sm:grid-cols-3 gap-4 mb-4">
-                <input
-                  value={formData.flatUnitNumber}
-                  onChange={handleChange}
-                  name="flatUnitNumber"
-                  placeholder={ui.form.placeholders.unitNumber}
-                  className={inputClass} aria-label={ui.form.placeholders.unitNumber}
-                />
-                <input
-                  value={formData.flatArea}
-                  onChange={handleChange}
-                  name="flatArea"
-                  placeholder={ui.form.placeholders.area}
-                  className={inputClass} aria-label={ui.form.placeholders.area}
-                />
-                <input
-                  value={formData.floor}
-                  onChange={handleChange}
-                  name="floor"
-                  placeholder={ui.form.placeholders.floor}
-                  className={inputClass} aria-label={ui.form.placeholders.floor}
-                />
+              <div className="grid sm:grid-cols-3 gap-5 mb-5">
+                <Field label={ui.form.placeholders.unitNumber}>
+                  <input
+                    value={formData.flatUnitNumber}
+                    onChange={handleChange}
+                    name="flatUnitNumber"
+                    className={inputClass} aria-label={ui.form.placeholders.unitNumber}
+                  />
+                </Field>
+                <Field label={ui.form.placeholders.area}>
+                  <input
+                    value={formData.flatArea}
+                    onChange={handleChange}
+                    name="flatArea"
+                    className={inputClass} aria-label={ui.form.placeholders.area}
+                  />
+                </Field>
+                <Field label={ui.form.placeholders.floor}>
+                  <input
+                    value={formData.floor}
+                    onChange={handleChange}
+                    name="floor"
+                    className={inputClass} aria-label={ui.form.placeholders.floor}
+                  />
+                </Field>
               </div>
-              <div className="grid sm:grid-cols-3 gap-4 mb-4">
-                <input
-                  value={formData.ownershipSheet}
-                  onChange={handleChange}
-                  name="ownershipSheet"
-                  placeholder={ui.form.placeholders.ownershipSheet}
-                  className={inputClass} aria-label={ui.form.placeholders.ownershipSheet}
-                />
-                <input
-                  value={formData.cadastralArea}
-                  onChange={handleChange}
-                  name="cadastralArea"
-                  placeholder={ui.form.placeholders.cadastral}
-                  className={inputClass} aria-label={ui.form.placeholders.cadastral}
-                />
-                <input
-                  value={formData.parcelNumber}
-                  onChange={handleChange}
-                  name="parcelNumber"
-                  placeholder={ui.form.placeholders.parcelOptional}
-                  className={inputClass} aria-label={ui.form.placeholders.parcelOptional}
-                />
+              <div className="grid sm:grid-cols-3 gap-5 mb-5">
+                <Field label={ui.form.placeholders.ownershipSheet}>
+                  <input
+                    value={formData.ownershipSheet}
+                    onChange={handleChange}
+                    name="ownershipSheet"
+                    className={inputClass} aria-label={ui.form.placeholders.ownershipSheet}
+                  />
+                </Field>
+                <Field label={ui.form.placeholders.cadastral}>
+                  <input
+                    value={formData.cadastralArea}
+                    onChange={handleChange}
+                    name="cadastralArea"
+                    className={inputClass} aria-label={ui.form.placeholders.cadastral}
+                  />
+                </Field>
+                <Field label={ui.form.placeholders.parcelOptional}>
+                  <input
+                    value={formData.parcelNumber}
+                    onChange={handleChange}
+                    name="parcelNumber"
+                    className={inputClass} aria-label={ui.form.placeholders.parcelOptional}
+                  />
+                </Field>
               </div>
             </section>
 
             <section className={cardClass}>
               <SectionTitle
-                index={ui.form.sections.term.index}
                 title={ui.form.sections.term.title}
                 subtitle={ui.form.sections.term.subtitle}
               />
-              <div className="grid sm:grid-cols-2 gap-4 mb-4">
+              <div className="grid sm:grid-cols-2 gap-5 mb-5">
                 <div>
                   <RequiredLeaseLabel htmlFor="f-lease-start-date">{ui.form.labels.startDate}</RequiredLeaseLabel>
                   <input
@@ -880,7 +809,7 @@ function LeaseBuilderContent() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="f-lease-handover-date" className="block text-xs font-bold uppercase tracking-[0.12em] text-slate-400 mb-1.5">
+                  <label htmlFor="f-lease-handover-date" className="site-form-label">
                     {ui.form.labels.handoverDate}
                   </label>
                   <input
@@ -894,16 +823,16 @@ function LeaseBuilderContent() {
                 </div>
               </div>
 
-              <div className="grid sm:grid-cols-2 sm:items-end gap-4 mb-4">
+              <div className="grid sm:grid-cols-2 sm:items-end gap-5 mb-5">
                 <div>
-                  <label htmlFor="f-lease-duration" className="sr-only">{ui.form.sections.term.title}</label>
+                  <label htmlFor="f-lease-duration" className="site-form-label">{{ cs: 'Doba nájmu', en: 'Lease term', ua: 'Строк оренди' }[builderLocale]}</label>
                   <select
                     id="f-lease-duration"
                     value={formData.duration}
                     onChange={handleChange}
                     name="duration"
                     className={inputClass}
-                    aria-label={ui.form.sections.term.title}
+                    aria-label={{ cs: 'Doba nájmu', en: 'Lease term', ua: 'Строк оренди' }[builderLocale]}
                   >
                     <option value="fixed">{ui.form.duration.fixed}</option>
                     <option value="indefinite">{ui.form.duration.indefinite}</option>
@@ -925,13 +854,11 @@ function LeaseBuilderContent() {
                     />
                   </div>
                 ) : (
-                  <div className="rounded-xl border border-dashed border-white/15 px-4 py-3 text-sm text-slate-400 lg-field">
-                    {ui.form.duration.indefiniteHint}
-                  </div>
+                    <p className="text-sm leading-6 text-sand-dim sm:pb-3">{ui.form.duration.indefiniteHint}</p>
                 )}
               </div>
 
-              <div className="grid sm:grid-cols-3 gap-4 mb-4">
+              <div className="grid sm:grid-cols-3 gap-5 mb-5">
                 <div>
                   <RequiredLeaseLabel htmlFor="f-lease-rent">{ui.form.placeholders.rent}</RequiredLeaseLabel>
                   <input
@@ -972,25 +899,24 @@ function LeaseBuilderContent() {
                   {Number(formData.rentAmount) > 0 &&
                     Number(formData.depositAmount) > 0 &&
                     Number(formData.depositAmount) > Number(formData.rentAmount) * 3 && (
-                    <p className="mt-1.5 text-xs text-red-400 font-medium">{ui.form.depositWarning}</p>
+                      <p role="alert" className="mt-1.5 text-sm leading-6 text-red-400">{ui.form.depositWarning}</p>
                   )}
                 </div>
               </div>
 
-              <div className="grid sm:grid-cols-3 gap-4 mb-4">
+              <div className="grid sm:grid-cols-3 gap-5 mb-5">
                 <div>
-                  <label htmlFor="f-lease-bank" className="sr-only">{ui.form.placeholders.bankAccount}</label>
+                  <label htmlFor="f-lease-bank" className="site-form-label">{ui.form.placeholders.bankAccount}</label>
                   <input
                     id="f-lease-bank"
                     value={formData.bankAccount}
                     onChange={handleChange}
                     name="bankAccount"
-                    placeholder={ui.form.placeholders.bankAccount}
                     className={inputClass} aria-label={ui.form.placeholders.bankAccount}
                   />
                 </div>
                 <div>
-                  <label htmlFor="f-lease-payday" className="sr-only">{ui.form.placeholders.paymentDay}</label>
+                  <label htmlFor="f-lease-payday" className="site-form-label">{ui.form.placeholders.paymentDay}</label>
                   <input
                     id="f-lease-payday"
                     value={formData.paymentDay}
@@ -999,45 +925,50 @@ function LeaseBuilderContent() {
                     min="1"
                     max="31"
                     name="paymentDay"
-                    placeholder={ui.form.placeholders.paymentDay}
                     className={inputClass} aria-label={ui.form.placeholders.paymentDay}
                   />
                 </div>
                 <div>
-                  <label htmlFor="f-lease-vs" className="sr-only">{ui.form.placeholders.variableSymbol}</label>
+                  <label htmlFor="f-lease-vs" className="site-form-label">{ui.form.placeholders.variableSymbol}</label>
                   <input
                     id="f-lease-vs"
                     value={formData.variableSymbol}
                     onChange={handleChange}
                     name="variableSymbol"
-                    placeholder={ui.form.placeholders.variableSymbol}
                     className={inputClass} aria-label={ui.form.placeholders.variableSymbol}
                   />
                 </div>
               </div>
 
-              <label htmlFor="f-lease-utilities-text" className="sr-only">{ui.form.placeholders.utilitiesDetail}</label>
-              <textarea
-                id="f-lease-utilities-text"
-                value={formData.utilitiesIncludedText}
-                onChange={handleChange}
-                name="utilitiesIncludedText"
-                placeholder={ui.form.placeholders.utilitiesDetail}
-                className={textareaClass} aria-label={ui.form.placeholders.utilitiesDetail}
-              />
+              <Field label={ui.form.placeholders.utilitiesDetail}>
+                <textarea
+                  id="f-lease-utilities-text"
+                  value={formData.utilitiesIncludedText}
+                  onChange={handleChange}
+                  name="utilitiesIncludedText"
+                  className={textareaClass} aria-label={ui.form.placeholders.utilitiesDetail}
+                />
+              </Field>
 
-              <div className="mt-4 rounded-2xl border border-emerald-500/15 bg-emerald-500/5 p-4">
-                <div className="text-xs uppercase tracking-widest text-emerald-400 font-bold mb-1">
-                  {ui.form.paymentSummary.heading}
-                </div>
-                <div className="text-sm text-slate-300">
-                  {ui.form.paymentSummary.rent}: <span className="font-bold text-white">{(numbers.rent || 0).toLocaleString('cs-CZ', { maximumFractionDigits: 2 })} Kč</span> ·
-                  {ui.form.paymentSummary.utilities}: <span className="font-bold text-white">{(numbers.utils || 0).toLocaleString('cs-CZ', { maximumFractionDigits: 2 })} Kč</span> ·
-                  {ui.form.paymentSummary.total}: <span className="font-bold text-emerald-300">{(numbers.total || 0).toLocaleString('cs-CZ', { maximumFractionDigits: 2 })} Kč</span>
-                </div>
+              <div className="mt-6">
+                <h4 className="text-base">{ui.form.paymentSummary.heading}</h4>
+                <dl className="mt-2 max-w-sm text-base text-sand">
+                  <div className="flex justify-between gap-4 py-1">
+                    <dt>{ui.form.paymentSummary.rent}</dt>
+                    <dd className="tabular-nums">{(numbers.rent || 0).toLocaleString('cs-CZ', { maximumFractionDigits: 2 })} Kč</dd>
+                  </div>
+                  <div className="flex justify-between gap-4 py-1">
+                    <dt>{ui.form.paymentSummary.utilities}</dt>
+                    <dd className="tabular-nums">{(numbers.utils || 0).toLocaleString('cs-CZ', { maximumFractionDigits: 2 })} Kč</dd>
+                  </div>
+                  <div className="flex justify-between gap-4 py-1 font-semibold text-cream">
+                    <dt>{ui.form.paymentSummary.total}</dt>
+                    <dd className="tabular-nums">{(numbers.total || 0).toLocaleString('cs-CZ', { maximumFractionDigits: 2 })} Kč</dd>
+                  </div>
+                </dl>
                 {numbers.hasNegative ? (
-                  <p className="mt-1.5 text-xs text-red-400 font-medium" role="alert">
-                    ⚠ Částky nájemného, služeb a kauce nemohou být záporné.
+                  <p className="mt-1.5 text-sm leading-6 text-red-400" role="alert">
+                    {{ cs: 'Částky nájemného, služeb a kauce nemohou být záporné.', en: 'Rent, utilities and deposit amounts cannot be negative.', ua: 'Суми оренди, послуг і застави не можуть бути від’ємними.' }[builderLocale]}
                   </p>
                 ) : null}
               </div>
@@ -1053,7 +984,6 @@ function LeaseBuilderContent() {
             >
               <summary className="builder-mobile-disclosure-summary">
                 <span>
-                  <span className="builder-mobile-disclosure-index">{ui.form.sections.handover.index}</span>
                   <span className="builder-mobile-disclosure-title">{ui.form.sections.handover.title}</span>
                 </span>
                 <span className="builder-mobile-disclosure-action">
@@ -1073,104 +1003,114 @@ function LeaseBuilderContent() {
               <div className="builder-mobile-disclosure-content">
                 <div className="hidden sm:block">
                   <SectionTitle
-                    index={ui.form.sections.handover.index}
                     title={ui.form.sections.handover.title}
                     subtitle={ui.form.sections.handover.subtitle}
                   />
                 </div>
-              <div className="grid sm:grid-cols-2 gap-4 mb-4">
-                <input
-                  value={formData.keysCount}
-                  onChange={handleChange}
-                  type="number"
-                  name="keysCount"
-                  placeholder={ui.form.placeholders.keysCount}
-                  className={inputClass} aria-label={ui.form.placeholders.keysCount}
-                />
-              </div>
-              <p className="text-xs font-bold uppercase tracking-[0.10em] text-slate-400 mb-2">{ui.form.labels.metersHeading}</p>
-              <div className="grid sm:grid-cols-2 gap-3 mb-2">
-                <input
-                  value={formData.electricityMeter}
-                  onChange={handleChange}
-                  name="electricityMeter"
-                  placeholder={ui.form.placeholders.electricityReading}
-                  className={inputClass} aria-label={ui.form.placeholders.electricityReading}
-                />
-                <input
-                  value={formData.electricityMeterSerial}
-                  onChange={handleChange}
-                  name="electricityMeterSerial"
-                  placeholder={ui.form.placeholders.electricitySerial}
-                  className={inputClass} aria-label={ui.form.placeholders.electricitySerial}
-                />
-              </div>
-              <div className="grid sm:grid-cols-2 gap-3 mb-2">
-                <input
-                  value={formData.gasMeter}
-                  onChange={handleChange}
-                  name="gasMeter"
-                  placeholder={ui.form.placeholders.gasReading}
-                  className={inputClass} aria-label={ui.form.placeholders.gasReading}
-                />
-                <input
-                  value={formData.gasMeterSerial}
-                  onChange={handleChange}
-                  name="gasMeterSerial"
-                  placeholder={ui.form.placeholders.gasSerial}
-                  className={inputClass} aria-label={ui.form.placeholders.gasSerial}
-                />
-              </div>
-              <div className="grid sm:grid-cols-2 gap-3 mb-2">
-                <input
-                  value={formData.waterMeter}
-                  onChange={handleChange}
-                  name="waterMeter"
-                  placeholder={ui.form.placeholders.coldWaterReading}
-                  className={inputClass} aria-label={ui.form.placeholders.coldWaterReading}
-                />
-                <input
-                  value={formData.waterMeterSerial}
-                  onChange={handleChange}
-                  name="waterMeterSerial"
-                  placeholder={ui.form.placeholders.coldWaterSerial}
-                  className={inputClass} aria-label={ui.form.placeholders.coldWaterSerial}
-                />
-              </div>
-              <div className="grid sm:grid-cols-2 gap-3 mb-4">
-                <input
-                  value={formData.hotWaterMeter}
-                  onChange={handleChange}
-                  name="hotWaterMeter"
-                  placeholder={ui.form.placeholders.hotWaterReading}
-                  className={inputClass} aria-label={ui.form.placeholders.hotWaterReading}
-                />
-                <input
-                  value={formData.hotWaterMeterSerial}
-                  onChange={handleChange}
-                  name="hotWaterMeterSerial"
-                  placeholder={ui.form.placeholders.hotWaterSerial}
-                  className={inputClass} aria-label={ui.form.placeholders.hotWaterSerial}
-                />
-              </div>
+                <div className="grid sm:grid-cols-2 gap-5 mb-5">
+                  <Field label={ui.form.placeholders.keysCount}>
+                    <input
+                      value={formData.keysCount}
+                      onChange={handleChange}
+                      type="number"
+                      name="keysCount"
+                      className={inputClass} aria-label={ui.form.placeholders.keysCount}
+                    />
+                  </Field>
+                </div>
+                <h4 className="mb-4 mt-8 text-base">{ui.form.labels.metersHeading}</h4>
+                <div className="grid sm:grid-cols-2 gap-5 mb-5">
+                  <Field label={ui.form.placeholders.electricityReading}>
+                    <input
+                      value={formData.electricityMeter}
+                      onChange={handleChange}
+                      name="electricityMeter"
+                      className={inputClass} aria-label={ui.form.placeholders.electricityReading}
+                    />
+                  </Field>
+                  <Field label={ui.form.placeholders.electricitySerial}>
+                    <input
+                      value={formData.electricityMeterSerial}
+                      onChange={handleChange}
+                      name="electricityMeterSerial"
+                      className={inputClass} aria-label={ui.form.placeholders.electricitySerial}
+                    />
+                  </Field>
+                </div>
+                <div className="grid sm:grid-cols-2 gap-5 mb-5">
+                  <Field label={ui.form.placeholders.gasReading}>
+                    <input
+                      value={formData.gasMeter}
+                      onChange={handleChange}
+                      name="gasMeter"
+                      className={inputClass} aria-label={ui.form.placeholders.gasReading}
+                    />
+                  </Field>
+                  <Field label={ui.form.placeholders.gasSerial}>
+                    <input
+                      value={formData.gasMeterSerial}
+                      onChange={handleChange}
+                      name="gasMeterSerial"
+                      className={inputClass} aria-label={ui.form.placeholders.gasSerial}
+                    />
+                  </Field>
+                </div>
+                <div className="grid sm:grid-cols-2 gap-5 mb-5">
+                  <Field label={ui.form.placeholders.coldWaterReading}>
+                    <input
+                      value={formData.waterMeter}
+                      onChange={handleChange}
+                      name="waterMeter"
+                      className={inputClass} aria-label={ui.form.placeholders.coldWaterReading}
+                    />
+                  </Field>
+                  <Field label={ui.form.placeholders.coldWaterSerial}>
+                    <input
+                      value={formData.waterMeterSerial}
+                      onChange={handleChange}
+                      name="waterMeterSerial"
+                      className={inputClass} aria-label={ui.form.placeholders.coldWaterSerial}
+                    />
+                  </Field>
+                </div>
+                <div className="grid sm:grid-cols-2 gap-5 mb-5">
+                  <Field label={ui.form.placeholders.hotWaterReading}>
+                    <input
+                      value={formData.hotWaterMeter}
+                      onChange={handleChange}
+                      name="hotWaterMeter"
+                      className={inputClass} aria-label={ui.form.placeholders.hotWaterReading}
+                    />
+                  </Field>
+                  <Field label={ui.form.placeholders.hotWaterSerial}>
+                    <input
+                      value={formData.hotWaterMeterSerial}
+                      onChange={handleChange}
+                      name="hotWaterMeterSerial"
+                      className={inputClass} aria-label={ui.form.placeholders.hotWaterSerial}
+                    />
+                  </Field>
+                </div>
 
-              <div className="mb-4">
-                <textarea
-                  value={formData.equipmentList}
-                  onChange={handleChange}
-                  name="equipmentList"
-                  placeholder={ui.form.placeholders.equipment}
-                  className={textareaClass} aria-label={ui.form.placeholders.equipment}
-                />
-              </div>
+                <div className="mb-4">
+                  <Field label={ui.form.placeholders.equipment}>
+                    <textarea
+                      value={formData.equipmentList}
+                      onChange={handleChange}
+                      name="equipmentList"
+                      className={textareaClass} aria-label={ui.form.placeholders.equipment}
+                    />
+                  </Field>
+                </div>
 
-              <textarea
-                value={formData.knownDefects}
-                onChange={handleChange}
-                name="knownDefects"
-                placeholder={ui.form.placeholders.defects}
-                className={textareaClass} aria-label={ui.form.placeholders.defects}
-              />
+                <Field label={ui.form.placeholders.defects}>
+                  <textarea
+                    value={formData.knownDefects}
+                    onChange={handleChange}
+                    name="knownDefects"
+                    className={textareaClass} aria-label={ui.form.placeholders.defects}
+                  />
+                </Field>
               </div>
             </details>
 
@@ -1184,7 +1124,6 @@ function LeaseBuilderContent() {
             >
               <summary className="builder-mobile-disclosure-summary">
                 <span>
-                  <span className="builder-mobile-disclosure-index">{ui.form.sections.rules.index}</span>
                   <span className="builder-mobile-disclosure-title">{ui.form.sections.rules.title}</span>
                 </span>
                 <span className="builder-mobile-disclosure-action">
@@ -1204,137 +1143,117 @@ function LeaseBuilderContent() {
               <div className="builder-mobile-disclosure-content">
                 <div className="hidden sm:block">
                   <SectionTitle
-                    index={ui.form.sections.rules.index}
                     title={ui.form.sections.rules.title}
                     subtitle={ui.form.sections.rules.subtitle}
                   />
                 </div>
-              <div className="grid sm:grid-cols-2 gap-4 mb-4">
-                <ToggleCard
-                  name="allowPets"
-                  checked={formData.allowPets}
-                  label={ui.form.toggles.pets.label}
-                  hint={ui.form.toggles.pets.hint}
-                />
-                <ToggleCard
-                  name="allowSmoking"
-                  checked={formData.allowSmoking}
-                  label={ui.form.toggles.smoking.label}
-                  hint={ui.form.toggles.smoking.hint}
-                  danger={formData.allowSmoking}
-                />
-                <ToggleCard
-                  name="allowAirbnb"
-                  checked={formData.allowAirbnb}
-                  label={ui.form.toggles.airbnb.label}
-                  hint={ui.form.toggles.airbnb.hint}
-                  danger
-                />
-                <ToggleCard
-                  name="strictPenalties"
-                  checked={formData.strictPenalties}
-                  label={ui.form.toggles.penalties.label}
-                  hint={ui.form.toggles.penalties.hint}
-                />
-                <ToggleCard
-                  name="inspectionAllowed"
-                  checked={formData.inspectionAllowed}
-                  label={ui.form.toggles.inspection.label}
-                  hint={ui.form.toggles.inspection.hint}
-                />
-                <ToggleCard
-                  name="businessUseAllowed"
-                  checked={formData.businessUseAllowed}
-                  label={ui.form.toggles.business.label}
-                  hint={ui.form.toggles.business.hint}
-                  danger={formData.businessUseAllowed}
-                />
-                <ToggleCard
-                  name="includeInflationIndexation"
-                  checked={formData.includeInflationIndexation}
-                  label={ui.form.toggles.indexation.label}
-                  hint={ui.form.toggles.indexation.hint}
-                />
-              </div>
+                <div className="rows">
+                  <CheckRow onChange={handleChange}
+                    name="allowPets"
+                    checked={formData.allowPets}
+                    label={ui.form.toggles.pets.label}
+                    hint={ui.form.toggles.pets.hint}
+                  />
+                  <CheckRow onChange={handleChange}
+                    name="allowSmoking"
+                    checked={formData.allowSmoking}
+                    label={ui.form.toggles.smoking.label}
+                    hint={ui.form.toggles.smoking.hint}
+                  />
+                  <CheckRow onChange={handleChange}
+                    name="allowAirbnb"
+                    checked={formData.allowAirbnb}
+                    label={ui.form.toggles.airbnb.label}
+                    hint={ui.form.toggles.airbnb.hint}
+                  />
+                  <CheckRow onChange={handleChange}
+                    name="strictPenalties"
+                    checked={formData.strictPenalties}
+                    label={ui.form.toggles.penalties.label}
+                    hint={ui.form.toggles.penalties.hint}
+                  />
+                  <CheckRow onChange={handleChange}
+                    name="inspectionAllowed"
+                    checked={formData.inspectionAllowed}
+                    label={ui.form.toggles.inspection.label}
+                    hint={ui.form.toggles.inspection.hint}
+                  />
+                  <CheckRow onChange={handleChange}
+                    name="businessUseAllowed"
+                    checked={formData.businessUseAllowed}
+                    label={ui.form.toggles.business.label}
+                    hint={ui.form.toggles.business.hint}
+                  />
+                  <CheckRow onChange={handleChange}
+                    name="includeInflationIndexation"
+                    checked={formData.includeInflationIndexation}
+                    label={ui.form.toggles.indexation.label}
+                    hint={ui.form.toggles.indexation.hint}
+                  />
+                </div>
 
-              <div className="rounded-2xl border border-white/[0.12] lg-field p-4 w-fit">
-                <label htmlFor="f-lease-max-occupants" className="block text-xs uppercase tracking-widest text-slate-400 mb-2">
-                  {ui.form.labels.maxOccupants}
-                </label>
-                <input
-                  id="f-lease-max-occupants"
-                  value={formData.maxOccupants}
-                  onChange={handleChange}
-                  type="number"
-                  min="1"
-                  name="maxOccupants"
-                  className="bg-transparent w-24 text-2xl font-black text-white outline-none" aria-label={ui.form.labels.maxOccupants}
-                />
-              </div>
+                <div className="mt-6 max-w-xs">
+                  <label htmlFor="f-lease-max-occupants" className="site-form-label">
+                    {ui.form.labels.maxOccupants}
+                  </label>
+                  <input
+                    id="f-lease-max-occupants"
+                    value={formData.maxOccupants}
+                    onChange={handleChange}
+                    type="number"
+                    min="1"
+                    name="maxOccupants"
+                    className={inputClass} aria-label={ui.form.labels.maxOccupants}
+                  />
+                </div>
 
-              <div className="mt-4">
-                <input
-                  value={formData.lateVacatePenalty}
-                  onChange={handleChange}
-                  name="lateVacatePenalty"
-                  placeholder={ui.form.placeholders.lateVacatePenalty}
-                  className={inputClass} aria-label={ui.form.placeholders.lateVacatePenalty}
-                />
-              </div>
+                <div className="mt-4">
+                  <Field label={ui.form.placeholders.lateVacatePenalty}>
+                    <input
+                      value={formData.lateVacatePenalty}
+                      onChange={handleChange}
+                      name="lateVacatePenalty"
+                      className={inputClass} aria-label={ui.form.placeholders.lateVacatePenalty}
+                    />
+                  </Field>
+                </div>
               </div>
             </details>
 
             {/* Řešení sporů */}
             <section className={cardClass}>
-              <div className="mb-2">
-                <div className="text-xs font-black uppercase tracking-widest text-slate-400 mb-3">{ui.form.labels.dispute}</div>
+              <Field label={ui.form.labels.dispute}>
                 <select className={inputClass} name="disputeResolution" value={formData.disputeResolution} onChange={(e) => setFormData(p => ({ ...p, disputeResolution: e.target.value as 'court' | 'mediation' }))} aria-label={ui.form.labels.dispute}>
                   <option value="court">{ui.form.dispute.court}</option>
                   <option value="mediation">{ui.form.dispute.mediation}</option>
                 </select>
-              </div>
+              </Field>
             </section>
 
             {/* === Vyberte úroveň zpracování dokumentu === */}
             <section className={cardClass}>
-              <SectionTitle
-                index={ui.form.sections.tier.index}
-                title={packageConfig ? ui.tier.packageProduct : ui.form.sections.tier.title}
-                subtitle={
-                  packageConfig
-                    ? ui.form.sections.tier.subtitlePackage
-                    : ui.form.sections.tier.subtitleChoice
-                }
-              />
               {packageConfig ? (
-                <div className="rounded-2xl border border-[rgba(214,172,96,0.2)] bg-[rgba(214,172,96,0.06)] p-5">
-                  <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                    <div>
-                      <div className="text-sm font-black uppercase tracking-[0.16em] text-[#d6ac60]">
-                        {packageConfig.title}
-                      </div>
-                      <p className="mt-2 text-sm leading-7 text-[#d7d0c3]">
-                        {packageConfig.checkoutDescription}
-                      </p>
-                    </div>
-                    <div className="text-left sm:text-right">
-                      <div className="mt-1 text-xs leading-6 text-[#bba98c]">{ui.tier.packageNote}</div>
-                    </div>
-                  </div>
-                </div>
+                <SectionTitle title={ui.tier.packageProduct} subtitle={ui.form.sections.tier.subtitlePackage} />
+              ) : null}
+              {packageConfig ? (
+                <>
+                  <p className="text-base text-cream">{packageConfig.title}</p>
+                  <p className="mt-1 max-w-[65ch] text-sm leading-6 text-sand">{packageConfig.checkoutDescription}</p>
+                  <p className="mt-1 max-w-[65ch] text-sm leading-6 text-sand-dim">{ui.tier.packageNote}</p>
+                </>
               ) : (
-                <BuilderTierSelector
-                  contractType="lease"
-                  locale={builderLocale}
-                  tierSelectorCopy={ui.tierSelector}
-                  tier={formData.tier}
-                  onTierChange={(tier) =>
-                    setFormData((prev) => ({ ...prev, tier, notaryUpsell: tier !== 'basic' }))
-                  }
-                />
+                  <BuilderTierSelector
+                    contractType="lease"
+                    locale={builderLocale}
+                    tierSelectorCopy={ui.tierSelector}
+                    tier={formData.tier}
+                    onTierChange={(tier) =>
+                      setFormData((prev) => ({ ...prev, tier, notaryUpsell: tier !== 'basic' }))
+                    }
+                  />
               )}
               {!packageConfig ? (
-                <p className="mt-4 text-xs leading-relaxed text-[#b9c1d0]">
+                <p className="mt-6 max-w-[65ch] text-sm leading-6 text-sand-dim">
                   {ui.form.tierLinkIntro}{' '}
                   <Link href="/balicek-pronajimatel" className="link-gold-elegant">
                     {ui.form.tierLinkLandlord}
@@ -1349,214 +1268,112 @@ function LeaseBuilderContent() {
             </section>
           </div>
 
-          <div className="lg:col-span-5 relative">
-            <div className="sticky top-24 space-y-6">
-              {/* Watermarked document preview */}
-              {previewSections.length > 0 && (
-                <ContractPreview
-                  sections={previewSections}
-                  title={ui.sidebar.documentTitle}
-                  labels={contractPreviewLabels ?? undefined}
-                  dateLocale={previewDateLocale}
-                />
-              )}
-              {isExpatLeaseLocale(builderLocale) && ui.sidebar.expatDeliverables?.length ? (
-                <div className={`${cardClass} border-amber-500/25 bg-amber-500/5`}>
-                  <div className="text-[11px] font-black uppercase tracking-[0.22em] text-amber-300">
-                    {ui.sidebar.expatDeliverablesTitle}
-                  </div>
-                  <ul className="mt-3 space-y-2 text-sm leading-relaxed text-slate-200">
-                    {ui.sidebar.expatDeliverables.map(item => (
-                      <li key={item} className="flex gap-2">
-                        <span className="text-amber-400" aria-hidden>
-                          ✓
-                        </span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-              <div className={`${cardClass} overflow-hidden`}>
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <div className="text-[11px] font-black uppercase tracking-[0.22em] text-slate-400">
-                      {ui.sidebar.completionTitle}
-                    </div>
-                    <div className="mt-2 text-3xl font-black text-white">{completion}%</div>
-                    <div className="mt-1 text-sm text-slate-400">
-                      {builderLocale === 'en' ? 'Required details only; optional details do not affect progress.' : builderLocale === 'ua' ? 'Лише обов’язкові дані; додаткові поля не впливають на прогрес.' : 'Počítají se jen povinné údaje. Nepovinná pole postup nesnižují.'}
-                    </div>
-                  </div>
-                  <div
-                    className={`shrink-0 rounded-2xl px-3 py-2 text-xs font-bold ${
-                      completion === 0
-                        ? 'bg-white/[0.05] text-slate-300 border border-white/[0.1]'
-                        : completion >= 85
-                        ? 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/20'
-                        : completion >= 60
-                          ? 'bg-amber-500/10 text-amber-300 border border-amber-500/20'
-                          : 'bg-red-500/10 text-red-300 border border-red-500/20'
-                    }`}
-                  >
-                    {completion === 100 ? (builderLocale === 'en' ? 'Ready to continue' : builderLocale === 'ua' ? 'Можна продовжити' : 'Připraveno k pokračování') : completion === 0 ? (builderLocale === 'en' ? 'Start filling in' : builderLocale === 'ua' ? 'Почніть заповнення' : 'Začněte vyplňovat') : completion >= 60 ? ui.sidebar.badgeGood : ui.sidebar.badgeFill}
-                  </div>
-                </div>
-
-                <div className="mt-4 h-3 rounded-full bg-white/[0.08] overflow-hidden">
-                  <div
-                    className={`h-full rounded-full transition-all ${
-                      completion >= 85 ? 'bg-emerald-400' : completion >= 60 ? 'bg-amber-400' : 'bg-slate-400'
-                    }`}
-                    style={{ width: `${completion}%` }}
-                  />
-                </div>
+          <aside className={builderAsideClass}>
+            <BuilderProgress
+              completion={completion}
+              locale={builderLocale}
+              title={ui.sidebar.completionTitle}
+              hint={{ cs: 'Počítají se jen povinné údaje. Nepovinná pole postup nesnižují.', en: 'Required details only; optional details do not affect progress.', ua: 'Лише обов’язкові дані; додаткові поля не впливають на прогрес.' }[builderLocale]}
+            />
+            <BuilderReview
+              title={ui.sidebar.riskTitle}
+              locale={builderLocale}
+              intro={canOpenCheckout
+                ? { cs: 'Nepovinná doporučení pro přesnější dokument.', en: 'Optional suggestions for a more precise document.', ua: 'Необов’язкові рекомендації для точнішого документа.' }[builderLocale]
+                : { cs: 'Nejdříve vyplňte povinné údaje.', en: 'Complete the required details first.', ua: 'Спочатку заповніть обов’язкові дані.' }[builderLocale]}
+              warnings={canOpenCheckout ? riskAnalysis.warnings : null}
+              okText={ui.sidebar.riskOk}
+              disclaimer={ui.sidebar.riskDisclaimer}
+            />
+            {isExpatLeaseLocale(builderLocale) && ui.sidebar.expatDeliverables?.length ? (
+              <section>
+                <h3 className="text-lg leading-snug">{ui.sidebar.expatDeliverablesTitle}</h3>
+                <ul className="mt-3 space-y-2 text-sm leading-6 text-sand">
+                  {ui.sidebar.expatDeliverables.map(item => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+            {previewSections.length > 0 ? (
+              <ContractPreview
+                sections={previewSections}
+                title={ui.sidebar.documentTitle}
+                labels={contractPreviewLabels ?? undefined}
+                dateLocale={previewDateLocale}
+              />
+            ) : (
+                <section>
+                  <h3 className="text-lg leading-snug">{ui.sidebar.previewTitle}</h3>
+                  <p className="mb-4 mt-1 text-sm leading-6 text-sand-dim">{ui.sidebar.previewHint}</p>
+                  <PaperText text={previewContract} />
+                </section>
+            )}
+            <details className="fold">
+              <summary><span className="fold__title">{ui.sidebar.protocolTitle}</span></summary>
+              <div className="fold__body">
+                <p className="mb-4 text-sm leading-6 text-sand-dim">{ui.sidebar.protocolHint}</p>
+                <PaperText text={handoverProtocol} />
               </div>
+            </details>
 
-              <div className={cardClass}>
-                <div className="flex justify-between items-start gap-4 mb-4">
-                  <div>
-                    <h3 className="font-black text-white text-sm uppercase tracking-[0.18em]">
-                      {ui.sidebar.riskTitle}
-                    </h3>
-                    <p className="text-sm text-slate-400 mt-1">
-                      {canOpenCheckout
-                        ? (builderLocale === 'en' ? 'Optional suggestions for a more precise document.' : builderLocale === 'ua' ? 'Необов’язкові рекомендації для точнішого документа.' : 'Nepovinná doporučení pro přesnější dokument.')
-                        : (builderLocale === 'en' ? 'Complete the required details first.' : builderLocale === 'ua' ? 'Спочатку заповніть обов’язкові дані.' : 'Nejdříve vyplňte povinné údaje.')}
-                    </p>
-                    <p className="mt-2 max-w-sm text-xs leading-5 text-slate-400">
-                      {ui.sidebar.riskDisclaimer}
-                    </p>
-                  </div>
-                </div>
+            <BuilderCheckoutPanel>
+              <BuilderCheckoutSummary
+                contractType="lease"
+                tier={formData.tier}
+                packageKey={packageConfig?.key ?? null}
+                documentLabel={ui.sidebar.checkoutDocument}
+                summaryCopy={ui.checkoutSummary}
+                locale={builderLocale}
+                onUpgrade={() => setFormData((prev) => ({ ...prev, tier: 'complete', notaryUpsell: true }))}
+              />
 
-                {canOpenCheckout ? <div className="space-y-2">
-                  {riskAnalysis.warnings.length > 0 ? (
-                    riskAnalysis.warnings.map((warning, i) => (
-                      <div
-                        key={i}
-                        className={`rounded-xl border p-3 text-xs leading-relaxed ${
-                          warning.level === 'high'
-                            ? 'border-red-500/20 bg-red-500/10 text-red-200'
-                            : warning.level === 'medium'
-                              ? 'border-amber-500/20 bg-amber-500/10 text-amber-100'
-                              : 'border-sky-500/20 bg-sky-500/10 text-sky-100'
-                        }`}
-                      >
-                        {warning.text}
-                      </div>
-                    ))
-                  ) : (
-                    <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3 text-sm text-emerald-200">
-                      {ui.sidebar.riskOk}
-                    </div>
-                  )}
-                </div> : null}
-              </div>
-
-              <div className="bg-white rounded-3xl p-6 shadow-[0_20px_60px_rgba(0,0,0,0.28)] border border-slate-300 relative overflow-hidden">
-                <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-[#b38d44] via-[#c9a852] to-[#e8d092]" />
-                <div className="mb-3">
-                  <div className="text-[10px] font-black uppercase tracking-[0.24em] text-slate-600">
-                    {ui.sidebar.previewTitle}
-                  </div>
-                  <div className="mt-1 text-xs text-slate-600">
-                    {ui.sidebar.previewHint}
-                  </div>
-                </div>
-
-                <div className="font-serif text-[11px] text-slate-800 leading-relaxed h-[420px] overflow-hidden relative">
-                  <div className="space-y-2 break-words">
-                    {previewContract.split('\n').map((line, index) => (
-                      <p key={`${index}-${line.slice(0, 12)}`} className={line.trim() ? '' : 'h-2'}>
-                        {line}
-                      </p>
-                    ))}
-                  </div>
-                  <div className="absolute bottom-0 left-0 w-full h-28 bg-gradient-to-t from-white to-transparent" />
-                </div>
-              </div>
-
-              <div className={cardClass}>
-                <div className="mb-3">
-                  <div className="text-[11px] font-black uppercase tracking-[0.22em] text-slate-400">
-                    {ui.sidebar.protocolTitle}
-                  </div>
-                  <div className="mt-1 text-sm text-slate-400">
-                    {ui.sidebar.protocolHint}
-                  </div>
-                </div>
-
-                <div className="max-h-56 overflow-auto rounded-2xl border border-white/[0.12] lg-field p-4">
-                  <div className="space-y-1 text-[11px] leading-relaxed text-slate-300 break-words">
-                    {handoverProtocol.split('\n').map((line, index) => (
-                      <p key={`${index}-${line.slice(0, 12)}`} className={line.trim() ? '' : 'h-2'}>
-                        {line}
-                      </p>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className={cardClass}>
-                <BuilderCheckoutSummary
-                  contractType="lease"
-                  tier={formData.tier}
-                  packageKey={packageConfig?.key ?? null}
-                  documentLabel={ui.sidebar.checkoutDocument}
-                  summaryCopy={ui.checkoutSummary}
-                  locale={builderLocale}
-                  onUpgrade={() => setFormData((prev) => ({ ...prev, tier: 'complete', notaryUpsell: true }))}
-                />
-
-                {/* Tlačítko generování */}
-                <button
-                  type="button"
-                  data-testid="lease-open-checkout"
-                  data-builder-generate=""
-                  onClick={openCheckout}
-                  disabled={!canOpenCheckout || isLoadingPreview}
-                  aria-busy={isLoadingPreview}
-                  className="w-full py-5 bg-gradient-to-r from-[#b38d44] via-[#c9a852] to-[#e8d092] text-[#0a0c12] font-black text-base rounded-full hover:brightness-[1.06] transition-all shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_14px_36px_-12px_rgba(201,168,82,0.55)] active:scale-[0.98] uppercase tracking-tight disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:brightness-100 disabled:active:scale-100"
-                >
-                  {ui.sidebar.generateCta}
-                </button>
-                {previewLoadFailed ? (
-                  <p role="alert" className="mt-3 text-xs leading-relaxed text-red-200">
-                    {ui.validation.previewLoadError}
-                  </p>
-                ) : null}
-                {!canOpenCheckout ? (
-                  <p className="mt-3 text-xs leading-relaxed text-amber-200/80">
-                    {ui.validation.alertPrefix}: {requiredFieldsMissing.join(', ')}.
-                  </p>
-                ) : null}
-
-                <p className="mt-3 text-center text-[11px] text-slate-400">
-                  {ui.sidebar.generateHint}
+              {/* Tlačítko generování */}
+              <button
+                type="button"
+                data-testid="lease-open-checkout"
+                data-builder-generate=""
+                onClick={openCheckout}
+                disabled={!canOpenCheckout || isLoadingPreview}
+                aria-busy={isLoadingPreview}
+                className="site-button-primary w-full"
+              >
+                {ui.sidebar.generateCta.replace(/\s*→$/, '')}
+              </button>
+              {previewLoadFailed ? (
+                <p role="alert" className="mt-3 text-sm leading-6 text-red-400">
+                  {ui.validation.previewLoadError}
                 </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </main>
+              ) : null}
+              {!canOpenCheckout ? (
+                <p className="mt-3 text-sm leading-6 text-sand">
+                  {ui.validation.alertPrefix}: {requiredFieldsMissing.join(', ')}.
+                </p>
+              ) : null}
 
-    {showPreviewModal && (
-      <PaymentModal
-        sections={previewSections}
-        title={ui.sidebar.documentTitle}
-        tier={formData.tier}
-        onTierChange={(t) => setFormData((prev) => ({ ...prev, tier: t }))}
-        packageKey={packageConfig?.key ?? null}
-        contractType="lease"
-        lang={builderLocale}
-        paymentCopy={ui.paymentModal}
-        onPay={handlePayment}
-        isProcessing={isProcessing}
-        onClose={() => setShowPreviewModal(false)}
-      />
-    )}
+              <p className="mt-3 text-center text-sm leading-6 text-sand-dim">
+                {ui.sidebar.generateHint}
+              </p>
+            </BuilderCheckoutPanel>
+          </aside>
+        </div>
+      </main>
+
+      {showPreviewModal && (
+        <PaymentModal
+          sections={previewSections}
+          title={ui.sidebar.documentTitle}
+          tier={formData.tier}
+          onTierChange={(t) => setFormData((prev) => ({ ...prev, tier: t }))}
+          packageKey={packageConfig?.key ?? null}
+          contractType="lease"
+          lang={builderLocale}
+          paymentCopy={ui.paymentModal}
+          onPay={handlePayment}
+          isProcessing={isProcessing}
+          onClose={() => setShowPreviewModal(false)}
+        />
+      )}
     </>
   );
 }
@@ -1573,6 +1390,4 @@ export default function LeaseBuilderPage({
     </LocalizedBuilderShell>
   );
 }
-
-
 

@@ -57,52 +57,47 @@ export default function UrokZProdleniPage() {
         { href: '/blog/smlouva-o-zapujcce-2026', label: 'Smlouva o zápůjčce' },
       ]}
     >
-      <section id="co-to-je" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">1. Co je úrok z prodlení a odkud plyne</h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+      <section id="co-to-je">
+        <h2>1. Co je úrok z prodlení a odkud plyne</h2>
+        <p>
           Úrok z prodlení je zákonná sankce za pozdní zaplacení peněžitého dluhu. Podle § 1970 občanského
           zákoníku může věřitel, který sám řádně splnil své povinnosti, požadovat po dlužníkovi v prodlení
           úrok z prodlení. Nárok vzniká ze zákona — nemusí být ve smlouvě sjednán.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           Úrok začíná narůstat ode dne následujícího po splatnosti a běží za každý den prodlení až do
           zaplacení. U faktury je proto klíčové mít jasně uvedené datum splatnosti.
         </p>
       </section>
-
-      <section id="jak-se-pocita" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">2. Jak se počítá jeho výše</h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+      <section id="jak-se-pocita">
+        <h2>2. Jak se počítá jeho výše</h2>
+        <p>
           Zákonnou výši stanoví nařízení vlády č. 351/2013 Sb. Roční sazba úroku z prodlení odpovídá repo
           sazbě stanovené Českou národní bankou pro první den kalendářního pololetí, v němž došlo k prodlení,
           zvýšené o 8 procentních bodů.
         </p>
-        <div className="rounded-2xl border border-white/8 lg-card p-5 text-sm leading-7 text-slate-400">
-          <ul className="space-y-2">
-            <li>• sazba se určí podle repo sazby ČNB k 1. lednu nebo 1. červenci (podle toho, kdy prodlení začalo), + 8 procentních bodů,</li>
-            <li>• jednou určená sazba se po celou dobu prodlení nemění — pozdější změny repo sazby na ni nemají vliv,</li>
-            <li>• vzorec: dlužná částka × roční sazba × počet dnů prodlení ÷ 365.</li>
+          <ul>
+            <li>sazba se určí podle repo sazby ČNB k 1. lednu nebo 1. červenci (podle toho, kdy prodlení začalo), + 8 procentních bodů,</li>
+            <li>jednou určená sazba se po celou dobu prodlení nemění — pozdější změny repo sazby na ni nemají vliv,</li>
+            <li>vzorec: dlužná částka × roční sazba × počet dnů prodlení ÷ 365.</li>
           </ul>
-        </div>
-        <p className="mt-4 leading-relaxed text-slate-400">
+        <p>
           Protože se repo sazba mění, konkrétní procento je vhodné ověřit k datu, kdy prodlení začalo. Aktuální
           i historické repo sazby a orientační kalkulačku poskytuje Česká národní banka.
         </p>
       </section>
-
-      <section id="vs-smluvni-pokuta" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">3. Úrok z prodlení vs. smluvní pokuta</h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+      <section id="vs-smluvni-pokuta">
+        <h2>3. Úrok z prodlení vs. smluvní pokuta</h2>
+        <p>
           Úrok z prodlení a smluvní pokuta nejsou totéž. Úrok z prodlení plyne přímo ze zákona a týká se
           peněžitého dluhu. Smluvní pokuta musí být sjednána ve smlouvě a lze jí zajistit i nepeněžité
           povinnosti. Obojí lze za splnění podmínek uplatnit vedle sebe.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           Mezi podnikateli lze výši úroku z prodlení ujednat odchylně. Vůči spotřebiteli ale nelze sjednat
           úrok nižší, než stanoví nařízení — ujednání v jeho neprospěch by bylo neplatné.
         </p>
       </section>
-
       <ArticleInlineCta
         title="Dejte dluhu a splátkám písemný rámec"
         body="Uznání dluhu se splátkovým kalendářem usnadní přehled o platbách i případné vymáhání úroku z prodlení."
@@ -111,34 +106,32 @@ export default function UrokZProdleniPage() {
         variant="subtle"
         articleSlug="urok-z-prodleni-2026"
       />
-
-      <section id="pausal-naklady" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">4. Paušální náhrada nákladů</h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+      <section id="pausal-naklady">
+        <h2>4. Paušální náhrada nákladů</h2>
+        <p>
           Vedle úroku z prodlení počítá nařízení č. 351/2013 Sb. i s paušální náhradou nákladů spojených s
           uplatněním pohledávky. U vzájemných závazků podnikatelů (a u dodávek podnikatele veřejnému
           zadavateli) činí minimální výše těchto nákladů 1 200 Kč za každou pohledávku.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           Paušál je nezávislý na tom, zda věřiteli náklady skutečně vznikly, a uplatní se vedle úroku z
           prodlení. Nenahrazuje ale případnou vyšší skutečnou náhradu nákladů řízení přiznanou soudem.
         </p>
       </section>
-
-      <section id="jak-vymahat" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">5. Jak dluh a úrok vymáhat</h2>
-        <ul className="space-y-3 text-slate-400">
+      <section id="jak-vymahat">
+        <h2>5. Jak dluh a úrok vymáhat</h2>
+        <ul>
           {[
             'Má faktura nebo smlouva jasně uvedenou splatnost, od které se prodlení počítá?',
             'Poslali jste dlužníkovi písemnou upomínku s vyčíslením dlužné částky?',
             'Zvážili jste uznání dluhu se splátkovým kalendářem, které usnadní další postup?',
             'Ověřili jste repo sazbu ČNB platnou k počátku prodlení pro výpočet úroku?',
           ].map((item) => (
-            <li key={item} className="flex items-start gap-3"><span className="mt-1 text-amber-500">•</span><span>{item}</span></li>
+            <li key={item}>{item}</li>
           ))}
         </ul>
-        <p className="mt-6 text-sm leading-relaxed text-slate-400">
-          Zdroj: <a className="text-amber-400 hover:text-amber-300" href="https://www.zakonyprolidi.cz/cs/2013-351" target="_blank" rel="noreferrer">nařízení vlády č. 351/2013 Sb.</a> a § 1970 zákona č. 89/2012 Sb.; výpočet a repo sazby viz <a className="text-amber-400 hover:text-amber-300" href="https://www.cnb.cz/cs/casto-kladene-dotazy/Vypocet-uroku-z-prodleni/" target="_blank" rel="noreferrer">Česká národní banka</a>.
+        <p className="post-small">
+          Zdroj: <a href="https://www.zakonyprolidi.cz/cs/2013-351" target="_blank" rel="noreferrer">nařízení vlády č. 351/2013 Sb.</a> a § 1970 zákona č. 89/2012 Sb.; výpočet a repo sazby viz <a href="https://www.cnb.cz/cs/casto-kladene-dotazy/Vypocet-uroku-z-prodleni/" target="_blank" rel="noreferrer">Česká národní banka</a>.
         </p>
       </section>
     </ArticlePageLayout>

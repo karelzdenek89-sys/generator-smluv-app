@@ -24,12 +24,12 @@ export default function BuilderBlockingNotice({
     <div
       role="alert"
       data-builder-blocking-notice=""
-      className="mb-4 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs text-red-200"
+      className="mb-6 border-y border-[var(--line-strong)] py-4 text-sm leading-6"
     >
-      <div className="font-semibold mb-1">{HEADING[locale]}</div>
-      <ul className="space-y-1">
+      <div className="font-semibold text-red-400">{HEADING[locale]}</div>
+      <ul className="mt-2 list-disc space-y-2 pl-5 text-sand">
         {messages.map((message, index) => (
-          <li key={index}>• {message}</li>
+          <li key={index}>{message}</li>
         ))}
       </ul>
     </div>

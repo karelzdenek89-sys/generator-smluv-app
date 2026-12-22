@@ -20,31 +20,26 @@ export default function RelatedContracts({
   if (links.length === 0) return null;
 
   return (
-    <section className="mx-auto max-w-5xl px-6 py-16 border-t border-white/10">
-      <div className="mb-8">
-        <h2 className="text-2xl sm:text-3xl font-semibold text-white">{title}</h2>
-        <p className="mt-2 text-[#9aa6b8] max-w-2xl">{intro}</p>
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+    <section className="site-frame py-16">
+      <div className="max-w-5xl">
+      <h2 className="text-2xl sm:text-3xl">{title}</h2>
+      <p className="mt-3 max-w-[65ch] text-base leading-relaxed text-sand">{intro}</p>
+      <ul className="rows mt-8">
         {links.map((link) => (
-          <Link
-            key={link.href}
-            href={link.href}
-            className="group lg-card lg-interactive rounded-2xl border border-white/[0.1] p-5"
-          >
-            <h3 className="text-base font-semibold text-white group-hover:text-white">
-              {link.label}
-            </h3>
-            {link.description ? (
-              <p className="mt-2 text-sm text-[#9aa6b8] leading-relaxed">
-                {link.description}
-              </p>
-            ) : null}
-            <span className="mt-3 inline-block text-sm text-[#c5d0e0] group-hover:text-white">
-              Otevřít průvodce →
-            </span>
-          </Link>
+          <li key={link.href}>
+            <Link href={link.href} className="group block py-4">
+              <span className="block text-base font-medium text-cream transition-colors group-hover:text-gold-light">
+                {link.label}
+              </span>
+              {link.description ? (
+                <span className="mt-1 block max-w-[65ch] text-sm leading-relaxed text-sand-dim">
+                  {link.description}
+                </span>
+              ) : null}
+            </Link>
+          </li>
         ))}
+      </ul>
       </div>
     </section>
   );

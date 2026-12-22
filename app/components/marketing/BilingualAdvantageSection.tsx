@@ -18,7 +18,6 @@ const CONTRACT_NAMES: Record<SectionLocale, Partial<Record<ContractType, string>
 };
 
 const COPY: Record<SectionLocale, {
-  kicker: string;
   title: string;
   titleAccent: string;
   lead: string;
@@ -32,9 +31,8 @@ const COPY: Record<SectionLocale, {
   disclaimer: string;
 }> = {
   cs: {
-    kicker: 'Smlouvy pro cizince · English · Українська',
-    title: 'Celá smlouva česky —',
-    titleAccent: 'a vedle ní celá anglicky nebo ukrajinsky.',
+    title: 'Celá smlouva česky,',
+    titleAccent: 'a vedle ní celá anglicky nebo ukrajinsky',
     lead: 'U šesti nejčastějších smluv dostanete k českému znění úplný překlad každého článku a odstavce, se stejným číslováním a s vašimi údaji.',
     facts: [
       { value: '6', label: 'smluv', text: 'Nájem, podnájem, pracovní smlouva, DPP, plná moc a prodej auta.' },
@@ -59,9 +57,8 @@ const COPY: Record<SectionLocale, {
     disclaimer: 'Překlad je vysvětlující, nikoli úřední. Při rozporu má přednost české znění.',
   },
   en: {
-    kicker: 'Czech contract + full English translation',
-    title: 'The whole contract in Czech —',
-    titleAccent: 'and the whole contract in English, article by article.',
+    title: 'The whole contract in Czech,',
+    titleAccent: 'and in English, article by article',
     lead: 'Fill in the form in English. You get the Czech contract and, in the same PDF, a complete English translation of every article and paragraph, with the same numbering and your details. The translation is included in the price.',
     facts: [
       { value: '6', label: 'contracts', text: 'Lease, sublease, employment contract, DPP, power of attorney and car sale.' },
@@ -86,9 +83,8 @@ const COPY: Record<SectionLocale, {
     disclaimer: 'Explanatory translation, not a certified one. The Czech wording prevails.',
   },
   ua: {
-    kicker: 'Чеський договір + повний український переклад',
-    title: 'Весь договір чеською —',
-    titleAccent: 'і весь договір українською, стаття за статтею.',
+    title: 'Весь договір чеською,',
+    titleAccent: 'і українською, стаття за статтею',
     lead: 'Заповніть форму українською. Ви отримаєте чеський договір і в тому ж PDF повний український переклад кожної статті та кожного пункту, з тією самою нумерацією та вашими даними. Переклад включено в ціну.',
     facts: [
       { value: '6', label: 'договорів', text: 'Оренда, піднайм, трудовий договір, DPP, довіреність і продаж авто.' },
@@ -130,109 +126,71 @@ export default function BilingualAdvantageSection({
   const samples = getBilingualShowcaseSamples();
   const headingId = `${id}-title`;
 
+  const comparison = (
+    <div className="grid gap-x-12 gap-y-8 md:grid-cols-2">
+      {[
+        { label: copy.usualLabel, lines: copy.usual, ours: false },
+        { label: copy.oursLabel, lines: copy.ours, ours: true },
+      ].map((column) => (
+        <div key={column.label}>
+          <p className="font-medium text-cream">{column.label}</p>
+          <ul className="mt-3 space-y-2 text-sm">
+            {column.lines.map((line) => (
+              <li key={line} className="flex gap-2 text-sand">
+                {column.ours
+                  ? <Check size={16} className="mt-1 shrink-0 text-gold" aria-hidden="true" />
+                  : <Minus size={16} className="mt-1 shrink-0 text-sand-dim" aria-hidden="true" />}
+                <span>{line}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+
   return (
     <section id={id} className={`scroll-mt-24 ${className}`} aria-labelledby={headingId}>
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-x-10 lg:gap-y-7">
-        <div className="lg:col-start-1 lg:row-start-1 lg:self-end">
-          <p className="site-kicker mb-3">{copy.kicker}</p>
-          <h2 id={headingId} className="font-serif text-3xl font-semibold leading-tight text-[#f2e7c8] md:text-[2.6rem]">
-            {copy.title}{' '}
-            <em className="pr-1 bg-gradient-to-r from-[#e8d092] via-[#f2e7c8] to-[#8fc9ff] bg-clip-text font-semibold text-transparent">{copy.titleAccent}</em>
-          </h2>
-          <p className="mt-5 max-w-xl text-base leading-7 text-slate-400">{copy.lead}</p>
-        </div>
+      <h2 id={headingId} className="site-heading-lg max-w-[26ch]">
+        {copy.title} {copy.titleAccent}
+      </h2>
+      <p className="mt-4 max-w-[65ch] text-sand">{copy.lead}</p>
 
-        <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
-          <BilingualShowcase samples={samples} uiLocale={locale} initialLanguage={locale === 'ua' ? 'ua' : 'en'} />
-        </div>
-
-        <div className="lg:col-start-1 lg:row-start-2">
-          <dl className="grid gap-3 sm:grid-cols-2">
-            {copy.facts.map((fact) => (
-              <div key={fact.label} className="rounded-2xl border border-white/8 bg-white/[0.025] p-4">
-                <dt className="flex items-baseline gap-2">
-                  <span className="font-serif text-2xl font-semibold text-[#e8d092]">{fact.value}</span>
-                  <span className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-400">{fact.label}</span>
-                </dt>
-                <dd className="mt-1.5 text-xs leading-5 text-slate-400">{fact.text}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+      <div className="mt-10">
+        <BilingualShowcase samples={samples} uiLocale={locale} initialLanguage={locale === 'ua' ? 'ua' : 'en'} />
       </div>
+
+      <dl className="mt-10 grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+        {copy.facts.map((fact) => (
+          <div key={fact.label}>
+            <dt className="font-medium text-cream">{fact.value} {fact.label}</dt>
+            <dd className="mt-1 text-sm text-sand">{fact.text}</dd>
+          </div>
+        ))}
+      </dl>
 
       {compact ? (
-        <details className="lg-card group mt-6 rounded-2xl px-5 py-4 open:pb-5">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-white">
-            {copy.compareSummary}
-            <span className="shrink-0 text-[#c9a852]/60 transition-transform duration-200 group-open:rotate-45 group-open:text-[#c9a852]" aria-hidden="true">+</span>
-          </summary>
-          <div className="mt-1">
-      <div className="mt-3 grid gap-3 md:grid-cols-2">
-        <div className="rounded-2xl border border-white/8 bg-white/[0.02] px-5 py-5">
-          <p className="mb-3 text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">{copy.usualLabel}</p>
-          <ul className="space-y-2">
-            {copy.usual.map((line) => (
-              <li key={line} className="flex gap-2 text-sm leading-6 text-slate-400">
-                <Minus size={16} className="mt-1 shrink-0" aria-hidden="true" /><span>{line}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="rounded-2xl border border-[#c9a852]/25 bg-[#c9a852]/[0.055] px-5 py-5">
-          <p className="mb-3 text-[10px] font-black uppercase tracking-[0.18em] text-[#d8bd73]">{copy.oursLabel}</p>
-          <ul className="space-y-2">
-            {copy.ours.map((line) => (
-              <li key={line} className="flex gap-2 text-sm leading-6 text-slate-300">
-                <Check size={16} className="mt-1 shrink-0 text-[#d8bd73]" aria-hidden="true" /><span>{line}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-
-          </div>
+        <details className="fold mt-10">
+          <summary><span className="fold__title">{copy.compareSummary}</span></summary>
+          <div className="fold__body">{comparison}</div>
         </details>
       ) : (
-      <div className="mt-8 grid gap-3 md:grid-cols-2">
-        <div className="rounded-2xl border border-white/8 bg-white/[0.02] px-5 py-5">
-          <p className="mb-3 text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">{copy.usualLabel}</p>
-          <ul className="space-y-2">
-            {copy.usual.map((line) => (
-              <li key={line} className="flex gap-2 text-sm leading-6 text-slate-400">
-                <Minus size={16} className="mt-1 shrink-0" aria-hidden="true" /><span>{line}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="rounded-2xl border border-[#c9a852]/25 bg-[#c9a852]/[0.055] px-5 py-5">
-          <p className="mb-3 text-[10px] font-black uppercase tracking-[0.18em] text-[#d8bd73]">{copy.oursLabel}</p>
-          <ul className="space-y-2">
-            {copy.ours.map((line) => (
-              <li key={line} className="flex gap-2 text-sm leading-6 text-slate-300">
-                <Check size={16} className="mt-1 shrink-0 text-[#d8bd73]" aria-hidden="true" /><span>{line}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
+        <div className="mt-10">{comparison}</div>
       )}
 
-      <div className="mt-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <nav aria-label={copy.contractsLabel} className="flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-xs font-semibold text-slate-400">{copy.contractsLabel}:</span>
-          {TRANSLATED_CONTRACTS.map((contract) => (
-            <Link
-              key={contract}
-              href={withLocale(EXPAT_CONTRACT_ROUTES[contract], locale)}
-              className="rounded-full border border-[#c9a852]/30 bg-[#c9a852]/8 px-3 py-1.5 text-xs font-semibold text-[#e2c77b] transition hover:border-[#c9a852]/65 hover:bg-[#c9a852]/15 hover:text-white"
-            >
-              {CONTRACT_NAMES[locale][contract]}
-            </Link>
-          ))}
-        </nav>
-      </div>
-      <p className="mt-4 text-xs leading-5 text-slate-400">{copy.disclaimer}</p>
+      <nav aria-label={copy.contractsLabel} className="mt-8 flex flex-wrap items-center gap-x-6">
+        <span className="text-sm text-sand-dim">{copy.contractsLabel}</span>
+        {TRANSLATED_CONTRACTS.map((contract) => (
+          <Link
+            key={contract}
+            href={withLocale(EXPAT_CONTRACT_ROUTES[contract], locale)}
+            className="link-gold-elegant inline-flex min-h-11 items-center text-sm"
+          >
+            {CONTRACT_NAMES[locale][contract]}
+          </Link>
+        ))}
+      </nav>
+      <p className="mt-3 text-sm text-sand-dim">{copy.disclaimer}</p>
     </section>
   );
 }

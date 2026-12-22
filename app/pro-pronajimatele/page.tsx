@@ -55,16 +55,13 @@ export default function ProPronajimatelePage() {
       />
       <GuideLandingPage
         breadcrumbLabel={situation.breadcrumbLabel}
-        kicker={situation.kicker}
         title={situation.title}
         accent={situation.accent}
         description={situation.description}
         primaryCta={situation.primaryCta}
         secondaryCta={situation.secondaryCta}
         summary={[...situation.summary]}
-        suitableSectionLabel={situation.suitableSectionLabel}
         suitableSectionTitle={situation.suitableSectionTitle}
-        contentsSectionLabel={situation.contentsSectionLabel}
         contentsSectionTitle={situation.contentsSectionTitle}
         suitableFor={[...situation.suitableFor]}
         contents={[...situation.contents]}

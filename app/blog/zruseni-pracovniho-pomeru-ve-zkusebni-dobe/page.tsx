@@ -33,67 +33,63 @@ export default function ZruseniVeZkusebniDobePage() {
         { href: '/pracovni', label: 'Formulář pro novou pracovní smlouvu' },
       ]}
     >
-      <section id="kdy-lze-skoncit" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">Dokdy lze pracovní poměr zrušit</h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+      <section id="kdy-lze-skoncit">
+        <h2>Dokdy lze pracovní poměr zrušit</h2>
+        <p>
           Nejdřív ověřte, že byla zkušební doba písemně sjednána a v den doručení ještě běží. Vyjděte z pracovní
           smlouvy, případného písemného prodloužení a rozvrhu směn. Zákon zkušební dobu prodlužuje o pracovní dny,
           kdy zaměstnanec během ní neodpracoval celou směnu kvůli překážce v práci, dovolené nebo neomluvené absenci.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           Zrušení ve zkušební době je jednostranné a souhlas druhé strany se nevyžaduje. Pracovní poměr končí dnem
           doručení, pokud písemnost neurčuje pozdější den. Při doručování v poslední den si ponechte důkaz
           o doručení. Datum podpisu ani podání zásilky tento okamžik nenahrazuje.
         </p>
       </section>
-
-      <section id="pisemnost-a-doruceni" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">Co napsat a jak zrušení doručit</h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+      <section id="pisemnost-a-doruceni">
+        <h2>Co napsat a jak zrušení doručit</h2>
+        <p>
           Uveďte obě strany, identifikujte pracovní poměr a použijte jednoznačnou větu. Například „Podle § 66
           zákoníku práce tímto ruším pracovní poměr sjednaný pracovní smlouvou ze dne [datum].“ Písemnost
           podepište. Chcete-li skončit později než dnem doručení, doplňte zamýšlený den skončení.
         </p>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Zaměstnanec může písemnost osobně předat v sídle zaměstnavatele a požádat o písemné potvrzení převzetí.
           Zaměstnavatel doručuje zaměstnanci písemnost do vlastních rukou podle pravidel zákoníku práce. Pro datovou
           schránku, e-mail i doručování poštou platí zvláštní podmínky. Při krátké lhůtě ověřte u zvoleného způsobu
           i to, kdy doručení nabývá účinku.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           Ústní oznámení pracovní poměr neukončí. U osobního předání si uschovejte potvrzení s datem. Když adresát
           převzetí odmítne, zaznamenejte, kdo byl u předání a kdy a kde proběhlo. Právní účinky odmítnutí závisí na
           způsobu doručování.
         </p>
       </section>
-
-      <section id="pracovni-neschopnost" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">Nemoc, karanténa a diskriminace</h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+      <section id="pracovni-neschopnost">
+        <h2>Nemoc, karanténa a diskriminace</h2>
+        <p>
           Zaměstnavatel nesmí pracovní poměr tímto způsobem zrušit v prvních 14 kalendářních dnech dočasné pracovní
           neschopnosti nebo karantény zaměstnance. Od 15. dne ho může zrušit, pokud zkušební doba stále běží.
           Zaměstnanec sám může pracovní poměr ve zkušební době zrušit i během prvních 14 dnů své neschopnosti.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           Možnost neuvést důvod nezbavuje zaměstnavatele povinnosti dodržet zákaz diskriminace. Například pokud je
           skutečným důvodem zrušení těhotenství zaměstnankyně, může jít o diskriminační rozvázání pracovního poměru.
         </p>
       </section>
-
-      <section id="kontrola-a-spor" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">Příklad doručení a lhůta při sporu</h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+      <section id="kontrola-a-spor">
+        <h2>Příklad doručení a lhůta při sporu</h2>
+        <p>
           Je-li posledním dnem zkušební doby 30. červen 2027 a zaměstnanec předá podepsané zrušení zaměstnavateli
           30. června bez uvedení pozdějšího dne, pracovní poměr skončí 30. června. Písemnost odeslaná tentýž den,
           která se doručí až 1. července, podmínku doručení během zkušební doby nesplní.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           U sporu o neplatnost doručeného zrušení počítejte s krátkou lhůtou. Podle § 72 zákoníku práce se neplatnost
           uplatňuje u soudu nejpozději do dvou měsíců ode dne, kdy měl pracovní poměr skončit. Pokud jste zaměstnanec
           a trváte na dalším zaměstnávání, oznamte to zaměstnavateli bez zbytečného odkladu písemně (§ 69).
         </p>
       </section>
-
       <OfficialSources sources={[
         { label: 'Zákoník práce, zejména § 35, § 66, § 69, § 72 a § 334 až 337', href: 'https://ppropo.mpsv.cz/zakon_262_2006' },
         { label: 'MPSV — Zrušení pracovního poměru ve zkušební době', href: 'https://ppropo.mpsv.cz/VI4Zrusenipracovnihopomeruvezkus' },

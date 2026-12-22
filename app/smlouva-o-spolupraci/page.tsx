@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { DEFAULT_OG_IMAGE } from '@/lib/seo/site';
 import Link from 'next/link';
-import RelatedContracts from '@/app/components/RelatedContracts';
+import DocumentLandingPage from '@/app/components/landing/DocumentLandingPage';
+import { LandingList, LandingSection } from '@/app/components/landing/LandingBlocks';
 import { faqPageSchema, jsonLdScript } from '@/lib/schemas';
 
 const BASE_URL = 'https://www.smlouvahned.cz';
@@ -109,7 +110,7 @@ export default function SmlouvaOSpolupraci() {
   const faqSchema = faqPageSchema(faq.map((item) => ({ question: item.q, answer: item.a })));
 
   return (
-    <main className="min-h-screen bg-transparent text-slate-200">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbSchema) }}
@@ -118,199 +119,91 @@ export default function SmlouvaOSpolupraci() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdScript(faqSchema) }}
       />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(132,204,22,0.07),transparent_30%)] pointer-events-none" />
-
-      <div className="relative z-10 mx-auto max-w-4xl px-6 py-16">
-        <nav className="mb-8 text-xs text-slate-400">
-          <Link href="/" className="hover:text-slate-300 transition">SmlouvaHned</Link>
-          <span className="mx-2">›</span>
-          <span className="text-slate-400">Smlouva o spolupráci</span>
-        </nav>
-
-        <header className="mb-4 flex items-center gap-3">
-          <Link href="/" className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500 text-sm font-black text-black">SH</div>
-            <div className="font-black tracking-tight text-white">SmlouvaHned</div>
-          </Link>
-        </header>
-
-        <div className="mb-12">
-          <div className="mb-4 lg-chip px-3 py-1.5 text-[11px] font-black uppercase tracking-[0.2em] text-emerald-400">
-            § 1746 odst. 2 Občanského zákoníku
-          </div>
-          <h1 className="text-4xl font-black tracking-tight text-white md:text-5xl leading-tight mb-4">
-            Smlouva o spolupráci<br />
-            <span className="text-slate-400">vzor 2026</span>
-          </h1>
-          <p className="text-lg text-slate-400 leading-relaxed max-w-2xl mb-4">
-            Spolupracujete s jinou OSVČ nebo firmou na společném projektu, sdílíte zákazníky nebo
-            výnosy? Smlouva o spolupráci pomůže písemně vymezit role, odměnu, mlčenlivost,
-            odpovědnost a podmínky ukončení — bez zakládání nové společnosti.
-          </p>
-          <p className="text-sm text-slate-400 leading-relaxed max-w-2xl mb-8">
-            Vyplníte formulář online a stáhnete dokument ve formátu PDF; editovatelný DOCX lze
-            volitelně přidat v checkoutu. Nejde o individuální právní poradenství.
-          </p>
-          <div className="flex flex-wrap gap-3 mb-8">
-            <Link href="/spoluprace"
-              className="inline-flex items-center gap-2 rounded-2xl bg-amber-500 px-6 py-3 text-sm font-black uppercase tracking-tight text-black shadow-[0_0_30px_rgba(245,158,11,0.25)] transition hover:bg-amber-400">
-              Vytvořit smlouvu o spolupráci →
-            </Link>
-          </div>
-          <div className="text-sm text-slate-400">Od 99 Kč · PDF ihned · Volitelně DOCX</div>
-        </div>
-
-        <section className="mb-12 rounded-3xl border border-white/8 lg-card p-8">
-          <h2 className="text-2xl font-black text-white mb-6">Kdy se smlouva o spolupráci hodí</h2>
-          <div className="grid gap-4 md:grid-cols-2">
-            {[
-              { icon: '🤝', title: 'Spolupráce dvou OSVČ', desc: 'Sdílení zákazníků, dovedností a výnosů — bez zakládání společnosti.' },
-              { icon: '🏢', title: 'Obchodní partnerství', desc: 'Společný projekt nebo trh bez nové právní entity — jasné podmínky a exit.' },
-              { icon: '💼', title: 'Referral a affiliate', desc: 'Odměna za přivedené zákazníky — provize z prodeje nebo služeb.' },
-              { icon: '📋', title: 'Projektová spolupráce', desc: 'Sdílené náklady a výnosy na konkrétní zakázce nebo souprojektu.' },
-            ].map((c) => (
-              <div key={c.title} className="flex gap-3">
-                <span className="text-2xl flex-shrink-0">{c.icon}</span>
-                <div>
-                  <div className="font-bold text-white text-sm mb-1">{c.title}</div>
-                  <p className="text-xs text-slate-400 leading-relaxed">{c.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="mb-12">
-          <h2 className="text-2xl font-black text-white mb-4">Rozdíl oproti jiným smlouvám</h2>
-          <p className="text-sm text-slate-400 leading-relaxed mb-6 max-w-3xl">
-            Smlouva o spolupráci není náhradou pracovní smlouvy, DPP, smlouvy o dílo ani smlouvy o
-            službách. Každý typ dokumentu řeší jiný vztah — výběr závisí na tom, zda jde o
-            zaměstnání, dodání výsledku, průběžné služby nebo partnerskou spolupráci dvou subjektů.
-          </p>
-          <div className="lg-card overflow-hidden rounded-2xl border border-white/[0.08]">
-            <table className="w-full tabular-nums text-left text-sm">
-              <thead>
-                <tr className="border-b border-white/[0.08] bg-white/[0.04] text-xs uppercase tracking-wider text-slate-400">
-                  <th className="px-4 py-3 font-bold">Dokument</th>
-                  <th className="px-4 py-3 font-bold">Typická situace</th>
+      <DocumentLandingPage
+        path="/smlouva-o-spolupraci"
+        cluster="b2b"
+        breadcrumbLabel="Smlouva o spolupráci"
+        title="Smlouva o spolupráci"
+        accent="vzor 2026"
+        lead="Spolupracujete s jinou OSVČ nebo firmou na společném projektu, sdílíte zákazníky nebo výnosy? Smlouva o spolupráci pomůže písemně vymezit role, odměnu, mlčenlivost, odpovědnost a podmínky ukončení — bez zakládání nové společnosti."
+        price="Od 99 Kč · PDF ihned · Volitelně DOCX · § 1746 odst. 2 občanského zákoníku"
+        note="Vyplníte formulář online a stáhnete dokument ve formátu PDF; editovatelný DOCX lze volitelně přidat v checkoutu. Nejde o individuální právní poradenství."
+        cta={{ href: '/spoluprace', label: 'Vytvořit smlouvu o spolupráci' }}
+        uses={{
+          title: 'Kdy se smlouva o spolupráci hodí',
+          items: [
+            { title: 'Spolupráce dvou OSVČ', text: 'Sdílení zákazníků, dovedností a výnosů — bez zakládání společnosti.' },
+            { title: 'Obchodní partnerství', text: 'Společný projekt nebo trh bez nové právní entity — jasné podmínky a exit.' },
+            { title: 'Referral a affiliate', text: 'Odměna za přivedené zákazníky — provize z prodeje nebo služeb.' },
+            { title: 'Projektová spolupráce', text: 'Sdílené náklady a výnosy na konkrétní zakázce nebo společném projektu.' },
+          ],
+        }}
+        beforeContents={(
+          <LandingSection title="Rozdíl oproti jiným smlouvám" lead="Smlouva o spolupráci není náhradou pracovní smlouvy, DPP, smlouvy o dílo ani smlouvy o službách. Každý typ dokumentu řeší jiný vztah — výběr závisí na tom, zda jde o zaměstnání, dodání výsledku, průběžné služby nebo partnerskou spolupráci dvou subjektů.">
+            <table className="w-full text-left">
+              <thead className="text-sm text-sand-dim">
+                <tr>
+                  <th scope="col" className="py-3 pr-6 font-medium">Dokument</th>
+                  <th scope="col" className="py-3 font-medium">Typická situace</th>
                 </tr>
               </thead>
               <tbody>
                 {comparisonRows.map((row) => (
-                  <tr key={row.href} className="border-b border-white/[0.06] last:border-0">
-                    <td className="px-4 py-3 font-semibold text-slate-200">
-                      <Link href={row.href} className="text-amber-400 hover:text-amber-300 transition">
-                        {row.document}
-                      </Link>
-                    </td>
-                    <td className="px-4 py-3 text-slate-400">{row.when}</td>
+                  <tr key={row.href} className="border-t border-[var(--line)] align-top last:border-b">
+                    <th scope="row" className="w-2/5 py-3 pr-6 font-medium md:w-1/3">
+                      <Link href={row.href} className="link-gold-elegant">{row.document}</Link>
+                    </th>
+                    <td className="py-3 leading-relaxed">{row.when}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          </div>
-        </section>
-
-        <section className="mb-12">
-          <h2 className="text-2xl font-black text-white mb-6">Co smlouva o spolupráci obsahuje</h2>
-          <div className="grid gap-6 md:grid-cols-2">
-            {[
-              {
-                title: 'Rozsah spolupráce',
-                text: 'Předmět spolupráce, role každé strany, územní nebo oborové vymezení a způsob koordinace.',
-              },
-              {
-                title: 'Odměna a výnosy',
-                text: 'Podíl na výnosech, fixní odměna nebo vlastní model — včetně základu pro výpočet a termínů vyúčtování.',
-              },
-              {
-                title: 'Mlčenlivost',
-                text: 'Ochrana obchodních a technických informací, případně sankce za porušení mlčenlivosti.',
-              },
-              {
-                title: 'Odpovědnost',
-                text: 'Rozdělení odpovědnosti za jednotlivé části spolupráce, náklady a případné škody.',
-              },
-              {
-                title: 'Duševní vlastnictví',
-                text: 'Kdo vlastní výsledky spolupráce — software, design, know-how nebo zákaznické vztahy.',
-              },
-              {
-                title: 'Ukončení spolupráce',
-                text: 'Výpovědní doba, důvody pro okamžité ukončení a co se stane s nevyřízenými závazky.',
-              },
-            ].map((item) => (
-              <div key={item.title} className="rounded-2xl border border-white/8 lg-card p-5">
-                <h3 className="font-bold text-white text-sm mb-2">{item.title}</h3>
-                <p className="text-xs text-slate-400 leading-relaxed">{item.text}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="mb-12 rounded-3xl border border-white/8 lg-card p-8">
-          <h2 className="text-2xl font-black text-white mb-4">Checklist před podpisem</h2>
-          <div className="grid gap-3 md:grid-cols-2">
-            {[
-              'Identifikace obou spolupracujících stran (IČO, sídlo, kontakt)',
-              'Přesný popis předmětu a cíle spolupráce',
-              'Rozdělení rolí a odpovědností',
-              'Model odměny a periodicita vyúčtování',
-              'Náklady — kdo co hradí',
-              'Ochrana duševního vlastnictví (IP)',
-              'Mlčenlivost a zákaz přetahování zákazníků',
-              'Zákaz konkurence (omezení v čase a rozsahu)',
-              'Exit klauzule — podmínky ukončení',
-              'Závěrečná ustanovení a podpisy',
-            ].map((item) => (
-              <div key={item} className="flex items-start gap-2 text-sm text-slate-300">
-                <span className="text-emerald-400 flex-shrink-0 mt-0.5">✓</span>
-                <span>{item}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="mb-12">
-          <h2 className="text-2xl font-black text-white mb-6">Časté otázky ke smlouvě o spolupráci</h2>
-          <div className="space-y-3">
-            {faq.map((item) => (
-              <details key={item.q} className="group rounded-2xl border border-white/8 lg-card p-5 open:border-emerald-500/30">
-                <summary className="cursor-pointer list-none font-bold text-white text-sm flex items-center justify-between gap-4">
-                  <span>{item.q}</span>
-                  <span className="text-slate-400 group-open:rotate-45 transition flex-shrink-0">+</span>
-                </summary>
-                <p className="mt-3 text-sm text-slate-400 leading-relaxed">{item.a}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-
-        <section className="rounded-3xl border border-emerald-500/20 bg-gradient-to-br from-emerald-500/10 to-transparent p-8 text-center">
-          <h2 className="text-2xl font-black text-white mb-3">Sestavte smlouvu o spolupráci online</h2>
-          <p className="text-slate-400 text-sm mb-6 max-w-md mx-auto">
-            Formulář pokrývá role, výnosy, IP práva, mlčenlivost a ukončení spolupráce. PDF ke stažení ihned po zaplacení.
-          </p>
-          <div className="flex flex-wrap gap-3 justify-center">
-            <Link href="/spoluprace"
-              className="inline-flex items-center gap-2 rounded-2xl bg-amber-500 px-6 py-3 text-sm font-black uppercase tracking-tight text-black transition hover:bg-amber-400">
-              Vytvořit smlouvu o spolupráci →
-            </Link>
-          </div>
-          <div className="mt-3 text-xs text-slate-400">Od 99 Kč · § 1746 OZ · PDF ihned · Volitelně DOCX</div>
-        </section>
-
-        <div className="mt-12 pt-8 border-t border-white/8 flex flex-wrap gap-4 text-xs text-slate-400">
-          <Link href="/" className="hover:text-slate-300 transition">← Všechny smlouvy</Link>
-          <Link href="/spoluprace" className="hover:text-slate-300 transition">Formulář smlouvy o spolupráci</Link>
-          <Link href="/smlouva-o-dilo-online" className="hover:text-slate-300 transition">Smlouva o dílo</Link>
-          <Link href="/pracovni" className="hover:text-slate-300 transition">Pracovní smlouva</Link>
-          <Link href="/dpp" className="hover:text-slate-300 transition">DPP</Link>
-          <Link href="/smlouva-o-sluzbach" className="hover:text-slate-300 transition">Smlouva o službách</Link>
-          <Link href="/nda-smlouva" className="hover:text-slate-300 transition">NDA smlouva</Link>
-        </div>
-      </div>
-      <RelatedContracts currentHref="/smlouva-o-spolupraci" cluster="b2b" />
-    </main>
+          </LandingSection>
+        )}
+        contents={{
+          title: 'Co smlouva o spolupráci obsahuje',
+          rows: [
+            { title: 'Rozsah spolupráce', text: 'Předmět spolupráce, role každé strany, územní nebo oborové vymezení a způsob koordinace.' },
+            { title: 'Odměna a výnosy', text: 'Podíl na výnosech, fixní odměna nebo vlastní model — včetně základu pro výpočet a termínů vyúčtování.' },
+            { title: 'Mlčenlivost', text: 'Ochrana obchodních a technických informací, případně sankce za porušení mlčenlivosti.' },
+            { title: 'Odpovědnost', text: 'Rozdělení odpovědnosti za jednotlivé části spolupráce, náklady a případné škody.' },
+            { title: 'Duševní vlastnictví', text: 'Kdo vlastní výsledky spolupráce — software, design, know-how nebo zákaznické vztahy.' },
+            { title: 'Ukončení spolupráce', text: 'Výpovědní doba, důvody pro okamžité ukončení a co se stane s nevyřízenými závazky.' },
+          ],
+        }}
+        afterContents={(
+          <LandingSection title="Checklist před podpisem">
+            <LandingList
+              items={[
+                'Identifikace obou spolupracujících stran (IČO, sídlo, kontakt)',
+                'Přesný popis předmětu a cíle spolupráce',
+                'Rozdělení rolí a odpovědností',
+                'Model odměny a periodicita vyúčtování',
+                'Náklady — kdo co hradí',
+                'Ochrana duševního vlastnictví (IP)',
+                'Mlčenlivost a zákaz přetahování zákazníků',
+                'Zákaz konkurence (omezení v čase a rozsahu)',
+                'Exit klauzule — podmínky ukončení',
+                'Závěrečná ustanovení a podpisy',
+              ]}
+            />
+          </LandingSection>
+        )}
+        faq={{ title: 'Časté otázky ke smlouvě o spolupráci', items: faq }}
+        final={{
+          title: 'Sestavte smlouvu o spolupráci online',
+          text: 'Formulář pokrývá role, výnosy, IP práva, mlčenlivost a ukončení spolupráce. PDF ke stažení ihned po zaplacení.',
+          price: 'Od 99 Kč · § 1746 OZ · PDF ihned · Volitelně DOCX',
+        }}
+        links={[
+          { href: '/spoluprace', label: 'Formulář smlouvy o spolupráci' },
+          { href: '/smlouva-o-dilo-online', label: 'Smlouva o dílo' },
+          { href: '/pracovni', label: 'Pracovní smlouva' },
+          { href: '/dpp', label: 'DPP' },
+          { href: '/smlouva-o-sluzbach', label: 'Smlouva o službách' },
+          { href: '/nda-smlouva', label: 'NDA smlouva' },
+        ]}
+      />
+    </>
   );
 }

@@ -3,7 +3,7 @@
 import type { CheckoutAuthorization } from '@/lib/checkout-authorization';
 import { useBuilderDraft } from '@/lib/use-builder-draft';
 import { getPriceRevealCopy } from '@/lib/price-reveal-copy';
-import React, { use, useId, useMemo, useState } from 'react';
+import React, { use, useMemo, useState } from 'react';
 import ContractLandingSection from '@/app/components/ContractLandingSection';
 import ContractPreview from '@/app/components/ContractPreview';
 import BuilderCheckoutSummary from '@/app/components/BuilderCheckoutSummary';
@@ -24,6 +24,17 @@ import {
 } from '@/lib/locale';
 import { isValidMoney } from '@/lib/money';
 import BuilderHeader from '@/app/components/BuilderHeader';
+import {
+  BuilderCheckoutPanel,
+  BuilderFormHeading,
+  BuilderReview,
+  CheckRow,
+  Field,
+  SectionTitle,
+  builderAsideClass,
+  builderLayoutClass,
+  builderSectionClass,
+} from '@/app/components/BuilderFormParts';
 
 type FormData = {
   landlordName: string; landlordId: string; landlordAddress: string; landlordEmail: string;
@@ -40,34 +51,9 @@ type FormData = {
   disputeResolution: 'court' | 'mediation';
 };
 
-const inputClass = 'w-full lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-[#e8d092]/70 focus:ring-2 focus:ring-[#e8d092]/15 transition';
-const textareaClass = 'w-full min-h-[100px] resize-y lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-[#e8d092]/70 focus:ring-2 focus:ring-[#e8d092]/15 transition';
-const cardClass = 'lg-card border border-white/[0.1] rounded-3xl p-6';
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  const autoId = useId();
-  const child = React.isValidElement<{ id?: string }>(children)
-    ? React.cloneElement(children, { id: children.props.id ?? autoId })
-    : children;
-  const targetId = React.isValidElement<{ id?: string }>(child) ? child.props.id : autoId;
-  return (<label htmlFor={targetId} className="block"><span className="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wide">{label}</span>{child}</label>);
-}
-function SectionTitle({ index, title, subtitle }: { index: string; title: string; subtitle?: string }) {
-  return (<div className="mb-6"><div className="text-[11px] font-black uppercase tracking-[0.22em] text-[#e8d092]/90">{index}. {title}</div>{subtitle && <p className="mt-2 text-sm text-slate-400">{subtitle}</p>}</div>);
-}
-function Toggle({ name, checked, label, hint, onChange }: { name: string; checked: boolean; label: string; hint?: string; onChange: (e: React.ChangeEvent<HTMLInputElement>) => void }) {
-  return (
-    <label className={`block rounded-2xl border p-4 cursor-pointer transition ${checked ? 'border-[#c9a852]/70 bg-[#c9a852]/[0.08] ring-1 ring-[#c9a852]/25' : 'lg-card border-white/[0.1] hover:border-[#e8d092]/35'}`}>
-      <div className="flex items-start gap-3">
-        <input type="checkbox" name={name} checked={checked} onChange={onChange} className="mt-1 h-5 w-5 accent-amber-500" />
-        <div>
-          <div className="text-sm font-semibold text-white">{label}</div>
-          {hint && <div className="mt-1 text-xs leading-relaxed text-slate-400">{hint}</div>}
-        </div>
-      </div>
-    </label>
-  );
-}
+const inputClass = 'site-input';
+const textareaClass = 'site-textarea';
+const cardClass = builderSectionClass;
 
 function PodnajemuPageContent() {
   const builderLocale = useBuilderLocale();
@@ -136,8 +122,6 @@ function PodnajemuPageContent() {
     }
   }, [form, builderLocale]);
 
-  const scoreColor = risk.score >= 85 ? 'text-emerald-400' : risk.score >= 65 ? 'text-amber-400' : 'text-red-400';
-
   const handlePayment = async (addOns: string[], authorization: CheckoutAuthorization) => {
     const missing: string[] = [];
     if (!form.landlordName.trim()) missing.push(validationFields.landlordName);
@@ -197,35 +181,33 @@ function PodnajemuPageContent() {
 
   return (
     <>
-    <main className="min-h-screen bg-transparent text-white pb-20">
-      <BuilderHeader docType={ui.header.docType} brand={ui.header.brand} locale={builderLocale} badge={getPriceRevealCopy(builderLocale).short} />
+      <main className="site-page contract-builder pb-24">
+        <BuilderHeader docType={ui.header.docType} brand={ui.header.brand} locale={builderLocale} badge={getPriceRevealCopy(builderLocale).short} />
 
-      <ContractLandingSection
-        badge={ui.landing.badge}
-        h1Main={ui.landing.h1Main}
-        h1Accent={ui.landing.h1Accent}
-        subtitle={ui.landing.subtitle}
-        benefits={ui.landing.benefits}
-        contents={ui.landing.contents}
-        whenSuitable={ui.landing.whenSuitable}
-        whenOther={ui.landing.whenOther}
-        faq={ui.landing.faq}
-        ctaLabel={ui.landing.ctaLabel}
-        formId="formular"
-        guideHref={ui.landing.guideHref}
-        guideLabel={ui.landing.guideLabel}
-      />
+        <ContractLandingSection
+          badge={ui.landing.badge}
+          h1Main={ui.landing.h1Main}
+          h1Accent={ui.landing.h1Accent}
+          subtitle={ui.landing.subtitle}
+          benefits={ui.landing.benefits}
+          contents={ui.landing.contents}
+          whenSuitable={ui.landing.whenSuitable}
+          whenOther={ui.landing.whenOther}
+          faq={ui.landing.faq}
+          ctaLabel={ui.landing.ctaLabel}
+          formId="formular"
+          guideHref={ui.landing.guideHref}
+          guideLabel={ui.landing.guideLabel}
+        />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-10">
-        <div className="grid lg:grid-cols-12 gap-8">
-          {/* Left column – form */}
-          <div id="formular" className="lg:col-span-7 space-y-6">
-            <div className="mb-6 border-t border-white/[0.08] pt-8"><h2 className="text-lg font-black text-white uppercase tracking-wide">{ui.form.title}</h2><p className="text-sm text-slate-400 mt-1">{ui.form.requiredHint}</p></div>
+        <div className={builderLayoutClass}>
+          <div id="formular" className="min-w-0">
 
+            <BuilderFormHeading title={ui.form.title} hint={ui.form.requiredHint} />
             {/* 01 Podnajímatel */}
             <section className={cardClass}>
-              <SectionTitle index="01" title={sec('s01', 'Podnajímatel').title} subtitle={sec('s01', 'Podnajímatel', 'Osoba, která podnajímá byt (nájemce z hlavní nájemní smlouvy).').subtitle} />
-              <div className="grid sm:grid-cols-2 gap-4">
+              <SectionTitle title={sec('s01', 'Podnajímatel').title} subtitle={sec('s01', 'Podnajímatel', 'Osoba, která podnajímá byt (nájemce z hlavní nájemní smlouvy).').subtitle} />
+              <div className="grid sm:grid-cols-2 gap-5">
                 <Field label={fl('landlordName', 'Jméno a příjmení *')}><input name="landlordName" value={form.landlordName} onChange={handleChange} placeholder="Jan Novák" className={inputClass} required /></Field>
                 <Field label={fl('landlordId', 'Rodné číslo / datum nar.')}><input name="landlordId" value={form.landlordId} onChange={handleChange} placeholder="850101/1234" className={inputClass} /></Field>
                 <Field label={fl('landlordAddress', 'Trvalé bydliště')}><input name="landlordAddress" value={form.landlordAddress} onChange={handleChange} placeholder="Náměstí Míru 1, Praha 2" className={inputClass} /></Field>
@@ -235,8 +217,8 @@ function PodnajemuPageContent() {
 
             {/* 02 Podnájemce */}
             <section className={cardClass}>
-              <SectionTitle index="02" title={sec('s02', 'Podnájemce').title} subtitle={sec('s02', 'Podnájemce', 'Osoba, která si byt pronajímá od podnajímatele.').subtitle} />
-              <div className="grid sm:grid-cols-2 gap-4">
+              <SectionTitle title={sec('s02', 'Podnájemce').title} subtitle={sec('s02', 'Podnájemce', 'Osoba, která si byt pronajímá od podnajímatele.').subtitle} />
+              <div className="grid sm:grid-cols-2 gap-5">
                 <Field label={fl('tenantName', 'Jméno a příjmení *')}><input name="tenantName" value={form.tenantName} onChange={handleChange} placeholder="Petra Svobodová" className={inputClass} required /></Field>
                 <Field label={fl('tenantId', 'Rodné číslo / datum nar.')}><input name="tenantId" value={form.tenantId} onChange={handleChange} placeholder="900315/5678" className={inputClass} /></Field>
                 <Field label={fl('tenantAddress', 'Trvalé bydliště')}><input name="tenantAddress" value={form.tenantAddress} onChange={handleChange} placeholder="Dlouhá 5, Brno" className={inputClass} /></Field>
@@ -246,15 +228,15 @@ function PodnajemuPageContent() {
 
             {/* 03 Nemovitost */}
             <section className={cardClass}>
-              <SectionTitle index="03" title={sec('s03', 'Předmět podnájmu').title} subtitle={sec('s03', 'Předmět podnájmu', 'Přesná identifikace bytu dle katastru nemovitostí.').subtitle} />
+              <SectionTitle title={sec('s03', 'Předmět podnájmu').title} subtitle={sec('s03', 'Předmět podnájmu', 'Přesná identifikace bytu dle katastru nemovitostí.').subtitle} />
               <div className="space-y-4">
                 <Field label={fl('flatAddress', 'Adresa bytu *')}><input name="flatAddress" value={form.flatAddress} onChange={handleChange} placeholder="Václavské náměstí 10, Praha 1, PSČ 110 00" className={inputClass} required /></Field>
-                <div className="grid sm:grid-cols-3 gap-4">
+                <div className="grid sm:grid-cols-3 gap-5">
                   <Field label={fl('flatLayout', 'Dispozice')}><input name="flatLayout" value={form.flatLayout} onChange={handleChange} placeholder="2+1" className={inputClass} /></Field>
                   <Field label={fl('flatUnitNumber', 'Číslo jednotky')}><input name="flatUnitNumber" value={form.flatUnitNumber} onChange={handleChange} placeholder="10/3" className={inputClass} /></Field>
-                  <Field label="Podlaží"><input name="floor" value={form.floor} onChange={handleChange} placeholder="3. patro" className={inputClass} /></Field>
+                  <Field label={{ cs: 'Podlaží', en: 'Floor', ua: 'Поверх' }[builderLocale]}><input name="floor" value={form.floor} onChange={handleChange} placeholder="3. patro" className={inputClass} /></Field>
                 </div>
-                <div className="grid sm:grid-cols-2 gap-4">
+                <div className="grid sm:grid-cols-2 gap-5">
                   <Field label={fl('cadastralArea', 'Katastrální území')}><input name="cadastralArea" value={form.cadastralArea} onChange={handleChange} placeholder="Nové Město" className={inputClass} /></Field>
                   <Field label={fl('subleaseArea', 'Plocha podnájmu (m²)')}><input name="subleaseArea" value={form.subleaseArea} onChange={handleChange} placeholder="52" className={inputClass} /></Field>
                 </div>
@@ -263,42 +245,46 @@ function PodnajemuPageContent() {
 
             {/* 04 Souhlas pronajímatele */}
             <section className={cardClass}>
-              <SectionTitle index="04" title={sec('s04', 'Souhlas pronajímatele').title} subtitle={sec('s04', 'Souhlas pronajímatele', 'Podnájem bytu vyžaduje souhlas vlastníka / hlavního pronajímatele dle § 2274 OZ.').subtitle} />
+              <SectionTitle title={sec('s04', 'Souhlas pronajímatele').title} subtitle={sec('s04', 'Souhlas pronajímatele', 'Podnájem bytu vyžaduje souhlas vlastníka / hlavního pronajímatele dle § 2274 OZ.').subtitle} />
               <div className="space-y-4">
                 <Field label={fl('landlordConsent', 'Souhlas pronajímatele byl udělen?')}>
-                  <select aria-label={fl('consent_yes', 'Ano, souhlas byl udělen')} name="landlordConsent" value={form.landlordConsent} onChange={handleChange} className={inputClass}>
+                  <select aria-label={fl('landlordConsent', 'Souhlas pronajímatele byl udělen?')} name="landlordConsent" value={form.landlordConsent} onChange={handleChange} className={inputClass}>
                     <option value="yes">{fl('consent_yes', 'Ano, souhlas byl udělen')}</option>
                     <option value="no">{fl('consent_no', 'Ne (pozor – podnájem bez souhlasu je protiprávní)')}</option>
                   </select>
                 </Field>
                 {form.landlordConsent === 'yes' && (
-                  <div className="grid sm:grid-cols-2 gap-4">
+                  <div className="grid sm:grid-cols-2 gap-5">
                     <Field label={fl('consentDate', 'Datum udělení souhlasu')}><input name="consentDate" type="date" value={form.consentDate} onChange={handleChange} className={inputClass} /></Field>
                     <Field label={fl('mainLeaseDate', 'Datum hlavní nájemní smlouvy')}><input name="mainLeaseDate" type="date" value={form.mainLeaseDate} onChange={handleChange} className={inputClass} /></Field>
                   </div>
                 )}
                 {form.landlordConsent === 'no' && (
-                  <div className="rounded-xl bg-red-500/10 border border-red-500/30 px-4 py-3 text-sm text-red-300">
-                    ⚠ Podnájem bez souhlasu pronajímatele je porušením hlavní nájemní smlouvy a může vést k výpovědi nebo soudnímu sporu. Doporučujeme souhlas zajistit předem.
-                  </div>
+                  <p role="alert" className="max-w-[65ch] text-sm leading-6 text-red-400">
+                    {{
+                      cs: 'Podnájem bez souhlasu pronajímatele je porušením hlavní nájemní smlouvy a může vést k výpovědi nebo soudnímu sporu. Doporučujeme souhlas zajistit předem.',
+                      en: 'Subletting without the landlord’s consent breaches the main lease and may lead to its termination or to a court dispute. We recommend obtaining consent first.',
+                      ua: 'Суборенда без згоди орендодавця порушує основний договір оренди та може призвести до його розірвання або судового спору. Радимо отримати згоду заздалегідь.',
+                    }[builderLocale]}
+                  </p>
                 )}
               </div>
             </section>
 
             {/* 05 Doba podnájmu */}
             <section className={cardClass}>
-              <SectionTitle index="05" title={sec('s05', 'Doba podnájmu').title} />
+              <SectionTitle title={sec('s05', 'Doba podnájmu').title} />
               <div className="space-y-4">
-                <div className="grid sm:grid-cols-2 gap-4">
+                <div className="grid sm:grid-cols-2 gap-5">
                   <Field label={fl('durationType', 'Typ doby')}>
-                    <select aria-label="Doba určitá" name="duration" value={form.duration} onChange={handleChange} className={inputClass}>
+                    <select aria-label={fl('durationType', 'Typ doby')} name="duration" value={form.duration} onChange={handleChange} className={inputClass}>
                       <option value="fixed">{fl('duration_fixed', 'Doba určitá')}</option>
                       <option value="indefinite">{fl('duration_indefinite', 'Doba neurčitá')}</option>
                     </select>
                   </Field>
                   <Field label={fl('noticePeriod', 'Výpovědní lhůta (měsíce)')}><input name="noticePeriod" type="number" min="1" value={form.noticePeriod} onChange={handleChange} placeholder="3" className={inputClass} /></Field>
                 </div>
-                <div className="grid sm:grid-cols-2 gap-4">
+                <div className="grid sm:grid-cols-2 gap-5">
                   <Field label={fl('startDate', 'Začátek podnájmu *')}><input name="startDate" type="date" value={form.startDate} onChange={handleChange} className={inputClass} required /></Field>
                   {form.duration === 'fixed' && (
                     <Field label={fl('endDate', 'Konec podnájmu *')}><input name="endDate" type="date" value={form.endDate} onChange={handleChange} className={inputClass} /></Field>
@@ -310,8 +296,8 @@ function PodnajemuPageContent() {
 
             {/* 06 Platby */}
             <section className={cardClass}>
-              <SectionTitle index="06" title={sec('s06', 'Nájemné a platby').title} />
-              <div className="grid sm:grid-cols-2 gap-4">
+              <SectionTitle title={sec('s06', 'Nájemné a platby').title} />
+              <div className="grid sm:grid-cols-2 gap-5">
                 <Field label={fl('rentAmount', 'Nájemné (Kč/měsíc) *')}><input name="rentAmount" type="number" value={form.rentAmount} onChange={handleChange} placeholder="12 000" className={inputClass} required /></Field>
                 <Field label={fl('utilityAmount', 'Zálohy na služby (Kč/měsíc)')}><input name="utilityAmount" type="number" value={form.utilityAmount} onChange={handleChange} placeholder="2 000" className={inputClass} /></Field>
                 <Field label={fl('depositAmount', 'Kauce (Kč)')}><input name="depositAmount" type="number" value={form.depositAmount} onChange={handleChange} placeholder="24 000" className={inputClass} /></Field>
@@ -319,9 +305,11 @@ function PodnajemuPageContent() {
                 <Field label={fl('bankAccount', 'Číslo účtu pronajímatele (IBAN/CZ)')}><input name="bankAccount" value={form.bankAccount} onChange={handleChange} placeholder="CZ65 0800 0000 1920 0014 5399" className={inputClass} /></Field>
               </div>
               {form.tier === 'complete' && (
-                <div className="mt-4 pt-4 border-t border-white/[0.08]">
-                  <div className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-3">Smluvní pokuty (Rozšířený dokument)</div>
-                  <div className="grid sm:grid-cols-3 gap-4">
+                <div className="mt-8">
+                  <h4 className="mb-4 text-base">
+                    {{ cs: 'Smluvní pokuty (Rozšířený dokument)', en: 'Contractual penalties (extended document)', ua: 'Договірні штрафи (розширений документ)' }[builderLocale]}
+                  </h4>
+                  <div className="grid sm:grid-cols-3 gap-5">
                     <Field label={fl('minLatePenalty', 'Min. pokuta za den prodlení (Kč)')}><input name="minLatePenalty" type="number" value={form.minLatePenalty} onChange={handleChange} placeholder="200" className={inputClass} /></Field>
                     <Field label={fl('breachPenalty', 'Pokuta za porušení podmínek (Kč)')}><input name="breachPenalty" type="number" value={form.breachPenalty} onChange={handleChange} placeholder="20 000" className={inputClass} /></Field>
                     <Field label={fl('damagePenalty', 'Pokuta za poškození prostor (Kč)')}><input name="damagePenalty" type="number" value={form.damagePenalty} onChange={handleChange} placeholder="10 000" className={inputClass} /></Field>
@@ -329,121 +317,104 @@ function PodnajemuPageContent() {
                 </div>
               )}
               {form.rentAmount && (
-                <div className="mt-4 rounded-2xl bg-amber-500/5 border border-amber-500/20 px-4 py-3 text-sm text-amber-300">
-                  Celkem měsíčně: <strong>{(Number(form.rentAmount) + Number(form.utilityAmount || 0)).toLocaleString('cs-CZ')} Kč</strong>
-                </div>
+                <p className="mt-6 text-base text-sand">
+                  {{ cs: 'Celkem měsíčně:', en: 'Total per month:', ua: 'Разом на місяць:' }[builderLocale]}{' '}
+                  <strong className="tabular-nums text-cream">{(Number(form.rentAmount) + Number(form.utilityAmount || 0)).toLocaleString('cs-CZ')} Kč</strong>
+                </p>
               )}
             </section>
 
             {/* 07 Podmínky */}
             <section className={cardClass}>
-              <SectionTitle index="07" title={sec('s07', 'Podmínky podnájmu').title} />
-              <div className="grid sm:grid-cols-2 gap-4 mb-4">
+              <SectionTitle title={sec('s07', 'Podmínky podnájmu').title} />
+              <div className="grid sm:grid-cols-2 gap-5 mb-5">
                 <Field label={fl('maxOccupants', 'Max. počet osob v bytě')}><input name="maxOccupants" type="number" min="1" value={form.maxOccupants} onChange={handleChange} placeholder="2" className={inputClass} /></Field>
                 <Field label={fl('keysCount', 'Počet klíčů předaných podnájemci')}><input name="keysCount" type="number" min="1" value={form.keysCount} onChange={handleChange} placeholder="2" className={inputClass} /></Field>
               </div>
-              <div className="space-y-3">
-                <Toggle name="allowPets" checked={form.allowPets} onChange={handleChange} label={fl('allowPets', 'Zvířata povolena')} hint="Povoluje chov domácích zvířat v bytě." />
-                <Toggle name="allowSmoking" checked={form.allowSmoking} onChange={handleChange} label={fl('allowSmoking', 'Kouření povoleno')} hint="Podnájemce smí kouřit v prostorách bytu." />
-                <Toggle name="allowAirbnb" checked={form.allowAirbnb} onChange={handleChange} label={fl('allowAirbnb', 'Krátkodobý pronájem (Airbnb) povolen')} hint="Podnájemce smí dále podnajímat byt třetím osobám. Vyžaduje souhlas vlastníka." />
+              <div className="rows">
+                <CheckRow name="allowPets" checked={form.allowPets} onChange={handleChange} label={fl('allowPets', 'Zvířata povolena')} hint={{ cs: 'Povoluje chov domácích zvířat v bytě.', en: 'Pets may be kept in the flat.', ua: 'Дозволяє утримувати домашніх тварин у квартирі.' }[builderLocale]} />
+                <CheckRow name="allowSmoking" checked={form.allowSmoking} onChange={handleChange} label={fl('allowSmoking', 'Kouření povoleno')} hint={{ cs: 'Podnájemce smí kouřit v prostorách bytu.', en: 'The subtenant may smoke inside the flat.', ua: 'Суборендар може курити у квартирі.' }[builderLocale]} />
+                <CheckRow name="allowAirbnb" checked={form.allowAirbnb} onChange={handleChange} label={fl('allowAirbnb', 'Krátkodobý pronájem (Airbnb) povolen')} hint={{ cs: 'Podnájemce smí dále podnajímat byt třetím osobám. Vyžaduje souhlas vlastníka.', en: 'The subtenant may let the flat to third parties. The owner’s consent is required.', ua: 'Суборендар може здавати квартиру третім особам. Потрібна згода власника.' }[builderLocale]} />
               </div>
             </section>
 
             {/* 08 Předávací protokol */}
             <section className={cardClass}>
-              <SectionTitle index="08" title={sec('s08', 'Předávací protokol').title} subtitle={sec('s08', 'Předávací protokol', 'Stav bytu a vybavení při předání. Chrání obě strany při vrácení kauce.').subtitle} />
+              <SectionTitle title={sec('s08', 'Předávací protokol').title} subtitle={sec('s08', 'Předávací protokol', 'Stav bytu a vybavení při předání. Chrání obě strany při vrácení kauce.').subtitle} />
               <div className="space-y-4">
-                <Field label={fl('equipmentList', 'Vybavení bytu (výčet)')}><textarea name="equipmentList" value={form.equipmentList} onChange={handleChange} placeholder="Sporák, lednice, pračka, stůl, 2× židle…" className={textareaClass} /></Field>
-                <Field label={fl('knownDefects', 'Známé závady při předání')}><textarea name="knownDefects" value={form.knownDefects} onChange={handleChange} placeholder="Poškrábaná podlaha v ložnici, chybějící klika u okna v kuchyni…" className={textareaClass} /></Field>
+                <Field label={fl('equipmentList', 'Vybavení bytu (výčet)')}><textarea name="equipmentList" value={form.equipmentList} onChange={handleChange} placeholder={{ cs: 'Sporák, lednice, pračka, stůl, 2× židle…', en: 'Cooker, fridge, washing machine, table, 2 chairs…', ua: 'Плита, холодильник, пральна машина, стіл, 2 стільці…' }[builderLocale]} className={textareaClass} /></Field>
+                <Field label={fl('knownDefects', 'Známé závady při předání')}><textarea name="knownDefects" value={form.knownDefects} onChange={handleChange} placeholder={{ cs: 'Poškrábaná podlaha v ložnici, chybějící klika u okna v kuchyni…', en: 'Scratched bedroom floor, missing handle on the kitchen window…', ua: 'Подряпана підлога у спальні, відсутня ручка на кухонному вікні…' }[builderLocale]} className={textareaClass} /></Field>
               </div>
             </section>
 
             {/* 09 Výběr balíčku */}
             <section className={cardClass}>
               <div className="mb-6">
-                <div className="text-xs font-black uppercase tracking-widest text-slate-400 mb-3">{fl('disputeResolution', 'Řešení sporů')}</div>
-                <select className={inputClass} name="disputeResolution" value={form.disputeResolution} onChange={handleChange} aria-label={fl('disputeResolution', 'Řešení sporů')}>
-                  <option value="court">{fl('dispute_court', 'Obecný soud (výchozí)')}</option>
-                  <option value="mediation">{fl('dispute_mediation', 'Mediace (zákon č. 202/2012 Sb.)')}</option>
-                </select>
+                <Field label={fl('disputeResolution', 'Řešení sporů')}>
+                  <select className={inputClass} name="disputeResolution" value={form.disputeResolution} onChange={handleChange} aria-label={fl('disputeResolution', 'Řešení sporů')}>
+                    <option value="court">{fl('dispute_court', 'Obecný soud (výchozí)')}</option>
+                    <option value="mediation">{fl('dispute_mediation', 'Mediace (zákon č. 202/2012 Sb.)')}</option>
+                  </select>
+                </Field>
               </div>
-              <SectionTitle index="09" title={sec('s09', 'Vyberte úroveň zpracování dokumentu').title} subtitle={sec('s09', 'Vyberte úroveň zpracování dokumentu', 'Zvolte variantu, která odpovídá vaší situaci a požadovanému rozsahu dokumentu.').subtitle} />
               <BuilderTierSelector
                 contractType="sublease"
+                locale={builderLocale}
                 tier={form.tier}
                 onTierChange={(tier) => setForm((prev) => ({ ...prev, tier }))}
               />
             </section>
-
           </div>
 
-          {/* Right sidebar */}
-          <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-24">
-            {/* Watermarked document preview */}
+          <aside className={builderAsideClass}>
+            <BuilderReview
+              title={ui.form.analysisTitle}
+              locale={builderLocale}
+              verdict={risk.label}
+              score={risk.score}
+              warnings={risk.warnings}
+              okText={{ cs: 'Podnájemní smlouva je v pořádku.', en: 'No missing details found.', ua: 'Відсутніх даних не виявлено.' }[builderLocale]}
+            />
+
             {previewSections.length > 0 && (
               <ContractPreview sections={previewSections} title={ui.form.documentLabel} labels={previewLabels} />
             )}
-
-            {/* Risk analysis */}
-            <div className={cardClass}>
-              <div className="text-[11px] font-black uppercase tracking-[0.22em] text-[#e8d092]/90 mb-4">{ui.form.analysisTitle}</div>
-              <div className="flex items-center gap-4 mb-4">
-                <div className={`text-5xl font-black ${scoreColor}`}>{risk.score}</div>
-                <div>
-                  <div className={`font-bold ${scoreColor}`}>{risk.label}</div>
-                  <div className="text-xs text-slate-400">{ui.form.scoreOf}</div>
-                </div>
-              </div>
-              {risk.warnings.length === 0
-                ? <p className="text-sm text-emerald-400">✓ Podnájemní smlouva je v pořádku.</p>
-                : <ul className="space-y-2">{risk.warnings.map((w, i) => (
-                    <li key={i} className={`text-xs rounded-lg px-3 py-2 ${w.level === 'high' ? 'bg-red-500/10 text-red-300' : 'bg-amber-500/10 text-amber-300'}`}>
-                      {w.level === 'high' ? '⚠ ' : '▲ '}{w.text}
-                    </li>
-                  ))}</ul>
-              }
-            </div>
-
-            {/* Payment card */}
-            <div className={cardClass}>
+            <BuilderCheckoutPanel>
               <BuilderCheckoutSummary
                 contractType="sublease"
+                locale={builderLocale}
                 tier={form.tier}
                 documentLabel={ui.form.documentLabel}
                 onUpgrade={() => setForm((prev) => ({ ...prev, tier: 'complete' }))}
               />
-
-              {/* GDPR */}
-                              {/* Tlačítko generování */}
-                <button
-                  data-builder-generate=""
-                  onClick={() => setShowPreviewModal(true)}
-                  className="w-full py-5 bg-gradient-to-r from-[#b38d44] via-[#c9a852] to-[#e8d092] text-[#0a0c12] font-black text-base rounded-full hover:brightness-[1.06] transition-all shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_14px_36px_-12px_rgba(201,168,82,0.55)] active:scale-[0.98] uppercase tracking-tight"
-                >
-                  {ui.form.generate}
-                </button>
-
-                <p className="mt-3 text-center text-[11px] text-slate-400">
-                  {ui.form.previewHint}
-                </p>
-            </div>
-          </div>
+              <button
+                type="button"
+                data-builder-generate=""
+                onClick={() => setShowPreviewModal(true)}
+                className="site-button-primary w-full"
+              >
+                {ui.form.generate.replace(/\s*→$/, '')}
+              </button>
+              <p className="mt-3 text-center text-sm leading-6 text-sand-dim">
+                {ui.form.previewHint}
+              </p>
+            </BuilderCheckoutPanel>
+          </aside>
         </div>
-      </div>
-    </main>
-    {showPreviewModal && (
-      <PaymentModal
-        sections={previewSections}
-        title={ui.form.documentLabel}
-        tier={form.tier}
-        onTierChange={(t) => setForm((prev) => ({ ...prev, tier: t }))}
-        contractType="sublease"
-        lang={builderLocale}
-        onPay={handlePayment}
-        isProcessing={isProcessing}
-        onClose={() => setShowPreviewModal(false)}
-      />
-    )}
+      </main>
+      {showPreviewModal && (
+        <PaymentModal
+          sections={previewSections}
+          title={ui.form.documentLabel}
+          tier={form.tier}
+          onTierChange={(t) => setForm((prev) => ({ ...prev, tier: t }))}
+          contractType="sublease"
+          lang={builderLocale}
+          onPay={handlePayment}
+          isProcessing={isProcessing}
+          onClose={() => setShowPreviewModal(false)}
+        />
+      )}
     </>
   );
 }
@@ -460,5 +431,4 @@ export default function PodnajemuPage({
     </LocalizedBuilderShell>
   );
 }
-
 

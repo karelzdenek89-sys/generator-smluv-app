@@ -14,22 +14,18 @@ export default function ArticleTrustBox({
   labels,
 }: ArticleTrustBoxProps) {
   return (
-    <div className="blog-callout my-10 rounded-[1.5rem] p-6">
-      <div className="site-kicker">{labels?.eyebrow ?? 'Kdy služba dává smysl'}</div>
-      <div className="mt-6 grid gap-6 md:grid-cols-2">
+    <section className="post-end post-scope">
+      <h2>{labels?.eyebrow ?? 'Kdy služba dává smysl'}</h2>
+      <div className="grid gap-x-12 gap-y-6 text-base md:grid-cols-2">
         <div>
-          <div className="text-sm font-semibold uppercase tracking-[0.14em] text-[#d6ac60]">
-            {labels?.generatorTitle ?? 'Vhodné pro standardní situaci'}
-          </div>
-          <p className="mt-3 text-base leading-8 text-[#d2c8b9]">{generatorSuitable}</p>
+          <h3 className="text-base">{labels?.generatorTitle ?? 'Vhodné pro standardní situaci'}</h3>
+          <p className="mt-2">{generatorSuitable}</p>
         </div>
         <div>
-          <div className="text-sm font-semibold uppercase tracking-[0.14em] text-[#f2e7c8]">
-            {labels?.lawyerTitle ?? 'Kdy už zvolit advokáta'}
-          </div>
-          <p className="mt-3 text-base leading-8 text-[#d2c8b9]">{lawyerSuitable}</p>
+          <h3 className="text-base">{labels?.lawyerTitle ?? 'Kdy už zvolit advokáta'}</h3>
+          <p className="mt-2">{lawyerSuitable}</p>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

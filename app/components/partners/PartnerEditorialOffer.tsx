@@ -75,19 +75,15 @@ export default function PartnerEditorialOffer({ offer, sourcePage }: PartnerEdit
     <aside
       ref={cardRef}
       aria-label="Samostatná služba pro prověření historie vozidla"
-      className="mt-8 rounded-2xl border border-sky-500/20 bg-sky-500/5 p-5 sm:p-6"
+      className="mt-10 border-y border-[var(--line)] py-8"
     >
-      <div className="flex flex-wrap items-center gap-3">
-        <h2 className="text-lg font-black tracking-tight text-white">{offer.title}</h2>
-        {offer.isAffiliate ? (
-          <span className="rounded-full border border-sky-400/25 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-sky-300">
-            Partnerský odkaz
-          </span>
-        ) : null}
-      </div>
-      <p className="mt-2 text-xs font-semibold uppercase tracking-wider text-slate-400">{offer.provider}</p>
-      <p className="mt-3 text-sm leading-relaxed text-slate-300">{offer.description}</p>
-      <p className="mt-3 text-xs leading-relaxed text-slate-400">{offer.disclosure}</p>
+      <h2 className="text-lg">{offer.title}</h2>
+      <p className="mt-1 text-sm text-sand-dim">
+        {offer.provider}
+        {offer.isAffiliate ? ', partnerský odkaz' : null}
+      </p>
+      <p className="mt-3 max-w-[65ch] text-base leading-7 text-sand">{offer.description}</p>
+      <p className="mt-3 max-w-[65ch] text-sm leading-6 text-sand-dim">{offer.disclosure}</p>
       <a
         href={offer.href}
         target="_blank"
@@ -96,10 +92,9 @@ export default function PartnerEditorialOffer({ offer, sourcePage }: PartnerEdit
           ...analyticsParams(offer, sourcePage),
           partner_click_id: createPartnerClickId(),
         })}
-        className="mt-5 inline-flex w-full items-center justify-center rounded-full border border-sky-400/30 bg-sky-400/[0.06] px-5 py-3 text-center text-sm font-semibold text-sky-100 transition hover:border-sky-300 hover:bg-sky-400/[0.1] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 sm:w-auto"
+        className="site-button-secondary mt-5 w-full sm:w-auto"
       >
         {offer.cta}
-        <span aria-hidden="true" className="ml-2">↗</span>
         <span className="sr-only"> (otevře se v nové kartě)</span>
       </a>
     </aside>

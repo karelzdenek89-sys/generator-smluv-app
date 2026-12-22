@@ -47,24 +47,24 @@ export default function VicepraceSmlouvaODilo2026Page() {
           'Stavby vyšší hodnoty s veřejnoprávními pravidly, dílo s veřejnou zakázkou, mezinárodní dodavatelé, řešení reklamací po dokončení s vysokou hodnotou škody, exkluzivní vývoj softwaru s licenčními koncepty.',
       }}
       relatedLinks={[
-        { href: '/smlouva-o-dilo', label: '🛠️ Smlouva o dílo — formulář' },
-        { href: '/blog/expat/work-contract-variations-czechia-2026-guide-en', label: '🇬🇧 English guide (expats)' },
-        { href: '/blog/expat/work-contract-variations-czechia-2026-guide-ua', label: '🇺🇦 Український гід' },
-        { href: '/sluzby', label: '💼 Smlouva o poskytování služeb' },
-        { href: '/blog/smlouva-o-dilo-2026', label: '📘 Smlouva o dílo — průvodce' },
-        { href: '/blog/smlouva-o-dilo-cena-a-platby', label: '💰 Cena a platby ve smlouvě o dílo' },
-        { href: '/slovnik#smluvni-pokuta', label: '📖 Slovník: Smluvní pokuta' },
+        { href: '/smlouva-o-dilo', label: 'Smlouva o dílo — formulář' },
+        { href: '/blog/expat/work-contract-variations-czechia-2026-guide-en', label: 'English guide (expats)' },
+        { href: '/blog/expat/work-contract-variations-czechia-2026-guide-ua', label: 'Український гід' },
+        { href: '/sluzby', label: 'Smlouva o poskytování služeb' },
+        { href: '/blog/smlouva-o-dilo-2026', label: 'Smlouva o dílo — průvodce' },
+        { href: '/blog/smlouva-o-dilo-cena-a-platby', label: 'Cena a platby ve smlouvě o dílo' },
+        { href: '/slovnik#smluvni-pokuta', label: 'Slovník: Smluvní pokuta' },
       ]}
     >
-      <section id="co-jsou-viceprace" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="co-jsou-viceprace">
+        <h2>
           1. Co jsou vícepráce a kde vznikají
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Vícepráce jsou plnění zhotovitele nad rámec původně sjednaného předmětu díla.
           Mohou vzniknout třemi cestami:
         </p>
-        <div className="space-y-3">
+        <div className="rows">
           {[
             {
               t: 'Vyžádané vícepráce',
@@ -79,38 +79,37 @@ export default function VicepraceSmlouvaODilo2026Page() {
               d: 'Objednatel poskytl podklady, ze kterých nešel plný rozsah práce odhadnout (např. neúplná dokumentace stavu, nejasný brief). Zhotovitel musel během práce řešit věci nad rámec původního plánu.',
             },
           ].map((i) => (
-            <div key={i.t} className="rounded-2xl border border-white/8 lg-card p-5">
-              <div className="mb-1 text-sm font-black text-white">{i.t}</div>
-              <p className="text-sm leading-relaxed text-slate-400">{i.d}</p>
+            <div key={i.t}>
+              <p><strong>{i.t}</strong></p>
+              <p>{i.d}</p>
             </div>
           ))}
         </div>
-        <p className="mt-5 leading-relaxed text-slate-400">
+        <p>
           Bez výslovné úpravy ve smlouvě se každá kategorie chová jinak — některé vícepráce
           se hradí, jiné jsou součástí původní ceny. To bývá překvapení pro obě strany.
         </p>
       </section>
-
-      <section id="pevna-cena-vs-rozpocet" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="pevna-cena-vs-rozpocet">
+        <h2>
           2. Pevná cena, rozpočet, hodinová sazba
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Občanský zákoník pro cenu díla rozeznává tři základní režimy:
         </p>
-        <div className="space-y-3">
-          <div className="rounded-2xl border border-white/8 lg-card p-5">
-            <div className="mb-1 text-sm font-black text-white">Pevná (paušální) cena</div>
-            <p className="text-sm leading-relaxed text-slate-400">
+        <div className="rows">
+          <div>
+            <p><strong>Pevná (paušální) cena</strong></p>
+            <p>
               Strany se dohodnou na konečné částce za celé dílo. Zhotovitel nese riziko
               vyšších nákladů, objednatel ne. Pevnou cenu lze měnit jen za podmínek
               stanovených zákonem nebo smlouvou (typicky vyžádané změny rozsahu, podstatné
               změny podmínek).
             </p>
           </div>
-          <div className="rounded-2xl border border-white/8 lg-card p-5">
-            <div className="mb-1 text-sm font-black text-white">Cena podle rozpočtu</div>
-            <p className="text-sm leading-relaxed text-slate-400">
+          <div>
+            <p><strong>Cena podle rozpočtu</strong></p>
+            <p>
               Cena je určena rozpočtem — položkovým seznamem. Občanský zákoník rozlišuje
               pevnou cenu, cenu podle rozpočtu, rozpočet s výhradou nezaručené úplnosti a
               nezávazný rozpočet. Pokud je cena sjednána podle rozpočtu, je důležité výslovně
@@ -120,9 +119,9 @@ export default function VicepraceSmlouvaODilo2026Page() {
               ceny.
             </p>
           </div>
-          <div className="rounded-2xl border border-white/8 lg-card p-5">
-            <div className="mb-1 text-sm font-black text-white">Hodinová (denní) sazba</div>
-            <p className="text-sm leading-relaxed text-slate-400">
+          <div>
+            <p><strong>Hodinová (denní) sazba</strong></p>
+            <p>
               Cena se účtuje za skutečně odpracovaný čas. Pro objednatele je tato cesta
               flexibilní, ale nese největší riziko překročení. Vyplatí se zafixovat
               maximální cenový strop, povinnost zhotovitele dopředu hlásit potřebu
@@ -130,67 +129,56 @@ export default function VicepraceSmlouvaODilo2026Page() {
             </p>
           </div>
         </div>
-        <div className="mt-5 rounded-2xl border border-amber-500/20 bg-amber-500/6 p-5 text-sm leading-relaxed text-slate-400">
-          <strong className="text-amber-400">Pozor:</strong> Typ ceny (závazný rozpočet,
+        <p className="post-note">
+          <strong>Pozor:</strong> Typ ceny (závazný rozpočet,
           nezávazný rozpočet, výhrada nezaručené úplnosti) je v praxi důležitější než samotný
           součet položek. Bez výslovného vymezení hrozí spor, zda zhotovitel smí cenu navýšit.
-        </div>
+        </p>
       </section>
-
-      <section id="zmena-ceny-zakonem" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="zmena-ceny-zakonem">
+        <h2>
           3. Změna ceny díla podle zákona
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Občanský zákoník upravuje, kdy lze cenu díla měnit i bez výslovné dohody:
         </p>
-        <ul className="mb-5 space-y-2 text-slate-400">
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>
-              <strong className="text-slate-300">Vyžádané změny rozsahu</strong> — pokud
-              objednatel prokazatelně požaduje rozšíření díla nad původní rozsah, měly by se
-              strany dohodnout na úpravě ceny a lhůty před provedením prací.
-            </span>
+        <ul>
+          <li>
+            <strong>Vyžádané změny rozsahu</strong> — pokud
+            objednatel prokazatelně požaduje rozšíření díla nad původní rozsah, měly by se
+            strany dohodnout na úpravě ceny a lhůty před provedením prací.
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>
-              <strong className="text-slate-300">Nepředvídatelné okolnosti při ceně podle rozpočtu</strong>{' '}
-              — pokud se v průběhu díla ukáže, že rozpočet bude překročen o významnou
-              část (zákon zmiňuje výraznou změnu), zhotovitel musí objednatele upozornit.
-              Objednatel pak může od smlouvy odstoupit, nebo navýšení akceptovat.
-            </span>
+          <li>
+            <strong>Nepředvídatelné okolnosti při ceně podle rozpočtu</strong>{' '}
+            — pokud se v průběhu díla ukáže, že rozpočet bude překročen o významnou
+            část (zákon zmiňuje výraznou změnu), zhotovitel musí objednatele upozornit.
+            Objednatel pak může od smlouvy odstoupit, nebo navýšení akceptovat.
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>
-              <strong className="text-slate-300">Podstatná změna okolností</strong> — obecný
-              institut, který umožňuje úpravu smlouvy při zásadní změně podmínek, na které
-              strany při uzavření nemohly počítat.
-            </span>
+          <li>
+            <strong>Podstatná změna okolností</strong> — obecný
+            institut, který umožňuje úpravu smlouvy při zásadní změně podmínek, na které
+            strany při uzavření nemohly počítat.
           </li>
         </ul>
-        <div className="rounded-2xl border border-sky-500/15 bg-sky-500/5 p-5 text-sm leading-relaxed text-slate-400">
-          <strong className="text-sky-400">📌 Pozor:</strong> Pokud se objevila vícepráce
+        <p className="post-note">
+          <strong>Pozor:</strong> Pokud se objevila vícepráce
           a zhotovitel objednatele bez prodlení neupozornil, hrozí, že na navýšení nebude
           mít právo. Komunikace má v této oblasti zásadní význam — písemný záznam (e-mail,
           změnový list) bývá rozhodující.
-        </div>
+        </p>
       </section>
-
-      <section id="zmenovy-list" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="zmenovy-list">
+        <h2>
           4. Změnový list a předávací protokol
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Spory o vícepráce skoro vždy končí u jedné otázky: kdo o tom věděl, co bylo
           písemně potvrzeno. Praxe se osvědčila se dvěma dokumenty:
         </p>
-        <div className="space-y-3">
-          <div className="rounded-2xl border border-white/8 lg-card p-5">
-            <div className="mb-1 text-sm font-black text-white">Změnový list (Change Order)</div>
-            <p className="text-sm leading-relaxed text-slate-400">
+        <div className="rows">
+          <div>
+            <p><strong>Změnový list (Change Order)</strong></p>
+            <p>
               Jednoduchý dokument zachycující: popis víceprác, důvod, dopad na cenu,
               dopad na termín, podpis obou stran. Bez podpisu objednatele zhotovitel
               vícepráce neprovádí (nebo provádí na vlastní riziko). Standardní praxe ve
@@ -198,9 +186,9 @@ export default function VicepraceSmlouvaODilo2026Page() {
               ticketovacím systému, podepsaný PDF dokument).
             </p>
           </div>
-          <div className="rounded-2xl border border-white/8 lg-card p-5">
-            <div className="mb-1 text-sm font-black text-white">Předávací protokol</div>
-            <p className="text-sm leading-relaxed text-slate-400">
+          <div>
+            <p><strong>Předávací protokol</strong></p>
+            <p>
               Dokumentuje stav díla v okamžiku předání — funkční rozsah, případné vady,
               soupis vyřízených změnových listů. Předání bez výhrad bývá důležitý okamžik
               pro běh záruční lhůty a pro splatnost koncové faktury.
@@ -208,59 +196,49 @@ export default function VicepraceSmlouvaODilo2026Page() {
           </div>
         </div>
       </section>
-
-      <section id="stavba-vs-software" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="stavba-vs-software">
+        <h2>
           5. Stavba vs. software — odlišnosti
         </h2>
-        <h3 className="mb-3 text-lg font-black text-white">Stavby a rekonstrukce</h3>
-        <ul className="mb-5 space-y-2 text-slate-400">
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>Typicky cena podle rozpočtu se závaznou položkovou strukturou.</span>
+        <h3>Stavby a rekonstrukce</h3>
+        <ul>
+          <li>
+            Typicky cena podle rozpočtu se závaznou položkovou strukturou.
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>Vícepráce vznikají často z nečekaného stavu — skryté závady, neúplná dokumentace existující stavby.</span>
+          <li>
+            Vícepráce vznikají často z nečekaného stavu — skryté závady, neúplná dokumentace existující stavby.
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>Formálnost změnových listů je zpravidla vyšší — povinné podpisy stavbyvedoucího, technika dozoru.</span>
+          <li>
+            Formálnost změnových listů je zpravidla vyšší — povinné podpisy stavbyvedoucího, technika dozoru.
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>Stavební deník je obvyklý důkazní prostředek — průběžně zachycuje stav, počasí, mimořádné okolnosti.</span>
+          <li>
+            Stavební deník je obvyklý důkazní prostředek — průběžně zachycuje stav, počasí, mimořádné okolnosti.
           </li>
         </ul>
-        <h3 className="mb-3 text-lg font-black text-white">Vývoj softwaru</h3>
-        <ul className="space-y-2 text-slate-400">
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>Často hybridní model — část pevná (MVP, klíčové funkce), část hodinová (postupný rozvoj).</span>
+        <h3>Vývoj softwaru</h3>
+        <ul>
+          <li>
+            Často hybridní model — část pevná (MVP, klíčové funkce), část hodinová (postupný rozvoj).
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>Vícepráce vznikají z chybného nebo neúplného zadání (briefu), nečekaného stavu legacy kódu, integrace s třetími systémy.</span>
+          <li>
+            Vícepráce vznikají z chybného nebo neúplného zadání (briefu), nečekaného stavu legacy kódu, integrace s třetími systémy.
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>Změnové listy se v praxi řeší v ticketovacím systému s odsouhlasením objednatele před zahájením.</span>
+          <li>
+            Změnové listy se v praxi řeší v ticketovacím systému s odsouhlasením objednatele před zahájením.
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>U agilního vývoje má praktický smysl pracovat s rámcovou smlouvou a sprintovým rozpočtem.</span>
+          <li>
+            U agilního vývoje má praktický smysl pracovat s rámcovou smlouvou a sprintovým rozpočtem.
           </li>
         </ul>
       </section>
-
-      <section id="dopurucene-klauzule" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="dopurucene-klauzule">
+        <h2>
           6. Doporučené klauzule do smlouvy
         </h2>
-        <p className="mb-5 leading-relaxed text-slate-400">
+        <p>
           Smlouva o dílo, která vícepráce ošetřuje, obvykle obsahuje tyto prvky:
         </p>
-        <div className="space-y-3">
+        <div className="rows">
           {[
             {
               t: 'Definice dílo a vícepráce',
@@ -291,9 +269,9 @@ export default function VicepraceSmlouvaODilo2026Page() {
               d: 'Délka záruční doby, postup reklamace, povinnost odstranění vad v určité lhůtě.',
             },
           ].map((c) => (
-            <div key={c.t} className="rounded-2xl border border-white/8 lg-card p-5">
-              <div className="mb-1 text-sm font-black text-white">{c.t}</div>
-              <p className="text-sm leading-relaxed text-slate-400">{c.d}</p>
+            <div key={c.t}>
+              <p><strong>{c.t}</strong></p>
+              <p>{c.d}</p>
             </div>
           ))}
         </div>

@@ -72,7 +72,6 @@ export default function KupniSmlouvaPage() {
       <GuideLandingPage
         breadcrumbLabel="Kupní smlouva"
         differentiationHint="u kupní smlouvy"
-        kicker="Průvodce dokumentem"
         title="Kupní smlouva"
         accent="pro převod vozidla nebo jiné věci"
         description="Průvodcová stránka ke kupní smlouvě pro běžné převody movitých věcí. Pomůže vám rychle posoudit, co dokument obvykle obsahuje, kdy se hodí a kdy je vhodné řešit situaci individuálně."

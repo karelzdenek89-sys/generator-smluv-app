@@ -6,11 +6,9 @@ export const metadata = blogArticlePageMetadata("doklady-pri-prodeji-auta-2026",
   description: "Přehled dokladů a podkladů, které se při běžném prodeji auta předávají kupujícímu. Jak pracovat s technickými doklady, klíči a dalšími přílohami převodu.",
 });
 
-
 export default function DokladyPriProdejiAuta2026Page() {
   return (
     <>
-
       <ArticlePageLayout
         category="Vozidla"
         readTime="6 min"
@@ -50,19 +48,18 @@ export default function DokladyPriProdejiAuta2026Page() {
           { href: '/blog/predani-vozidla-kupujicimu-2026', label: 'Předání vozidla kupujícímu' },
         ]}
       >
-        <section id="proc-na-dokladech-zalezi" className="mb-12 scroll-mt-6">
-          <h2 className="mb-4 text-2xl font-black tracking-tight text-white">1. Proč na dokladech záleží</h2>
-          <p className="mb-4 leading-relaxed text-slate-400">
+        <section id="proc-na-dokladech-zalezi">
+          <h2>1. Proč na dokladech záleží</h2>
+          <p>
             Pokud není zachyceno, jaké doklady byly při prodeji předány, může mezi stranami později vzniknout spor o to, kdo co převzal nebo kdo měl dodat další podklady k převodu.
           </p>
-          <p className="leading-relaxed text-slate-400">
+          <p>
             V běžné situaci nejde o složitou právní otázku, ale o pořádek v převodu. Právě proto je praktické spojit kupní smlouvu s přehledným podkladem k předání.
           </p>
         </section>
-
-        <section id="co-se-obvykle-predava" className="mb-12 scroll-mt-6">
-          <h2 className="mb-4 text-2xl font-black tracking-tight text-white">2. Co se obvykle předává</h2>
-          <ul className="space-y-3 text-slate-400">
+        <section id="co-se-obvykle-predava">
+          <h2>2. Co se obvykle předává</h2>
+          <ul>
             {[
               'klíče a dálkové ovladače',
               'technické doklady a další podklady k provozu vozidla',
@@ -70,30 +67,27 @@ export default function DokladyPriProdejiAuta2026Page() {
               'doklady o pravidelných kontrolách nebo údržbě',
               'další příslušenství, které bylo součástí dohody',
             ].map((item) => (
-              <li key={item} className="flex items-start gap-3">
-                <span className="mt-1 text-amber-500">•</span>
-                <span>{item}</span>
+              <li key={item}>
+                {item}
               </li>
             ))}
           </ul>
         </section>
-
-        <section id="jak-to-zachytit" className="mb-12 scroll-mt-6">
-          <h2 className="mb-4 text-2xl font-black tracking-tight text-white">3. Jak předání dokladů zachytit písemně</h2>
-          <p className="mb-4 leading-relaxed text-slate-400">
+        <section id="jak-to-zachytit">
+          <h2>3. Jak předání dokladů zachytit písemně</h2>
+          <p>
             Nejpraktičtější bývá navázat předání dokladů na předávací protokol. V jednom místě tak zachytíte vozidlo, klíče, příslušenství i seznam předaných podkladů. Výhodou je, že vše podepisují obě strany najednou.
           </p>
-          <p className="leading-relaxed text-slate-400">
+          <p>
             Pokud by se doklady předávaly později nebo odděleně, je vhodné i tuto skutečnost písemně zachytit, aby bylo zřejmé, co bylo předáno při podpisu a co následně.
           </p>
         </section>
-
-        <section id="kdy-resit-cele-situacne" className="mb-12 scroll-mt-6">
-          <h2 className="mb-4 text-2xl font-black tracking-tight text-white">4. Kdy řešit převod jako celek</h2>
-          <p className="mb-4 leading-relaxed text-slate-400">
+        <section id="kdy-resit-cele-situacne">
+          <h2>4. Kdy řešit převod jako celek</h2>
+          <p>
             Pokud řešíte jen samotnou smlouvu, může stačit samostatný dokument. Jakmile ale vedle smlouvy potřebujete zachytit i fyzické předání vozidla a seznam předaných dokladů, bývá praktičtější pracovat s širší sadou navazujících podkladů.
           </p>
-          <p className="leading-relaxed text-slate-400">
+          <p>
             V produktu SmlouvaHned tuto roli plní tematický balíček pro prodej vozidla. Je určen pro běžnou situaci a pomáhá udržet celé předání přehledné.
           </p>
         </section>

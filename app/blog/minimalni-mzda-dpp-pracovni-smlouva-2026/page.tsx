@@ -69,70 +69,66 @@ export default function MinimalniMzdaDppPracovniSmlouva2026Page() {
         { href: '/blog/expat/minimum-wage-dpp-czechia-2026-guide-ua', label: 'Гід українською' },
       ]}
     >
-      <section id="castky-2026" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="castky-2026">
+        <h2>
           1. Aktuální částky minimální mzdy pro rok 2026
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Pro rok 2026 byla minimální mzda vyhlášena sdělením MPSV č. 356/2025 Sb. Měsíční minimum odpovídá{' '}
           {MIN_WAGE_MONTHLY_2026_CZK.toLocaleString('cs-CZ')} Kč hrubého při plném pracovním úvazku.
           Hodinová sazba vychází z 40hodinového pracovního týdnu a činí{' '}
           {MIN_WAGE_HOURLY_2026_CZK.toLocaleString('cs-CZ')} Kč za hodinu.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           U kratšího úvazku se minimální mzda poměrně snižuje — rozhoduje skutečně sjednaný rozsah
           pracovní doby, ne jen text ve smlouvě. Zaměstnavatel musí doplatit rozdíl, pokud
           skutečně vyplacená odměna nedosáhne zákonného minima.
         </p>
       </section>
-
-      <section id="dpp-brigady" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="dpp-brigady">
+        <h2>
           2. Co to znamená pro DPP a krátké brigády
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           U dohody o provedení práce platí vedle minimální mzdy také roční limit{' '}
           {DPP_MAX_HOURS_PER_YEAR} hodin u jednoho zaměstnavatele a rozhodný příjem pro pojištění{' '}
           {DPP_MONTHLY_THRESHOLD_2026_CZK.toLocaleString('cs-CZ')} Kč hrubého měsíčně. Při dosažení
           rozhodného příjmu vznikají odvodové povinnosti — proto nestačí jen správně spočítat
           hodinovou sazbu, ale i celkový měsíční rozsah.
         </p>
-        <ul className="space-y-3 text-slate-400">
+        <ul>
           {[
             'Odměna za hodinu musí odpovídat minimální mzdě — i u jednorázové brigády.',
             'Ve smlouvě by měl být jasný rozsah práce nebo způsob, jak se odměna počítá.',
             'Při opakovaných DPP u téhož zaměstnavatele sledujte kumulaci hodin i příjmu.',
             'Po novele zákoníku práce platí u DPP také pravidla pro dovolenou a oznamovací povinnosti.',
           ].map((item) => (
-            <li key={item} className="flex items-start gap-3">
-              <span className="mt-1 text-amber-500">•</span>
-              <span>{item}</span>
+            <li key={item}>
+              {item}
             </li>
           ))}
         </ul>
       </section>
-
-      <section id="pracovni-smlouva" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="pracovni-smlouva">
+        <h2>
           3. Co zkontrolovat v pracovní smlouvě
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Pracovní smlouva musí obsahovat druh práce, místo výkonu a den nástupu. Mzdové
           ujednání by mělo být srozumitelné — buď jako měsíční mzda, hodinová sazba, nebo
           jiný transparentní způsob výpočtu, který v součtu dosahuje minimální mzdy.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           Pozor na smlouvy, kde je uvedena pouze „odměna dle dohody" bez konkrétní částky, nebo
           kde jsou k mzde vázány podmínky, které fakticky snižují výplatu pod zákonné minimum.
           Taková ujednání mohou být problematická.
         </p>
       </section>
-
-      <section id="kontrolni-seznam" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="kontrolni-seznam">
+        <h2>
           4. Kontrolní seznam před podpisem
         </h2>
-        <ul className="space-y-3 text-slate-400">
+        <ul>
           {[
             'Je ve smlouvě uvedena konkrétní odměna nebo způsob výpočtu?',
             'Odpovídá hodinová sazba minimální mzdě pro rok 2026?',
@@ -141,21 +137,18 @@ export default function MinimalniMzdaDppPracovniSmlouva2026Page() {
             'Jsou ve smlouvě povinné náležitosti dle zákoníku práce?',
             'Existuje evidence odpracované doby a výplatní termíny?',
           ].map((item) => (
-            <li key={item} className="flex items-start gap-3">
-              <span className="mt-1 text-amber-500">•</span>
-              <span>{item}</span>
+            <li key={item}>
+              {item}
             </li>
           ))}
         </ul>
       </section>
-
-      <section id="oficialni-zdroje" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">5. Oficiální zdroje</h2>
-        <ul className="space-y-3 text-slate-400">
+      <section id="oficialni-zdroje">
+        <h2>5. Oficiální zdroje</h2>
+        <ul>
           <li>
             <a
               href="https://www.mpsv.cz/minimalni-mzda"
-              className="text-amber-400 hover:underline"
               rel="noopener noreferrer"
               target="_blank"
             >
@@ -165,7 +158,6 @@ export default function MinimalniMzdaDppPracovniSmlouva2026Page() {
           <li>
             <a
               href="https://www.zakonyprolidi.cz/cs/2006-262"
-              className="text-amber-400 hover:underline"
               rel="noopener noreferrer"
               target="_blank"
             >
@@ -175,7 +167,6 @@ export default function MinimalniMzdaDppPracovniSmlouva2026Page() {
           <li>
             <a
               href="https://www.suip.cz"
-              className="text-amber-400 hover:underline"
               rel="noopener noreferrer"
               target="_blank"
             >

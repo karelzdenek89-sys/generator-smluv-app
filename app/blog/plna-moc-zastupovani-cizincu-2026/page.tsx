@@ -7,7 +7,6 @@ export const metadata = blogArticlePageMetadata("plna-moc-zastupovani-cizincu-20
   description: "Jak správně sepsat plnou moc pro cizince v České republice v roce 2026. Kdy je potřeba úředně ověřený podpis (Czech POINT) a jak se vyhnout nejčastějším chybám.",
 });
 
-
 export default function PlnaMocCizinci2026Page() {
   return (
     <ArticlePageLayout
@@ -49,30 +48,28 @@ export default function PlnaMocCizinci2026Page() {
         { href: '/blog/prepis-vozidla-2026', label: 'Přepis vozidla 2026' },
       ]}
     >
-      <section id="kdy-cizinec-potrebuje" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="kdy-cizinec-potrebuje">
+        <h2>
           1. Kdy cizinec potřebuje plnou moc v ČR
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           V každodenním životě cizinců v České republice nastává mnoho situací, kdy je osobní přítomnost komplikovaná – ať už z důvodu jazykové bariéry, pracovního vytížení, nebo pobytu v zahraničí. Plná moc umožňuje zmocnit důvěryhodnou osobu (např. rodinného příslušníka, tlumočníka nebo známého) k provádění konkrétních úkonů.
         </p>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Typické příklady využití zahrnují jednání na Odboru azylové a migrační politiky MV ČR (OAMP), přepis a registraci zakoupeného vozidla, komunikaci s bankami, pojišťovnami nebo převzetí doporučené pošty.
         </p>
       </section>
-
-      <section id="generalni-vs-specialni" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="generalni-vs-specialni">
+        <h2>
           2. Generální vs. speciální plná moc
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Podle rozsahu oprávnění rozlišujeme dva základní druhy plné moci. Generální plná moc opravňuje zmocněnce k zastupování ve všech záležitostech. Tento typ se doporučuje pouze v případech absolutní důvěry (např. v rámci rodiny při dlouhodobém odjezdu ze země).
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           Speciální plná moc (zvláštní) je omezena na jeden konkrétní úkon nebo úzce vymezenou oblast (např. „k zastupování při přepisu vozidla VIN XXXXX“). Pro úřady a banky je speciální plná moc bezpečnější a často přímo vyžadovaná, protože z ní jasně vyplývá rozsah zmocnění a minimalizuje se riziko zneužití.
         </p>
       </section>
-
       <ArticleInlineCta
         title="Vygenerujte plnou moc s cizojazyčným vedením"
         body="Formulář vám umožní vyplnit údaje s nápovědou v angličtině nebo ukrajinštině. Výsledný dokument obdržíte v bezchybné právní češtině."
@@ -80,27 +77,25 @@ export default function PlnaMocCizinci2026Page() {
         href="/plna-moc-online"
         variant="subtle"
       />
-
-      <section id="uredni-overeni-podpisu" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="uredni-overeni-podpisu">
+        <h2>
           3. Kdy je nutný úředně ověřený podpis a kde ho získat
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           U řady běžných úkonů postačí prostý podpis zmocnitele. Nicméně české úřady, banky i registr vozidel v závažnějších případech často vyžadují úředně ověřený podpis. Tím se prokazuje, že dokument skutečně podepsala osoba uvedená jako zmocnitel.
         </p>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Ověření (legalizaci) lze provést velmi jednoduše na jakémkoliv pracovišti Czech POINT (např. na pobočkách České pošty, obecních úřadech) nebo u notáře. Cizinec se musí prokázat platným průkazem totožnosti (pas) a podepsat listinu přímo před úředníkem (nebo podpis na listině uznat za vlastní).
         </p>
       </section>
-
-      <section id="jazykove-pozadavky" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="jazykove-pozadavky">
+        <h2>
           4. Jazykové požadavky a úřední překlady
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Podle správního řádu ČR se ve správním řízení jedná a písemnosti se vyhotovují v českém jazyce. Pokud předložíte plnou moc pouze v angličtině nebo ukrajinštině, úřad může vyžadovat originál spolu s úředně ověřeným překladem do češtiny, typicky od překladatele zapsaného v seznamu soudních překladatelů a tlumočníků.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           Ideálním a cenově nejvýhodnějším řešením je použití dokumentu generovaného v češtině, kde cizinec přesně ví, co podepisuje, díky předchozímu cizojazyčnému vedení ve formuláři SmlouvaHned. Tím se vyhnete drahým překladům a zároveň máte jistotu správnosti.
         </p>
       </section>

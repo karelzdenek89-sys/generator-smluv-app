@@ -48,112 +48,95 @@ export default function KratkodobyPronajemAirbnb2026Page() {
       relatedLinks={[
         { href: '/najem', label: 'Nájemní smlouva — formulář' },
         { href: '/podnajem', label: 'Podnájemní smlouva — formulář' },
-        { href: '/blog/expat/short-term-rental-airbnb-czechia-2026-guide-en', label: '🇬🇧 English guide (expats)' },
-        { href: '/blog/expat/short-term-rental-airbnb-czechia-2026-guide-ua', label: '🇺🇦 Український гід' },
+        { href: '/blog/expat/short-term-rental-airbnb-czechia-2026-guide-en', label: 'English guide (expats)' },
+        { href: '/blog/expat/short-term-rental-airbnb-czechia-2026-guide-ua', label: 'Український гід' },
         { href: '/blog/najemni-smlouva-vzor-2026', label: 'Nájemní smlouva 2026 — průvodce' },
         { href: '/blog/podnajemni-smlouva-2026', label: 'Podnájemní smlouva — průvodce' },
         { href: '/blog/chyby-pri-pronajmu-bytu-2026', label: 'Chyby při pronájmu bytu' },
       ]}
     >
-      <section id="co-je-kratkodoby" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="co-je-kratkodoby">
+        <h2>
           1. Airbnb není vždy jen podnájem
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Krátkodobé přenechávání bytu přes platformy typu Airbnb může být z pohledu vztahu
           nájemce–pronajímatel posuzováno jako přenechání bytu třetím osobám nebo porušení
           účelu nájmu. Záleží na tom, kdo byt nabízí, komu, v jakém rozsahu a za jakým
           účelem. Vztah mezi provozovatelem a hostem ale nemusí být klasický nájem; často se
           blíží ubytovací službě.
         </p>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Pokud nájemce byt pronajímá dál, může jít o podnájem podle § 2274 občanského
           zákoníku — ten obvykle vyžaduje souhlas pronajímatele, pokud smlouva nestanoví
           jinak. Pokud nájemce sám provozuje krátkodobé ubytování hostů, může být posuzován
           jinak: jako porušení smluveného účelu nájmu (bydlení vs. ubytovací provoz) nebo
           jako provoz, který podléhá dalším pravidlům pro ubytovací služby.
         </p>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Soudní praxe upozorňuje, že krátkodobé ubytování přes platformy nemusí naplňovat
           účel bydlení, ale spíše ubytovací potřebu. Nejvyšší soud se v minulosti zabýval i
           výpovědí nájemci, který byt využíval ke krátkodobému ubytování přes Airbnb nebo
           Booking — výsledek závisí na konkrétních okolnostech a znění smlouvy.
         </p>
-        <div className="rounded-2xl border border-sky-500/15 bg-sky-500/5 p-5 text-sm leading-relaxed text-slate-400">
-          <strong className="text-sky-400">Pozn.:</strong> Tento článek nerozhoduje, zda
+        <p className="post-note">
+          <strong>Pozn.:</strong> Tento článek nerozhoduje, zda
           konkrétní případ je podnájem, ubytovací služba nebo porušení nájmu. U sporných
           situací nebo opakovaného provozu více bytů je vhodná konzultace s advokátem.
-        </div>
+        </p>
       </section>
-
-      <section id="proc-smlouva" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="proc-smlouva">
+        <h2>
           2. Proč nestačí ústní dohoda
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           U nájmu bytu zákon vyžaduje písemnou formu. V praxi je písemná smlouva zásadní
           hlavně kvůli důkazům o tom, co bylo sjednáno — nájemné, doba nájmu, zákaz nebo
           povolení podnájmu a pravidla užívání bytu. I u kratších nájmů je písemná smlouva
           praktickým standardem, protože bez ní je těžké prokázat, co strany sjednaly.
         </p>
-        <ul className="space-y-2 text-slate-400">
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>
-              Ústní zákaz podnájmu se v sporu obtížně dokazuje — stačí, že nájemce popře,
-              že souhlasil s omezením.
-            </span>
+        <ul>
+          <li>
+            Ústní zákaz podnájmu se v sporu obtížně dokazuje — stačí, že nájemce popře,
+            že souhlasil s omezením.
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>
-              Platforma (Airbnb apod.) není smluvní strana nájmu — vztah mezi pronajímatelem
-              a nájemcem řeší jen nájemní smlouva.
-            </span>
+          <li>
+            Platforma (Airbnb apod.) není smluvní strana nájmu — vztah mezi pronajímatelem
+            a nájemcem řeší jen nájemní smlouva.
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>
-              Správce domu nebo SVJ často vychází z nájemní smlouvy a domovního řádu; bez
-              jasné úpravy hrozí stížnosti sousedů a sankce vůči vlastníkovi.
-            </span>
+          <li>
+            Správce domu nebo SVJ často vychází z nájemní smlouvy a domovního řádu; bez
+            jasné úpravy hrozí stížnosti sousedů a sankce vůči vlastníkovi.
           </li>
         </ul>
       </section>
-
-      <section id="co-upravit" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="co-upravit">
+        <h2>
           3. Co ve smlouvě výslovně upravit
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Pro pronajímatele bývá nejbezpečnější varianta výslovný zákaz přenechávání bytu
           třetím osobám za úplatu, včetně krátkodobého ubytování přes online platformy,
           pokud to nechce povolit. Pokud podnájem nebo krátkodobé ubytování povolujete,
           smlouva by měla obsahovat alespoň:
         </p>
-        <ul className="mb-5 space-y-2 text-slate-400">
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>rozsah povoleného podnájmu (celý byt / jen pokoj, max. počet hostů),</span>
+        <ul>
+          <li>
+            rozsah povoleného podnájmu (celý byt / jen pokoj, max. počet hostů),
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>odpovědnost nájemce za škody, hluk a chování hostů,</span>
+          <li>
+            odpovědnost nájemce za škody, hluk a chování hostů,
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>povinnost dodržet domovní řád a pravidla SVJ,</span>
+          <li>
+            povinnost dodržet domovní řád a pravidla SVJ,
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>možnost ukončení nájmu při opakovaném porušení (smluvní pokuta nebo výpovědní důvod),</span>
+          <li>
+            možnost ukončení nájmu při opakovaném porušení (smluvní pokuta nebo výpovědní důvod),
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>informaci, že nájemce odpovídá za plnění povinností provozovatele ubytování, pokud je v dané lokalitě vyžaduje.</span>
+          <li>
+            informaci, že nájemce odpovídá za plnění povinností provozovatele ubytování, pokud je v dané lokalitě vyžaduje.
           </li>
         </ul>
-
         <ArticleInlineCta
           title="Nájemní smlouva s úpravou Airbnb"
           body="Ve formuláři lze jedním přepínačem povolit nebo zakázat krátkodobý podnájem a doplnit pravidla užívání — kauci, zvířata, maximální počet osob."
@@ -162,30 +145,28 @@ export default function KratkodobyPronajemAirbnb2026Page() {
           articleSlug="kratkodoby-pronajem-airbnb-2026"
         />
       </section>
-
-      <section id="povinnosti-provozovatele" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="povinnosti-provozovatele">
+        <h2>
           4. Provozní a registrační povinnosti
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Krátkodobé ubytování hostů může v konkrétní lokalitě podléhat dalším pravidlům —
           například ohlašovací povinnosti hostů u obce, místním poplatkům z pobytu nebo
           požadavkům na evidenční knihu ubytovaných. Rozsah povinností se liší podle typu
           objektu, délky pobytu a vyhlášek obce.
         </p>
-        <div className="rounded-2xl border border-sky-500/15 bg-sky-500/5 p-5 text-sm leading-relaxed text-slate-400">
-          <strong className="text-sky-400">Pozn.:</strong> Tento článek nerozlišuje konkrétní
+        <p className="post-note">
+          <strong>Pozn.:</strong> Tento článek nerozlišuje konkrétní
           režimy ubytovacích služeb ani hotelového typu provozu. U opakovaného krátkodobého
           pronájmu více bytů nebo celých domů bývá v praxi vhodná konzultace s účetním,
           místním úřadem a advokátem — jde často o podnikatelskou činnost, ne jen o běžný nájem.
-        </div>
+        </p>
       </section>
-
-      <section id="rizika" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="rizika">
+        <h2>
           5. Rizika pro pronajímatele i nájemce
         </h2>
-        <div className="space-y-3">
+        <div className="rows">
           {[
             {
               t: 'Pro pronajímatele',
@@ -200,55 +181,34 @@ export default function KratkodobyPronajemAirbnb2026Page() {
               d: 'Stanovy nebo nájem družstevního bytu mohou podnájem omezovat ještě přísněji než občanský zákoník — bez jejich kontroly hrozí porušení vnitřních pravidel.',
             },
           ].map((item) => (
-            <div key={item.t} className="rounded-2xl border border-white/8 lg-card p-5">
-              <div className="mb-2 text-sm font-black text-white">{item.t}</div>
-              <p className="text-sm leading-relaxed text-slate-400">{item.d}</p>
+            <div key={item.t}>
+              <p><strong>{item.t}</strong></p>
+              <p>{item.d}</p>
             </div>
           ))}
         </div>
       </section>
-
-      <section id="caste-chyby" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="caste-chyby">
+        <h2>
           6. Nejčastější chyby
         </h2>
-        <ol className="space-y-3 text-slate-400">
-          <li className="flex items-start gap-3">
-            <span className="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-amber-500/10 text-xs font-black text-amber-400">
-              1
-            </span>
-            <span>
-              <strong className="text-slate-300">Mlčení smlouvy o krátkodobém ubytování</strong>{' '}
-              — vzniká prostor pro spor, zda šlo o dovolené užívání bytu, podnájem, přenechání
-              třetím osobám nebo porušení účelu nájmu.
-            </span>
+        <ol>
+          <li>
+            <strong>Mlčení smlouvy o krátkodobém ubytování</strong>{' '}
+            — vzniká prostor pro spor, zda šlo o dovolené užívání bytu, podnájem, přenechání
+            třetím osobám nebo porušení účelu nájmu.
           </li>
-          <li className="flex items-start gap-3">
-            <span className="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-amber-500/10 text-xs font-black text-amber-400">
-              2
-            </span>
-            <span>
-              <strong className="text-slate-300">Povolení „pro přátele"</strong> bez vymezení —
-              v praxi se snadno rozšíří na komerční pronájem.
-            </span>
+          <li>
+            <strong>Povolení „pro přátele"</strong> bez vymezení —
+            v praxi se snadno rozšíří na komerční pronájem.
           </li>
-          <li className="flex items-start gap-3">
-            <span className="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-amber-500/10 text-xs font-black text-amber-400">
-              3
-            </span>
-            <span>
-              <strong className="text-slate-300">Chybějící pravidla pro hosty</strong> — počet
-              osob, noční klid, klíče, úklid po odjezdu.
-            </span>
+          <li>
+            <strong>Chybějící pravidla pro hosty</strong> — počet
+            osob, noční klid, klíče, úklid po odjezdu.
           </li>
-          <li className="flex items-start gap-3">
-            <span className="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-amber-500/10 text-xs font-black text-amber-400">
-              4
-            </span>
-            <span>
-              <strong className="text-slate-300">Podnájem bez souhlasu vlastníka</strong> — nájemce
-              pronajímá dál byt, který sám nemá v nájmu s povolením podnájmu.
-            </span>
+          <li>
+            <strong>Podnájem bez souhlasu vlastníka</strong> — nájemce
+            pronajímá dál byt, který sám nemá v nájmu s povolením podnájmu.
           </li>
         </ol>
       </section>

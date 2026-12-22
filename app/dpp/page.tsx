@@ -1,6 +1,6 @@
 'use client';
 
-import React, { use, useId, useMemo, useState } from 'react';
+import React, { use, useMemo, useState } from 'react';
 import type { CheckoutAuthorization } from '@/lib/checkout-authorization';
 import { isValidMoney } from '@/lib/money';
 import { useBuilderDraft } from '@/lib/use-builder-draft';
@@ -28,6 +28,17 @@ import type { PartnerUserRole } from '@/lib/partners/types';
 import { useMonetizationPolicy } from '@/app/components/useMonetizationPolicy';
 import { getFreeBasicPdfCopy } from '@/lib/monetization-copy';
 import BuilderHeader from '@/app/components/BuilderHeader';
+import {
+  BuilderCheckoutPanel,
+  BuilderFormHeading,
+  BuilderMissing,
+  BuilderReview,
+  Field,
+  SectionTitle,
+  builderAsideClass,
+  builderLayoutClass,
+  builderSectionClass,
+} from '@/app/components/BuilderFormParts';
 
 type FormData = {
   partnerUserRole: PartnerUserRole;
@@ -44,30 +55,7 @@ type FormData = {
 };
 
 const inputClass = 'site-input';
-const cardClass = 'builder-card p-6';
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  const autoId = useId();
-  const child = React.isValidElement<{ id?: string }>(children)
-    ? React.cloneElement(children, { id: children.props.id ?? autoId })
-    : children;
-  const targetId = React.isValidElement<{ id?: string }>(child) ? child.props.id : autoId;
-  return (
-    <label htmlFor={targetId} className="block">
-      <span className="site-form-label">{label}</span>
-      {child}
-    </label>
-  );
-}
-
-function SectionTitle({ index, title, subtitle }: { index: string; title: string; subtitle?: string }) {
-  return (
-    <div className="mb-6">
-      <div className="builder-kicker">{index}. {title}</div>
-      {subtitle && <p className="builder-help mt-2 text-sm">{subtitle}</p>}
-    </div>
-  );
-}
+const cardClass = builderSectionClass;
 
 function DppPageContent() {
   const builderLocale = useBuilderLocale();
@@ -223,43 +211,37 @@ function DppPageContent() {
     setShowPreviewModal(true);
   };
 
-  const scoreColor = risk.score >= 85 ? 'text-emerald-400' : risk.score >= 65 ? 'text-amber-400' : 'text-red-400';
-
   return (
     <>
-    <main className="site-page contract-builder min-h-screen pb-24">
-      <BuilderHeader docType={ui.header.docType} brand={ui.header.brand} locale={builderLocale} />
+      <main className="site-page contract-builder pb-24">
+        <BuilderHeader docType={ui.header.docType} brand={ui.header.brand} locale={builderLocale} />
 
-      <ContractLandingSection
-        badge={ui.landing.badge}
-        h1Main={freeLanding ? freeCopy.dpp.h1Main : ui.landing.h1Main}
-        h1Accent={freeLanding ? freeCopy.dpp.h1Accent : ui.landing.h1Accent}
-        subtitle={freeLanding
-          ? freeCopy.dpp.subtitle
-          : ui.landing.subtitle}
-        benefits={landingBenefits}
-        contents={ui.landing.contents}
-        whenSuitable={ui.landing.whenSuitable}
-        whenOther={ui.landing.whenOther}
-        faq={landingFaq}
-        ctaLabel={freeLanding ? freeCopy.dpp.landingCta : ui.landing.ctaLabel}
-        formId="formular"
-        guideHref={ui.landing.guideHref}
-        guideLabel={ui.landing.guideLabel}
-        monetizationMode={monetizationPolicy?.mode}
-        experimentId={monetizationPolicy?.experimentId}
-        experimentVariant={monetizationPolicy?.variant}
-      />
+        <ContractLandingSection
+          badge={ui.landing.badge}
+          h1Main={freeLanding ? freeCopy.dpp.h1Main : ui.landing.h1Main}
+          h1Accent={freeLanding ? freeCopy.dpp.h1Accent : ui.landing.h1Accent}
+          subtitle={freeLanding
+            ? freeCopy.dpp.subtitle
+            : ui.landing.subtitle}
+          benefits={landingBenefits}
+          contents={ui.landing.contents}
+          whenSuitable={ui.landing.whenSuitable}
+          whenOther={ui.landing.whenOther}
+          faq={landingFaq}
+          ctaLabel={freeLanding ? freeCopy.dpp.landingCta : ui.landing.ctaLabel}
+          formId="formular"
+          guideHref={ui.landing.guideHref}
+          guideLabel={ui.landing.guideLabel}
+          monetizationMode={monetizationPolicy?.mode}
+          experimentId={monetizationPolicy?.experimentId}
+          experimentVariant={monetizationPolicy?.variant}
+        />
 
-      <div className="max-w-7xl mx-auto px-4 py-8 lg:px-8">
-        <div className="grid lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-7 space-y-6">
+        <div className={builderLayoutClass}>
+          <div className="min-w-0">
 
-            <div id="formular" className="space-y-6">
-              <div className="mb-6 border-t border-white/[0.08] pt-8">
-                <h2 className="text-lg font-black text-white uppercase tracking-wide">{ui.form.title}</h2>
-                <p className="text-sm text-slate-400 mt-1">{ui.form.requiredHint}</p>
-              </div>
+            <div id="formular">
+              <BuilderFormHeading title={ui.form.title} hint={ui.form.requiredHint} />
               <BuilderUserRoleField
                 contractType="dpp"
                 locale={builderLocale}
@@ -268,8 +250,8 @@ function DppPageContent() {
               />
 
               <section className={cardClass}>
-                <SectionTitle index="01" title={ui.sections.employer.title} />
-                <div className="grid sm:grid-cols-2 gap-4">
+                <SectionTitle title={ui.sections.employer.title} />
+                <div className="grid sm:grid-cols-2 gap-5">
                   <Field label={ui.fields.employerName}><input className={inputClass} name="employerName" value={form.employerName} onChange={set} placeholder={ui.page.placeholders.employerName} required /></Field>
                   <Field label={ui.fields.employerIco}><input className={inputClass} name="employerIco" value={form.employerIco} onChange={set} placeholder={ui.page.placeholders.employerIco} /></Field>
                   <Field label={ui.fields.employerAddress}><input className={inputClass} name="employerAddress" value={form.employerAddress} onChange={set} placeholder={ui.page.placeholders.employerAddress} /></Field>
@@ -278,8 +260,8 @@ function DppPageContent() {
               </section>
 
               <section className={cardClass}>
-                <SectionTitle index="02" title={ui.sections.employee.title} />
-                <div className="grid sm:grid-cols-2 gap-4">
+                <SectionTitle title={ui.sections.employee.title} />
+                <div className="grid sm:grid-cols-2 gap-5">
                   <Field label={ui.fields.employeeName}><input className={inputClass} name="employeeName" value={form.employeeName} onChange={set} placeholder={ui.page.placeholders.employeeName} required /></Field>
                   <Field label={ui.fields.employeeBirth}><input className={inputClass} name="employeeBirth" value={form.employeeBirth} onChange={set} placeholder={ui.page.placeholders.employeeBirth} /></Field>
                   <Field label={ui.fields.employeeAddress}><input className={inputClass} name="employeeAddress" value={form.employeeAddress} onChange={set} placeholder={ui.page.placeholders.employeeAddress} /></Field>
@@ -288,15 +270,15 @@ function DppPageContent() {
               </section>
 
               <section className={cardClass}>
-                <SectionTitle index="03" title={ui.sections.task.title} subtitle={ui.sections.task.subtitle} />
+                <SectionTitle title={ui.sections.task.title} subtitle={ui.sections.task.subtitle} />
                 <div className="space-y-4">
                   <Field label={ui.fields.taskDescription}>
                     <input className={inputClass} name="taskDescription" value={form.taskDescription} onChange={set} placeholder={ui.page.placeholders.taskDescription} required />
                   </Field>
                   <Field label={ui.fields.taskDetails}>
-                    <textarea className="w-full min-h-[80px] resize-y lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-[#e8d092]/70 transition" name="taskDetails" value={form.taskDetails} onChange={set} placeholder={ui.page.placeholders.taskDetails} />
+                    <textarea className="site-textarea" name="taskDetails" value={form.taskDetails} onChange={set} placeholder={ui.page.placeholders.taskDetails} />
                   </Field>
-                  <div className="grid sm:grid-cols-2 gap-4">
+                  <div className="grid sm:grid-cols-2 gap-5">
                     <Field label={ui.fields.workPlace}><input className={inputClass} name="workPlace" value={form.workPlace} onChange={set} placeholder={ui.page.placeholders.workPlace} required /></Field>
                     <Field label={ui.fields.estimatedHours}>
                       <input className={inputClass} name="estimatedHours" value={form.estimatedHours} onChange={set} type="number" min="1" max="300" step="0.5" placeholder={ui.page.placeholders.estimatedHours} />
@@ -313,8 +295,8 @@ function DppPageContent() {
               </section>
 
               <section className={cardClass}>
-                <SectionTitle index="04" title={ui.sections.term.title} />
-                <div className="grid sm:grid-cols-2 gap-4">
+                <SectionTitle title={ui.sections.term.title} />
+                <div className="grid sm:grid-cols-2 gap-5">
                   <Field label={ui.fields.durationType}>
                     <select className={inputClass} name="durationType" value={form.durationType} onChange={set}>
                       <option value="fixed">{ui.options.durationFixed}</option>
@@ -328,8 +310,8 @@ function DppPageContent() {
               </section>
 
               <section className={cardClass}>
-                <SectionTitle index="05" title={ui.sections.pay.title} subtitle={ui.sections.pay.subtitle} />
-                <div className="grid sm:grid-cols-2 gap-4">
+                <SectionTitle title={ui.sections.pay.title} subtitle={ui.sections.pay.subtitle} />
+                <div className="grid sm:grid-cols-2 gap-5">
                   <Field label={ui.fields.remunerationType}>
                     <select className={inputClass} name="remunerationType" value={form.remunerationType} onChange={set}>
                       <option value="fixed">{ui.options.payFixed}</option>
@@ -346,45 +328,33 @@ function DppPageContent() {
               </section>
 
               <section className={cardClass}>
-
-                <div className="mt-6">
-                  <BuilderTierSelector
-                    contractType="dpp"
-                    tier={form.tier}
-                    locale={builderLocale}
-                    monetizationPolicy={monetizationPolicy}
-                    onTierChange={(tier) =>
-                      setForm((prev) => ({ ...prev, tier, notaryUpsell: tier !== 'basic' }))
-                    }
-                  />
-                </div>
+                <BuilderTierSelector
+                  contractType="dpp"
+                  tier={form.tier}
+                  locale={builderLocale}
+                  monetizationPolicy={monetizationPolicy}
+                  onTierChange={(tier) =>
+                    setForm((prev) => ({ ...prev, tier, notaryUpsell: tier !== 'basic' }))
+                  }
+                />
               </section>
             </div>
           </div>
 
-          {/* Sidebar */}
-          <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-24">
-            {/* Watermarked document preview */}
+          <aside className={builderAsideClass}>
+            <BuilderReview
+              title={ui.form.analysisTitle}
+              locale={builderLocale}
+              verdict={risk.label}
+              score={risk.score}
+              warnings={risk.warnings}
+              okText={ui.page.hints.dppOk ?? ui.page.hints.contractCompliant}
+            />
+
             {previewSections.length > 0 && (
               <ContractPreview sections={previewSections} title={ui.form.documentLabel} />
             )}
-            <div className={cardClass}>
-              <div className="builder-kicker mb-4">{ui.form.analysisTitle}</div>
-              <div className="flex items-center gap-4 mb-4">
-                <div className={`text-5xl font-black ${scoreColor}`}>{risk.score}</div>
-                <div><div className={`font-bold ${scoreColor}`}>{risk.label}</div><div className="text-xs text-slate-400">{ui.form.scoreOf}</div></div>
-              </div>
-              {risk.warnings.length === 0
-                ? <p className="text-sm text-emerald-400">{ui.page.hints.dppOk ?? ui.page.hints.contractCompliant}</p>
-                : <ul className="space-y-2">{risk.warnings.map((w, i) => (
-                    <li key={i} className={`text-xs rounded-lg px-3 py-2 ${w.level === 'high' ? 'bg-red-500/10 text-red-300' : 'bg-amber-500/10 text-amber-300'}`}>
-                      {w.level === 'high' ? '⚠ ' : '▲ '}{w.text}
-                    </li>
-                  ))}</ul>
-              }
-            </div>
-
-            <div className={cardClass}>
+            <BuilderCheckoutPanel>
               <BuilderCheckoutSummary
                 contractType="dpp"
                 tier={form.tier}
@@ -393,49 +363,49 @@ function DppPageContent() {
                 monetizationPolicy={monetizationPolicy}
                 onUpgrade={() => setForm((prev) => ({ ...prev, tier: 'complete', notaryUpsell: true }))}
               />
-              {(!form.employerName || !form.employeeName || !form.taskDescription) && !isProcessing && (
-                <div className="mt-4 rounded-xl bg-white/[0.03] border border-white/[0.08] px-4 py-3 text-xs text-slate-400 space-y-1">
-                  <div className="font-semibold mb-1">{ui.form.fillToContinue}</div>
-                  {!form.employerName && <div>• {ui.page.sidebarMissing.employerName}</div>}
-                  {!form.employeeName && <div>• {ui.page.sidebarMissing.employeeName}</div>}
-                  {!form.taskDescription && <div>• {ui.page.sidebarMissing.taskDescription}</div>}
-                </div>
+              {!isProcessing && (
+                <BuilderMissing
+                  title={ui.form.fillToContinue}
+                  items={[
+                    !form.employerName && ui.page.sidebarMissing.employerName,
+                    !form.employeeName && ui.page.sidebarMissing.employeeName,
+                    !form.taskDescription && ui.page.sidebarMissing.taskDescription,
+                  ]}
+                />
               )}
-                              {/* Tlačítko generování */}
-                {generateAttempted && (
-                  <BuilderBlockingNotice locale={builderLocale} messages={blockingMessages} />
-                )}
-                <button
-                  data-builder-generate=""
-                  onClick={openPreview}
-                  className="w-full py-5 bg-gradient-to-r from-[#b38d44] via-[#c9a852] to-[#e8d092] text-[#0a0c12] font-black text-base rounded-full hover:brightness-[1.06] transition-all shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_14px_36px_-12px_rgba(201,168,82,0.55)] active:scale-[0.98] uppercase tracking-tight"
-                >
-                  {isFreeBasic ? freeCopy.dpp.builderCta : ui.form.generate}
-                </button>
-
-                <p className="mt-3 text-center text-[11px] text-slate-400">
-                  {freeLanding ? freeCopy.dpp.previewHint : ui.form.previewHint}
-                </p>
-            </div>
-          </div>
+              {generateAttempted && (
+                <BuilderBlockingNotice locale={builderLocale} messages={blockingMessages} />
+              )}
+              <button
+                type="button"
+                data-builder-generate=""
+                onClick={openPreview}
+                className="site-button-primary w-full"
+              >
+                {(isFreeBasic ? freeCopy.dpp.builderCta : ui.form.generate).replace(/\s*→$/, '')}
+              </button>
+              <p className="mt-3 text-center text-sm leading-6 text-sand-dim">
+                {freeLanding ? freeCopy.dpp.previewHint : ui.form.previewHint}
+              </p>
+            </BuilderCheckoutPanel>
+          </aside>
         </div>
-      </div>
-    </main>
-    {showPreviewModal && (
-      <PaymentModal
-        sections={previewSections}
-        title={ui.form.documentLabel}
-        tier={form.tier}
-        onTierChange={(t) => setForm((prev) => ({ ...prev, tier: t }))}
-        contractType="dpp"
-        lang={builderLocale}
-        onPay={handlePayment}
-        monetizationPolicy={monetizationPolicy}
-        onFreeGenerate={handleFreeGenerate}
-        isProcessing={isProcessing}
-        onClose={() => setShowPreviewModal(false)}
-      />
-    )}
+      </main>
+      {showPreviewModal && (
+        <PaymentModal
+          sections={previewSections}
+          title={ui.form.documentLabel}
+          tier={form.tier}
+          onTierChange={(t) => setForm((prev) => ({ ...prev, tier: t }))}
+          contractType="dpp"
+          lang={builderLocale}
+          onPay={handlePayment}
+          monetizationPolicy={monetizationPolicy}
+          onFreeGenerate={handleFreeGenerate}
+          isProcessing={isProcessing}
+          onClose={() => setShowPreviewModal(false)}
+        />
+      )}
     </>
   );
 }
@@ -452,6 +422,4 @@ export default function DppPage({
     </LocalizedBuilderShell>
   );
 }
-
-
 

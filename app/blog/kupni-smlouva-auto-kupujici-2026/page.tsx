@@ -47,9 +47,9 @@ export default function KupniSmlouvaAutoKupujici2026Page() {
         { href: '/blog/predani-vozidla-kupujicimu-2026', label: 'Předání vozidla' },
       ]}
     >
-      <section id="pred-koupí" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">1. Co zkontrolovat před koupí</h2>
-        <ul className="space-y-3 text-slate-400">
+      <section id="pred-koupí">
+        <h2>1. Co zkontrolovat před koupí</h2>
+        <ul>
           {[
             'VIN vozidla — musí souhlasit s technickým průkazem a fakturou servisu.',
             'Historie vozidla — servisní knížka, STK, případně výpis z registru vozidel.',
@@ -57,59 +57,54 @@ export default function KupniSmlouvaAutoKupujici2026Page() {
             'Zda vozidlo není zatíženo leasingem, zástavou nebo neuhrazenými poplatky.',
             'Zkušební jízda a kontrola motoru, brzd, převodovky.',
           ].map((item) => (
-            <li key={item} className="flex items-start gap-3">
-              <span className="mt-1 text-amber-500">•</span>
-              <span>{item}</span>
+            <li key={item}>
+              {item}
             </li>
           ))}
         </ul>
       </section>
-
-      <section id="co-ve-smlouve" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">2. Co musí být ve smlouvě</h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+      <section id="co-ve-smlouve">
+        <h2>2. Co musí být ve smlouvě</h2>
+        <p>
           Kupní smlouva by měla identifikovat prodávajícího a kupujícího, popsat vozidlo (značka,
           model, VIN, RZ, rok výroby), kupní cenu, způsob platby a okamžik převodu vlastnictví.
           U ojetého vozu je vhodné výslovně uvést známé vady a stav tachometru.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           Smlouva bez VIN nebo s nejasnou cenou komplikuje přepis i případný spor. Kupující by
           měl dostat kopii smlouvy a ověřit, že údaje odpovídají skutečnosti.
         </p>
       </section>
-
-      <section id="vady-tachometr" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">3. Vady a stav tachometru</h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+      <section id="vady-tachometr">
+        <h2>3. Vady a stav tachometru</h2>
+        <p>
           Prodávající odpovídá za vady, o kterých věděl a které neoznámil. Ve smlouvě nebo
           předávacím protokolu by měly být uvedeny všechny známé nedostatky — od škrábců po
           technické problémy. Stav tachometru je klíčový údaj; jeho úmyslné stočení je trestné.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           Kupující by neměl akceptovat formulaci „vozidlo prodáváno ve stavu, v jakém stojí"
           bez vlastní prohlídky a uvedení stavu tachometru. U dražších vozů zvažte odbornou
           prohlídku.
         </p>
       </section>
-
-      <section id="predani-prepis" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">4. Předání a přepis</h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+      <section id="predani-prepis">
+        <h2>4. Předání a přepis</h2>
+        <p>
           Po podpisu smlouvy následuje fyzické předání vozidla, klíčů a dokladů. Předávací
           protokol zachytí stav vozu v okamžiku předání. Kupující má povinnost nahlásit změnu
           držitele do 10 pracovních dnů — lze online přes Portál dopravy.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           Doklady, které by měl kupující obdržet: technický průkaz, servisní knížka (pokud
           existuje), klíče, případně plná moc pro přepis, pokud za prodávajícího jedná zástupce.
         </p>
       </section>
-
-      <section id="chyby-kupujici" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="chyby-kupujici">
+        <h2>
           5. Chyby, kterých se kupující vyvaruje
         </h2>
-        <ul className="space-y-3 text-slate-400">
+        <ul>
           {[
             'Podpis smlouvy bez kontroly VIN a technického průkazu.',
             'Platba v hotovosti bez potvrzení v protokolu nebo smlouvě.',
@@ -117,9 +112,8 @@ export default function KupniSmlouvaAutoKupujici2026Page() {
             'Odklad přepisu — prodávající zůstává držitelem v registru.',
             'Ignorování známých vad „protože je to levné".',
           ].map((item) => (
-            <li key={item} className="flex items-start gap-3">
-              <span className="mt-1 text-amber-500">•</span>
-              <span>{item}</span>
+            <li key={item}>
+              {item}
             </li>
           ))}
         </ul>

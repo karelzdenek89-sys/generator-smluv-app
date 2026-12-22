@@ -7,8 +7,6 @@ import { getExpatSeoLanding } from '@/lib/i18n/expat-seo-landings';
 
 const COPY = {
   en: {
-    flag: '🇬🇧',
-    kicker: 'For foreigners in the Czech Republic',
     title: 'Contract guides in English',
     description:
       'Informational articles about typical Czech contracts. For six core contracts, fill in the form in English and download the Czech PDF with a complete English translation (explanatory, not certified). Czech wording prevails.',
@@ -16,12 +14,10 @@ const COPY = {
     overviewLabel: 'English contract overview',
     hubLabel: 'Start with the main guide',
     articlesHeading: 'All English guides',
-    seoHeading: 'Contract overview pages (SEO)',
+    seoHeading: 'Contract overview pages',
     whyUsLabel: 'Why SmlouvaHned vs a downloaded template',
   },
   ua: {
-    flag: '🇺🇦',
-    kicker: 'Для іноземців у Чехії',
     title: 'Гіди українською',
     description:
       'Інформаційні статті про типові чеські договори. Для шести основних договорів — форма українською й чеський PDF з повним українським перекладом (пояснювальний, не офіційний). Перевага має чеське формулювання.',
@@ -30,7 +26,7 @@ const COPY = {
     hubLabel: 'Почніть з головного гіда',
     articlesHeading: 'Усі гіди українською',
     seoHeading: 'Оглядові сторінки договорів',
-    whyUsLabel: 'Чому SmlouvaHned, а не шаблон з інternetu',
+    whyUsLabel: 'Чому SmlouvaHned, а не шаблон з інтернету',
   },
 } as const;
 
@@ -42,117 +38,109 @@ type Props = {
 
 export default function ExpatBlogLocalePanel({ locale, hub, articles }: Props) {
   const copy = COPY[locale];
-  const borderClass =
-    locale === 'en'
-      ? 'border-sky-500/25 bg-sky-500/5 hover:border-sky-400/40'
-      : 'border-amber-500/25 bg-amber-500/8 hover:border-amber-400/35';
   const topicArticles = articles.filter((a) => !a.slug.includes('foreigners-czech-contracts-guide'));
   const seoLinks = EXPAT_BLOG_CONTRACT_LINKS[locale];
+  const whyUsHref = locale === 'en' ? WHY_US_EN_HREF : WHY_US_UA_HREF;
 
   return (
-    <div className={`site-content-card min-w-0 overflow-hidden rounded-[1.75rem] border p-5 sm:p-7 transition ${borderClass}`}>
-      <div className="flex items-center gap-2">
-        <span className="text-xl" aria-hidden="true">
-          {copy.flag}
+    <details className="fold" lang={locale === 'ua' ? 'uk' : 'en'}>
+      <summary>
+        <span>
+          <span className="fold__title">{copy.title}</span>
+          {hub ? <span className="fold__hint">{hub.excerpt}</span> : null}
         </span>
-        <p className="site-kicker !mb-0">{copy.kicker}</p>
-      </div>
-      <h3 className="mt-3 text-2xl font-semibold tracking-[-0.03em] text-[#f2e7c8]">{copy.title}</h3>
-      <p className="mt-4 text-base leading-8 text-[#d2c8b9]">{copy.description}</p>
-
-      <div className="mt-6 flex flex-wrap gap-3">
-        <TrackedLink
-          href={copy.overviewHref}
-          eventName="blog_cta_click"
-          eventParams={{
-            source: 'blog_index',
-            surface: 'expat_locale_panel',
-            cta_type: `overview_${locale}`,
-            destination: copy.overviewHref,
-          }}
-          className="site-button-primary max-w-full whitespace-normal break-words text-center"
-        >
-          {copy.overviewLabel}
-        </TrackedLink>
-        <TrackedLink
-          href={locale === 'en' ? WHY_US_EN_HREF : WHY_US_UA_HREF}
-          eventName="blog_cta_click"
-          eventParams={{
-            source: 'blog_index',
-            surface: 'expat_locale_panel',
-            cta_type: 'why_us_article',
-            destination: locale === 'en' ? WHY_US_EN_HREF : WHY_US_UA_HREF,
-          }}
-          className="site-button-secondary max-w-full whitespace-normal break-words text-center"
-        >
-          {copy.whyUsLabel}
-        </TrackedLink>
-      </div>
-
-      {hub ? (
-        <TrackedLink
-          href={hub.href}
-          eventName="blog_cta_click"
-          eventParams={{
-            source: 'blog_index',
-            surface: 'expat_locale_panel',
-            cta_type: `hub_${locale}`,
-            destination: hub.href,
-          }}
-          className="mt-6 block min-w-0 break-words lg-card lg-interactive rounded-2xl border border-white/[0.1] p-4"
-        >
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#d6ac60]">{copy.hubLabel}</p>
-          <p className="mt-2 font-semibold text-[#f2e7c8]">{hub.title}</p>
-          <p className="mt-2 text-sm leading-7 text-[#d2c8b9]">{hub.excerpt}</p>
-        </TrackedLink>
-      ) : null}
-
-      {topicArticles.length > 0 ? (
-        <div className="mt-8">
-          <p className="text-sm font-semibold uppercase tracking-wider text-[#bba98c]">{copy.articlesHeading}</p>
-          <ul className="mt-4 space-y-2">
-            {topicArticles.map((article) => (
-              <li key={article.slug}>
-                <TrackedLink
-                  href={article.href}
-                  eventName="blog_cta_click"
-                  eventParams={{
-                    source: 'blog_index',
-                    surface: 'expat_locale_panel',
-                    cta_type: `article_${locale}`,
-                    article_slug: article.slug,
-                    destination: article.href,
-                  }}
-                  className="block text-sm leading-7 text-[#d6ac60] hover:underline"
-                >
-                  {article.title}
-                </TrackedLink>
-              </li>
-            ))}
-          </ul>
+      </summary>
+      <div className="fold__body">
+        <p className="max-w-[65ch] text-base leading-relaxed text-sand">{copy.description}</p>
+        <div className="mt-3 flex flex-wrap gap-x-7 text-base">
+          <TrackedLink
+            href={copy.overviewHref}
+            eventName="blog_cta_click"
+            eventParams={{
+              source: 'blog_index',
+              surface: 'expat_locale_panel',
+              cta_type: `overview_${locale}`,
+              destination: copy.overviewHref,
+            }}
+            className="link-gold-elegant post-cta__link"
+          >
+            {copy.overviewLabel}
+          </TrackedLink>
+          {hub ? (
+            <TrackedLink
+              href={hub.href}
+              eventName="blog_cta_click"
+              eventParams={{
+                source: 'blog_index',
+                surface: 'expat_locale_panel',
+                cta_type: `hub_${locale}`,
+                destination: hub.href,
+              }}
+              className="link-gold-elegant post-cta__link"
+            >
+              {copy.hubLabel}
+            </TrackedLink>
+          ) : null}
+          <TrackedLink
+            href={whyUsHref}
+            eventName="blog_cta_click"
+            eventParams={{
+              source: 'blog_index',
+              surface: 'expat_locale_panel',
+              cta_type: 'why_us_article',
+              destination: whyUsHref,
+            }}
+            className="link-gold-elegant post-cta__link"
+          >
+            {copy.whyUsLabel}
+          </TrackedLink>
         </div>
-      ) : null}
 
-      {seoLinks.length > 0 ? (
-        <div className="mt-8 border-t border-white/10 pt-8">
-          <p className="text-sm font-semibold uppercase tracking-wider text-[#bba98c]">{copy.seoHeading}</p>
-          <ul className="mt-4 space-y-2">
-            {seoLinks.map((item) => {
-              const seo = getExpatSeoLanding(item.contract, locale);
-              return (
-                <li key={item.contract}>
-                  <Link
-                    href={item.seoHref}
-                    className="block text-sm leading-7 text-[#d6ac60] hover:underline"
-                  >
-                    {seo?.h1 ?? (locale === 'en' ? item.labelEn : item.labelUa)}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+        <div className="mt-8 grid gap-x-14 gap-y-10 lg:grid-cols-2">
+          {topicArticles.length > 0 ? (
+            <div className="min-w-0">
+              <h3 className="mb-3 text-base">{copy.articlesHeading}</h3>
+              <ul className="rows post-links">
+                {topicArticles.map((article) => (
+                  <li key={article.slug}>
+                    <TrackedLink
+                      href={article.href}
+                      eventName="blog_cta_click"
+                      eventParams={{
+                        source: 'blog_index',
+                        surface: 'expat_locale_panel',
+                        cta_type: `article_${locale}`,
+                        article_slug: article.slug,
+                        destination: article.href,
+                      }}
+                    >
+                      {article.title}
+                    </TrackedLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
+          {seoLinks.length > 0 ? (
+            <div className="min-w-0">
+              <h3 className="mb-3 text-base">{copy.seoHeading}</h3>
+              <ul className="rows post-links">
+                {seoLinks.map((item) => {
+                  const seo = getExpatSeoLanding(item.contract, locale);
+                  return (
+                    <li key={item.contract}>
+                      <Link href={item.seoHref}>
+                        {seo?.h1 ?? (locale === 'en' ? item.labelEn : item.labelUa)}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ) : null}
         </div>
-      ) : null}
-    </div>
+      </div>
+    </details>
   );
 }

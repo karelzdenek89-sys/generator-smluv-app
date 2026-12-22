@@ -47,39 +47,36 @@ export default function PredavaciProtokolVzor2026Page() {
         { href: '/blog/kauce-pronajem-bytu-2026', label: 'Kauce při pronájmu' },
       ]}
     >
-      <section id="co-je" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">1. Co je předávací protokol</h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+      <section id="co-je">
+        <h2>1. Co je předávací protokol</h2>
+        <p>
           Předávací protokol je písemný záznam o předání věci, prostoru nebo dokladů. Doplňuje
           hlavní smlouvu — ne nahrazuje ji. Typicky obsahuje datum, místo, identifikaci stran,
           popis stavu a seznam toho, co bylo předáno.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           U nájmu bytu jde o stav bytu, měřidla, klíče a vybavení. U prodeje auta o stav vozu,
           tachometr, klíče, technický průkaz a servisní dokumentaci.
         </p>
       </section>
-
-      <section id="kdy-pouzit" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">2. Kdy ho použít</h2>
-        <ul className="space-y-3 text-slate-400">
+      <section id="kdy-pouzit">
+        <h2>2. Kdy ho použít</h2>
+        <ul>
           {[
             'Při předání bytu nájemci — ideálně společně s podpisem nájemní smlouvy nebo bezprostředně po něm.',
             'Při prodeji vozidla — v den podpisu kupní smlouvy nebo při fyzickém předání auta.',
             'Při vrácení bytu po skončení nájmu — protokol funguje i opačným směrem.',
             'Při předání movité věci nebo zařízení — například při prodeji elektroniky nebo nábytku.',
           ].map((item) => (
-            <li key={item} className="flex items-start gap-3">
-              <span className="mt-1 text-amber-500">•</span>
-              <span>{item}</span>
+            <li key={item}>
+              {item}
             </li>
           ))}
         </ul>
       </section>
-
-      <section id="co-obsahuje" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">3. Co protokol obsahuje</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
+      <section id="co-obsahuje">
+        <h2>3. Co protokol obsahuje</h2>
+        <div className="rows">
           {[
             ['Identifikace', 'Strany, adresa nebo VIN vozidla, datum a místo předání.'],
             ['Stav', 'Popis viditelného stavu, fotodokumentace, stav měřidel nebo tachometru.'],
@@ -87,32 +84,30 @@ export default function PredavaciProtokolVzor2026Page() {
             ['Vady a výhrady', 'Známé nedostatky, na kterých se strany dohodly — bez skrytí.'],
             ['Podpisy', 'Podpisy obou stran potvrzující, že protokol odpovídá skutečnosti.'],
           ].map(([title, text]) => (
-            <div key={title} className="rounded-xl border border-white/8 lg-card p-4">
-              <div className="mb-1 text-sm font-black text-white">{title}</div>
-              <p className="text-sm leading-7 text-slate-400">{text}</p>
+            <div key={title}>
+              <p><strong>{title}</strong></p>
+              <p>{text}</p>
             </div>
           ))}
         </div>
       </section>
-
-      <section id="pronajem-auto" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="pronajem-auto">
+        <h2>
           4. Pronájem bytu vs. prodej auta
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           U pronájmu bytu protokol často navazuje na kauci — stav bytu při předání ovlivňuje, zda
           a v jaké výši bude kauce vrácena. Odečty měřidel (elektřina, voda, plyn) by měly být
           součástí protokolu nebo jeho přílohy.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           U auta protokol doplňuje kupní smlouvu o okamžik fyzického předání. Prodávající tak
           může prokázat, v jakém stavu vozidlo předal, a kupující, jaké doklady a klíče obdržel.
         </p>
       </section>
-
-      <section id="chyby" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">5. Nejčastější chyby</h2>
-        <ul className="space-y-3 text-slate-400">
+      <section id="chyby">
+        <h2>5. Nejčastější chyby</h2>
+        <ul>
           {[
             'Pouze ústní dohoda bez písemného záznamu stavu.',
             'Chybějící fotodokumentace u viditelných vad nebo poškození.',
@@ -120,9 +115,8 @@ export default function PredavaciProtokolVzor2026Page() {
             'Protokol bez podpisů obou stran.',
             'Záměna protokolu se samotnou smlouvou — protokol sám o sobě neřeší cenu ani nájem.',
           ].map((item) => (
-            <li key={item} className="flex items-start gap-3">
-              <span className="mt-1 text-amber-500">•</span>
-              <span>{item}</span>
+            <li key={item}>
+              {item}
             </li>
           ))}
         </ul>

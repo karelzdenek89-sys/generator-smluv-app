@@ -47,24 +47,23 @@ export default function SmluvniPokutaVzor2026Page() {
         { href: '/blog/chyby-pri-pronajmu-bytu-2026', label: 'Chyby při pronájmu' },
       ]}
     >
-      <section id="co-je" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">1. Co je smluvní pokuta</h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+      <section id="co-je">
+        <h2>1. Co je smluvní pokuta</h2>
+        <p>
           Smluvní pokuta (§ 2048 a násl. OZ) je peněžité plnění, které dlužník poskytne věřiteli
           při porušení smluvní povinnosti. Strany si ji sjednají předem — typicky ve smlouvě
           samotné. Nemusí se prokazovat výše skutečné škody, stačí porušení sjednané podmínky.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           Pokuta motivuje strany k dodržení smlouvy a zjednodušuje vymáhání — věřitel nemusí
           dokazovat konkrétní výši újmy.
         </p>
       </section>
-
-      <section id="odskodne" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="odskodne">
+        <h2>
           2. Rozdíl oproti náhradě škody
         </h2>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="rows">
           {[
             [
               'Smluvní pokuta',
@@ -75,44 +74,41 @@ export default function SmluvniPokutaVzor2026Page() {
               'Kompenzace skutečné újmy. Poškozený musí prokázat vznik škody, její výši a příčinnou souvislost s porušením.',
             ],
           ].map(([title, text]) => (
-            <div key={title} className="rounded-xl border border-white/8 lg-card p-4">
-              <div className="mb-1 text-sm font-black text-white">{title}</div>
-              <p className="text-sm leading-7 text-slate-400">{text}</p>
+            <div key={title}>
+              <p><strong>{title}</strong></p>
+              <p>{text}</p>
             </div>
           ))}
         </div>
-        <p className="mt-5 leading-relaxed text-slate-400">
+        <p>
           Strany si mohou sjednat, že smluvní pokuta nevylučuje náhradu škody převyšující její
           výši — nebo naopak, že pokuta je jediným nárokem. Důležité je to výslovně uvést.
         </p>
       </section>
-
-      <section id="najem" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="najem">
+        <h2>
           3. Smluvní pokuta v nájemní smlouvě
         </h2>
-        <ul className="space-y-3 text-slate-400">
+        <ul>
           {[
             'Prodlení s platbou nájmu — pokuta za každý den nebo měsíc prodlení.',
             'Předčasné ukončení nájmu nájemcem — pokuta za porušení sjednané doby nájmu.',
             'Neoprávněné podnájmy nebo užívání bytu jinak než k bydlení.',
             'Poškození bytu nad rámec běžného opotřebení.',
           ].map((item) => (
-            <li key={item} className="flex items-start gap-3">
-              <span className="mt-1 text-amber-500">•</span>
-              <span>{item}</span>
+            <li key={item}>
+              {item}
             </li>
           ))}
         </ul>
-        <p className="mt-5 leading-relaxed text-slate-400">
+        <p>
           U nájmu bytu mezi fyzickými osobami je pokuta běžná u prodlení s nájmem. Výše by měla
           být přiměřená — soud může nepřiměřenou pokutu snížit.
         </p>
       </section>
-
-      <section id="formulace" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">4. Jak pokutu formulovat</h2>
-        <ul className="space-y-3 text-slate-400">
+      <section id="formulace">
+        <h2>4. Jak pokutu formulovat</h2>
+        <ul>
           {[
             'Uveďte konkrétní porušení, ke kterému se pokuta vztahuje.',
             'Stanovte výši — pevnou částku nebo procento z nájmu / ceny.',
@@ -120,22 +116,20 @@ export default function SmluvniPokutaVzor2026Page() {
             'Vyjádřete, zda pokuta vylučuje nebo nevylučuje náhradu škody nad její rámec.',
             'Dbejte na srozumitelnost — vágní formulace vede ke sporům.',
           ].map((item) => (
-            <li key={item} className="flex items-start gap-3">
-              <span className="mt-1 text-amber-500">•</span>
-              <span>{item}</span>
+            <li key={item}>
+              {item}
             </li>
           ))}
         </ul>
       </section>
-
-      <section id="neplatnost" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">5. Kdy může být neplatná</h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+      <section id="neplatnost">
+        <h2>5. Kdy může být neplatná</h2>
+        <p>
           Soud může smluvní pokutu snížit, pokud je zjevně nepřiměřená (§ 2050 OZ). U
           spotřebitelských smluv platí přísnější pravidla — zneužívající ujednání mohou být
           neplatná dle § 1813 OZ.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           Pokuta musí být sjednána písemně. Ústní domluva o pokutě u nájemní smlouvy nemá
           právní účinky. U B2B smluv je větší prostor pro vyšší pokuty, ale i tam platí
           požadavek přiměřenosti.

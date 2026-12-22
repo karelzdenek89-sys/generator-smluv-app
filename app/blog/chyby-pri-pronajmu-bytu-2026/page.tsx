@@ -6,11 +6,9 @@ export const metadata = blogArticlePageMetadata("chyby-pri-pronajmu-bytu-2026", 
   description: "Přehled nejčastějších chyb při pronájmu bytu. Nejasná kauce, chybějící předávací protokol, slabá pravidla užívání a další body, které je vhodné řešit písemně.",
 });
 
-
 export default function ChybyPriPronajmuBytu2026Page() {
   return (
     <>
-
       <ArticlePageLayout
         category="Bydlení"
         readTime="8 min"
@@ -50,42 +48,39 @@ export default function ChybyPriPronajmuBytu2026Page() {
           { href: '/blog/predavaci-protokol-vzor-2026', label: 'Předávací protokol — průvodce' },
         ]}
       >
-        <section id="nejasna-smlouva" className="mb-12 scroll-mt-6">
-          <h2 className="mb-4 text-2xl font-black tracking-tight text-white">1. Nejasná nebo příliš obecná smlouva</h2>
-          <p className="mb-4 leading-relaxed text-slate-400">
+        <section id="nejasna-smlouva">
+          <h2>1. Nejasná nebo příliš obecná smlouva</h2>
+          <p>
             Častou chybou je smlouva, která sice formálně existuje, ale neřeší klíčové body dostatečně konkrétně. Typicky jde o výši kauce, pravidla pro vyúčtování služeb, délku nájmu nebo pravidla pro ukončení vztahu.
           </p>
-          <p className="leading-relaxed text-slate-400">
+          <p>
             V běžné situaci stačí jasně popsat základní parametry. Problém nevzniká z toho, že by dokument musel být složitý, ale z toho, že je příliš vágní.
           </p>
         </section>
-
-        <section id="chybejici-predani" className="mb-12 scroll-mt-6">
-          <h2 className="mb-4 text-2xl font-black tracking-tight text-white">2. Chybějící předávací protokol</h2>
-          <p className="mb-4 leading-relaxed text-slate-400">
+        <section id="chybejici-predani">
+          <h2>2. Chybějící předávací protokol</h2>
+          <p>
             Druhá velmi častá chyba je, že se sepíše samotná nájemní smlouva, ale nikdo už neřeší samostatný podklad k předání bytu. To se často projeví až při skončení nájmu, kdy není jasné, v jakém stavu byl byt předán nebo kolik klíčů měl nájemce k dispozici.
           </p>
-          <p className="leading-relaxed text-slate-400">
+          <p>
             U standardního pronájmu je právě předávací protokol jedním z nejpraktičtějších dokumentů, který pomáhá předejít nedorozumění mezi stranami.
           </p>
         </section>
-
-        <section id="slaba-pravidla" className="mb-12 scroll-mt-6">
-          <h2 className="mb-4 text-2xl font-black tracking-tight text-white">3. Slabá pravidla pro užívání bytu</h2>
-          <p className="mb-4 leading-relaxed text-slate-400">
+        <section id="slaba-pravidla">
+          <h2>3. Slabá pravidla pro užívání bytu</h2>
+          <p>
             Další slabé místo bývá v tom, že smlouva neřeší běžná praktická pravidla: kolik osob byt užívá, jak se pracuje se zvířaty, zda je možný podnájem nebo krátkodobé ubytování a kdo odpovídá za drobné opravy.
           </p>
-          <p className="leading-relaxed text-slate-400">
+          <p>
             Pro standardní pronájem není cílem vytvářet složitý text. Důležité ale je, aby byly praktické situace zachyceny tak, aby obě strany věděly, co je dohodnuto.
           </p>
         </section>
-
-        <section id="jak-zvolit-cestu" className="mb-12 scroll-mt-6">
-          <h2 className="mb-4 text-2xl font-black tracking-tight text-white">4. Jak zvolit vhodnou cestu v rámci produktu</h2>
-          <p className="mb-4 leading-relaxed text-slate-400">
+        <section id="jak-zvolit-cestu">
+          <h2>4. Jak zvolit vhodnou cestu v rámci produktu</h2>
+          <p>
             Pokud potřebujete pouze samotnou nájemní smlouvu, dává smysl zůstat u samostatného dokumentu. Pokud ale řešíte i předání bytu, práci s kaucí a chcete mít praktické podklady připravené v návaznosti, bývá přirozenější zvolit širší řešení.
           </p>
-          <p className="leading-relaxed text-slate-400">
+          <p>
             Smyslem není prodávat více dokumentů, ale vybrat takovou cestu, která odpovídá rozsahu situace. Právě to bývá u pronájmu rozhodující.
           </p>
         </section>

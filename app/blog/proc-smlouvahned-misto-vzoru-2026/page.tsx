@@ -6,6 +6,7 @@ import ArticleInlineCta from '@/app/components/blog/ArticleInlineCta';
 import ArticleTrustBox from '@/app/components/blog/ArticleTrustBox';
 import InformativeDisclaimer from '@/app/components/blog/InformativeDisclaimer';
 import RelatedArticles from '@/app/components/blog/RelatedArticles';
+import { ArticleBreadcrumb, ArticleLinks, ArticleMeta, ArticleToc } from '@/app/components/blog/ArticleParts';
 import BlogArticleSchemas from '@/app/components/seo/BlogArticleSchemas';
 
 const SLUG = 'proc-smlouvahned-misto-vzoru-2026';
@@ -67,62 +68,45 @@ const faqSchema = {
 
 export default function ProcSmlouvahnedMistoVzoru2026Page() {
   return (
-    <article className="mx-auto max-w-3xl px-6 py-12">
+    <article className="site-frame post">
       <BlogArticleSchemas slug={SLUG} datePublished="2026-07-01" />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema).replace(/</g, '\\u003c') }}
       />
-
-      <nav className="mb-8 text-xs text-slate-400" aria-label="Breadcrumb">
-        <Link href="/" className="transition hover:text-slate-300">
-          SmlouvaHned
-        </Link>
-        <span className="mx-2 text-slate-700">›</span>
-        <Link href="/blog" className="transition hover:text-slate-300">
-          Blog
-        </Link>
-        <span className="mx-2 text-slate-700">›</span>
-        <span className="text-slate-400">Proč SmlouvaHned místo vzoru</span>
-      </nav>
-
-      <header className="mb-10">
-        <div className="mb-4 flex flex-wrap items-center gap-3">
-          <span className="lg-chip text-[11px] uppercase tracking-wider text-slate-200">
-            Obecné a praktické
-          </span>
-          <span className="text-xs text-slate-400">9 min čtení</span>
-          <time className="text-xs text-slate-400" dateTime="2026-07-01">
-            1. července 2026
-          </time>
-        </div>
-        <h1 className="text-3xl font-black leading-tight tracking-tight text-white md:text-4xl">
+      <ArticleBreadcrumb current="Proč SmlouvaHned místo vzoru" />
+      <header>
+        <h1>
           Proč zvolit SmlouvaHned místo staženého vzoru smlouvy (2026)
         </h1>
-        <p className="mt-5 text-lg leading-relaxed text-slate-400">
+        <p className="post-lead">
           Hledáte „nájemní smlouva vzor“ nebo „kupní smlouva ke stažení“? Většina lidí začne u souboru z
           internetu. Tento článek vysvětlí, kde statická šablona končí, co typicky chybí u generických
           generátorů a proč dává smysl projít strukturovaný formulář s náhledem — bez slibů právní
           služby.
         </p>
-
-        <div className="mt-6 flex flex-wrap gap-3 text-xs">
+        <ArticleMeta
+          category="Obecné a praktické"
+          readTime="9 min čtení"
+          dateTime="2026-07-01"
+          dateLabel="1. července 2026"
+        />
+        <div className="mt-3 flex flex-wrap gap-x-7 text-base">
           <Link
             href="/blog/expat/why-smlouvahned-not-template-2026-guide-en"
-            className="rounded-full border border-white/10 px-3 py-1.5 text-slate-400 transition hover:border-amber-500/30 hover:text-amber-300"
             hrefLang="en"
+            className="link-gold-elegant post-cta__link"
           >
             English version
           </Link>
           <Link
             href="/blog/expat/why-smlouvahned-not-template-2026-guide-ua"
-            className="rounded-full border border-white/10 px-3 py-1.5 text-slate-400 transition hover:border-amber-500/30 hover:text-amber-300"
             hrefLang="uk"
+            className="link-gold-elegant post-cta__link"
           >
             Українська версія
           </Link>
         </div>
-
         <ArticleInlineCta
           title="Chcete rovnou do formuláře?"
           body="Vyberte typ smlouvy, projděte krok za krokem a zkontrolujte náhled dokumentu před stažením PDF."
@@ -131,124 +115,88 @@ export default function ProcSmlouvahnedMistoVzoru2026Page() {
           articleSlug={SLUG}
         />
       </header>
-
-      <nav className="mb-10 rounded-2xl border border-white/8 lg-card p-6" aria-label="Obsah článku">
-        <div className="mb-3 text-xs font-black uppercase tracking-widest text-slate-400">Obsah článku</div>
-        <ol className="space-y-1.5 text-sm text-slate-400">
-          <li>
-            <a href="#proc-lide-hledaji-vzor" className="transition hover:text-amber-400">
-              1. Proč lidé stále sahají po vzoru z webu
-            </a>
-          </li>
-          <li>
-            <a href="#limity-vzoru" className="transition hover:text-amber-400">
-              2. Co umí stažený vzor — a co ne
-            </a>
-          </li>
-          <li>
-            <a href="#genericke-generatory" className="transition hover:text-amber-400">
-              3. Generické generátory a jejich slepá místa
-            </a>
-          </li>
-          <li>
-            <a href="#smlouvahned-jinak" className="transition hover:text-amber-400">
-              4. Jak pracuje SmlouvaHned
-            </a>
-          </li>
-          <li>
-            <a href="#srovnani" className="transition hover:text-amber-400">
-              5. Praktické srovnání
-            </a>
-          </li>
-          <li>
-            <a href="#cizinci" className="transition hover:text-amber-400">
-              6. Pro cizince: formulář EN/UA, smlouva v češtině
-            </a>
-          </li>
-          <li>
-            <a href="#advokat" className="transition hover:text-amber-400">
-              7. Kdy už patříte k advokátovi
-            </a>
-          </li>
-          <li>
-            <a href="#faq" className="transition hover:text-amber-400">
-              8. Časté otázky
-            </a>
-          </li>
-        </ol>
-      </nav>
-
-      <section id="proc-lide-hledaji-vzor" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <div className="post-folds">
+        <ArticleToc
+          items={[
+            { href: '#proc-lide-hledaji-vzor', label: 'Proč lidé stále sahají po vzoru z webu' },
+            { href: '#limity-vzoru', label: 'Co umí stažený vzor — a co ne' },
+            { href: '#genericke-generatory', label: 'Generické generátory a jejich slepá místa' },
+            { href: '#smlouvahned-jinak', label: 'Jak pracuje SmlouvaHned' },
+            { href: '#srovnani', label: 'Praktické srovnání' },
+            { href: '#cizinci', label: 'Pro cizince: formulář EN/UA, smlouva v češtině' },
+            { href: '#advokat', label: 'Kdy už patříte k advokátovi' },
+            { href: '#faq', label: 'Časté otázky' },
+          ]}
+        />
+        <InformativeDisclaimer />
+      </div>
+      <section id="proc-lide-hledaji-vzor">
+        <h2>
           1. Proč lidé stále sahají po vzoru z webu
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Vyhledávání „vzor smlouvy“ je pořád nejčastější první krok. Soubor z fóra nebo katalogu dokumentů
           vypadá rychle — otevřete Word, dopíšete jména a tisknete. Pro jednoduchou jednorázovou věc to
           někdy stačí.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           Problém nastane, když smlouva má být konkrétní: jiná výše kauce, jiný termín předání auta,
           jiná doba výpovědi u nájmu. Šablona nezná vaše domluvy. Vy ji musíte dohledat v textu, ručně
           upravit a doufat, že jste nevynechali klauzuli, která se u daného typu smlouvy běžně řeší.
         </p>
       </section>
-
-      <section id="limity-vzoru" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="limity-vzoru">
+        <h2>
           2. Co umí stažený vzor — a co ne
         </h2>
-        <p className="mb-6 leading-relaxed text-slate-400">
+        <p>
           Statický PDF nebo DOCX je obecný text. Neptejte se vás na strany, částky ani termíny. Neupozorní
           vás, když zvolíte neobvyklou pokutu nebo chybí souhlas pronajímatele s podnájmem.
         </p>
-        <ul className="mb-6 space-y-3 text-slate-400">
+        <ul>
           {[
             'Ruční dopisování — snadno zůstanou zástupné symboly nebo nesoulad v datech',
             'Bez odkazu na § OZ nebo zákoníku práce u jednotlivých ustanovení',
             'Bez náhledu finální podoby dokumentu před tiskem',
             'Obvykle jen jeden typ smlouvy — bez navazujícího předávacího protokolu',
           ].map((item) => (
-            <li key={item} className="flex items-start gap-2">
-              <span className="mt-1 shrink-0 text-amber-500">•</span>
+            <li key={item}>
               {item}
             </li>
           ))}
         </ul>
-        <div className="rounded-2xl border border-sky-500/15 bg-sky-500/5 p-5 text-sm leading-relaxed text-slate-400">
-          <strong className="text-sky-400">Praktická poznámka:</strong> Vzor z internetu neřeší, jestli
+        <p className="post-note">
+          <strong>Praktická poznámka:</strong> Vzor z internetu neřeší, jestli
           jste sjednali podmínky, které zákon umožňuje nebo naopak omezuje — jen nabízí obecnou formulaci.
           Posouzení konkrétní věci patří advokátovi.
-        </div>
+        </p>
       </section>
-
-      <section id="genericke-generatory" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="genericke-generatory">
+        <h2>
           3. Generické generátory a jejich slepá místa
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Online generátory „na pár kliků“ často vypíší text bez kontextu zákona. Některé schovávají
           důležité klauzule do vyšší varianty dokumentu. Jiné neukážou celý obsah, dokud neprojdete celým
           procesem.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           U cizinců v ČR je další bariéra: formulář i PDF zůstávají jen v češtině, takže podepisujete text,
           kterému nerozumíte do detailu. To nenahrazuje advokáta — ale vysvětlující vedení formuláře může
           snížit riziko přehlédnutí zásadních bodů.
         </p>
       </section>
-
-      <section id="smlouvahned-jinak" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">4. Jak pracuje SmlouvaHned</h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+      <section id="smlouvahned-jinak">
+        <h2>4. Jak pracuje SmlouvaHned</h2>
+        <p>
           SmlouvaHned je softwarový nástroj pro typické situace, kdy se strany shodly a chtějí podmínky
           zachytit písemně. Nejde o advokátní kancelář — neposkytuje individuální právní službu.
         </p>
-        <p className="mb-6 leading-relaxed text-slate-400">
+        <p>
           Postup je jiný než u staženého souboru: nejdřív formulář, pak náhled, teprve potom rozhodnutí o
           stažení PDF sestaveného z vašich odpovědí.
         </p>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="rows">
           {[
             {
               t: '§ u klauzulí',
@@ -267,33 +215,32 @@ export default function ProcSmlouvahnedMistoVzoru2026Page() {
               d: 'Nájem, prodej auta, práce, DPP, NDA, plná moc a další v jednom nástroji.',
             },
           ].map((item) => (
-            <div key={item.t} className="rounded-xl border border-white/8 lg-card p-4">
-              <div className="mb-1 text-sm font-black text-white">{item.t}</div>
-              <p className="text-sm leading-relaxed text-slate-400">{item.d}</p>
+            <div key={item.t}>
+              <p><strong>{item.t}</strong></p>
+              <p>{item.d}</p>
             </div>
           ))}
         </div>
-        <p className="mt-6 text-sm leading-relaxed text-slate-400">
+        <p>
           Více o metodice a limitech nástroje na{' '}
-          <Link href="/o-projektu" className="text-amber-400 underline-offset-2 hover:underline">
+          <Link href="/o-projektu">
             stránce O projektu
           </Link>
           .
         </p>
       </section>
-
-      <section id="srovnani" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">5. Praktické srovnání</h2>
-        <div className="lg-card overflow-hidden rounded-2xl border border-white/[0.08]">
-          <table className="w-full tabular-nums text-left text-sm">
+      <section id="srovnani">
+        <h2>5. Praktické srovnání</h2>
+        <div className="post-table" role="region" aria-label="Praktické srovnání" tabIndex={0}>
+          <table>
             <thead>
-              <tr className="border-b border-white/[0.08] bg-white/[0.04]">
-                <th className="px-4 py-3 font-black text-slate-400">Kritérium</th>
-                <th className="px-4 py-3 font-black text-slate-400">Vzor z webu</th>
-                <th className="px-4 py-3 font-black text-amber-400">SmlouvaHned</th>
+              <tr>
+                <th scope="col">Kritérium</th>
+                <th scope="col">Vzor z webu</th>
+                <th scope="col">SmlouvaHned</th>
               </tr>
             </thead>
-            <tbody className="text-slate-400">
+            <tbody>
               {[
                 ['Vaše údaje v dokumentu', 'Ruční dopisování', 'PDF z formuláře'],
                 ['Odkaz na zákon u klauzulí', 'Obvykle ne', '§ OZ / ZP u klíčových bodů'],
@@ -301,45 +248,43 @@ export default function ProcSmlouvahnedMistoVzoru2026Page() {
                 ['Náhled před stažením', 'Ne', 'Ano'],
                 ['EN/UA vedení formuláře', 'Ne', 'U vybraných typů'],
               ].map(([k, a, b]) => (
-                <tr key={k} className="border-b border-white/[0.06]">
-                  <td className="px-4 py-3 font-medium text-slate-300">{k}</td>
-                  <td className="px-4 py-3">{a}</td>
-                  <td className="px-4 py-3 text-slate-200">{b}</td>
+                <tr key={k}>
+                  <td>{k}</td>
+                  <td>{a}</td>
+                  <td>{b}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       </section>
-
-      <section id="cizinci" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="cizinci">
+        <h2>
           6. Pro cizince: formulář EN/UA, smlouva v češtině
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           V Česku podepisujete smlouvy primárně v češtině. U vybraných dokumentů můžete formulář vyplnit s
           anglickou nebo ukrajinskou nápovědou. U nájemní smlouvy může PDF obsahovat i vysvětlující překlad —
           ten není úřední; v případě rozporu platí české znění.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           Anglická a ukrajinská verze tohoto článku najdete v odkazech nahoře. Přehled všech expat průvodců
           je na{' '}
-          <Link href="/en" className="text-amber-400 underline-offset-2 hover:underline">
+          <Link href="/en">
             /en
           </Link>{' '}
           a{' '}
-          <Link href="/ua" className="text-amber-400 underline-offset-2 hover:underline">
+          <Link href="/ua">
             /ua
           </Link>
           .
         </p>
       </section>
-
-      <section id="advokat" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="advokat">
+        <h2>
           7. Kdy už patříte k advokátovi
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Generátor ani vzor nenahradí advokáta, pokud řešíte spor, komerční nájem, kolektivní vyjednávání,
           insolvenci, trestní odpovědnost nebo imigrační řízení vyžadující ověřené dokumenty.
         </p>
@@ -348,26 +293,24 @@ export default function ProcSmlouvahnedMistoVzoru2026Page() {
           lawyerSuitable="Spory, nestandardní ujednání, vysoké hodnoty transakcí, firemní režimy a vše, kde potřebujete posouzení konkrétní situace."
         />
       </section>
-
-      <section id="faq" className="mb-12 scroll-mt-6">
-        <h2 className="mb-6 text-2xl font-black tracking-tight text-white">8. Časté otázky</h2>
-        <div className="space-y-4">
+      <section id="faq">
+        <h2>8. Časté otázky</h2>
+        <div>
           {faq.map((item) => (
             <details
               key={item.q}
-              className="group rounded-2xl border border-white/8 lg-card p-5"
+              className="fold"
             >
-              <summary className="cursor-pointer list-none font-bold text-white marker:content-none">
-                {item.q}
+              <summary>
+                <span className="fold__title">{item.q}</span>
               </summary>
-              <p className="mt-3 text-sm leading-relaxed text-slate-400">{item.a}</p>
+              <div className="fold__body">
+                <p>{item.a}</p>
+              </div>
             </details>
           ))}
         </div>
       </section>
-
-      <InformativeDisclaimer className="mb-10" />
-
       <ArticleInlineCta
         title="Projděte formulář a zkontrolujte náhled"
         body="Vyberte typ smlouvy, doplňte údaje a porovnejte náhled s tím, na čem jste se domluvili — teprve pak stáhnete PDF."
@@ -375,29 +318,14 @@ export default function ProcSmlouvahnedMistoVzoru2026Page() {
         href="/"
         articleSlug={SLUG}
       />
-
-      <div className="mt-12 border-t border-white/8 pt-10">
-        <div className="mb-5 text-xs font-black uppercase tracking-widest text-slate-400">
-          Mohlo by vás zajímat
-        </div>
-        <div className="flex flex-wrap gap-3">
-          {[
-            { href: '/o-projektu', label: 'Jak nástroj funguje' },
-            { href: '/najem', label: 'Nájemní smlouva online' },
-            { href: '/blog/najemni-smlouva-vzor-2026', label: 'Nájemní smlouva vzor 2026' },
-            { href: '/blog/expat/foreigners-czech-contracts-guide-en', label: 'Guides for foreigners (EN)' },
-          ].map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              className="rounded-full border border-white/[0.1] bg-white/[0.04] px-4 py-2 text-sm text-slate-300 transition hover:border-[#c9a852]/40 hover:text-white"
-            >
-              {l.label}
-            </Link>
-          ))}
-        </div>
-      </div>
-
+      <ArticleLinks
+        links={[
+          { href: '/o-projektu', label: 'Jak nástroj funguje' },
+          { href: '/najem', label: 'Nájemní smlouva online' },
+          { href: '/blog/najemni-smlouva-vzor-2026', label: 'Nájemní smlouva vzor 2026' },
+          { href: '/blog/expat/foreigners-czech-contracts-guide-en', label: 'Guides for foreigners (EN)' },
+        ]}
+      />
       <RelatedArticles currentSlug={SLUG} />
     </article>
   );

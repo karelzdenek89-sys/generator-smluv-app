@@ -4,6 +4,8 @@ import ArticleInlineCta from '@/app/components/blog/ArticleInlineCta';
 import ArticleTrustBox from '@/app/components/blog/ArticleTrustBox';
 import RelatedContracts from '@/app/components/RelatedContracts';
 import BlogArticleSchemas from '@/app/components/seo/BlogArticleSchemas';
+import InformativeDisclaimer from '@/app/components/blog/InformativeDisclaimer';
+import { ArticleBreadcrumb, ArticleCta, ArticleLinks, ArticleMeta, ArticleToc } from '@/app/components/blog/ArticleParts';
 import RelatedArticles from '@/app/components/blog/RelatedArticles';
 
 export const metadata = blogArticlePageMetadata("podnajemni-smlouva-2026", {
@@ -17,151 +19,136 @@ export const metadata = blogArticlePageMetadata("podnajemni-smlouva-2026", {
     'podnájemní smlouva chyby',],
 });
 
-
 export default function PodnajemniSmlouvaPage() {
   return (
-    <article className="mx-auto max-w-3xl px-6 py-12">
+    <article className="site-frame post">
       <BlogArticleSchemas slug="podnajemni-smlouva-2026" />
-
       {/* Breadcrumb */}
-      <nav className="mb-8 text-xs text-slate-400" aria-label="Breadcrumb">
-        <Link href="/" className="hover:text-slate-300 transition">SmlouvaHned</Link>
-        <span className="mx-2 text-slate-700">›</span>
-        <Link href="/blog" className="hover:text-slate-300 transition">Blog</Link>
-        <span className="mx-2 text-slate-700">›</span>
-        <span className="text-slate-400">Podnájemní smlouva 2026</span>
-      </nav>
-
+      <ArticleBreadcrumb current="Podnájemní smlouva 2026" />
       {/* Article header */}
-      <header className="mb-10">
-        <div className="mb-4 flex flex-wrap items-center gap-3">
-          <span className="lg-chip text-[11px] uppercase tracking-wider text-slate-200">Bydlení</span>
-          <span className="text-xs text-slate-400">8 min čtení</span>
-          <time className="text-xs text-slate-400" dateTime="2026-04-02">2. dubna 2026</time>
-        </div>
-        <h1 className="text-3xl font-black leading-tight tracking-tight text-white md:text-4xl">
+      <header>
+        <h1>
           Podnájemní smlouva 2026: obsah a souhlas pronajímatele
         </h1>
-        <p className="mt-5 text-lg leading-relaxed text-slate-400">
+        <p className="post-lead">
           Podnájem je situace, kdy nájemce přenechá byt nebo jeho část třetí osobě — podnájemci.
           Bez správně sepsané smlouvy a (zpravidla) souhlasu pronajímatele riskujete výpověď z nájmu.
           Přečtěte si, na co si dát pozor, než podnájem uzavřete.
         </p>
-
-        <div className="mt-7 rounded-2xl border border-amber-500/20 bg-amber-500/8 p-5">
-          <p className="mb-3 text-sm font-bold text-white">Potřebujete podnájemní smlouvu?</p>
-          <p className="mb-4 text-sm text-slate-400">Vytvořte podnájemní smlouvu online — s právem podnájemce, povinnostmi, výší podnájemného a výpovědními podmínkami. PDF ihned.</p>
-          <Link
-            href="/podnajem"
-            className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-black uppercase tracking-tight text-black transition hover:bg-amber-400"
-          >
-            Vytvořit podnájemní smlouvu →
-          </Link>
-        </div>
+        <ArticleMeta
+          category="Bydlení"
+          readTime="8 min čtení"
+          dateTime="2026-04-02"
+          dateLabel="2. dubna 2026"
+        />
+        <ArticleCta title="Potřebujete podnájemní smlouvu?">
+          <p>Vytvořte podnájemní smlouvu online — s právem podnájemce, povinnostmi, výší podnájemného a výpovědními podmínkami. PDF ihned.</p>
+          <p className="post-cta__action">
+            <Link
+              href="/podnajem"
+              className="site-button-primary w-full sm:w-auto"
+            >
+              Vytvořit podnájemní smlouvu
+            </Link>
+          </p>
+        </ArticleCta>
       </header>
-
       {/* Table of contents */}
-      <nav className="mb-10 rounded-2xl border border-white/8 lg-card p-6" aria-label="Obsah článku">
-        <div className="mb-3 text-xs font-black uppercase tracking-widest text-slate-400">Obsah článku</div>
-        <ol className="space-y-1.5 text-sm text-slate-400">
-          <li><a href="#co-je-podnajem" className="hover:text-amber-400 transition">1. Co je podnájem a jak se liší od nájmu</a></li>
-          <li><a href="#souhlas-pronajimatele" className="hover:text-amber-400 transition">2. Souhlas pronajímatele — kdy je povinný</a></li>
-          <li><a href="#co-musi-obsahovat" className="hover:text-amber-400 transition">3. Co musí podnájemní smlouva obsahovat</a></li>
-          <li><a href="#prava-podnajemce" className="hover:text-amber-400 transition">4. Práva a povinnosti podnájemce</a></li>
-          <li><a href="#skonceni-podnajem" className="hover:text-amber-400 transition">5. Ukončení podnájmu</a></li>
-          <li><a href="#nejcastejsi-chyby" className="hover:text-amber-400 transition">6. Nejčastější chyby</a></li>
-          <li><a href="#zaver" className="hover:text-amber-400 transition">7. Shrnutí</a></li>
-        </ol>
-      </nav>
-
+      <div className="post-folds">
+        <ArticleToc
+          items={[
+            { href: '#co-je-podnajem', label: 'Co je podnájem a jak se liší od nájmu' },
+            { href: '#souhlas-pronajimatele', label: 'Souhlas pronajímatele — kdy je povinný' },
+            { href: '#co-musi-obsahovat', label: 'Co musí podnájemní smlouva obsahovat' },
+            { href: '#prava-podnajemce', label: 'Práva a povinnosti podnájemce' },
+            { href: '#skonceni-podnajem', label: 'Ukončení podnájmu' },
+            { href: '#nejcastejsi-chyby', label: 'Nejčastější chyby' },
+            { href: '#zaver', label: 'Shrnutí' },
+          ]}
+        />
+        <InformativeDisclaimer />
+      </div>
       {/* ── SECTION 1 ───────────────────────────── */}
-      <section id="co-je-podnajem" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">1. Co je podnájem a jak se liší od nájmu</h2>
-        <p className="mb-4 text-slate-400 leading-relaxed">
+      <section id="co-je-podnajem">
+        <h2>1. Co je podnájem a jak se liší od nájmu</h2>
+        <p>
           Podnájem bytu je upraven zejména § 2274 až 2276 občanského zákoníku. Nájemce (ten, kdo má byt pronajatý
           od vlastníka) přenechá byt nebo jeho část podnájemci za úplatu. Vlastník nemovitosti se
           podnájemního vztahu přímo neúčastní — smluvní vztah je pouze mezi nájemcem a podnájemcem.
         </p>
-
-        <div className="mb-5 lg-card overflow-hidden rounded-2xl border border-white/[0.08]">
-          <table className="w-full tabular-nums text-sm">
+        <div className="post-table" role="region" aria-label="Co je podnájem a jak se liší od nájmu" tabIndex={0}>
+          <table>
             <thead>
-              <tr className="border-b border-white/[0.08] bg-white/[0.04]">
-                <th className="px-4 py-3 text-left font-black text-white">Vlastnost</th>
-                <th className="px-4 py-3 text-left font-black text-white">Nájem</th>
-                <th className="px-4 py-3 text-left font-black text-white">Podnájem</th>
+              <tr>
+                <th scope="col">Vlastnost</th>
+                <th scope="col">Nájem</th>
+                <th scope="col">Podnájem</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.06] text-slate-400">
+            <tbody>
               <tr>
-                <td className="px-4 py-3 font-semibold text-slate-300">Pronajímatel</td>
-                <td className="px-4 py-3">Vlastník nemovitosti</td>
-                <td className="px-4 py-3">Nájemce (ne vlastník)</td>
+                <td>Pronajímatel</td>
+                <td>Vlastník nemovitosti</td>
+                <td>Nájemce (ne vlastník)</td>
               </tr>
               <tr>
-                <td className="px-4 py-3 font-semibold text-slate-300">Právní základ</td>
-                <td className="px-4 py-3">§ 2201 OZ</td>
-                <td className="px-4 py-3">§ 2274 až 2276 OZ</td>
+                <td>Právní základ</td>
+                <td>§ 2201 OZ</td>
+                <td>§ 2274 až 2276 OZ</td>
               </tr>
               <tr>
-                <td className="px-4 py-3 font-semibold text-slate-300">Souhlas třetí strany</td>
-                <td className="px-4 py-3">Nepotřebný</td>
-                <td className="px-4 py-3">Zpravidla souhlas vlastníka</td>
+                <td>Souhlas třetí strany</td>
+                <td>Nepotřebný</td>
+                <td>Zpravidla souhlas vlastníka</td>
               </tr>
               <tr>
-                <td className="px-4 py-3 font-semibold text-slate-300">Ochrana</td>
-                <td className="px-4 py-3">Silná (OZ + zákon)</td>
-                <td className="px-4 py-3">Slabší než u nájmu</td>
+                <td>Ochrana</td>
+                <td>Silná (OZ + zákon)</td>
+                <td>Slabší než u nájmu</td>
               </tr>
             </tbody>
           </table>
         </div>
-
-        <div className="rounded-2xl border border-amber-500/15 bg-amber-500/5 p-5 text-sm text-slate-400 leading-relaxed">
-          <strong className="text-amber-400">⚠️ Důležité:</strong> Podnájemní smlouva nemůže dát podnájemci větší práva, než má nájemce
+        <p className="post-note">
+          <strong>Důležité:</strong> Podnájemní smlouva nemůže dát podnájemci větší práva, než má nájemce
           sám ze své nájemní smlouvy. Pokud nájemní smlouva podnájem zakazuje nebo omezuje, platí tato omezení i pro podnájemce.
-        </div>
+        </p>
       </section>
-
       {/* ── SECTION 2 ───────────────────────────── */}
-      <section id="souhlas-pronajimatele" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">2. Souhlas pronajímatele — kdy je povinný</h2>
-        <p className="mb-4 text-slate-400 leading-relaxed">
+      <section id="souhlas-pronajimatele">
+        <h2>2. Souhlas pronajímatele — kdy je povinný</h2>
+        <p>
           Zákon rozlišuje dvě situace podle toho, zda nájemce v bytě sám bydlí:
         </p>
-
-        <div className="mb-5 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl border border-emerald-500/15 bg-emerald-500/5 p-5">
-            <div className="mb-3 text-sm font-black text-emerald-400">Nájemce v bytě bydlí</div>
-            <p className="text-sm text-slate-400 leading-relaxed mb-3">
+        <div className="rows">
+          <div>
+            <p><strong>Nájemce v bytě bydlí</strong></p>
+            <p>
               Nájemce přijme do bytu další osobu (podnájemce), ale sám v bytě nadále bydlí.
-              V tomto případě <strong className="text-white">souhlas pronajímatele není ze zákona nutný</strong>,
+              V tomto případě <strong>souhlas pronajímatele není ze zákona nutný</strong>,
               ale nájemce musí pronajímatele o záměru informovat.
             </p>
-            <div className="text-xs text-slate-400">§ 2274 OZ</div>
+            <p className="post-small">§ 2274 OZ</p>
           </div>
-          <div className="rounded-2xl border border-red-500/15 bg-red-500/5 p-5">
-            <div className="mb-3 text-sm font-black text-red-400">Nájemce v bytě nebydlí</div>
-            <p className="text-sm text-slate-400 leading-relaxed mb-3">
+          <div>
+            <p><strong>Nájemce v bytě nebydlí</strong></p>
+            <p>
               Nájemce přenechá celý byt podnájemci a sám tam nebydlí.
-              V tomto případě <strong className="text-white">je souhlas pronajímatele povinný</strong>.
+              V tomto případě <strong>je souhlas pronajímatele povinný</strong>.
               Podnájem bez souhlasu může vést k výpovědi nájemní smlouvy.
             </p>
-            <div className="text-xs text-slate-400">§ 2275 OZ</div>
+            <p className="post-small">§ 2275 OZ</p>
           </div>
         </div>
-
-        <div className="rounded-2xl border border-sky-500/15 bg-sky-500/5 p-5 text-sm text-slate-400 leading-relaxed">
-          <strong className="text-sky-400">📌 Doporučení:</strong> Vždy si vyžádejte souhlas pronajímatele písemně — i v případech,
+        <p className="post-note">
+          <strong>Doporučení:</strong> Vždy si vyžádejte souhlas pronajímatele písemně — i v případech,
           kde zákon výslovně nevyžaduje. Chrání to nájemce i podnájemce před budoucími spory.
-        </div>
+        </p>
       </section>
-
       {/* ── SECTION 3 ───────────────────────────── */}
-      <section id="co-musi-obsahovat" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">3. Co musí podnájemní smlouva obsahovat</h2>
-
-        <div className="mb-6 grid gap-3 sm:grid-cols-2">
+      <section id="co-musi-obsahovat">
+        <h2>3. Co musí podnájemní smlouva obsahovat</h2>
+        <div className="rows">
           {[
             { t: 'Identifikace stran', d: 'Nájemce (jako „pronajímatel" v podnájemní smlouvě) a podnájemce — jméno, adresa, datum narození nebo IČO.' },
             { t: 'Přesné označení předmětu', d: 'Adresa, číslo bytu, podlaží, velikost. Pokud se podnajímá jen část — přesný popis pokoje nebo místnosti.' },
@@ -170,47 +157,44 @@ export default function PodnajemniSmlouvaPage() {
             { t: 'Stav předmětu podnájmu', d: 'Předávací protokol s popisem stavu bytu a vybavení. Fotodokumentace jako příloha chrání obě strany.' },
             { t: 'Výpovědní podmínky', d: 'Výpovědní doba, důvody výpovědi. Podnájemce nemá zákonnou ochranu před výpovědí jako nájemce.' },
           ].map(i => (
-            <div key={i.t} className="rounded-xl border border-white/8 lg-card p-4">
-              <div className="mb-1 text-sm font-black text-white">{i.t}</div>
-              <p className="text-xs text-slate-400 leading-relaxed">{i.d}</p>
+            <div key={i.t}>
+              <p><strong>{i.t}</strong></p>
+              <p>{i.d}</p>
             </div>
           ))}
         </div>
-
-        <div className="rounded-2xl border border-amber-500/20 bg-amber-500/6 p-5">
-          <Link href="/podnajem" className="text-sm font-bold text-amber-400 underline underline-offset-4 hover:text-amber-300 transition">
-            Vytvořit podnájemní smlouvu se všemi náležitostmi →
+        <p>
+          <Link href="/podnajem" className="link-gold-elegant post-cta__link">
+            Vytvořit podnájemní smlouvu se všemi náležitostmi
           </Link>
-        </div>
+        </p>
       </section>
-
       {/* ── SECTION 4 ───────────────────────────── */}
-      <section id="prava-podnajemce" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">4. Práva a povinnosti podnájemce</h2>
-        <p className="mb-4 text-slate-400 leading-relaxed">
+      <section id="prava-podnajemce">
+        <h2>4. Práva a povinnosti podnájemce</h2>
+        <p>
           Podnájemce má výrazně slabší právní ochranu než nájemce. Klíčové rozdíly:
         </p>
-
-        <div className="mb-5 space-y-4">
-          <div className="rounded-xl border border-white/8 lg-card p-5">
-            <div className="mb-2 text-sm font-black text-white">Podnájemce nemá zákonnou ochranu před výpovědí</div>
-            <p className="text-sm text-slate-400 leading-relaxed">
+        <div className="rows">
+          <div>
+            <p><strong>Podnájemce nemá zákonnou ochranu před výpovědí</strong></p>
+            <p>
               Na rozdíl od nájemce nemá podnájemce zákonem chráněné výpovědní důvody. Nájemce
               může podnájem vypovědět podle podmínek sjednaných ve smlouvě — proto je důležité
               výpovědní podmínky přesně sjednat.
             </p>
           </div>
-          <div className="rounded-xl border border-white/8 lg-card p-5">
-            <div className="mb-2 text-sm font-black text-white">Skončení nájmu = skončení podnájmu</div>
-            <p className="text-sm text-slate-400 leading-relaxed">
+          <div>
+            <p><strong>Skončení nájmu = skončení podnájmu</strong></p>
+            <p>
               Pokud skončí nájemní smlouva nájemce (výpověď od vlastníka, konec doby určité),
               automaticky zaniká i podnájem — bez ohledu na to, jak je podnájemní smlouva sepsána.
               Podnájemce nemá vůči vlastníkovi žádný nárok na pokračování bydlení.
             </p>
           </div>
-          <div className="rounded-xl border border-white/8 lg-card p-5">
-            <div className="mb-2 text-sm font-black text-white">Kauce (jistota)</div>
-            <p className="text-sm text-slate-400 leading-relaxed">
+          <div>
+            <p><strong>Kauce (jistota)</strong></p>
+            <p>
               Nájemce může po podnájemci požadovat kauci (jistotu) — maximálně trojnásobek
               měsíčního podnájemného. Kauci musí vrátit při skončení podnájmu, pokud nevznikly
               škody nebo dluhy.
@@ -218,7 +202,6 @@ export default function PodnajemniSmlouvaPage() {
           </div>
         </div>
       </section>
-
       {/* ── MID CTA ─────────────────────────────── */}
       <ArticleInlineCta
         title="Chcete mít podnájem právně v pořádku?"
@@ -226,15 +209,13 @@ export default function PodnajemniSmlouvaPage() {
         buttonLabel="Vytvořit podnájemní smlouvu"
         href="/podnajem"
       />
-
       {/* ── SECTION 5 ───────────────────────────── */}
-      <section id="skonceni-podnajem" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">5. Ukončení podnájmu</h2>
-        <p className="mb-4 text-slate-400 leading-relaxed">
+      <section id="skonceni-podnajem">
+        <h2>5. Ukončení podnájmu</h2>
+        <p>
           Podnájem lze ukončit několika způsoby:
         </p>
-
-        <ul className="mb-5 space-y-3 text-slate-400">
+        <ul>
           {[
             { t: 'Uplynutí doby', d: 'Podnájem na dobu určitou skončí automaticky uplynutím sjednané doby. Nevyžaduje výpověď.' },
             { t: 'Výpověď nájemce', d: 'Nájemce může dát podnájemci výpověď dle podmínek smlouvy. Výpovědní dobu si strany sjednají — zákon ji výslovně nestanoví.' },
@@ -242,22 +223,17 @@ export default function PodnajemniSmlouvaPage() {
             { t: 'Dohoda', d: 'Kdykoliv se strany dohodnou na ukončení — doporučujeme písemnou formu.' },
             { t: 'Zánik nájemní smlouvy', d: 'Skončí-li nájemní smlouva nájemce (výpověď od vlastníka), zanikne automaticky i podnájem.' },
           ].map(i => (
-            <li key={i.t} className="flex items-start gap-3">
-              <span className="mt-1 flex-shrink-0 text-amber-500 font-bold">→</span>
-              <div>
-                <strong className="text-slate-300">{i.t}:</strong>{' '}
-                <span>{i.d}</span>
-              </div>
+            <li key={i.t}>
+              <strong>{i.t}:</strong>{' '}
+              <span>{i.d}</span>
             </li>
           ))}
         </ul>
       </section>
-
       {/* ── SECTION 6 ───────────────────────────── */}
-      <section id="nejcastejsi-chyby" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">6. Nejčastější chyby</h2>
-
-        <div className="space-y-5">
+      <section id="nejcastejsi-chyby">
+        <h2>6. Nejčastější chyby</h2>
+        <div className="rows">
           {[
             { n: '1', title: 'Podnájem bez souhlasu pronajímatele', body: 'Nájemce přenechá celý byt podnájemci bez souhlasu vlastníka. Výsledek: výpověď z nájmu, která automaticky ukončí i podnájem — a podnájemce skončí na ulici bez právní ochrany.' },
             { n: '2', title: 'Žádná předávací dokumentace', body: 'Byt se předá bez protokolu a fotodokumentace. Při skončení podnájmu nastane spor o stav bytu a vrácení kauce — bez důkazů se těžko hájí nájemce i podnájemce.' },
@@ -265,21 +241,17 @@ export default function PodnajemniSmlouvaPage() {
             { n: '4', title: 'Žádná výpovědní podmínka', body: 'Smlouva výpovědní podmínky neobsahuje. Zákon výpovědní dobu u podnájmu nestanoví — bez sjednání vládne právní nejistota o tom, jak podnájem skončit.' },
             { n: '5', title: 'Podnájemné vyšší než nájemné', body: 'Nájemce si chce na podnájmu vydělat více, než platí vlastníkovi. To samo o sobě zákon nezakazuje, ale může být v rozporu s nájemní smlouvou — vždy zkontrolujte, co nájemní smlouva říká.' },
           ].map(c => (
-            <div key={c.n} className="rounded-2xl border border-white/8 lg-card p-5">
-              <div className="mb-2 flex items-center gap-3">
-                <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-red-500/10 text-xs font-black text-red-400 border border-red-500/20">{c.n}</span>
-                <h3 className="font-black text-white">{c.title}</h3>
-              </div>
-              <p className="text-sm leading-relaxed text-slate-400">{c.body}</p>
+            <div key={c.n}>
+              <h3>{c.title}</h3>
+              <p>{c.body}</p>
             </div>
           ))}
         </div>
       </section>
-
       {/* ── SECTION 7: ZÁVĚR ────────────────────── */}
-      <section id="zaver" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">7. Shrnutí</h2>
-        <div className="mb-6 space-y-2">
+      <section id="zaver">
+        <h2>7. Shrnutí</h2>
+        <ul>
           {[
             'Podnájem celého bytu (bez nájemce) vyžaduje písemný souhlas pronajímatele',
             'Podnájemní smlouva nemůže dát podnájemci více práv, než má nájemce sám',
@@ -288,50 +260,41 @@ export default function PodnajemniSmlouvaPage() {
             'Sjednejte výpovědní podmínky — zákon výpovědní dobu u podnájmu nestanoví',
             'Skončením nájmu nájemce automaticky zaniká i podnájem — podnájemce nemá ochranu vůči vlastníkovi',
           ].map(t => (
-            <div key={t} className="flex items-start gap-2 text-sm text-slate-300">
-              <span className="mt-0.5 flex-shrink-0 text-amber-400 font-bold">✓</span>
+            <li key={t}>
               {t}
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
-
       {/* ── TRUST BOX ───────────────────────────── */}
       <ArticleTrustBox
         generatorSuitable="Standardní podnájem bytu nebo pokoje mezi fyzickými osobami, kde nájemní smlouva podnájem nezakazuje a pronajímatel dal souhlas. Pokrývá předmět, podnájemné, kauci a výpovědní podmínky."
         lawyerSuitable="Podnájem komerčních prostor, spory s pronajímatelem o platnost podnájmu, situace kde nájemní smlouva obsahuje omezení nebo zákaz podnájmu."
       />
-
       {/* ── FINAL CTA ───────────────────────────── */}
-      <div className="rounded-[2rem] border border-amber-500/20 bg-gradient-to-br from-amber-500/10 to-amber-500/3 p-8 text-center">
-        <div className="mb-2 text-[11px] font-black uppercase tracking-widest text-amber-400">Připraveni?</div>
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">Vytvořte podnájemní smlouvu online</h2>
-        <p className="mx-auto mb-6 max-w-sm text-sm leading-relaxed text-slate-400">
+      <ArticleCta title="Vytvořte podnájemní smlouvu online">
+        <p>
           Formulář vás provede každou částí smlouvy — od předmětu podnájmu po výpovědní podmínky. PDF ihned.
         </p>
-        <Link
-          href="/podnajem"
-          className="inline-flex items-center gap-2 rounded-2xl bg-amber-500 px-8 py-4 text-sm font-black uppercase tracking-tight text-black shadow-[0_0_40px_rgba(245,158,11,0.25)] transition hover:bg-amber-400"
-        >
-          Vytvořit podnájemní smlouvu →
-        </Link>
-        <div className="mt-3 text-xs text-slate-400">Od 99 Kč · Dle OZ · Platné pro 2026</div>
-      </div>
-
+        <p className="post-cta__action">
+          <Link
+            href="/podnajem"
+            className="site-button-primary w-full sm:w-auto"
+          >
+            Vytvořit podnájemní smlouvu
+          </Link>
+        </p>
+        <p className="post-small">Od 99 Kč · Dle OZ · Platné pro 2026</p>
+      </ArticleCta>
       {/* ── RELATED ─────────────────────────────── */}
-      <div className="mt-12 border-t border-white/8 pt-10">
-        <div className="mb-5 text-xs font-black uppercase tracking-widest text-slate-400">Mohlo by vás zajímat</div>
-        <div className="flex flex-wrap gap-3">
-          {[
-            { href: '/podnajemni-smlouva', label: '🏠 Podnájemní smlouva — přehled' },
-            { href: '/blog/najemni-smlouva-vzor-2026', label: '🔑 Nájemní smlouva' },
-            { href: '/najem', label: '📝 Vytvořit nájemní smlouvu' },
-            { href: '/', label: '📋 Všechny smlouvy' },
-          ].map(l => (
-            <Link key={l.href} href={l.href} className="rounded-full border border-white/[0.1] bg-white/[0.04] px-4 py-2 text-sm text-slate-300 transition hover:border-[#c9a852]/40 hover:text-white">{l.label}</Link>
-          ))}
-        </div>
-      </div>
+      <ArticleLinks
+        links={[
+          { href: '/podnajemni-smlouva', label: 'Podnájemní smlouva — přehled' },
+          { href: '/blog/najemni-smlouva-vzor-2026', label: 'Nájemní smlouva' },
+          { href: '/najem', label: 'Vytvořit nájemní smlouvu' },
+          { href: '/', label: 'Všechny smlouvy' },
+        ]}
+      />
       <RelatedContracts currentHref="/blog/podnajemni-smlouva-2026" cluster="bydleni" />
       <RelatedArticles currentSlug="podnajemni-smlouva-2026" />
     </article>

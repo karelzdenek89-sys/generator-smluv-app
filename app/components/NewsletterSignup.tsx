@@ -42,9 +42,9 @@ export default function NewsletterSignup() {
 
   if (state === 'sent') {
     return (
-      <div className="mt-5 rounded-xl border border-emerald-500/20 bg-emerald-500/5 px-4 py-3">
-        <p className="text-xs font-semibold text-emerald-300">Zkontrolujte prosím svůj e-mail.</p>
-        <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
+      <div role="status">
+        <p className="text-sm font-medium text-cream">Zkontrolujte prosím svůj e-mail.</p>
+        <p className="mt-2 text-sm leading-relaxed text-sand-dim">
           Odběr začne až po kliknutí na potvrzovací odkaz. Pokud už odběr máte aktivní, není potřeba nic dalšího dělat.
         </p>
       </div>
@@ -52,14 +52,12 @@ export default function NewsletterSignup() {
   }
 
   return (
-    <form onSubmit={submit} className="mt-5 space-y-3">
-      <div className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">
-        Tipy k dokumentům
-      </div>
-      <p className="text-[11px] leading-relaxed text-slate-400">
+    <form onSubmit={submit} className="max-w-sm">
+      <p className="text-sm font-medium text-cream">Tipy k dokumentům</p>
+      <p className="mt-2 text-sm leading-relaxed text-sand-dim">
         Praktické rady k nájemním a kupním smlouvám a novinky o službě — bez spamu.
       </p>
-      <label className="sr-only" htmlFor="newsletter-email">
+      <label className="site-form-label mt-4" htmlFor="newsletter-email">
         E-mail
       </label>
       <input
@@ -69,8 +67,9 @@ export default function NewsletterSignup() {
         autoComplete="email"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
-        placeholder="vas@email.cz"
-        className="w-full lg-field rounded-xl border px-3 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-[#c9a852]/50 focus:outline-none transition"
+        aria-invalid={state === 'error' ? true : undefined}
+        aria-describedby={state === 'error' ? 'newsletter-error' : undefined}
+        className="site-input"
       />
       <input
         type="text"
@@ -82,31 +81,31 @@ export default function NewsletterSignup() {
         className="hidden"
         aria-hidden
       />
-      <label className="flex cursor-pointer items-start gap-2.5 text-[11px] leading-relaxed text-slate-400">
+      <label className="mt-2 flex min-h-11 cursor-pointer items-start gap-3 py-2 text-sm leading-relaxed text-sand-dim">
         <input
           type="checkbox"
           checked={consent}
           onChange={(e) => setConsent(e.target.checked)}
           required
-          className="mt-0.5 h-3.5 w-3.5 shrink-0 lg-field rounded border accent-[#c9a852]"
+          className="mt-0.5 h-5 w-5 shrink-0 accent-gold"
         />
         <span>
           Souhlasím se zasíláním e-mailů s tipy a novinkami. Podrobnosti v{' '}
-          <Link href="/gdpr" className="text-slate-400 underline underline-offset-2 hover:text-[#c9a852]">
+          <Link href="/gdpr" className="text-sand underline underline-offset-2 hover:text-gold-light">
             zásadách ochrany údajů
           </Link>
           . Souhlas mohu kdykoli odvolat.
         </span>
       </label>
       {state === 'error' && errorMessage && (
-        <p className="rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-[11px] text-red-300">
+        <p id="newsletter-error" role="alert" className="mt-2 text-sm text-red-400">
           {errorMessage}
         </p>
       )}
       <button
         type="submit"
         disabled={state === 'sending' || !consent}
-        className="w-full rounded-lg border border-[#c9a852]/30 bg-[#c9a852]/10 py-2.5 text-[11px] font-bold uppercase tracking-wide text-[#c9a852] transition hover:bg-[#c9a852]/20 disabled:cursor-not-allowed disabled:opacity-50"
+        className="site-button-secondary mt-3 w-full"
       >
         {state === 'sending' ? 'Odesílám…' : 'Přihlásit se k tipům'}
       </button>

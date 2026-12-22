@@ -1,47 +1,24 @@
 type TrustOutputBlockProps = {
-  label: string;
   title: string;
   intro?: string;
   items: readonly string[];
   note?: string;
-  className?: string;
-  compact?: boolean;
 };
 
-export default function TrustOutputBlock({
-  label,
-  title,
-  intro,
-  items,
-  note,
-  className = '',
-  compact = false,
-}: TrustOutputBlockProps) {
+/** Doplňující informace o výstupu, na stránce sbalená pod obsahem dokumentu. */
+export default function TrustOutputBlock({ title, intro, items, note }: TrustOutputBlockProps) {
   return (
-    <section className={className}>
-      <div className={`site-content-card ${compact ? 'p-5 md:p-6' : 'p-7 md:p-8'}`}>
-        <div className="site-kicker">{label}</div>
-        <h2 className="site-heading-lg mt-4">{title}</h2>
-        {intro ? <p className="mt-4 max-w-3xl text-sm leading-7 text-[#d7d0c3]">{intro}</p> : null}
-
-        <div className={`mt-6 grid gap-4 ${compact ? 'lg:grid-cols-2' : 'md:grid-cols-2'}`}>
+    <details className="fold -mt-px">
+      <summary><span className="fold__title">{title}</span></summary>
+      <div className="fold__body">
+        {intro ? <p className="max-w-[68ch] leading-relaxed">{intro}</p> : null}
+        <ul className="rows mt-5">
           {items.map((item) => (
-            <div
-              key={item}
-              className={`rounded-2xl border border-white/[0.07] bg-white/[0.03] ${compact ? 'p-4' : 'p-5'}`}
-            >
-              <div className="flex items-start gap-3">
-                <span className="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-[#d6ac60]" />
-                <p className="text-sm leading-7 text-[#d7d0c3]">{item}</p>
-              </div>
-            </div>
+            <li key={item} className="py-3 leading-relaxed">{item}</li>
           ))}
-        </div>
-
-        {note ? (
-           <p className="mt-4 text-xs leading-relaxed text-[#9b8f7f]">{note}</p>
-        ) : null}
+        </ul>
+        {note ? <p className="mt-5 max-w-[68ch] text-sm leading-relaxed text-sand-dim">{note}</p> : null}
       </div>
-    </section>
+    </details>
   );
 }

@@ -1,9 +1,10 @@
 import { blogArticlePageMetadata } from '@/lib/seo/blog-page-metadata';
-import Link from 'next/link';
 import ArticleInlineCta from '@/app/components/blog/ArticleInlineCta';
 import ArticleTrustBox from '@/app/components/blog/ArticleTrustBox';
 import RelatedContracts from '@/app/components/RelatedContracts';
 import BlogArticleSchemas from '@/app/components/seo/BlogArticleSchemas';
+import InformativeDisclaimer from '@/app/components/blog/InformativeDisclaimer';
+import { ArticleBreadcrumb, ArticleCta, ArticleLinks, ArticleMeta, ArticleToc } from '@/app/components/blog/ArticleParts';
 import RelatedArticles from '@/app/components/blog/RelatedArticles';
 import TrackedLink from '@/app/components/analytics/TrackedLink';
 
@@ -18,95 +19,84 @@ export const metadata = blogArticlePageMetadata("smlouva-o-zapujcce-2026", {
     'smlouva o zápůjčce OZ',],
 });
 
-
 export default function SmlouvaOZapujcce2026Page() {
   return (
-    <article className="mx-auto max-w-3xl px-6 py-12">
+    <article className="site-frame post">
       <BlogArticleSchemas slug="smlouva-o-zapujcce-2026" />
-
       {/* Breadcrumb */}
-      <nav className="mb-8 text-xs text-slate-400" aria-label="Breadcrumb">
-        <Link href="/" className="hover:text-slate-300 transition">SmlouvaHned</Link>
-        <span className="mx-2 text-slate-700">›</span>
-        <Link href="/blog" className="hover:text-slate-300 transition">Blog</Link>
-        <span className="mx-2 text-slate-700">›</span>
-        <span className="text-slate-400">Smlouva o zápůjčce 2026</span>
-      </nav>
-
+      <ArticleBreadcrumb current="Smlouva o zápůjčce 2026" />
       {/* Article header */}
-      <header className="mb-10">
-        <div className="mb-4 flex flex-wrap items-center gap-3">
-          <span className="lg-chip text-[11px] uppercase tracking-wider text-slate-200">Osobní a finanční</span>
-          <span className="text-xs text-slate-400">8 min čtení</span>
-          <time className="text-xs text-slate-400" dateTime="2026-03-28">28. března 2026</time>
-        </div>
-        <h1 className="text-3xl font-black leading-tight tracking-tight text-white md:text-4xl">
+      <header>
+        <h1>
           Smlouva o zápůjčce 2026: Vzor a nejčastější chyby při půjčce peněz
         </h1>
-        <p className="mt-5 text-lg leading-relaxed text-slate-400">
+        <p className="post-lead">
           Půjčujete peníze příteli, partnerovi nebo rodině? Bez písemné smlouvy
           riskujete, že dluh nebude nikdy splacen — a přijdete o peníze i vztah.
           Tento průvodce vám ukáže, co zákon vyžaduje a jak se chránit.
         </p>
-
-        <div className="mt-7 rounded-2xl border border-amber-500/20 bg-amber-500/8 p-5">
-          <p className="mb-3 text-sm font-bold text-white">Chcete dohodnutou půjčku zachytit písemně?</p>
-          <p className="mb-4 text-sm text-slate-400">Připravte si údaje věřitele a dlužníka, částku, splatnost a případný úrok. Vyplnění a náhled jsou bez platby; stažení hotového dokumentu je placené. Standard od 99 Kč · Rozšířená varianta od 199 Kč. Konkrétní doporučení podle zadané situace uvidíte před objednávkou. Bez registrace a předplatného.</p>
-          <TrackedLink
-            href="/pujcka#formular"
-            eventName="blog_cta_click"
-            eventParams={{ surface: 'blog_article', cta_type: 'hero_primary', destination: '/pujcka#formular', variant: 'article_entry_v1' }}
-            className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-black uppercase tracking-tight text-black transition hover:bg-amber-400"
-          >
-            Vyplnit smlouvu o zápůjčce →
-          </TrackedLink>
-        </div>
+        <ArticleMeta
+          category="Osobní a finanční"
+          readTime="8 min čtení"
+          dateTime="2026-03-28"
+          dateLabel="28. března 2026"
+        />
+        <ArticleCta title="Chcete dohodnutou půjčku zachytit písemně?">
+          <p>Připravte si údaje věřitele a dlužníka, částku, splatnost a případný úrok. Vyplnění a náhled jsou bez platby; stažení hotového dokumentu je placené. Standard od 99 Kč · Rozšířená varianta od 199 Kč. Konkrétní doporučení podle zadané situace uvidíte před objednávkou. Bez registrace a předplatného.</p>
+          <p className="post-cta__action">
+            <TrackedLink
+              href="/pujcka#formular"
+              eventName="blog_cta_click"
+              eventParams={{ surface: 'blog_article', cta_type: 'hero_primary', destination: '/pujcka#formular', variant: 'article_entry_v1' }}
+              className="site-button-primary w-full sm:w-auto"
+            >
+              Vyplnit smlouvu o zápůjčce
+            </TrackedLink>
+          </p>
+        </ArticleCta>
       </header>
-
       {/* Table of contents */}
-      <nav className="mb-10 rounded-2xl border border-white/8 lg-card p-6" aria-label="Obsah článku">
-        <div className="mb-3 text-xs font-black uppercase tracking-widest text-slate-400">Obsah článku</div>
-        <ol className="space-y-1.5 text-sm text-slate-400">
-          <li><a href="#co-je-zapujcka" className="hover:text-amber-400 transition">1. Co je smlouva o zápůjčce a proč ji potřebujete</a></li>
-          <li><a href="#co-musi-obsahovat" className="hover:text-amber-400 transition">2. Co smlouva musí obsahovat</a></li>
-          <li><a href="#urok" className="hover:text-amber-400 transition">3. Úrok — jak ho nastavit správně</a></li>
-          <li><a href="#splatky" className="hover:text-amber-400 transition">4. Splátkový kalendář a zajištění dluhu</a></li>
-          <li><a href="#nesplaceni" className="hover:text-amber-400 transition">5. Co dělat, když dlužník nezaplatí</a></li>
-          <li><a href="#nejcastejsi-chyby" className="hover:text-amber-400 transition">6. Nejčastější chyby</a></li>
-          <li><a href="#zaver" className="hover:text-amber-400 transition">7. Shrnutí</a></li>
-        </ol>
-      </nav>
-
+      <div className="post-folds">
+        <ArticleToc
+          items={[
+            { href: '#co-je-zapujcka', label: 'Co je smlouva o zápůjčce a proč ji potřebujete' },
+            { href: '#co-musi-obsahovat', label: 'Co smlouva musí obsahovat' },
+            { href: '#urok', label: 'Úrok — jak ho nastavit správně' },
+            { href: '#splatky', label: 'Splátkový kalendář a zajištění dluhu' },
+            { href: '#nesplaceni', label: 'Co dělat, když dlužník nezaplatí' },
+            { href: '#nejcastejsi-chyby', label: 'Nejčastější chyby' },
+            { href: '#zaver', label: 'Shrnutí' },
+          ]}
+        />
+        <InformativeDisclaimer />
+      </div>
       {/* ── SECTION 1 ───────────────────────────── */}
-      <section id="co-je-zapujcka" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">1. Co je smlouva o zápůjčce a proč ji potřebujete</h2>
-        <p className="mb-4 text-slate-400 leading-relaxed">
+      <section id="co-je-zapujcka">
+        <h2>1. Co je smlouva o zápůjčce a proč ji potřebujete</h2>
+        <p>
           Smlouva o zápůjčce je právní dokument, jímž věřitel přenechává dlužníkovi peníze nebo věci určené
           druhově (fungibilní věci) a dlužník se zavazuje vrátit stejné množství ve stejném druhu a kvalitě.
-          Řídí se <strong className="text-slate-300">§ 2390 a násl. zákona č. 89/2012 Sb. (OZ)</strong>.
+          Řídí se <strong>§ 2390 a násl. zákona č. 89/2012 Sb. (OZ)</strong>.
         </p>
-        <p className="mb-4 text-slate-400 leading-relaxed">
+        <p>
           Bez písemné smlouvy vznikají tato rizika:
         </p>
-        <ul className="mb-5 space-y-2 text-slate-400">
-          <li className="flex items-start gap-2"><span className="mt-1 flex-shrink-0 text-red-400">•</span>Dlužník tvrdí, že šlo o dar, ne půjčku</li>
-          <li className="flex items-start gap-2"><span className="mt-1 flex-shrink-0 text-red-400">•</span>Věřitel nemůže prokázat výši ani podmínky půjčky</li>
-          <li className="flex items-start gap-2"><span className="mt-1 flex-shrink-0 text-red-400">•</span>Bez smlouvy nelze zahájit soudní vymáhání efektivně</li>
-          <li className="flex items-start gap-2"><span className="mt-1 flex-shrink-0 text-red-400">•</span>Promlčecí doba bez uznání dluhu je pouze 3 roky</li>
+        <ul>
+          <li>Dlužník tvrdí, že šlo o dar, ne půjčku</li>
+          <li>Věřitel nemůže prokázat výši ani podmínky půjčky</li>
+          <li>Bez smlouvy nelze zahájit soudní vymáhání efektivně</li>
+          <li>Promlčecí doba bez uznání dluhu je pouze 3 roky</li>
         </ul>
-
-        <div className="rounded-2xl border border-sky-500/15 bg-sky-500/5 p-5 text-sm text-slate-400 leading-relaxed">
-          <strong className="text-sky-400">📌 Půjčka vs. zápůjčka:</strong> Správný právní termín dle OZ je „zápůjčka" (§ 2390).
+        <p className="post-note">
+          <strong>Půjčka vs. zápůjčka:</strong> Správný právní termín dle OZ je „zápůjčka" (§ 2390).
           Hovorový výraz „půjčka" je v praxi přijatelný, ale v titulku smlouvy doporučujeme použít
           zákonný termín „smlouva o zápůjčce". Právně jde o totéž.
-        </div>
+        </p>
       </section>
-
       {/* ── SECTION 2 ───────────────────────────── */}
-      <section id="co-musi-obsahovat" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">2. Co smlouva musí obsahovat</h2>
-
-        <div className="mb-6 grid gap-3 sm:grid-cols-2">
+      <section id="co-musi-obsahovat">
+        <h2>2. Co smlouva musí obsahovat</h2>
+        <div className="rows">
           {[
             { t: 'Identifikace věřitele', d: 'Celé jméno, datum narození nebo rodné číslo, adresa trvalého bydliště. U podnikatelů IČO a sídlo.' },
             { t: 'Identifikace dlužníka', d: 'Stejné údaje jako u věřitele. Oba musí být jednoznačně identifikovatelní.' },
@@ -115,62 +105,58 @@ export default function SmlouvaOZapujcce2026Page() {
             { t: 'Datum splatnosti', d: 'Kdy dlužník peníze vrátí. Může být jednorázové nebo ve splátkách (splátkový kalendář jako příloha).' },
             { t: 'Způsob vrácení', d: 'Hotovost nebo bankovní převod. Pokud převodem, uveďte číslo účtu věřitele.' },
           ].map(i => (
-            <div key={i.t} className="rounded-xl border border-white/8 lg-card p-4">
-              <div className="mb-1 text-sm font-black text-white">{i.t}</div>
-              <p className="text-xs text-slate-400 leading-relaxed">{i.d}</p>
+            <div key={i.t}>
+              <p><strong>{i.t}</strong></p>
+              <p>{i.d}</p>
             </div>
           ))}
         </div>
-
-        <h3 className="mb-3 text-lg font-black text-white">Doporučená ujednání navíc</h3>
-        <ul className="mb-4 space-y-2 text-slate-400">
-          <li className="flex items-start gap-2"><span className="mt-1 flex-shrink-0 text-amber-500">✓</span><span><strong className="text-slate-300">Smluvní pokuta za prodlení</strong> — jinak máte nárok pouze na zákonný úrok z prodlení</span></li>
-          <li className="flex items-start gap-2"><span className="mt-1 flex-shrink-0 text-amber-500">✓</span><span><strong className="text-slate-300">Soudní doložka</strong> — jak se řeší spory</span></li>
-          <li className="flex items-start gap-2"><span className="mt-1 flex-shrink-0 text-amber-500">✓</span><span><strong className="text-slate-300">Uznání závazku</strong> — dlužník výslovně potvrdí, že dluh existuje a ve výše uvedené výši</span></li>
+        <h3>Doporučená ujednání navíc</h3>
+        <ul>
+          <li><strong>Smluvní pokuta za prodlení</strong> — jinak máte nárok pouze na zákonný úrok z prodlení</li>
+          <li><strong>Soudní doložka</strong> — jak se řeší spory</li>
+          <li><strong>Uznání závazku</strong> — dlužník výslovně potvrdí, že dluh existuje a ve výše uvedené výši</li>
         </ul>
-
-        <div className="rounded-2xl border border-amber-500/20 bg-amber-500/6 p-5">
+        <p>
           <TrackedLink
             href="/pujcka"
             eventName="blog_cta_click"
             eventParams={{ surface: 'blog_article', cta_type: 'inline_text', destination: '/pujcka' }}
-            className="text-sm font-bold text-amber-400 underline underline-offset-4 hover:text-amber-300 transition"
+            className="link-gold-elegant post-cta__link"
           >
-            Vytvořit smlouvu o zápůjčce se splátkovým kalendářem online →
+            Vytvořit smlouvu o zápůjčce se splátkovým kalendářem online
           </TrackedLink>
-        </div>
+        </p>
       </section>
-
       {/* ── SECTION 3 ───────────────────────────── */}
-      <section id="urok" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">3. Úrok — jak ho nastavit správně</h2>
-        <p className="mb-4 text-slate-400 leading-relaxed">
+      <section id="urok">
+        <h2>3. Úrok — jak ho nastavit správně</h2>
+        <p>
           Zápůjčka může být bezúročná nebo úročená. Zákon výši úroku neomezuje pevnou hranicí,
           ale extrémní úroky jsou v rozporu s dobrými mravy a soud je může snížit.
         </p>
-
-        <div className="mb-5 space-y-4">
-          <div className="rounded-xl border border-white/8 lg-card p-5">
-            <div className="mb-2 text-sm font-black text-white">Bezúročná zápůjčka</div>
-            <p className="text-sm text-slate-400 leading-relaxed">
+        <div className="rows">
+          <div>
+            <p><strong>Bezúročná zápůjčka</strong></p>
+            <p>
               Pokud smlouva úrok nezmiňuje, je zápůjčka bezúročná. Dlužník vrací pouze jistinu.
               U zápůjček příbuzným nebo blízkým osobám je bezúročnost běžná — nevzniká tím žádný zdanitelný příjem.
             </p>
           </div>
-          <div className="rounded-xl border border-white/8 lg-card p-5">
-            <div className="mb-2 text-sm font-black text-white">Sjednaný úrok</div>
-            <p className="text-sm text-slate-400 leading-relaxed mb-3">
+          <div>
+            <p><strong>Sjednaný úrok</strong></p>
+            <p>
               Úrok se sjednává jako roční procentní sazba (p.a.) — např. 5 % p.a. Nad 20 % p.a. hrozí
               napadení smlouvy jako lichevní. Praxi soudy posuzují případ od případu, ale přiměřenost
               se odvíjí od průměrných bankovních sazeb (v ČR cca 5–8 % p.a. pro spotřebitelské úvěry).
             </p>
-            <div className="text-xs text-slate-400">
+            <p className="post-small">
               Příklad: půjčka 100 000 Kč na 1 rok při 6 % p.a. = úrok 6 000 Kč, dlužník vrátí 106 000 Kč.
-            </div>
+            </p>
           </div>
-          <div className="rounded-xl border border-white/8 lg-card p-5">
-            <div className="mb-2 text-sm font-black text-white">Daňové aspekty úroku</div>
-            <p className="text-sm text-slate-400 leading-relaxed">
+          <div>
+            <p><strong>Daňové aspekty úroku</strong></p>
+            <p>
               Přijatý úrok je příjmem věřitele a musí být zahrnut do daňového přiznání. Bezúročná zápůjčka
               příbuznému (přímá linie, manžel) je od daně osvobozena. U dalších osob záleží na výši
               a okolnostech — doporučujeme ověřit s daňovým poradcem.
@@ -178,84 +164,73 @@ export default function SmlouvaOZapujcce2026Page() {
           </div>
         </div>
       </section>
-
       {/* ── SECTION 4 ───────────────────────────── */}
-      <section id="splatky" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">4. Splátkový kalendář a zajištění dluhu</h2>
-
-        <h3 className="mb-3 text-lg font-black text-white">Splátkový kalendář</h3>
-        <p className="mb-4 text-slate-400 leading-relaxed">
+      <section id="splatky">
+        <h2>4. Splátkový kalendář a zajištění dluhu</h2>
+        <h3>Splátkový kalendář</h3>
+        <p>
           U půjček nad 20 000 Kč nebo u půjček na delší dobu je vhodné sjednat splátkový kalendář.
           Kalendář může být součástí smlouvy nebo přílohou. Obsahuje:
         </p>
-        <ul className="mb-5 space-y-2 text-slate-400">
-          <li className="flex items-start gap-2"><span className="mt-1 flex-shrink-0 text-amber-500">•</span>Datum každé splátky</li>
-          <li className="flex items-start gap-2"><span className="mt-1 flex-shrink-0 text-amber-500">•</span>Výši splátky (jistina + úrok zvlášť nebo dohromady)</li>
-          <li className="flex items-start gap-2"><span className="mt-1 flex-shrink-0 text-amber-500">•</span>Zbývající dluh po každé splátce</li>
+        <ul>
+          <li>Datum každé splátky</li>
+          <li>Výši splátky (jistina + úrok zvlášť nebo dohromady)</li>
+          <li>Zbývající dluh po každé splátce</li>
         </ul>
-
-        <h3 className="mb-3 text-lg font-black text-white">Zajištění dluhu</h3>
-        <p className="mb-4 text-slate-400 leading-relaxed">
+        <h3>Zajištění dluhu</h3>
+        <p>
           Pro vyšší půjčky je vhodné dluh zajistit. Možnosti:
         </p>
-        <ul className="mb-4 space-y-3 text-slate-400">
-          <li className="flex items-start gap-3">
-            <span className="mt-1 flex-shrink-0 text-amber-500 font-bold">→</span>
-            <div><strong className="text-slate-300">Zástavní právo k věci</strong> — dlužník ručí konkrétní věcí (auto, šperky). Zástavní právo musí být zapsáno v registru (u vozidel v CRV).</div>
+        <ul>
+          <li>
+            <strong>Zástavní právo k věci</strong> — dlužník ručí konkrétní věcí (auto, šperky). Zástavní právo musí být zapsáno v registru (u vozidel v CRV).
           </li>
-          <li className="flex items-start gap-3">
-            <span className="mt-1 flex-shrink-0 text-amber-500 font-bold">→</span>
-            <div><strong className="text-slate-300">Ručení třetí osoby</strong> — ručitel se zavazuje splnit dluh, pokud dlužník nesplatí. Smlouva o ručení musí být písemná.</div>
+          <li>
+            <strong>Ručení třetí osoby</strong> — ručitel se zavazuje splnit dluh, pokud dlužník nesplatí. Smlouva o ručení musí být písemná.
           </li>
-          <li className="flex items-start gap-3">
-            <span className="mt-1 flex-shrink-0 text-amber-500 font-bold">→</span>
-            <div><strong className="text-slate-300">Notářský zápis s doložkou vykonatelnosti</strong> — dlužník souhlasí s přímou exekucí bez soudního řízení. Nejsilnější forma zajištění.</div>
+          <li>
+            <strong>Notářský zápis s doložkou vykonatelnosti</strong> — dlužník souhlasí s přímou exekucí bez soudního řízení. Nejsilnější forma zajištění.
           </li>
         </ul>
       </section>
-
       {/* ── SECTION 5 ───────────────────────────── */}
-      <section id="nesplaceni" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">5. Co dělat, když dlužník nezaplatí</h2>
-
-        <div className="mb-5 space-y-4">
-          <div className="rounded-xl border border-white/8 lg-card p-5">
-            <div className="mb-2 text-sm font-black text-white flex items-center gap-2"><span className="text-amber-400">1.</span> Výzva k úhradě</div>
-            <p className="text-sm text-slate-400 leading-relaxed">
+      <section id="nesplaceni">
+        <h2>5. Co dělat, když dlužník nezaplatí</h2>
+        <ol className="rows">
+          <li>
+            <p><strong>Výzva k úhradě</strong></p>
+            <p>
               Zašlete písemnou výzvu k úhradě (e-mailem s potvrzením přijetí nebo doporučeně poštou).
               Uveďte výši dluhu, číslo smlouvy, datum splatnosti a lhůtu k úhradě (typicky 15–30 dnů).
               Bez výzvy nelze přistoupit k vymáhání.
             </p>
-          </div>
-          <div className="rounded-xl border border-white/8 lg-card p-5">
-            <div className="mb-2 text-sm font-black text-white flex items-center gap-2"><span className="text-amber-400">2.</span> Uznání dluhu</div>
-            <p className="text-sm text-slate-400 leading-relaxed">
+          </li>
+          <li>
+            <p><strong>Uznání dluhu</strong></p>
+            <p>
               Pokud hrozí promlčení (3 roky od splatnosti), požádejte dlužníka o podpis uznání dluhu
               (§ 2053 OZ). Uznání prodlouží promlčecí dobu na 10 let od uznání.
             </p>
-          </div>
-          <div className="rounded-xl border border-white/8 lg-card p-5">
-            <div className="mb-2 text-sm font-black text-white flex items-center gap-2"><span className="text-amber-400">3.</span> Soudní vymáhání</div>
-            <p className="text-sm text-slate-400 leading-relaxed">
+          </li>
+          <li>
+            <p><strong>Soudní vymáhání</strong></p>
+            <p>
               U nižších částek (do 50 000 Kč) lze podat návrh na vydání platebního rozkazu — soud
               rozhodne bez jednání. Platební rozkaz se stane podkladem pro exekuci, pokud dlužník
               nepodá odpor do 15 dnů od doručení.
             </p>
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-sky-500/15 bg-sky-500/5 p-5 text-sm text-slate-400 leading-relaxed">
-          <strong className="text-sky-400">📌 Promlčení:</strong> Pohledávka ze zápůjčky se promlčuje za 3 roky od splatnosti (§ 629 OZ).
+          </li>
+        </ol>
+        <p className="post-note">
+          <strong>Promlčení:</strong> Pohledávka ze zápůjčky se promlčuje za 3 roky od splatnosti (§ 629 OZ).
           Po promlčení nemůžete dluh soudně vymáhat — dlužník může promlčení namítnout a soud žalobu zamítne.
           Proto je důležité jednat včas nebo si zajistit uznání dluhu.
-        </div>
+        </p>
       </section>
-
       {/* ── SECTION 6 ───────────────────────────── */}
-      <section id="nejcastejsi-chyby" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">6. Nejčastější chyby</h2>
-
-        <div className="space-y-5">
+      <section id="nejcastejsi-chyby">
+        <h2>6. Nejčastější chyby</h2>
+        <div className="rows">
           {[
             { n: '1', title: 'Pouze ústní dohoda nebo SMS', body: 'Věřitel půjčí na základě ústní dohody nebo textové zprávy. Dlužník pak tvrdí, že šlo o dar. Bez písemné smlouvy s podpisy je vymáhání extrémně obtížné — i pokud máte SMS jako důkaz, soud posuzuje jeho věrohodnost.' },
             { n: '2', title: 'Neurčená splatnost', body: 'Smlouva říká „dlužník vrátí, jak to půjde" nebo „do konce roku" bez konkrétního data. Bez přesného data splatnosti nelze počítat promlčecí dobu ani uplatnit smluvní pokutu za prodlení.' },
@@ -263,17 +238,13 @@ export default function SmlouvaOZapujcce2026Page() {
             { n: '4', title: 'Příliš vysoký úrok', body: 'Věřitel sjedná úrok 30–50 % p.a. Soud může takový úrok snížit jako rozporný s dobrými mravy nebo označit smlouvu za lichevní. Přiměřený úrok v roce 2026 je orientačně do 15 % p.a. pro soukromé půjčky.' },
             { n: '5', title: 'Platba v hotovosti bez dokladu', body: 'Věřitel předá peníze v hotovosti a ve smlouvě je pouze „dlužník přijal peníze". Po sporech dlužník tvrdí, že peníze nedostal. Potvrďte předání peněz podpisem v den předání nebo proveďte převod na účet, který slouží jako důkaz.' },
           ].map(c => (
-            <div key={c.n} className="rounded-2xl border border-white/8 lg-card p-5">
-              <div className="mb-2 flex items-center gap-3">
-                <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-red-500/10 text-xs font-black text-red-400 border border-red-500/20">{c.n}</span>
-                <h3 className="font-black text-white">{c.title}</h3>
-              </div>
-              <p className="text-sm leading-relaxed text-slate-400">{c.body}</p>
+            <div key={c.n}>
+              <h3>{c.title}</h3>
+              <p>{c.body}</p>
             </div>
           ))}
         </div>
       </section>
-
       {/* ── MID CTA ─────────────────────────────── */}
       <ArticleInlineCta
         title="Nechcete chyby řešit dodatečně?"
@@ -282,11 +253,10 @@ export default function SmlouvaOZapujcce2026Page() {
         href="/pujcka"
         articleSlug="smlouva-o-zapujcce-2026"
       />
-
       {/* ── SECTION 7: ZÁVĚR ────────────────────── */}
-      <section id="zaver" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">7. Shrnutí</h2>
-        <div className="mb-6 space-y-2">
+      <section id="zaver">
+        <h2>7. Shrnutí</h2>
+        <ul>
           {[
             'Vždy uzavírejte písemnou smlouvu — ústní dohoda nebo SMS není dostatečná',
             'Uveďte přesnou výši, datum poskytnutí a datum splatnosti',
@@ -295,53 +265,44 @@ export default function SmlouvaOZapujcce2026Page() {
             'Pokud dlužník nezaplatí, jednejte do 3 let od splatnosti — jinak se dluh promlčí',
             'Notářský zápis s doložkou vykonatelnosti umožní přímou exekuci bez soudu',
           ].map(t => (
-            <div key={t} className="flex items-start gap-2 text-sm text-slate-300">
-              <span className="mt-0.5 flex-shrink-0 text-amber-400 font-bold">✓</span>
+            <li key={t}>
               {t}
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
-
       {/* ── TRUST BOX ───────────────────────────── */}
       <ArticleTrustBox
         generatorSuitable="Zápůjčka peněz mezi fyzickými osobami nebo podnikateli — bezúročná nebo úročená, jednorázová nebo splátkový kalendář. Generátor pokryje výši, splatnost, úrok a uznání závazku."
         lawyerSuitable="Zápůjčky nad 500 000 Kč, zajištění zástavním právem k nemovitosti, notářský zápis s doložkou vykonatelnosti, nebo situace, kdy dlužník odmítá platit a je třeba soudní vymáhání."
       />
-
       {/* ── FINAL CTA ───────────────────────────── */}
-      <div className="rounded-[2rem] border border-amber-500/20 bg-gradient-to-br from-amber-500/10 to-amber-500/3 p-8 text-center">
-        <div className="mb-2 text-[11px] font-black uppercase tracking-widest text-amber-400">Připraveni?</div>
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">Vytvořte smlouvu o zápůjčce online</h2>
-        <p className="mx-auto mb-6 max-w-sm text-sm leading-relaxed text-slate-400">
+      <ArticleCta title="Vytvořte smlouvu o zápůjčce online">
+        <p>
           Formulář vás provede každou částí smlouvy. Hotovo za méně než 5 minut, PDF ke stažení ihned.
         </p>
-        <TrackedLink
-          href="/pujcka"
-          eventName="blog_cta_click"
-          eventParams={{ surface: 'blog_article', cta_type: 'final_primary', destination: '/pujcka' }}
-          className="inline-flex items-center gap-2 rounded-2xl bg-amber-500 px-8 py-4 text-sm font-black uppercase tracking-tight text-black shadow-[0_0_40px_rgba(245,158,11,0.25)] transition hover:bg-amber-400"
-        >
-          Vytvořit smlouvu o zápůjčce →
-        </TrackedLink>
-        <div className="mt-3 text-xs text-slate-400">Od 99 Kč · Dle § 2390 OZ · Platné pro 2026</div>
-      </div>
-
+        <p className="post-cta__action">
+          <TrackedLink
+            href="/pujcka"
+            eventName="blog_cta_click"
+            eventParams={{ surface: 'blog_article', cta_type: 'final_primary', destination: '/pujcka' }}
+            className="site-button-primary w-full sm:w-auto"
+          >
+            Vytvořit smlouvu o zápůjčce
+          </TrackedLink>
+        </p>
+        <p className="post-small">Od 99 Kč · Dle § 2390 OZ · Platné pro 2026</p>
+      </ArticleCta>
       {/* ── RELATED ─────────────────────────────── */}
-      <div className="mt-12 border-t border-white/8 pt-10">
-        <div className="mb-5 text-xs font-black uppercase tracking-widest text-slate-400">Mohlo by vás zajímat</div>
-        <div className="flex flex-wrap gap-3">
-          {[
-            { href: '/pujcka-smlouva', label: '💰 Smlouva o zápůjčce — přehled' },
-            { href: '/uznani-dluhu-vzor', label: '⚖️ Uznání dluhu' },
-            { href: '/blog/darovaci-smlouva-2026', label: '🎁 Darovací smlouva' },
-            { href: '/blog/nda-smlouva-mlcenlivost', label: '🔒 NDA smlouva' },
-            { href: '/', label: '📋 Všechny smlouvy' },
-          ].map(l => (
-            <Link key={l.href} href={l.href} className="rounded-full border border-white/[0.1] bg-white/[0.04] px-4 py-2 text-sm text-slate-300 transition hover:border-[#c9a852]/40 hover:text-white">{l.label}</Link>
-          ))}
-        </div>
-      </div>
+      <ArticleLinks
+        links={[
+          { href: '/pujcka-smlouva', label: 'Smlouva o zápůjčce — přehled' },
+          { href: '/uznani-dluhu-vzor', label: 'Uznání dluhu' },
+          { href: '/blog/darovaci-smlouva-2026', label: 'Darovací smlouva' },
+          { href: '/blog/nda-smlouva-mlcenlivost', label: 'NDA smlouva' },
+          { href: '/', label: 'Všechny smlouvy' },
+        ]}
+      />
       <RelatedContracts currentHref="/blog/smlouva-o-zapujcce-2026" cluster="finance" />
       <RelatedArticles currentSlug="smlouva-o-zapujcce-2026" />
     </article>

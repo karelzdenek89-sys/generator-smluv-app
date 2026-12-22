@@ -6,11 +6,9 @@ export const metadata = blogArticlePageMetadata("valorizace-najemneho-2026", {
   description: "Inflační doložka v nájemní smlouvě pro rok 2026: co dovoluje zákon, jak nastavit výpočet zvýšení nájmu a kterým chybám se vyhnout.",
 });
 
-
 export default function ValorizaceNajemneho2026Page() {
   return (
     <>
-
       <ArticlePageLayout
         category="Bydlení"
         readTime="8 min"
@@ -53,32 +51,30 @@ export default function ValorizaceNajemneho2026Page() {
           { href: '/blog/chyby-pri-pronajmu-bytu-2026', label: 'Chyby při pronájmu bytu' },
         ]}
       >
-        <section id="co-je-valorizace" className="mb-12 scroll-mt-6">
-          <h2 className="mb-4 text-2xl font-black tracking-tight text-white">1. Co je valorizace nájemného</h2>
-          <p className="mb-4 leading-relaxed text-slate-400">
+        <section id="co-je-valorizace">
+          <h2>1. Co je valorizace nájemného</h2>
+          <p>
             Valorizace nájemného je smluvně sjednaný mechanismus, který umožňuje pronajímateli pravidelně zvyšovat nájem bez nutnosti dohody se nájemcem při každé úpravě. Nejčastěji se navazuje na míru inflace měřenou indexem spotřebitelských cen, který každý měsíc zveřejňuje Český statistický úřad.
           </p>
-          <p className="leading-relaxed text-slate-400">
+          <p>
             Cílem doložky je udržet reálnou hodnotu nájmu v čase. Bez valorizace nájemné nominálně neroste, ale jeho kupní síla s inflací klesá — což u dlouhodobějších smluv může za pět nebo deset let znamenat citelný rozdíl.
           </p>
         </section>
-
-        <section id="co-rika-zakon" className="mb-12 scroll-mt-6">
-          <h2 className="mb-4 text-2xl font-black tracking-tight text-white">2. Co o valorizaci říká zákon</h2>
-          <p className="mb-4 leading-relaxed text-slate-400">
+        <section id="co-rika-zakon">
+          <h2>2. Co o valorizaci říká zákon</h2>
+          <p>
             Občanský zákoník v § 2248 výslovně předpokládá, že si strany mohou ve smlouvě sjednat každoroční zvyšování nájemného. Klauzule není vázaná na konkrétní formu — strany si mohou zvolit jak indexaci podle inflace, tak pevné roční navýšení o určité procento.
           </p>
-          <p className="leading-relaxed text-slate-400">
+          <p>
             Pokud smlouva valorizační doložku obsahuje, pronajímatel ji uplatňuje jednostranně — typicky písemným oznámením s odkazem na příslušný index. Souhlas nájemce není potřeba, pokud je mechanismus ve smlouvě jasně popsaný.
           </p>
         </section>
-
-        <section id="jak-formulovat" className="mb-12 scroll-mt-6">
-          <h2 className="mb-4 text-2xl font-black tracking-tight text-white">3. Jak doložku formulovat</h2>
-          <p className="mb-4 leading-relaxed text-slate-400">
+        <section id="jak-formulovat">
+          <h2>3. Jak doložku formulovat</h2>
+          <p>
             V praxi se používají dvě hlavní varianty. Volba mezi nimi není právní, ale ekonomická — odráží, jakou míru předvídatelnosti obě strany preferují.
           </p>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="rows">
             {[
               [
                 'Indexace podle ČSÚ',
@@ -89,30 +85,28 @@ export default function ValorizaceNajemneho2026Page() {
                 'Nájem roste o předem sjednané procento (typicky 2–4 % ročně) bez ohledu na inflaci. Předvídatelnější pro nájemce, ale při vyšší inflaci znevýhodňuje pronajímatele.',
               ],
             ].map(([title, text]) => (
-              <div key={title} className="rounded-xl border border-white/8 lg-card p-4">
-                <div className="mb-1 text-sm font-black text-white">{title}</div>
-                <p className="text-sm leading-7 text-slate-400">{text}</p>
+              <div key={title}>
+                <p><strong>{title}</strong></p>
+                <p>{text}</p>
               </div>
             ))}
           </div>
-          <p className="mt-5 leading-relaxed text-slate-400">
+          <p>
             Doložka by měla vždy obsahovat: termín, ke kterému se valorizace provádí (např. k 1. lednu každého roku), referenční období, ze kterého se index počítá, způsob oznámení nájemci a okamžik, od kterého se zvýšené nájemné platí.
           </p>
         </section>
-
-        <section id="bez-dolozky" className="mb-12 scroll-mt-6">
-          <h2 className="mb-4 text-2xl font-black tracking-tight text-white">4. Když smlouva valorizační doložku neobsahuje</h2>
-          <p className="mb-4 leading-relaxed text-slate-400">
+        <section id="bez-dolozky">
+          <h2>4. Když smlouva valorizační doložku neobsahuje</h2>
+          <p>
             Pokud doložka ve smlouvě chybí, pronajímatel může nájemné zvýšit pouze postupem podle § 2249 OZ — tedy návrhem nájemci, a to nejvýše o 20 % během tří let, do výše obvyklého nájemného v daném místě. Pokud nájemce s návrhem nesouhlasí, rozhoduje na návrh pronajímatele soud.
           </p>
-          <p className="leading-relaxed text-slate-400">
+          <p>
             Tato cesta je výrazně pomalejší a komplikovanější než smluvní valorizace. Proto se v dlouhodobých nájmech doporučuje doložku zařadit přímo do smlouvy — předchází se tím sporům i administrativní zátěži v každém roce.
           </p>
         </section>
-
-        <section id="caste-chyby" className="mb-12 scroll-mt-6">
-          <h2 className="mb-4 text-2xl font-black tracking-tight text-white">5. Nejčastější chyby u valorizace</h2>
-          <ul className="space-y-3 text-slate-400">
+        <section id="caste-chyby">
+          <h2>5. Nejčastější chyby u valorizace</h2>
+          <ul>
             {[
               'Příliš obecná formulace ("nájem se valorizuje podle inflace") bez určení konkrétního indexu, období a termínu.',
               'Záměna nájemného a záloh na služby — valorizace se týká pouze nájemného, zálohy se upravují vyúčtováním, ne valorizační doložkou.',
@@ -120,13 +114,12 @@ export default function ValorizaceNajemneho2026Page() {
               'Použití doložky retroaktivně, tj. dovymáhání zvýšení za roky, kdy ho pronajímatel nezvolil uplatnit.',
               'Pevné navýšení nad 5 % ročně bez vazby na inflaci — v období nízké inflace může být napadnutelné jako nepřiměřené.',
             ].map((item) => (
-              <li key={item} className="flex items-start gap-3">
-                <span className="mt-1 text-amber-500">•</span>
-                <span>{item}</span>
+              <li key={item}>
+                {item}
               </li>
             ))}
           </ul>
-          <p className="mt-5 leading-relaxed text-slate-400">
+          <p>
             Pro běžný pronájem bytu nebo domu funguje nejlépe jednoduchá indexace podle ČSÚ s pevným ročním termínem a jasným popisem výpočtu. Generátor SmlouvaHned takovou doložku vkládá automaticky v rozšířené variantě nájemní smlouvy.
           </p>
         </section>

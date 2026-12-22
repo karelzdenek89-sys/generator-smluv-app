@@ -1,13 +1,18 @@
 import TrackedLink from '@/app/components/analytics/TrackedLink';
+import { ArticleCta } from './ArticleParts';
 
 interface ArticleInlineCtaProps {
   title: string;
   body: string;
   buttonLabel: string;
   href: string;
+  /** `subtle` = pokračovací výzva uvnitř textu; vykreslí se jako odkaz. */
   variant?: 'primary' | 'subtle';
+  /** Krátký řádek nad titulkem; prázdný řetězec ho skryje. */
   eyebrow?: string;
   articleSlug?: string;
+  /** Jen vzhled: odkaz místo tlačítka tam, kde hned následuje jiná nabídka. */
+  quiet?: boolean;
 }
 
 export default function ArticleInlineCta({
@@ -18,19 +23,16 @@ export default function ArticleInlineCta({
   variant = 'primary',
   eyebrow,
   articleSlug,
+  quiet,
 }: ArticleInlineCtaProps) {
   const primary = variant === 'primary';
+  const asLink = quiet ?? !primary;
+  const kicker = eyebrow ?? (primary && !asLink ? 'Potřebujete tento dokument připravit?' : undefined);
 
   return (
-    <div className="blog-callout my-10 rounded-[1.5rem] p-6">
-      <div className="site-kicker">
-        {eyebrow ?? (primary ? 'Potřebujete tento dokument připravit?' : 'Další krok')}
-      </div>
-      <h3 className="mt-4 text-2xl font-semibold tracking-[-0.03em] text-[#f2e7c8]">
-        {title}
-      </h3>
-      <p className="mt-4 text-base leading-8 text-[#d2c8b9]">{body}</p>
-      <div className="mt-6">
+    <ArticleCta title={title} kicker={kicker}>
+      <p>{body}</p>
+      <p className={asLink ? 'post-cta__action--quiet' : 'post-cta__action'}>
         <TrackedLink
           href={href}
           eventName="blog_cta_click"
@@ -41,13 +43,12 @@ export default function ArticleInlineCta({
             cta_type: primary ? 'inline_primary' : 'inline_secondary',
             ...(href.endsWith('#formular') ? { variant: 'article_entry_v1' } : {}),
           }}
-          // Tlačítka mají `white-space: nowrap`; delší popisky se na mobilu
-          // nevešly do sloupce článku a přetékaly z rámečku.
-          className={`${primary ? 'site-button-primary' : 'site-button-secondary'} w-full justify-center text-center !whitespace-normal sm:w-auto`}
+          className={asLink ? 'link-gold-elegant post-cta__link' : 'site-button-primary w-full sm:w-auto'}
         >
-          {buttonLabel}
+          {/* Popisky z lokalizačních dat končí šipkou, kterou design nepoužívá. */}
+          {buttonLabel.replace(/\s*→\s*$/, '')}
         </TrackedLink>
-      </div>
-    </div>
+      </p>
+    </ArticleCta>
   );
 }

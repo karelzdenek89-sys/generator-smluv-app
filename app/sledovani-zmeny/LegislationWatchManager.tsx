@@ -89,15 +89,38 @@ export default function LegislationWatchManager() {
   };
 
   return (
-    <main className="site-page min-h-screen">
-      <div className="mx-auto max-w-xl px-6 py-20">
-        <Link href="/zmeny-2027" className="text-xs font-bold uppercase tracking-widest text-slate-400 transition hover:text-[#e2c77b]">← Legislativní radar</Link>
-        <div className="site-content-card mt-6 rounded-2xl p-7">
-          {state === 'loading' ? <><div className="h-8 w-8 animate-spin rounded-full border-[3px] border-[#c9a852] border-t-transparent" /><h1 className="mt-5 font-serif text-2xl font-bold italic text-white">Potvrzujeme upozornění</h1><p className="mt-2 text-sm text-slate-400">Ověřujeme bezpečný odkaz.</p></> : null}
-          {state === 'confirmed' ? <><div className="text-2xl text-emerald-300">✓</div><h1 className="mt-3 font-serif text-2xl font-bold italic text-white">Sledování je aktivní</h1><p className="mt-3 text-sm leading-7 text-slate-400">E-mail pošleme pouze při významné změně sledovaného statusu nebo data účinnosti. Nejde o newsletter ani marketingový souhlas.</p><button type="button" onClick={unsubscribe} className="site-button-secondary mt-5">Zrušit toto upozornění</button></> : null}
-          {state === 'unsubscribed' ? <><h1 className="font-serif text-2xl font-bold italic text-white">Upozornění bylo zrušeno</h1><p className="mt-3 text-sm leading-7 text-slate-400">K této sledované změně už další funkční e-maily nepošleme.</p></> : null}
-          {state === 'error' ? <><h1 className="font-serif text-2xl font-bold italic text-white">Odkaz nelze použít</h1><p className="mt-3 text-sm leading-7 text-slate-400">{message || 'Odkaz je neplatný nebo vypršel.'}</p><Link href="/zmeny-2027" className="site-button-secondary mt-5">Zpět na radar</Link></> : null}
-          {state !== 'error' && message ? <p role="alert" className="mt-4 text-sm text-red-300">{message}</p> : null}
+    <main className="site-page">
+      <div className="site-frame py-16 md:py-24">
+        <div className="max-w-xl">
+          <Link href="/zmeny-2027" className="link-gold-elegant inline-flex min-h-11 items-center">Zpět na legislativní radar</Link>
+          <div className="mt-6" aria-live="polite" aria-busy={state === 'loading'}>
+            {state === 'loading' ? (
+              <>
+                <h1 className="text-[2rem] leading-[1.15]">Potvrzujeme upozornění</h1>
+                <p className="mt-4 text-base text-sand">Ověřujeme bezpečný odkaz…</p>
+              </>
+            ) : null}
+            {state === 'confirmed' ? (
+              <>
+                <h1 className="text-[2rem] leading-[1.15]">Sledování je aktivní</h1>
+                <p className="mt-4 text-base leading-relaxed text-sand">E-mail pošleme pouze při významné změně sledovaného statusu nebo data účinnosti. Nejde o newsletter ani marketingový souhlas.</p>
+                <button type="button" onClick={unsubscribe} className="site-button-secondary mt-7">Zrušit toto upozornění</button>
+              </>
+            ) : null}
+            {state === 'unsubscribed' ? (
+              <>
+                <h1 className="text-[2rem] leading-[1.15]">Upozornění bylo zrušeno</h1>
+                <p className="mt-4 text-base leading-relaxed text-sand">K této sledované změně už další funkční e-maily nepošleme.</p>
+              </>
+            ) : null}
+            {state === 'error' ? (
+              <>
+                <h1 className="text-[2rem] leading-[1.15]">Odkaz nelze použít</h1>
+                <p className="mt-4 text-base leading-relaxed text-sand">{message || 'Odkaz je neplatný nebo vypršel.'}</p>
+              </>
+            ) : null}
+            {state !== 'error' && message ? <p role="alert" className="mt-4 text-base text-red-400">{message}</p> : null}
+          </div>
         </div>
       </div>
     </main>

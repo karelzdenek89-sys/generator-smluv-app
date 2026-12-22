@@ -1,7 +1,6 @@
 import TrackedLink from '@/app/components/analytics/TrackedLink';
 import { blogIndexMetadata } from '@/lib/seo/blog-page-metadata';
 import ExpatBlogLocalePanel from '@/app/components/blog/ExpatBlogLocalePanel';
-import WhyUsArticleCallout from '@/app/components/marketing/WhyUsArticleCallout';
 import {
   BLOG_ARTICLES,
   BLOG_CLUSTERS,
@@ -41,9 +40,39 @@ const blogBreadcrumb = breadcrumbSchema([
   { label: 'Blog', href: '/blog' },
 ]);
 
+/** Pět tematických skupin přehledu; drobné rubriky z registru se slučují. */
+const TOPICS = [
+  { id: 'bydleni', title: 'Bydlení', categories: ['Bydlení'] },
+  { id: 'prace', title: 'Práce a zaměstnání', categories: ['Práce a zaměstnání', 'Práce a podnikání'] },
+  { id: 'vozidla', title: 'Vozidla', categories: ['Vozidla'] },
+  {
+    id: 'podnikani',
+    title: 'Podnikání a zakázky',
+    categories: ['Podnikání a zakázky', 'Podnikání a spolupráce', 'Podnikání a OSVČ'],
+  },
+  {
+    id: 'osobni',
+    title: 'Osobní a majetkové',
+    categories: ['Osobní a majetkové', 'Osobní a finanční', 'Osobní a právní'],
+  },
+];
+const GROUPED_CATEGORIES = new Set(TOPICS.flatMap((topic) => topic.categories));
+/** Nová rubrika bez zařazení se objeví v obecné skupině, žádný článek se neztratí. */
+const ARTICLE_GROUPS = [
+  ...TOPICS.map((topic) => ({
+    ...topic,
+    articles: CZECH_BLOG_ARTICLES.filter((article) => topic.categories.includes(article.category)),
+  })),
+  {
+    id: 'obecne',
+    title: 'Obecné a praktické',
+    articles: CZECH_BLOG_ARTICLES.filter((article) => !GROUPED_CATEGORIES.has(article.category)),
+  },
+].filter((group) => group.articles.length > 0);
+
 export default function BlogIndexPage() {
   return (
-    <div className="blog-listing mx-auto max-w-5xl px-6 py-12">
+    <div className="site-frame blog-index">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdScript(collectionSchema) }}
@@ -52,48 +81,84 @@ export default function BlogIndexPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdScript(blogBreadcrumb) }}
       />
-      <div className="max-w-3xl">
-        <div className="site-kicker">Právní průvodce</div>
-        <h1 className="site-heading-lg mt-4 text-[#f2e7c8]">
-          Praktické články k běžným smluvním situacím
-        </h1>
-        <p className="site-body-lg mt-5 text-[#d2c8b9]">
-          Obecně informační obsah, který pomáhá zorientovat se v běžných dokumentech a
-          situacích. Nejde o individuální právní poradenství. Články přirozeně navazují
-          na dokumenty, situační stránky a tematické balíčky v rámci SmlouvaHned.
+      <header>
+        <h1>Praktické články k běžným smluvním situacím</h1>
+        <p className="site-body-lg mt-5 max-w-[60ch]">
+          Pomáhají pochopit, co v běžné situaci řešit, jaké podklady bývají potřeba a kdy stačí
+          samostatný dokument.
         </p>
-      </div>
+        <nav className="blog-topics" aria-label="Témata článků">
+          {ARTICLE_GROUPS.map((group) => (
+            <a key={group.id} href={`#${group.id}`} className="link-gold-elegant">
+              {group.title}
+            </a>
+          ))}
+          <a href="#expat-guides-heading" className="link-gold-elegant">
+            <span lang="en">English</span>
+            <span className="mx-1.5" aria-hidden="true">
+              /
+            </span>
+            <span lang="uk">Українська</span>
+          </a>
+        </nav>
+      </header>
 
-      <div className="site-content-card mt-10 rounded-[1.75rem] p-7">
-        <div className="grid gap-4 md:grid-cols-3">
-          <div>
-            <div className="site-kicker">Obsah blogu</div>
-            <div className="mt-3 text-lg font-semibold text-[#f2e7c8]">
-              K čemu blog slouží
-            </div>
-          </div>
-          <p className="text-base leading-8 text-[#d2c8b9] md:col-span-2">
-            Články mají obecně informační charakter. Pomáhají pochopit, co v běžné
-            situaci řešit, jaké podklady bývají potřeba a kdy stačí samostatný
-            dokument nebo kdy je praktičtější širší řešení. U složitých nebo
-            sporných případů doporučujeme konzultaci s advokátem.
-          </p>
-        </div>
-      </div>
+      {ARTICLE_GROUPS.map((group) => (
+        <section key={group.id} id={group.id} className="blog-group" aria-labelledby={`${group.id}-nadpis`}>
+          <h2 id={`${group.id}-nadpis`}>{group.title}</h2>
+          <ul className="rows">
+            {group.articles.map((article) => (
+              <li key={article.slug}>
+                <TrackedLink
+                  href={article.href}
+                  eventName="blog_cta_click"
+                  eventParams={{
+                    source: 'blog_index',
+                    surface: 'blog_listing',
+                    cta_type: 'article_card',
+                    article_slug: article.slug,
+                    destination: article.href,
+                  }}
+                  className="blog-row"
+                >
+                  <h3>{article.title}</h3>
+                  <p className="blog-row__text">{article.excerpt}</p>
+                  <p className="blog-row__meta">
+                    <span>{article.date}</span>
+                    <span className="blog-row__dot"> · </span>
+                    <span>{article.readTime} čtení</span>
+                  </p>
+                </TrackedLink>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
 
-      <section className="mt-10">
-        <div className="site-kicker">Obsah podle situace</div>
-        <h2 className="site-heading-md mt-4">Dva hlavní obsahové okruhy</h2>
-        <div className="mt-6 grid gap-6 lg:grid-cols-2">
+      <section className="blog-group" aria-labelledby="expat-guides-heading">
+        <h2 id="expat-guides-heading" lang="en" className="scroll-mt-6">
+          Guides for foreigners in English and Ukrainian
+        </h2>
+        <ExpatBlogLocalePanel
+          locale="en"
+          hub={EXPAT_BLOG_HUB_EN}
+          articles={EXPAT_BLOG_ARTICLES_LIST.filter((a) => a.audience === 'en')}
+        />
+        <ExpatBlogLocalePanel
+          locale="ua"
+          hub={EXPAT_BLOG_HUB_UA}
+          articles={EXPAT_BLOG_ARTICLES_LIST.filter((a) => a.audience === 'ua')}
+        />
+      </section>
+
+      <section className="blog-group" aria-labelledby="situace-nadpis">
+        <h2 id="situace-nadpis">Situace a balíčky dokumentů</h2>
+        <div className="rows">
           {BLOG_CLUSTERS.map((cluster) => (
-            <div key={cluster.key} className="site-content-card rounded-[1.75rem] p-7">
-              <h3 className="text-2xl font-semibold tracking-[-0.03em] text-[#f2e7c8]">
-                {cluster.title}
-              </h3>
-              <p className="mt-4 text-base leading-8 text-[#d2c8b9]">
-                {cluster.description}
-              </p>
-              <div className="mt-6 flex flex-wrap gap-3">
+            <div key={cluster.key} className="blog-row">
+              <h3>{cluster.title}</h3>
+              <p className="blog-row__text">{cluster.description}</p>
+              <div className="flex flex-wrap gap-x-7">
                 <TrackedLink
                   href={cluster.situationHref}
                   eventName="blog_cta_click"
@@ -103,7 +168,7 @@ export default function BlogIndexPage() {
                     cta_type: 'cluster_situation',
                     destination: cluster.situationHref,
                   }}
-                  className="site-button-secondary"
+                  className="link-gold-elegant post-cta__link"
                 >
                   Zobrazit situační stránku
                 </TrackedLink>
@@ -116,7 +181,7 @@ export default function BlogIndexPage() {
                     cta_type: 'cluster_package',
                     destination: cluster.packageHref,
                   }}
-                  className="site-button-primary"
+                  className="link-gold-elegant post-cta__link"
                 >
                   {cluster.packageLabel}
                 </TrackedLink>
@@ -125,57 +190,6 @@ export default function BlogIndexPage() {
           ))}
         </div>
       </section>
-
-      <section className="mt-12" aria-labelledby="expat-guides-heading">
-        <h2 id="expat-guides-heading" className="sr-only">
-          Guides for foreigners in English and Ukrainian
-        </h2>
-        <div className="grid min-w-0 gap-6 lg:grid-cols-2 [&>*]:min-w-0">
-          <ExpatBlogLocalePanel
-            locale="en"
-            hub={EXPAT_BLOG_HUB_EN}
-            articles={EXPAT_BLOG_ARTICLES_LIST.filter((a) => a.audience === 'en')}
-          />
-          <ExpatBlogLocalePanel
-            locale="ua"
-            hub={EXPAT_BLOG_HUB_UA}
-            articles={EXPAT_BLOG_ARTICLES_LIST.filter((a) => a.audience === 'ua')}
-          />
-        </div>
-      </section>
-
-      <WhyUsArticleCallout className="mt-10" />
-
-      <div className="mt-10 grid gap-6">
-        {CZECH_BLOG_ARTICLES.map((article) => (
-          <TrackedLink
-            key={article.slug}
-            href={article.href}
-            eventName="blog_cta_click"
-            eventParams={{
-              source: 'blog_index',
-              surface: 'blog_listing',
-              cta_type: 'article_card',
-              article_slug: article.slug,
-              destination: article.href,
-            }}
-            className="blog-card block rounded-[1.75rem] p-7 transition duration-200 hover:-translate-y-0.5 hover:border-[rgba(214,172,96,0.28)]"
-          >
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="lg-chip uppercase tracking-[0.14em] text-slate-200">
-                {article.category}
-              </span>
-              <span className="text-xs text-[#bba98c]">{article.readTime}</span>
-              <span className="text-xs text-[#bba98c]">{article.date}</span>
-            </div>
-            <h2 className="mt-5 text-2xl font-semibold tracking-[-0.03em] text-[#f2e7c8]">
-              {article.title}
-            </h2>
-            <p className="mt-4 text-base leading-8 text-[#d2c8b9]">{article.excerpt}</p>
-            <div className="mt-6 text-sm font-semibold text-[#d6ac60]">Číst článek</div>
-          </TrackedLink>
-        ))}
-      </div>
     </div>
   );
 }

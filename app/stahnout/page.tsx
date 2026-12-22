@@ -197,41 +197,48 @@ export default function SecureDownloadPage() {
   const copy = DOWNLOAD_COPY[locale];
 
   return (
-    <main lang={locale === 'ua' ? 'uk' : locale} className="min-h-screen bg-transparent px-5 py-16 text-slate-200 sm:px-6 sm:py-20">
-      <div className="mx-auto max-w-lg rounded-3xl border border-white/[0.1] lg-card p-7 text-center sm:p-9">
-        <h1 className="font-serif text-3xl font-semibold tracking-tight text-[#f4ecd6] [text-wrap:balance]">{copy.title}</h1>
-        {state === 'preparing' ? <p className="mt-4 text-[15px] leading-7 text-slate-300">{copy.preparing}</p> : null}
-        {state === 'ready' ? (
-          <p className="mx-auto mt-4 w-fit rounded-full border border-emerald-400/25 bg-emerald-400/[0.08] px-4 py-1.5 text-sm font-medium text-emerald-200">{copy.ready}</p>
-        ) : null}
-        {state === 'error' ? <p role="alert" className="mt-4 rounded-xl border border-rose-400/20 bg-rose-500/[0.07] px-4 py-3 text-sm text-rose-200">{error}</p> : null}
-        {request ? (
-          <button
-            type="button"
-            onClick={() => void startDownload()}
-            disabled={state === 'preparing'}
-            className="site-button-primary mt-6 w-full justify-center disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {copy.retry}
-          </button>
-        ) : null}
-        <Link href={withLocale('/zakaznicka-zona', locale)} className="mt-5 inline-block text-sm font-medium text-[#e3c57d] underline decoration-[#e3c57d]/40 underline-offset-4 transition hover:text-[#e8d092]">
-          {copy.customerZone}
-        </Link>
-      </div>
-
-      {/* Kontext i nabídky vrací server až po ověření platby a download tokenu. */}
-      {state === 'ready' && partnerResult ? (
-        <div className="mx-auto mt-6 max-w-lg text-left">
-          <PartnerNextSteps
-            context={partnerResult.context}
-            offers={partnerResult.offers}
-            sourcePage="download"
-            attributionId={partnerResult.attributionId}
-            analyticsAttribution={partnerResult.analyticsAttribution}
-          />
+    <main lang={locale === 'ua' ? 'uk' : locale} className="site-page py-16 sm:py-24">
+      <div className="site-frame">
+        <div className="max-w-xl">
+          <h1 className="site-heading-lg">{copy.title}</h1>
+          <div className="mt-4 min-h-14">
+            {state === 'preparing' ? <p role="status" className="site-body">{copy.preparing}</p> : null}
+            {state === 'ready' ? <p role="status" className="site-body">{copy.ready}</p> : null}
+            {state === 'error' ? <p role="alert" className="text-base leading-relaxed text-red-400">{error}</p> : null}
+          </div>
+          <div className="mt-6 flex flex-col gap-x-6 gap-y-3 sm:flex-row sm:items-center">
+            {request ? (
+              <button
+                type="button"
+                onClick={() => void startDownload()}
+                disabled={state === 'preparing'}
+                className="site-button-primary"
+              >
+                {copy.retry}
+              </button>
+            ) : null}
+            <Link
+              href={withLocale('/zakaznicka-zona', locale)}
+              className={request ? 'link-gold-elegant inline-flex min-h-11 items-center justify-center' : 'site-button-primary'}
+            >
+              {copy.customerZone}
+            </Link>
+          </div>
         </div>
-      ) : null}
+
+        {/* Kontext i nabídky vrací server až po ověření platby a download tokenu. */}
+        {state === 'ready' && partnerResult ? (
+          <div className="mt-12 max-w-xl">
+            <PartnerNextSteps
+              context={partnerResult.context}
+              offers={partnerResult.offers}
+              sourcePage="download"
+              attributionId={partnerResult.attributionId}
+              analyticsAttribution={partnerResult.analyticsAttribution}
+            />
+          </div>
+        ) : null}
+      </div>
     </main>
   );
 }

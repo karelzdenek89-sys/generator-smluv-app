@@ -1,7 +1,4 @@
-import Link from 'next/link';
-import TrackedLink from '@/app/components/analytics/TrackedLink';
-import SeoLandingTracker from '@/app/components/analytics/SeoLandingTracker';
-import RelatedContracts from '@/app/components/RelatedContracts';
+import DocumentLandingPage from '@/app/components/landing/DocumentLandingPage';
 import { landingPageMetadata } from '@/lib/seo/landing-page-metadata';
 
 export const metadata = landingPageMetadata({
@@ -52,7 +49,7 @@ const faqSchema = {
 
 export default function NajemniSmlouvaBytPage() {
   return (
-    <main className="min-h-screen bg-transparent text-slate-200">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema).replace(/</g, '\\u003c') }}
@@ -68,143 +65,51 @@ export default function NajemniSmlouvaBytPage() {
           ],
         }).replace(/</g, '\\u003c') }}
       />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(20,184,166,0.07),transparent_30%)] pointer-events-none" />
-
-      <SeoLandingTracker pathname="/najemni-smlouva-byt" label="Nájemní smlouva na byt" />
-
-      <div className="relative z-10 mx-auto max-w-4xl px-6 py-16">
-        <nav className="mb-8 text-xs text-slate-400">
-          <Link href="/" className="hover:text-slate-300 transition">SmlouvaHned</Link>
-          <span className="mx-2">›</span>
-          <span className="text-slate-400">Nájemní smlouva na byt</span>
-        </nav>
-
-        <header className="mb-4 flex items-center gap-3">
-          <Link href="/" className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500 text-sm font-black text-black">SH</div>
-            <div className="font-black tracking-tight text-white">SmlouvaHned</div>
-          </Link>
-        </header>
-
-        <div className="mb-12">
-          <div className="mb-4 lg-chip px-3 py-1.5 text-[11px] font-black uppercase tracking-[0.2em] text-amber-400">
-            § 2235 a násl. Občanského zákoníku
-          </div>
-          <h1 className="text-4xl font-black tracking-tight text-white md:text-5xl leading-tight mb-4">
-            Nájem bytu 2026<br />
-            <span className="text-slate-400">kauce, zvířata a předání</span>
-          </h1>
-          <p className="text-lg text-slate-400 leading-relaxed max-w-2xl mb-8">
-            Pronajímáte nebo si pronajímáte byt nebo dům? Nájemní smlouva pomůže přehledně zachytit kauci, pravidla, předání bytu a podmínky ukončení.
-          </p>
-          <div className="flex flex-wrap gap-3 mb-8">
-            <TrackedLink
-              href="/najem"
-              eventName="seo_landing_cta_click"
-              eventParams={{
-                source: 'seo_landing',
-                surface: 'seo_landing',
-                pathname: '/najemni-smlouva-byt',
-                cta_type: 'hero_primary',
-                destination: '/najem',
-              }}
-              className="inline-flex items-center gap-2 rounded-2xl bg-amber-500 px-6 py-3 text-sm font-black uppercase tracking-tight text-black shadow-[0_0_30px_rgba(245,158,11,0.25)] transition hover:bg-amber-400"
-            >
-              Vytvořit nájemní smlouvu →
-            </TrackedLink>
-          </div>
-          <div className="text-sm text-slate-400">Od 99 Kč · PDF ke stažení · Dle § 2235 OZ</div>
-        </div>
-
-        <section className="mb-12 rounded-3xl border border-white/8 lg-card p-8">
-          <h2 className="text-2xl font-black text-white mb-6">Pro co nájemní smlouva slouží</h2>
-          <div className="grid gap-4 md:grid-cols-2">
-            {[
-              { icon: '🏠', title: 'Pronájem bytu', desc: 'Jasné zachycení kauce, pravidel užívání a předání bytu.' },
-              { icon: '🏡', title: 'Pronájem rodinného domu', desc: 'Větší rozsah, zahrada, parkování — jasné vymezení užívání pozemku.' },
-              { icon: '⏰', title: 'Přechodný nájem', desc: 'Krátkodobý pronájem s jasnou dobou trvání — dohodou obou stran.' },
-              { icon: '🔄', title: 'Nájem s opcí na koupi', desc: 'Možnost případného odkoupení — opce v samostatné dohodě.' },
-            ].map(c => (
-              <div key={c.title} className="flex gap-3">
-                <span className="text-2xl flex-shrink-0">{c.icon}</span>
-                <div>
-                  <div className="font-bold text-white text-sm mb-1">{c.title}</div>
-                  <p className="text-xs text-slate-400 leading-relaxed">{c.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="mb-12">
-          <h2 className="text-2xl font-black text-white mb-6">Co nájemní smlouva obsahuje</h2>
-          <div className="grid gap-3 md:grid-cols-2">
-            {[
-              'Identifikace pronajímatele a nájemce',
-              'Adresa a popis bytu nebo domu (dispozice, vybavení)',
-              'Výše nájemného a způsob a termín platby',
-              'Kauce — výše, podmínky vrácení a souhrnný limit s pokutami',
-              'Pravidla pro zvířata, škody a zvýšené náklady',
-              'Pravidla podnájmu a Airbnb',
-              'Povinnosti ohledně oprav a údržby',
-              'Podmínky výpovědi a zákonné výpovědní doby',
-              'Předávací protokol se stavem bytu a odečty měřičů',
-              'Závěrečná ustanovení a podpisy',
-            ].map(item => (
-              <div key={item} className="flex items-start gap-2 text-sm text-slate-300">
-                <span className="text-amber-400 flex-shrink-0 mt-0.5">✓</span>
-                <span>{item}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="mb-12">
-          <h2 className="text-2xl font-black text-white mb-6">Časté otázky k nájemní smlouvě</h2>
-          <div className="space-y-3">
-            {faq.map(item => (
-              <details key={item.q} className="group rounded-2xl border border-white/8 lg-card p-5 open:border-amber-500/30">
-                <summary className="cursor-pointer list-none font-bold text-white text-sm flex items-center justify-between gap-4">
-                  <span>{item.q}</span>
-                  <span className="text-slate-400 group-open:rotate-45 transition flex-shrink-0">+</span>
-                </summary>
-                <p className="mt-3 text-sm text-slate-400 leading-relaxed">{item.a}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-
-        <section className="rounded-3xl border border-amber-500/20 bg-gradient-to-br from-amber-500/10 to-transparent p-8 text-center">
-          <h2 className="text-2xl font-black text-white mb-3">Sestavte nájemní smlouvu</h2>
-          <p className="text-slate-400 text-sm mb-6 max-w-md mx-auto">
-            Formulář pro pronájem bytu či domu — kauce, zvířata, pravidla, PDF ke stažení.
-          </p>
-          <div className="flex flex-wrap gap-3 justify-center">
-            <TrackedLink
-              href="/najem"
-              eventName="seo_landing_cta_click"
-              eventParams={{
-                source: 'seo_landing',
-                surface: 'seo_landing',
-                pathname: '/najemni-smlouva-byt',
-                cta_type: 'footer_primary',
-                destination: '/najem',
-              }}
-              className="inline-flex items-center gap-2 rounded-2xl bg-amber-500 px-6 py-3 text-sm font-black uppercase tracking-tight text-black transition hover:bg-amber-400"
-            >
-              Vytvořit nájemní smlouvu →
-            </TrackedLink>
-          </div>
-          <div className="mt-3 text-xs text-slate-400">Od 99 Kč · § 2235 OZ · PDF ke stažení</div>
-        </section>
-
-        <div className="mt-12 pt-8 border-t border-white/8 flex flex-wrap gap-4 text-xs text-slate-400">
-          <Link href="/" className="hover:text-slate-300 transition">← Všechny smlouvy</Link>
-          <Link href="/podnajemni-smlouva" className="hover:text-slate-300 transition">Podnájemní smlouva</Link>
-          <Link href="/blog/najemni-smlouva-vzor-2026" className="hover:text-slate-300 transition">Průvodce nájemní smlouvou</Link>
-        </div>
-      </div>
-      <RelatedContracts currentHref="/najemni-smlouva-byt" cluster="bydleni" />
-    </main>
+      <DocumentLandingPage
+        path="/najemni-smlouva-byt"
+        cluster="bydleni"
+        breadcrumbLabel="Nájemní smlouva na byt"
+        title="Nájem bytu 2026"
+        accent="kauce, zvířata a předání"
+        lead="Pronajímáte nebo si pronajímáte byt nebo dům? Nájemní smlouva pomůže přehledně zachytit kauci, pravidla, předání bytu a podmínky ukončení."
+        price="Od 99 Kč · PDF ke stažení · § 2235 a násl. občanského zákoníku"
+        cta={{ href: '/najem', label: 'Vytvořit nájemní smlouvu' }}
+        tracked
+        uses={{
+          title: 'Pro co nájemní smlouva slouží',
+          items: [
+            { title: 'Pronájem bytu', text: 'Jasné zachycení kauce, pravidel užívání a předání bytu.' },
+            { title: 'Pronájem rodinného domu', text: 'Větší rozsah, zahrada, parkování — jasné vymezení užívání pozemku.' },
+            { title: 'Přechodný nájem', text: 'Krátkodobý pronájem s jasnou dobou trvání — dohodou obou stran.' },
+            { title: 'Nájem s opcí na koupi', text: 'Možnost případného odkoupení — opce v samostatné dohodě.' },
+          ],
+        }}
+        contents={{
+          title: 'Co nájemní smlouva obsahuje',
+          list: [
+            'Identifikace pronajímatele a nájemce',
+            'Adresa a popis bytu nebo domu (dispozice, vybavení)',
+            'Výše nájemného a způsob a termín platby',
+            'Kauce — výše, podmínky vrácení a souhrnný limit s pokutami',
+            'Pravidla pro zvířata, škody a zvýšené náklady',
+            'Pravidla podnájmu a Airbnb',
+            'Povinnosti ohledně oprav a údržby',
+            'Podmínky výpovědi a zákonné výpovědní doby',
+            'Předávací protokol se stavem bytu a odečty měřičů',
+            'Závěrečná ustanovení a podpisy',
+          ],
+        }}
+        faq={{ title: 'Časté otázky k nájemní smlouvě', items: faq }}
+        final={{
+          title: 'Sestavte nájemní smlouvu',
+          text: 'Formulář pro pronájem bytu či domu — kauce, zvířata, pravidla, PDF ke stažení.',
+          price: 'Od 99 Kč · § 2235 OZ · PDF ke stažení',
+        }}
+        links={[
+          { href: '/podnajemni-smlouva', label: 'Podnájemní smlouva' },
+          { href: '/blog/najemni-smlouva-vzor-2026', label: 'Průvodce nájemní smlouvou' },
+        ]}
+      />
+    </>
   );
 }

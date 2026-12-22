@@ -1,7 +1,6 @@
 ﻿'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
 import type { CheckoutAuthorization } from '@/lib/checkout-authorization';
 import { useBuilderDraft } from '@/lib/use-builder-draft';
 import ContractPreview from '@/app/components/ContractPreview';
@@ -21,6 +20,20 @@ import { getPackageUpsellCopy } from '@/lib/i18n/package-upsell';
 import BuilderUserRoleField from '@/app/components/partners/BuilderUserRoleField';
 import type { PartnerUserRole } from '@/lib/partners/types';
 import BuilderHeader from '@/app/components/BuilderHeader';
+import {
+  BuilderCheckoutPanel,
+  BuilderFormHeading,
+  BuilderPackageActive,
+  BuilderPackageFold,
+  BuilderReview,
+  CheckRow,
+  ChoiceButtons,
+  Field,
+  SectionTitle,
+  builderAsideClass,
+  builderLayoutClass,
+  builderSectionClass,
+} from '@/app/components/BuilderFormParts';
 import WorkPrefillDialog from './WorkPrefillDialog';
 
 type PaymentType = 'after_completion' | 'with_deposit' | 'milestones';
@@ -160,7 +173,7 @@ export default function WorkContractPage() {
               contractorAddress: data.address || prev.contractorAddress,
             },
       );
-      setAresStatus((prev) => ({ ...prev, [role]: '✓ Ověřeno v ARES (MFČR)' }));
+      setAresStatus((prev) => ({ ...prev, [role]: 'Ověřeno v ARES (MFČR)' }));
     } catch {
       setAresStatus((prev) => ({ ...prev, [role]: 'Registr ARES je dočasně nedostupný.' }));
     } finally {
@@ -194,9 +207,9 @@ export default function WorkContractPage() {
     );
   }, [isWorkOrderPackage, setFormData]);
 
-  const inputClass = 'w-full lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-[#e8d092]/70 focus:ring-2 focus:ring-[#e8d092]/15 transition text-sm';
-  const textareaClass = 'w-full min-h-[90px] resize-y lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-[#e8d092]/70 focus:ring-2 focus:ring-[#e8d092]/15 transition text-sm';
-  const cardClass = 'lg-card border border-white/[0.1] rounded-3xl p-6';
+  const inputClass = 'site-input';
+  const textareaClass = 'site-textarea';
+  const cardClass = builderSectionClass;
 
   const riskAnalysis = useMemo(() => {
     let score = 100;
@@ -252,13 +265,6 @@ export default function WorkContractPage() {
 
     return { score: Math.max(0, score), warnings, label: score >= 85 ? 'Silná smlouva' : score >= 65 ? 'Průměrná ochrana' : 'Doporučená doplnění' };
   }, [formData]);
-
-  const scoreColor =
-    riskAnalysis.score >= 85
-      ? 'text-emerald-400'
-      : riskAnalysis.score >= 65
-        ? 'text-amber-400'
-        : 'text-red-400';
 
   const previewSections = useMemo(() => {
     try {
@@ -334,125 +340,95 @@ export default function WorkContractPage() {
 
   return (
     <>
-    <main className="min-h-screen bg-transparent text-slate-200 font-sans pb-24">
-      <BuilderHeader docType="Smlouva o dílo — § 2586 OZ" />
-      {draftReady && (
-        <WorkPrefillDialog
-          draft={formData}
-          onApply={(fields) => setFormData((current) => ({ ...current, ...fields }))}
+      <main className="site-page contract-builder pb-24">
+        <BuilderHeader docType="Smlouva o dílo — § 2586 OZ" />
+        {draftReady && (
+          <WorkPrefillDialog
+            draft={formData}
+            onApply={(fields) => setFormData((current) => ({ ...current, ...fields }))}
+          />
+        )}
+
+        <ContractLandingSection
+          badge="§ 2586 a násl. občanského zákoníku"
+          h1Main="Smlouva o dílo"
+          h1Accent="online"
+          subtitle="Vytvořte smlouvu o dílo pro zhotovení konkrétního výsledku — stavební práce, řemeslné dílo, webová stránka nebo jiný hmotný či nehmotný výstup. Dokument pokrývá cenu, termín, předání a záruční podmínky."
+          benefits={[
+            { text: 'Sestaveno dle § 2586–2650 OZ — smlouva o zhotovení díla' },
+            { text: 'PDF ke stažení ihned po ověřené platbě' },
+            { text: 'Vhodné pro řemeslníky, stavitele, vývojáře i designéry' },
+            { text: 'Jasně vymezená cena, termín dokončení a akceptační postup' },
+          ]}
+          contents={[
+            'Identifikaci zhotovitele a objednatele',
+            'Přesný popis díla a jeho výstupů',
+            'Cenu díla a způsob platby (záloha, etapy, doplatek)',
+            'Termín zahájení a dokončení díla',
+            'Postup předání a akceptace díla',
+            'Záruční podmínky a odpovědnost za vady',
+            'Smluvní pokuty za prodlení',
+            'Závěrečná ustanovení, GDPR a vyšší moc',
+          ]}
+          whenSuitable={[
+            'Stavební a rekonstrukční práce (zhotovitel = řemeslník nebo firma)',
+            'Vývoj webové stránky, aplikace nebo softwaru jako projekt',
+            'Grafický design, ilustrace nebo jiný kreativní výstup s předáním',
+            'Jakékoli jednorázové zhotovení díla za úplatu s jasně definovaným výsledkem',
+          ]}
+          whenOther={[
+            { label: 'Smlouva o poskytování služeb', href: '/sluzby', text: 'Pro průběžné nebo opakované plnění bez jednorázového předání díla (měsíční správa, marketing).' },
+            { label: 'Smlouva o spolupráci', href: '/spoluprace', text: 'Pro dlouhodobou obchodní spolupráci s podílem na výnosech nebo výsledcích.' },
+          ]}
+          faq={[
+            { q: 'Jaký je rozdíl mezi smlouvou o dílo a smlouvou o službách?', a: 'Smlouva o dílo je zaměřena na konkrétní výsledek — dílo, které se zhotovuje, předává a akceptuje. Smlouva o poskytování služeb pokrývá průběžné plnění bez nutnosti konkrétního výsledku (IT správa, marketing).' },
+            { q: 'Musí být cena díla pevná?', a: 'Zákon nevyžaduje pevnou cenu. Lze sjednat hodinovou sazbu, odhad nebo pevnou cenu. U pevné ceny (§ 2622 OZ) zhotovitel nese riziko vyšší ceny, u hodinové sazby objednatel.' },
+            { q: 'Co je akceptační postup?', a: 'Formální předání díla a jeho přijetí objednatelem. Akceptace potvrzuje, že dílo splňuje smluvní podmínky a spouští záruční dobu. Bez formálního předání mohou být záruční a platební podmínky sporné.' },
+            { q: 'Dostanu dokument ihned po zaplacení?', a: 'Ano, PDF je k dispozici ke stažení okamžitě po dokončení platby.' },
+          ]}
+          ctaLabel="Vytvořit smlouvu o dílo"
+          formId="formular"
+          guideHref="/smlouva-o-dilo-online"
+          guideLabel="Průvodce smlouvou o dílo — kdy ji použít, cena díla, sankce a záruky"
+          extraFolds={!packageConfig && isFeatureEnabled('zakazkaPlus') && workOrderUpsell ? (
+            <BuilderPackageFold
+              title="Řešíte celou zakázku?"
+              description={workOrderUpsell.body}
+              href="/balicek-zakazka"
+              linkLabel={workOrderUpsell.cta}
+            />
+          ) : undefined}
         />
-      )}
 
-      <ContractLandingSection
-        badge="§ 2586 a násl. občanského zákoníku"
-        h1Main="Smlouva o dílo"
-        h1Accent="online"
-        subtitle="Vytvořte smlouvu o dílo pro zhotovení konkrétního výsledku — stavební práce, řemeslné dílo, webová stránka nebo jiný hmotný či nehmotný výstup. Dokument pokrývá cenu, termín, předání a záruční podmínky."
-        benefits={[
-          { icon: '⚖️', text: 'Sestaveno dle § 2586–2650 OZ — smlouva o zhotovení díla' },
-          { icon: '📄', text: 'PDF ke stažení ihned po ověřené platbě' },
-          { icon: '🔨', text: 'Vhodné pro řemeslníky, stavitele, vývojáře i designéry' },
-          { icon: '🔒', text: 'Jasně vymezená cena, termín dokončení a akceptační postup' },
-        ]}
-        contents={[
-          'Identifikaci zhotovitele a objednatele',
-          'Přesný popis díla a jeho výstupů',
-          'Cenu díla a způsob platby (záloha, etapy, doplatek)',
-          'Termín zahájení a dokončení díla',
-          'Postup předání a akceptace díla',
-          'Záruční podmínky a odpovědnost za vady',
-          'Smluvní pokuty za prodlení',
-          'Závěrečná ustanovení, GDPR a vyšší moc',
-        ]}
-        whenSuitable={[
-          'Stavební a rekonstrukční práce (zhotovitel = řemeslník nebo firma)',
-          'Vývoj webové stránky, aplikace nebo softwaru jako projekt',
-          'Grafický design, ilustrace nebo jiný kreativní výstup s předáním',
-          'Jakékoli jednorázové zhotovení díla za úplatu s jasně definovaným výsledkem',
-        ]}
-        whenOther={[
-          { label: 'Smlouva o poskytování služeb', href: '/sluzby', text: 'Pro průběžné nebo opakované plnění bez jednorázového předání díla (měsíční správa, marketing).' },
-          { label: 'Smlouva o spolupráci', href: '/spoluprace', text: 'Pro dlouhodobou obchodní spolupráci s podílem na výnosech nebo výsledcích.' },
-        ]}
-        faq={[
-          { q: 'Jaký je rozdíl mezi smlouvou o dílo a smlouvou o službách?', a: 'Smlouva o dílo je zaměřena na konkrétní výsledek — dílo, které se zhotovuje, předává a akceptuje. Smlouva o poskytování služeb pokrývá průběžné plnění bez nutnosti konkrétního výsledku (IT správa, marketing).' },
-          { q: 'Musí být cena díla pevná?', a: 'Zákon nevyžaduje pevnou cenu. Lze sjednat hodinovou sazbu, odhad nebo pevnou cenu. U pevné ceny (§ 2622 OZ) zhotovitel nese riziko vyšší ceny, u hodinové sazby objednatel.' },
-          { q: 'Co je akceptační postup?', a: 'Formální předání díla a jeho přijetí objednatelem. Akceptace potvrzuje, že dílo splňuje smluvní podmínky a spouští záruční dobu. Bez formálního předání mohou být záruční a platební podmínky sporné.' },
-          { q: 'Dostanu dokument ihned po zaplacení?', a: 'Ano, PDF je k dispozici ke stažení okamžitě po dokončení platby.' },
-        ]}
-        ctaLabel="Vytvořit smlouvu o dílo"
-        formId="formular"
-        guideHref="/smlouva-o-dilo-online"
-        guideLabel="Průvodce smlouvou o dílo — kdy ji použít, cena díla, sankce a záruky"
-      />
-
-      {/* Balíček se ohlašuje až nad formulářem, aby hlavní CTA v hero sekci
-          zůstalo na mobilu na stejném místě jako u samostatného dokumentu. */}
-      {!packageConfig && isFeatureEnabled('zakazkaPlus') && workOrderUpsell && (
-        <div className="max-w-7xl mx-auto px-4 pt-8 lg:px-8">
-          <Link href="/balicek-zakazka" className="interactive-card lg-card block rounded-[1.75rem] border border-[rgba(197,160,89,0.18)] p-6">
-            <div className="text-[10px] font-black uppercase tracking-[0.18em] text-[#e8d092]">{workOrderUpsell.badge}</div>
-            <div className="mt-3 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-              <div className="max-w-3xl">
-                <h2 className="text-2xl font-semibold tracking-tight text-white">Řešíte celou zakázku?</h2>
-                <p className="mt-3 text-sm leading-relaxed text-slate-300">{workOrderUpsell.body}</p>
-              </div>
-              <span className="text-sm font-semibold text-amber-300">{workOrderUpsell.cta}</span>
-            </div>
-          </Link>
-        </div>
-      )}
-
-      {packageConfig && (
-        <div className="max-w-7xl mx-auto px-4 pt-8 lg:px-8">
-          <div className="rounded-[1.75rem] border border-amber-500/25 bg-[rgba(255,255,255,0.04)] p-6">
-            <div className="text-[10px] font-black uppercase tracking-[0.18em] text-[#e8d092]">
-              {packageConfig.badge}
-            </div>
-            <div className="mt-3 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-              <div className="max-w-3xl">
-                <h2 className="text-2xl font-semibold tracking-tight text-white">
-                  {packageConfig.builderTitle}
-                </h2>
-                <p className="mt-3 text-sm leading-relaxed text-slate-300">
-                  {packageConfig.builderDescription}
-                </p>
-              </div>
-              <div className="rounded-2xl border border-white/10 bg-white/4 px-5 py-4">
-                <div className="text-xs uppercase tracking-[0.18em] text-slate-400">Cena balíčku</div>
-                <div className="mt-2 text-lg font-semibold text-white">{packageConfig.priceLabel}</div>
-                <Link href="/smlouva-o-dilo" className="mt-3 inline-block text-xs leading-relaxed text-[#cbbba0] transition hover:text-white">
-                  Potřebujete jen smlouvu o dílo? Zvolte samostatný dokument.
-                </Link>
-              </div>
-            </div>
+        {packageConfig && (
+          <div className="site-frame">
+            <BuilderPackageActive
+              title={packageConfig.builderTitle}
+              description={packageConfig.builderDescription}
+              priceHeading="Cena balíčku"
+              priceLabel={packageConfig.priceLabel}
+              backHref="/smlouva-o-dilo"
+              backLabel="Potřebujete jen smlouvu o dílo? Zvolte samostatný dokument."
+            />
           </div>
-        </div>
-      )}
+        )}
 
-      <div className="max-w-7xl mx-auto px-4 py-8 lg:px-8">
-        <div className="grid lg:grid-cols-12 gap-10">
-          <div className="lg:col-span-7 space-y-8">
+        <div className={builderLayoutClass}>
+          <div className="min-w-0">
 
-            <div id="formular" className="space-y-8">
-              <div className="mb-6 border-t border-white/[0.08] pt-8">
-                <h2 className="text-lg font-black text-white uppercase tracking-wide">Vyplňte údaje dokumentu</h2>
-                <p className="text-sm text-slate-400 mt-1">Všechna povinná pole jsou označena *</p>
-              </div>
+            <div id="formular">
+              <BuilderFormHeading title="Vyplňte údaje dokumentu" hint="Všechna povinná pole jsou označena *" />
 
               <div className="grid md:grid-cols-2 gap-8">
                 <section className={cardClass}>
-                  <h3 className="text-[#e8d092] uppercase text-xs tracking-widest font-bold mb-6">
-                    1. Objednatel
-                  </h3>
+                  <SectionTitle title="Objednatel" />
                   <div className="space-y-4">
                     <div>
-                      <label htmlFor="f-dilo-client-name" className="sr-only">Jméno / Název firmy objednatele</label>
+                      <label htmlFor="f-dilo-client-name" className="site-form-label">Jméno / Název firmy objednatele</label>
                       <input
                         id="f-dilo-client-name"
                         name="clientName"
                         type="text"
-                        placeholder="Jméno / Název firmy"
                         aria-label="Jméno / Název firmy"
                         className={inputClass}
                         value={formData.clientName}
@@ -460,12 +436,11 @@ export default function WorkContractPage() {
                       />
                     </div>
                     <div>
-                      <label htmlFor="f-dilo-client-ico" className="sr-only">IČO objednatele</label>
+                      <label htmlFor="f-dilo-client-ico" className="site-form-label">IČO objednatele</label>
                       <div className="flex gap-2">
                         <input
                           id="f-dilo-client-ico"
                           type="text"
-                          placeholder="IČO"
                           aria-label="IČO"
                           className={inputClass}
                           value={formData.clientRegNo}
@@ -476,24 +451,23 @@ export default function WorkContractPage() {
                             type="button"
                             onClick={() => handleAresLookup('client')}
                             disabled={aresLoading.client}
-                            className="shrink-0 rounded-xl border border-[#c9a852]/40 bg-[#c9a852]/10 px-3 py-2 text-xs font-semibold text-[#e8d092] transition hover:bg-[#c9a852]/20"
+                            className="site-button-secondary shrink-0"
                           >
                             {aresLoading.client ? 'Ověřuji…' : 'Načíst z ARES'}
                           </button>
                         ) : null}
                       </div>
                       {aresStatus.client ? (
-                        <p className={`mt-1 text-xs ${aresStatus.client.startsWith('✓') ? 'text-emerald-400' : 'text-amber-300'}`}>
+                        <p role="status" className="mt-1.5 text-sm leading-6 text-sand">
                           {aresStatus.client}
                         </p>
                       ) : null}
                     </div>
                     <div>
-                      <label htmlFor="f-dilo-client-addr" className="sr-only">Adresa / Sídlo objednatele</label>
+                      <label htmlFor="f-dilo-client-addr" className="site-form-label">Adresa / Sídlo objednatele</label>
                       <input
                         id="f-dilo-client-addr"
                         type="text"
-                        placeholder="Adresa / Sídlo"
                         aria-label="Adresa / Sídlo"
                         className={inputClass}
                         value={formData.clientAddress}
@@ -501,11 +475,10 @@ export default function WorkContractPage() {
                       />
                     </div>
                     <div>
-                      <label htmlFor="f-dilo-client-email" className="sr-only">E-mail objednatele</label>
+                      <label htmlFor="f-dilo-client-email" className="site-form-label">E-mail objednatele (nepovinné)</label>
                       <input
                         id="f-dilo-client-email"
                         type="email"
-                        placeholder="E-mail objednatele (volitelné)"
                         aria-label="E-mail objednatele"
                         className={inputClass}
                         value={formData.clientEmail}
@@ -516,17 +489,14 @@ export default function WorkContractPage() {
                 </section>
 
                 <section className={cardClass}>
-                  <h3 className="text-[#e8d092] uppercase text-xs tracking-widest font-bold mb-6">
-                    2. Zhotovitel
-                  </h3>
+                  <SectionTitle title="Zhotovitel" />
                   <div className="space-y-4">
                     <div>
-                      <label htmlFor="f-dilo-contractor-name" className="sr-only">Jméno / Název firmy zhotovitele</label>
+                      <label htmlFor="f-dilo-contractor-name" className="site-form-label">Jméno / Název firmy zhotovitele</label>
                       <input
                         id="f-dilo-contractor-name"
                         name="contractorName"
                         type="text"
-                        placeholder="Jméno / Název firmy"
                         aria-label="Jméno / Název firmy"
                         className={inputClass}
                         value={formData.contractorName}
@@ -534,12 +504,11 @@ export default function WorkContractPage() {
                       />
                     </div>
                     <div>
-                      <label htmlFor="f-dilo-contractor-ico" className="sr-only">IČO zhotovitele (povinné)</label>
+                      <label htmlFor="f-dilo-contractor-ico" className="site-form-label">IČO zhotovitele (povinné)</label>
                       <div className="flex gap-2">
                         <input
                           id="f-dilo-contractor-ico"
                           type="text"
-                          placeholder="IČO (povinné)"
                           aria-label="IČO (povinné)"
                           className={inputClass}
                           value={formData.contractorRegNo}
@@ -550,24 +519,23 @@ export default function WorkContractPage() {
                             type="button"
                             onClick={() => handleAresLookup('contractor')}
                             disabled={aresLoading.contractor}
-                            className="shrink-0 rounded-xl border border-[#c9a852]/40 bg-[#c9a852]/10 px-3 py-2 text-xs font-semibold text-[#e8d092] transition hover:bg-[#c9a852]/20"
+                            className="site-button-secondary shrink-0"
                           >
                             {aresLoading.contractor ? 'Ověřuji…' : 'Načíst z ARES'}
                           </button>
                         ) : null}
                       </div>
                       {aresStatus.contractor ? (
-                        <p className={`mt-1 text-xs ${aresStatus.contractor.startsWith('✓') ? 'text-emerald-400' : 'text-amber-300'}`}>
+                        <p role="status" className="mt-1.5 text-sm leading-6 text-sand">
                           {aresStatus.contractor}
                         </p>
                       ) : null}
                     </div>
                     <div>
-                      <label htmlFor="f-dilo-contractor-addr" className="sr-only">Adresa / Místo podnikání zhotovitele</label>
+                      <label htmlFor="f-dilo-contractor-addr" className="site-form-label">Adresa / Místo podnikání zhotovitele</label>
                       <input
                         id="f-dilo-contractor-addr"
                         type="text"
-                        placeholder="Adresa / Místo podnikání"
                         aria-label="Adresa / Místo podnikání"
                         className={inputClass}
                         value={formData.contractorAddress}
@@ -575,11 +543,10 @@ export default function WorkContractPage() {
                       />
                     </div>
                     <div>
-                      <label htmlFor="f-dilo-contractor-email" className="sr-only">E-mail zhotovitele</label>
+                      <label htmlFor="f-dilo-contractor-email" className="site-form-label">E-mail zhotovitele (nepovinné)</label>
                       <input
                         id="f-dilo-contractor-email"
                         type="email"
-                        placeholder="E-mail zhotovitele (volitelné)"
                         aria-label="E-mail zhotovitele"
                         className={inputClass}
                         value={formData.contractorEmail}
@@ -597,84 +564,76 @@ export default function WorkContractPage() {
               />
 
               <section className={cardClass}>
-                <h3 className="text-[#e8d092] uppercase text-xs tracking-widest font-bold mb-6">
-                  3. Předmět díla
-                </h3>
+                <SectionTitle title="Předmět díla" />
                 <div className="space-y-5">
-                  <input
-                    name="workTitle"
-                    type="text"
-                    placeholder="Název díla (např. Rekonstrukce kuchyně)"
-                    aria-label="Název díla (např. Rekonstrukce kuchyně)"
-                    className={inputClass}
-                    value={formData.workTitle}
-                    onChange={(e) => updateField('workTitle', e.target.value)}
-                  />
-                  <textarea
-                    name="workDescription"
-                    placeholder="Detailní popis prací a rozsahu díla..."
-                    aria-label="Detailní popis prací a rozsahu díla..."
-                    className={textareaClass}
-                    value={formData.workDescription}
-                    onChange={(e) => updateField('workDescription', e.target.value)}
-                  />
-                  <input
-                    type="text"
-                    placeholder="Místo realizace"
-                    aria-label="Místo realizace"
-                    className={inputClass}
-                    value={formData.workLocation}
-                    onChange={(e) => updateField('workLocation', e.target.value)}
-                  />
+                  <Field label="Název díla (např. Rekonstrukce kuchyně)">
+                    <input
+                      name="workTitle"
+                      type="text"
+                      aria-label="Název díla (např. Rekonstrukce kuchyně)"
+                      className={inputClass}
+                      value={formData.workTitle}
+                      onChange={(e) => updateField('workTitle', e.target.value)}
+                    />
+                  </Field>
+                  <Field label="Detailní popis prací a rozsahu díla...">
+                    <textarea
+                      name="workDescription"
+                      aria-label="Detailní popis prací a rozsahu díla..."
+                      className={textareaClass}
+                      value={formData.workDescription}
+                      onChange={(e) => updateField('workDescription', e.target.value)}
+                    />
+                  </Field>
+                  <Field label="Místo realizace">
+                    <input
+                      type="text"
+                      aria-label="Místo realizace"
+                      className={inputClass}
+                      value={formData.workLocation}
+                      onChange={(e) => updateField('workLocation', e.target.value)}
+                    />
+                  </Field>
 
-                  <textarea
-                    placeholder="Technické specifikace / projektová dokumentace (volitelné)"
-                    aria-label="Technické specifikace"
-                    className={textareaClass}
-                    value={formData.technicalSpecs}
-                    onChange={(e) => updateField('technicalSpecs', e.target.value)}
-                  />
+                  <Field label="Technické specifikace (nepovinné)">
+                    <textarea
+                      placeholder="např. projektová dokumentace"
+                      aria-label="Technické specifikace"
+                      className={textareaClass}
+                      value={formData.technicalSpecs}
+                      onChange={(e) => updateField('technicalSpecs', e.target.value)}
+                    />
+                  </Field>
 
-                  <textarea
-                    placeholder="Průběžné milníky (volitelné — např. 30 % dokončení střechy, 50 % rozvody…)"
-                    aria-label="Průběžné milníky"
-                    className={textareaClass}
-                    value={formData.milestones}
-                    onChange={(e) => updateField('milestones', e.target.value)}
-                  />
+                  <Field label="Průběžné milníky (nepovinné)">
+                    <textarea
+                      placeholder="např. 30 % dokončení střechy, 50 % rozvody"
+                      aria-label="Průběžné milníky"
+                      className={textareaClass}
+                      value={formData.milestones}
+                      onChange={(e) => updateField('milestones', e.target.value)}
+                    />
+                  </Field>
 
-                  <div>
-                    <label className="text-xs text-slate-400 block mb-2">Kdo dodává materiál?</label>
-                    <div className="flex gap-3">
-                      {(['contractor', 'client', 'both'] as const).map((opt) => (
-                        <button
-                          key={opt}
-                          type="button"
-                          onClick={() => updateField('materialBy', opt)}
-                          className={`flex-1 py-3 rounded-2xl border transition-all ${
-                            formData.materialBy === opt
-                              ? 'border-[#c9a852] bg-[#c9a852]/[0.08] text-[#e8d092]'
-                              : 'lg-card border-white/[0.1] text-slate-300 hover:border-[#e8d092]/35'
-                          }`}
-                        >
-                          {opt === 'contractor' && 'Zhotovitel'}
-                          {opt === 'client' && 'Objednatel'}
-                          {opt === 'both' && 'Obě strany'}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
+                  <ChoiceButtons
+                    label="Kdo dodává materiál?"
+                    value={formData.materialBy}
+                    onChange={(opt) => updateField('materialBy', opt)}
+                    options={[
+                      { value: 'contractor', label: 'Zhotovitel' },
+                      { value: 'client', label: 'Objednatel' },
+                      { value: 'both', label: 'Obě strany' },
+                    ]}
+                  />
                 </div>
               </section>
 
               <section className={cardClass}>
-                <h3 className="text-[#e8d092] uppercase text-xs tracking-widest font-bold mb-6">
-                  4. Cena a platební podmínky
-                </h3>
+                <SectionTitle title="Cena a platební podmínky" />
                 <div className="grid md:grid-cols-2 gap-6">
-                  <div>
-                    <label htmlFor="f-dilo-price" className="text-xs text-slate-400">Celková cena</label>
-                    <div className="flex mt-2">
+                  <div className="grid grid-cols-[minmax(0,1fr)_6rem] gap-3">
+                    <div>
+                      <label htmlFor="f-dilo-price" className="site-form-label">Celková cena</label>
                       <input
                         id="f-dilo-price"
                         name="priceAmount"
@@ -682,15 +641,18 @@ export default function WorkContractPage() {
                         min="1"
                         placeholder="0"
                         aria-label="Celková cena díla (Kč)"
-                        className="flex-1 lg-field border border-white/[0.12] text-white px-4 py-3 rounded-l-xl outline-none focus:border-[#e8d092]/70 transition text-sm"
+                        className={inputClass}
                         value={formData.priceAmount}
                         onChange={(e) => updateField('priceAmount', e.target.value)}
                       />
+                    </div>
+                    <div>
+                      <label htmlFor="f-dilo-currency" className="site-form-label">Měna</label>
                       <input
                         id="f-dilo-currency"
                         type="text"
                         aria-label="Měna"
-                        className="w-20 lg-field border border-l-0 border-white/[0.12] text-white px-4 py-3 rounded-r-xl text-center outline-none text-sm"
+                        className={inputClass}
                         value={formData.currency}
                         onChange={(e) => updateField('currency', e.target.value)}
                       />
@@ -698,13 +660,13 @@ export default function WorkContractPage() {
                   </div>
 
                   <div>
-                    <label htmlFor="f-dilo-paytype" className="text-xs text-slate-400">Způsob platby</label>
+                    <label htmlFor="f-dilo-paytype" className="site-form-label">Způsob platby</label>
                     <select
                       id="f-dilo-paytype"
                       value={formData.paymentType}
                       onChange={(e) => updateField('paymentType', e.target.value as PaymentType)}
                       aria-label="Způsob platby"
-                      className={`${inputClass} mt-2`}
+                      className={inputClass}
                     >
                       <option value="after_completion">Jednorázově po dokončení</option>
                       <option value="with_deposit">Záloha + doplatek</option>
@@ -715,26 +677,25 @@ export default function WorkContractPage() {
                   {formData.paymentType === 'with_deposit' && (
                     <>
                       <div>
-                        <label htmlFor="f-dilo-deposit" className="text-xs text-slate-400">Výše zálohy</label>
+                        <label htmlFor="f-dilo-deposit" className="site-form-label">Výše zálohy</label>
                         <input
                           id="f-dilo-deposit"
                           type="number"
                           min="1"
-                          placeholder="Záloha"
                           aria-label="Záloha"
-                          className={`${inputClass} mt-2`}
+                          className={inputClass}
                           value={formData.depositAmount}
                           onChange={(e) => updateField('depositAmount', e.target.value)}
                         />
                       </div>
                       <div>
-                        <label htmlFor="f-dilo-deposit-due" className="text-xs text-slate-400">Splatnost zálohy (prac. dnů)</label>
+                        <label htmlFor="f-dilo-deposit-due" className="site-form-label">Splatnost zálohy (prac. dnů)</label>
                         <input
                           id="f-dilo-deposit-due"
                           type="number"
                           min="1"
                           aria-label="Splatnost zálohy"
-                          className={`${inputClass} mt-2`}
+                          className={inputClass}
                           value={formData.depositDueDays}
                           onChange={(e) => updateField('depositDueDays', e.target.value)}
                         />
@@ -743,83 +704,79 @@ export default function WorkContractPage() {
                   )}
 
                   <div>
-                    <label htmlFor="f-dilo-final-due" className="text-xs text-slate-400">Splatnost doplatku (dnů)</label>
+                    <label htmlFor="f-dilo-final-due" className="site-form-label">Splatnost doplatku (dnů)</label>
                     <input
                       id="f-dilo-final-due"
                       type="number"
                       min="1"
                       aria-label="Splatnost doplatku"
-                      className={`${inputClass} mt-2`}
+                      className={inputClass}
                       value={formData.finalPaymentDays}
                       onChange={(e) => updateField('finalPaymentDays', e.target.value)}
                     />
                   </div>
                   <div>
-                    <label htmlFor="f-dilo-invoice-due" className="text-xs text-slate-400">Splatnost faktur (dnů)</label>
+                    <label htmlFor="f-dilo-invoice-due" className="site-form-label">Splatnost faktur (dnů)</label>
                     <input
                       id="f-dilo-invoice-due"
                       type="number"
                       min="1"
                       aria-label="Splatnost faktur"
-                      className={`${inputClass} mt-2`}
+                      className={inputClass}
                       value={formData.invoiceDueDays}
                       onChange={(e) => updateField('invoiceDueDays', e.target.value)}
                     />
                   </div>
                   <div>
-                    <label htmlFor="f-dilo-bank" className="text-xs text-slate-400">Bankovní účet zhotovitele</label>
+                    <label htmlFor="f-dilo-bank" className="site-form-label">Bankovní účet zhotovitele</label>
                     <input
                       id="f-dilo-bank"
                       type="text"
                       aria-label="Bankovní účet"
                       placeholder="123456789/0100"
-                      className={`${inputClass} mt-2`}
+                      className={inputClass}
                       value={formData.bankAccount}
                       onChange={(e) => updateField('bankAccount', e.target.value)}
                     />
                   </div>
                   <div>
-                    <label htmlFor="f-dilo-vs" className="text-xs text-slate-400">Variabilní symbol</label>
+                    <label htmlFor="f-dilo-vs" className="site-form-label">Variabilní symbol</label>
                     <input
                       id="f-dilo-vs"
                       type="text"
                       aria-label="Variabilní symbol"
-                      className={`${inputClass} mt-2`}
+                      className={inputClass}
                       value={formData.variableSymbol}
                       onChange={(e) => updateField('variableSymbol', e.target.value)}
                     />
                   </div>
                   <div className="md:col-span-2">
-                    <label htmlFor="f-dilo-vat" className="flex items-center gap-3 text-sm text-slate-300 cursor-pointer">
-                      <input
-                        id="f-dilo-vat"
-                        type="checkbox"
-                        checked={formData.vatIncluded}
-                        onChange={(e) => updateField('vatIncluded', e.target.checked)}
-                        className="h-4 w-4 accent-amber-500"
-                      />
-                      <span>Cena včetně DPH (jinak bez DPH)</span>
-                    </label>
+                    <CheckRow
+                      id="f-dilo-vat"
+                      checked={formData.vatIncluded}
+                      onChange={(e) => updateField('vatIncluded', e.target.checked)}
+                      label="Cena včetně DPH (jinak bez DPH)"
+                    />
                   </div>
 
                   <div>
-                    <label htmlFor="f-dilo-start" className="text-xs text-slate-400">Zahájení prací</label>
+                    <label htmlFor="f-dilo-start" className="site-form-label">Zahájení prací</label>
                     <input
                       id="f-dilo-start"
                       aria-label="Zahájení prací"
                       type="date"
-                      className={`${inputClass} mt-2`}
+                      className={inputClass}
                       value={formData.startDate}
                       onChange={(e) => updateField('startDate', e.target.value)}
                     />
                   </div>
                   <div>
-                    <label htmlFor="f-dilo-end" className="text-xs text-slate-400">Dokončení díla</label>
+                    <label htmlFor="f-dilo-end" className="site-form-label">Dokončení díla</label>
                     <input
                       id="f-dilo-end"
                       aria-label="Dokončení díla"
                       type="date"
-                      className={`${inputClass} mt-2`}
+                      className={inputClass}
                       value={formData.endDate}
                       onChange={(e) => updateField('endDate', e.target.value)}
                     />
@@ -828,154 +785,130 @@ export default function WorkContractPage() {
               </section>
 
               <section className={cardClass}>
-                <h3 className="text-[#e8d092] uppercase text-xs tracking-widest font-bold mb-6">
-                  5. Záruka, sankce a další ujednání
-                </h3>
+                <SectionTitle title="Záruka, sankce a další ujednání" />
                 <div className="grid md:grid-cols-2 gap-6">
                   <div>
-                    <label htmlFor="f-dilo-warranty" className="text-xs text-slate-400">Záruka (měsíce)</label>
+                    <label htmlFor="f-dilo-warranty" className="site-form-label">Záruka (měsíce)</label>
                     <input
                       id="f-dilo-warranty"
                       aria-label="Záruka (měsíce)"
                       type="number"
                       min="0"
-                      className={`${inputClass} mt-2`}
+                      className={inputClass}
                       value={formData.warrantyMonths}
                       onChange={(e) => updateField('warrantyMonths', e.target.value)}
                     />
                   </div>
                   <div>
-                    <label htmlFor="f-dilo-delay-pen" className="text-xs text-slate-400">Pokuta za prodlení zhotovitele (%/den)</label>
+                    <label htmlFor="f-dilo-delay-pen" className="site-form-label">Pokuta za prodlení zhotovitele (%/den)</label>
                     <input
                       id="f-dilo-delay-pen"
                       aria-label="Pokuta za prodlení zhotovitele"
                       type="number"
                       min="0"
                       step="0.01"
-                      className={`${inputClass} mt-2`}
+                      className={inputClass}
                       value={formData.delayPenaltyPerDay}
                       onChange={(e) => updateField('delayPenaltyPerDay', e.target.value)}
                     />
                   </div>
                   <div>
-                    <label htmlFor="f-dilo-client-pen" className="text-xs text-slate-400">Pokuta za prodlení objednatele (%/den)</label>
+                    <label htmlFor="f-dilo-client-pen" className="site-form-label">Pokuta za prodlení objednatele (%/den)</label>
                     <input
                       id="f-dilo-client-pen"
                       aria-label="Pokuta za prodlení objednatele"
                       type="number"
                       min="0"
                       step="0.01"
-                      className={`${inputClass} mt-2`}
+                      className={inputClass}
                       value={formData.clientPenaltyPerDay}
                       onChange={(e) => updateField('clientPenaltyPerDay', e.target.value)}
                     />
                   </div>
                   <div>
-                    <label htmlFor="f-dilo-defect-pen" className="text-xs text-slate-400">Pokuta za vady (% z ceny)</label>
+                    <label htmlFor="f-dilo-defect-pen" className="site-form-label">Pokuta za vady (% z ceny)</label>
                     <input
                       id="f-dilo-defect-pen"
                       aria-label="Pokuta za vady"
                       type="number"
                       min="0"
-                      className={`${inputClass} mt-2`}
+                      className={inputClass}
                       value={formData.defectPenaltyPercent}
                       onChange={(e) => updateField('defectPenaltyPercent', e.target.value)}
                     />
                   </div>
                   <div>
-                    <label htmlFor="f-dilo-max-pen" className="text-xs text-slate-400">Strop pokut celkem (% z ceny)</label>
+                    <label htmlFor="f-dilo-max-pen" className="site-form-label">Strop pokut celkem (% z ceny)</label>
                     <input
                       id="f-dilo-max-pen"
                       aria-label="Strop pokut"
                       type="number"
                       min="0"
-                      className={`${inputClass} mt-2`}
+                      className={inputClass}
                       value={formData.maxPenaltyPercent}
                       onChange={(e) => updateField('maxPenaltyPercent', e.target.value)}
                     />
                   </div>
                 </div>
 
-                <div className="mt-8 space-y-4">
-                  <label className="flex items-center gap-3 cursor-pointer">
-                    <input
-                      type="checkbox"
+                <div className="mt-8 space-y-6">
+                  <div className="rows">
+                    <CheckRow
                       checked={formData.insuranceRequired}
                       onChange={(e) => updateField('insuranceRequired', e.target.checked)}
-                      className="accent-amber-500 w-5 h-5"
+                      label="Zhotovitel je povinen mít pojištění odpovědnosti"
                     />
-                    Zhotovitel je povinen mít pojištění odpovědnosti
-                  </label>
-                  {formData.insuranceRequired && (
-                    <div className="ml-7">
-                      <label className="text-xs text-slate-400">Min. limit pojištění (Kč)</label>
-                      <input
-                        aria-label="Limit pojištění"
-                        type="number"
-                        placeholder="2 000 000"
-                        className={`${inputClass} mt-2`}
-                        value={formData.insuranceLimit}
-                        onChange={(e) => updateField('insuranceLimit', e.target.value)}
-                      />
-                    </div>
-                  )}
-
-                  <label className="flex items-center gap-3 cursor-pointer">
-                    <input
-                      type="checkbox"
+                    {formData.insuranceRequired && (
+                      <div className="pb-4 pl-8 pt-4">
+                        <Field label="Minimální limit pojištění (Kč)">
+                          <input
+                            aria-label="Limit pojištění"
+                            type="number"
+                            placeholder="2 000 000"
+                            className={inputClass}
+                            value={formData.insuranceLimit}
+                            onChange={(e) => updateField('insuranceLimit', e.target.value)}
+                          />
+                        </Field>
+                      </div>
+                    )}
+                    <CheckRow
                       checked={formData.handoverProtocol}
                       onChange={(e) => updateField('handoverProtocol', e.target.checked)}
-                      className="accent-amber-500 w-5 h-5"
+                      label="Předání díla proběhne protokolem"
                     />
-                    Předání díla proběhne protokolem
-                  </label>
-
-                  <label className="flex items-center gap-3 cursor-pointer">
-                    <input
-                      type="checkbox"
+                    <CheckRow
                       checked={formData.withdrawalRight}
                       onChange={(e) => updateField('withdrawalRight', e.target.checked)}
-                      className="accent-amber-500 w-5 h-5"
+                      label="Sjednat výslovné právo odstoupení od smlouvy"
                     />
-                    Sjednat výslovné právo odstoupení od smlouvy
-                  </label>
-
-                  <div>
-                    <label className="text-xs text-slate-400 block mb-2">Vlastnictví výstupů</label>
-                    <div className="grid sm:grid-cols-2 gap-3">
-                      {(['client', 'contractor'] as const).map((opt) => (
-                        <button
-                          key={opt}
-                          type="button"
-                          onClick={() => updateField('ipAssignment', opt)}
-                          className={`rounded-xl border px-4 py-3 text-sm text-left transition ${
-                            formData.ipAssignment === opt
-                              ? 'border-[#c9a852]/70 bg-[#c9a852]/[0.08] text-white'
-                              : 'lg-card border-white/[0.1] text-slate-300 hover:border-[#e8d092]/35'
-                          }`}
-                        >
-                          {opt === 'client' ? 'Objednatel (dílo patří klientovi)' : 'Zhotovitel (licence klientovi)'}
-                        </button>
-                      ))}
-                    </div>
                   </div>
 
+                  <ChoiceButtons
+                    label="Vlastnictví výstupů"
+                    value={formData.ipAssignment}
+                    onChange={(opt) => updateField('ipAssignment', opt)}
+                    options={[
+                      { value: 'client', label: 'Objednatel (dílo patří klientovi)' },
+                      { value: 'contractor', label: 'Zhotovitel (licence klientovi)' },
+                    ]}
+                  />
                 </div>
               </section>
 
               {/* Řešení sporů */}
               <section className={cardClass}>
-                <div className="text-xs font-black uppercase tracking-widest text-slate-400 mb-3">Řešení sporů</div>
-                <select aria-label="Obecný soud (výchozí)" className={inputClass} name="disputeResolution" value={formData.disputeResolution} onChange={(e) => setFormData(p => ({ ...p, disputeResolution: e.target.value as 'court' | 'mediation' }))}>
-                  <option value="court">Obecný soud (výchozí)</option>
-                  <option value="mediation">Mediace (zákon č. 202/2012 Sb.)</option>
-                </select>
+                <Field label="Řešení sporů">
+                  <select aria-label="Řešení sporů" className={inputClass} name="disputeResolution" value={formData.disputeResolution} onChange={(e) => setFormData(p => ({ ...p, disputeResolution: e.target.value as 'court' | 'mediation' }))}>
+                    <option value="court">Obecný soud (výchozí)</option>
+                    <option value="mediation">Mediace (zákon č. 202/2012 Sb.)</option>
+                  </select>
+                </Field>
               </section>
 
               {/* Tier selection — u balíčku je rozsah dán, výběr varianty se nezobrazuje */}
               {!packageConfig && (
                 <section className={cardClass}>
-                  <h3 className="text-[#e8d092] uppercase text-xs tracking-widest font-bold mb-6">6. Vyberte úroveň zpracování dokumentu</h3>
                   <BuilderTierSelector
                     contractType="work_contract"
                     tier={formData.tier}
@@ -989,35 +922,19 @@ export default function WorkContractPage() {
             </div>
           </div>
 
-          {/* Right sidebar */}
-          <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-24">
-            {/* Watermarked document preview */}
+          <aside className={builderAsideClass}>
+            <BuilderReview
+              title="Analýza smlouvy"
+              verdict={riskAnalysis.score >= 85 ? 'Dobré nastavení' : riskAnalysis.score >= 65 ? 'Průměrná ochrana' : 'Doporučená doplnění'}
+              score={riskAnalysis.score}
+              warnings={riskAnalysis.warnings}
+              okText="Smlouva o dílo je v pořádku."
+            />
+
             {previewSections.length > 0 && (
               <ContractPreview sections={previewSections} title="Smlouva o dílo" />
             )}
-
-            {/* Risk analysis */}
-            <div className="lg-card border border-white/[0.1] rounded-3xl p-6">
-              <div className="text-[10px] font-black uppercase tracking-widest text-[#e8d092] mb-4">Analýza smlouvy</div>
-              <div className="flex items-center gap-4 mb-4">
-                <div className={`text-5xl font-black ${scoreColor}`}>
-                  {riskAnalysis.score}
-                </div>
-                <div>
-                  <div className={`font-bold ${scoreColor}`}>{riskAnalysis.score >= 85 ? 'Dobré nastavení' : riskAnalysis.score >= 65 ? 'Průměrná ochrana' : 'Doporučená doplnění'}</div>
-                  <div className="text-xs text-slate-400">ze 100 bodů</div>
-                </div>
-              </div>
-              {riskAnalysis.warnings.length === 0
-                ? <p className="text-sm text-emerald-400">✓ Smlouva o dílo je v pořádku.</p>
-                : <ul className="space-y-2">{riskAnalysis.warnings.map((w, i) => (
-                    <li key={i} className={`text-xs rounded-lg px-3 py-2 ${w.level === 'high' ? 'bg-red-500/10 text-red-300' : 'bg-amber-500/10 text-amber-300'}`}>{w.level === 'high' ? '⚠ ' : '▲ '}{w.text}</li>
-                  ))}</ul>
-              }
-            </div>
-
-            {/* Payment card */}
-            <div className="lg-card border border-white/[0.1] rounded-3xl p-6">
+            <BuilderCheckoutPanel>
               <BuilderCheckoutSummary
                 contractType="work_contract"
                 tier={formData.tier}
@@ -1025,41 +942,35 @@ export default function WorkContractPage() {
                 documentLabel="Smlouva o dílo"
                 onUpgrade={() => setFormData((prev) => ({ ...prev, tier: 'complete', notaryUpsell: true }))}
               />
-
-              {/* GDPR */}
-                              {/* Tlačítko generování */}
-                <button
-                  data-builder-generate=""
-                  onClick={() => setShowPreviewModal(true)}
-                  className="w-full py-5 bg-gradient-to-r from-[#b38d44] via-[#c9a852] to-[#e8d092] text-[#0a0c12] font-black text-base rounded-full hover:brightness-[1.06] transition-all shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_14px_36px_-12px_rgba(201,168,82,0.55)] active:scale-[0.98] uppercase tracking-tight"
-                >
-                  Vygenerovat smlouvu →
-                </button>
-
-                <p className="mt-3 text-center text-[11px] text-slate-400">
-                  Zobrazí se náhled dokumentu připraveného k odemčení
-                </p>
-            </div>
-          </div>
+              <button
+                type="button"
+                data-builder-generate=""
+                onClick={() => setShowPreviewModal(true)}
+                className="site-button-primary w-full"
+              >
+                Vygenerovat smlouvu
+              </button>
+              <p className="mt-3 text-center text-sm leading-6 text-sand-dim">
+                Zobrazí se náhled dokumentu připraveného k odemčení
+              </p>
+            </BuilderCheckoutPanel>
+          </aside>
         </div>
-      </div>
-    </main>
-    {showPreviewModal && (
-      <PaymentModal
-        sections={previewSections}
-        title="Smlouva o dílo"
-        tier={formData.tier}
-        onTierChange={(t) => setFormData((prev) => ({ ...prev, tier: t }))}
-        contractType="work_contract"
-        packageKey={packageConfig?.key ?? null}
-        onPay={handleSubmit}
-        isProcessing={isProcessing}
-        onClose={() => setShowPreviewModal(false)}
-      />
-    )}
+      </main>
+      {showPreviewModal && (
+        <PaymentModal
+          sections={previewSections}
+          title="Smlouva o dílo"
+          tier={formData.tier}
+          onTierChange={(t) => setFormData((prev) => ({ ...prev, tier: t }))}
+          contractType="work_contract"
+          packageKey={packageConfig?.key ?? null}
+          onPay={handleSubmit}
+          isProcessing={isProcessing}
+          onClose={() => setShowPreviewModal(false)}
+        />
+      )}
     </>
   );
 }
-
-
 

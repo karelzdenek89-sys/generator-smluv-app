@@ -48,65 +48,56 @@ export default function FlexinovelaZakonikuPrace2026Page() {
           'Spory s inspekcí práce, podezření ze švarcsystému, řetězení dohod, mezinárodní vyslání zaměstnanců, kolektivní vyjednávání, hromadné propouštění nebo specifické režimy (chráněné dílny, agenturní zaměstnávání).',
       }}
       relatedLinks={[
-        { href: '/dpp', label: '⚙️ DPP — formulář online' },
-        { href: '/pracovni', label: '👔 Pracovní smlouva — formulář' },
-        { href: '/blog/expat/flexinovela-labor-law-czechia-2026-guide-en', label: '🇬🇧 English guide (expats)' },
-        { href: '/blog/expat/flexinovela-labor-law-czechia-2026-guide-ua', label: '🇺🇦 Український гід' },
-        { href: '/blog/svarcsystem-osvc-2026', label: '⚠️ Švarcsystém — průvodce' },
-        { href: '/blog/dpp-dohoda-provedeni-prace', label: '📘 DPP — průvodce' },
-        { href: '/blog/dpp-dpc-porovnani-2026', label: '⚖️ DPP nebo DPČ — porovnání' },
-        { href: '/blog/pracovni-smlouva-2026', label: '👔 Pracovní smlouva — průvodce' },
-        { href: '/slovnik#dpp', label: '📖 Slovník: DPP' },
+        { href: '/dpp', label: 'DPP — formulář online' },
+        { href: '/pracovni', label: 'Pracovní smlouva — formulář' },
+        { href: '/blog/expat/flexinovela-labor-law-czechia-2026-guide-en', label: 'English guide (expats)' },
+        { href: '/blog/expat/flexinovela-labor-law-czechia-2026-guide-ua', label: 'Український гід' },
+        { href: '/blog/svarcsystem-osvc-2026', label: 'Švarcsystém — průvodce' },
+        { href: '/blog/dpp-dohoda-provedeni-prace', label: 'DPP — průvodce' },
+        { href: '/blog/dpp-dpc-porovnani-2026', label: 'DPP nebo DPČ — porovnání' },
+        { href: '/blog/pracovni-smlouva-2026', label: 'Pracovní smlouva — průvodce' },
+        { href: '/slovnik#dpp', label: 'Slovník: DPP' },
       ]}
     >
-      <section id="proc-flexinovela" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="proc-flexinovela">
+        <h2>
           1. Proč flexinovela vznikla a co řeší
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Novela zákoníku práce, kterou veřejnost zná pod přezdívkou flexinovela, nabyla
-          účinnosti <strong className="text-slate-300">1. června 2025</strong>. Cílem byla
+          účinnosti <strong>1. června 2025</strong>. Cílem byla
           flexibilita pracovněprávních vztahů — krátkodobé úvazky, dohody mimo pracovní poměr,
           home office a předvídatelnost pracovní doby.
         </p>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           V praxi se ale často míchají dvě vrstvy změn. Samotná flexinovela upravila řadu
           institutů přímo v zákoníku práce. Část pravidel pro informační povinnosti, dohodáře
           nebo práci na dálku ale souvisí i s dřívější transpoziční novelou (evropské směrnice
           2019/1152 a 2019/1158) a s postupnou účinností jednotlivých ustanovení. Pro rok 2026
           je bezpečnější vycházet z aktuálního znění zákona, ne z obecného označení „flexinovela".
         </p>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Pro zaměstnavatele a OSVČ to znamená tři typy změn:
         </p>
-        <ul className="mb-5 space-y-2 text-slate-400">
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>
-              <strong className="text-slate-300">Nové informační a oznamovací povinnosti</strong>{' '}
-              — zaměstnavatel musí informovat o širším okruhu skutečností a u dohod oznamovat
-              příslušné instituci údaje, které dříve oznamovány nebyly.
-            </span>
+        <ul>
+          <li>
+            <strong>Nové informační a oznamovací povinnosti</strong>{' '}
+            — zaměstnavatel musí informovat o širším okruhu skutečností a u dohod oznamovat
+            příslušné instituci údaje, které dříve oznamovány nebyly.
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>
-              <strong className="text-slate-300">Posílení postavení dohod o pracích konaných mimo pracovní poměr</strong>{' '}
-              — u DPP a DPČ vznikla řada nových povinností (rozvrh pracovní doby), současně se
-              dohodáři přiblížili klasickým zaměstnancům v některých nárocích.
-            </span>
+          <li>
+            <strong>Posílení postavení dohod o pracích konaných mimo pracovní poměr</strong>{' '}
+            — u DPP a DPČ vznikla řada nových povinností (rozvrh pracovní doby), současně se
+            dohodáři přiblížili klasickým zaměstnancům v některých nárocích.
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>
-              <strong className="text-slate-300">Flexibilnější uspořádání práce</strong> — práce
-              na dálku, sdílené pracovní místo, předvídatelnost pracovní doby u zkrácených
-              úvazků.
-            </span>
+          <li>
+            <strong>Flexibilnější uspořádání práce</strong> — práce
+            na dálku, sdílené pracovní místo, předvídatelnost pracovní doby u zkrácených
+            úvazků.
           </li>
         </ul>
-        <div className="rounded-2xl border border-sky-500/15 bg-sky-500/5 p-5 text-sm leading-relaxed text-slate-400">
-          <strong className="text-sky-400">📌 Pozn.:</strong> Tento článek shrnuje obecný stav
+        <p className="post-note">
+          <strong>Pozn.:</strong> Tento článek shrnuje obecný stav
           po flexinovele účinné od 1. 6. 2025 a souvisejících pravidlech pro rok 2026. Konkrétní
           paragrafy a lhůty se mohou v detailu lišit podle stavu předpisu k datu, kdy věc
           řešíte — vždy se vyplatí ověřit aktuální znění na portálu{' '}
@@ -114,161 +105,137 @@ export default function FlexinovelaZakonikuPrace2026Page() {
             href="https://www.zakonyprolidi.cz/cs/2006-262"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-sky-400 underline underline-offset-2"
           >
             zakonyprolidi.cz
           </a>
           .
-        </div>
+        </p>
       </section>
-
-      <section id="dpp-zmeny" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="dpp-zmeny">
+        <h2>
           2. Klíčové změny u DPP
         </h2>
-        <p className="mb-5 leading-relaxed text-slate-400">
+        <p>
           Dohoda o provedení práce (DPP) prošla nejvýraznější proměnou. Limit 300 hodin ročně u
           jednoho zaměstnavatele zůstává, ale přibyly povinnosti, které řadu zaměstnavatelů
           překvapily.
         </p>
-
-        <h3 className="mb-3 text-lg font-black text-white">Povinný písemný rozvrh pracovní doby</h3>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <h3>Povinný písemný rozvrh pracovní doby</h3>
+        <p>
           Zaměstnavatel musí dohodáři předem písemně sdělit rozvrh pracovní doby — kdy bude
           práci konat. Pravidlo má kořeny v požadavku evropské směrnice na předvídatelnost
           pracovních podmínek. Rozvrh nemusí být na celý kalendářní rok, lze ho stanovovat na
           kratší období, vždy ale s dostatečným předstihem.
         </p>
-
-        <h3 className="mb-3 text-lg font-black text-white">Oznamovací povinnost vůči ČSSZ</h3>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <h3>Oznamovací povinnost vůči ČSSZ</h3>
+        <p>
           U DPP přibyla povinnost oznamovat skutečnosti rozhodné pro účast na nemocenském
           pojištění a pro vznik / zánik tohoto vztahu. Oznámení je elektronické a má pevně
           stanovené lhůty.
         </p>
-
-        <h3 className="mb-3 text-lg font-black text-white">Dovolená u dohodářů</h3>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <h3>Dovolená u dohodářů</h3>
+        <p>
           Dohodáři získali za stanovených podmínek nárok na dovolenou — v praxi to znamená, že
           při dlouhodobé a pravidelné spolupráci přes DPP nelze tento nárok ignorovat. Konkrétní
           výpočet vychází z odpracovaných hodin a obecné úpravy dovolené v zákoníku práce.
         </p>
-
-        <h3 className="mb-3 text-lg font-black text-white">Limity příjmu pro zdanění a pojištění (2026)</h3>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <h3>Limity příjmu pro zdanění a pojištění (2026)</h3>
+        <p>
           Pro účast na sociálním a zdravotním pojištění z DPP platí měsíční limit — v roce 2026
-          jde o rozhodnou částku <strong className="text-slate-300">12 000 Kč</strong> hrubého
+          jde o rozhodnou částku <strong>12 000 Kč</strong> hrubého
           příjmu u jednoho zaměstnavatele. Její překročení obvykle vede k povinné účasti na
           pojištění a k odpovídajícím odvodům. U klasického zaměstnání platí pro rok 2026
-          obecná rozhodná částka <strong className="text-slate-300">4 500 Kč</strong>.
+          obecná rozhodná částka <strong>4 500 Kč</strong>.
           Konkrétní částky se každoročně mění — aktuální hodnoty lze ověřit na stránkách ČSSZ
           a finanční správy.
         </p>
-
-        <div className="rounded-2xl border border-amber-500/20 bg-amber-500/6 p-5">
-          <p className="mb-3 text-sm text-slate-300">
+        <div className="post-note">
+          <p>
             <strong>Pokud DPP používáte pro krátkodobou nebo příležitostnou činnost</strong>,
             stojí za to mít připraven písemný rozvrh, evidenci odpracovaných hodin a
             elektronickou cestu k oznámení vůči ČSSZ.
           </p>
         </div>
       </section>
-
-      <section id="dpc-zmeny" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="dpc-zmeny">
+        <h2>
           3. Klíčové změny u DPČ
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Dohoda o pracovní činnosti (DPČ) byla od počátku určena pro vztah, který nedosáhne
           parametrů plného úvazku — typicky do poloviny stanovené týdenní pracovní doby
           (obvykle 20 hodin týdně v průměru za období nejdéle 52 týdnů). V aktuální úpravě DPČ
           je potřeba počítat s rozšířenými informačními povinnostmi a s přiblížením některých
           institutů pracovním poměrům.
         </p>
-        <ul className="mb-5 space-y-2 text-slate-400">
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>
-              Rozšířená povinnost písemného informování o základních podmínkách (druh práce,
-              místo výkonu, předpokládaný rozsah, odměna, výpovědní doba, evidence atd.)
-            </span>
+        <ul>
+          <li>
+            Rozšířená povinnost písemného informování o základních podmínkách (druh práce,
+            místo výkonu, předpokládaný rozsah, odměna, výpovědní doba, evidence atd.)
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>
-              Nárok na dovolenou za splnění stanovených podmínek (analogicky k DPP)
-            </span>
+          <li>
+            Nárok na dovolenou za splnění stanovených podmínek (analogicky k DPP)
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>
-              Vyšší předvídatelnost pracovní doby — pokud zaměstnavatel rozvrh mění, musí
-              respektovat přiměřené lhůty
-            </span>
+          <li>
+            Vyšší předvídatelnost pracovní doby — pokud zaměstnavatel rozvrh mění, musí
+            respektovat přiměřené lhůty
           </li>
         </ul>
       </section>
-
-      <section id="pracovni-pomer" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="pracovni-pomer">
+        <h2>
           4. Změny u pracovního poměru
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           U klasické pracovní smlouvy zůstává jádro stejné — tři podstatné náležitosti (druh
           práce, místo výkonu, den nástupu) a písemná forma. V aktuální úpravě pracovního
           poměru musí zaměstnavatel zaměstnanci sdělit širší okruh informací nejpozději v
           určené lhůtě od vzniku pracovního poměru.
         </p>
-        <h3 className="mb-3 text-lg font-black text-white">Co se rozšířilo</h3>
-        <ul className="mb-5 space-y-2 text-slate-400">
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>Informace o době trvání a podmínkách zkušební doby</span>
+        <h3>Co se rozšířilo</h3>
+        <ul>
+          <li>
+            Informace o době trvání a podmínkách zkušební doby
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>Postup výpovědi a délky výpovědních dob</span>
+          <li>
+            Postup výpovědi a délky výpovědních dob
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>Údaje o odborném vzdělávání zajišťovaném zaměstnavatelem</span>
+          <li>
+            Údaje o odborném vzdělávání zajišťovaném zaměstnavatelem
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>Označení instituce, které jsou odváděny pojistné a daně</span>
+          <li>
+            Označení instituce, které jsou odváděny pojistné a daně
           </li>
         </ul>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           Informace mohou být součástí pracovní smlouvy nebo zvláštního písemného sdělení.
           Pokud informaci zaměstnavatel neposkytne, neznamená to neplatnost pracovní smlouvy,
           ale otevírá to prostor k námitkám a případným sankcím.
         </p>
       </section>
-
-      <section id="home-office" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="home-office">
+        <h2>
           5. Home office a práce na dálku
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           V aktuálním znění zákoníku práce je práce na dálku upravena výslovně a vyžaduje
           písemnou dohodu mezi zaměstnavatelem a zaměstnancem. Tato oblast souvisí hlavně s
           dřívější transpoziční novelou, nikoli pouze se samotnou flexinovelou účinnou od
           1. 6. 2025. Dohoda by měla obsahovat místo výkonu práce, způsob komunikace, rozvrh,
           evidenci docházky, otázku nákladů (typicky paušál) a způsob ukončení režimu.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           Některé skupiny zaměstnanců (pečující o dítě do určitého věku, těhotné zaměstnankyně,
           zaměstnanci pečující o závislou osobu) mají právo o home office žádat a zaměstnavatel
           žádost musí buď akceptovat, nebo písemně odůvodnit, proč ji odmítá. Detaily se mohou
           v praxi lišit podle konkrétní situace.
         </p>
       </section>
-
-      <section id="sankce-kontrola" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="sankce-kontrola">
+        <h2>
           6. Sankce a kontroly inspekce práce
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Státní úřad inspekce práce (SÚIP) provádí kontroly dodržování zákoníku práce a
           souvisejících předpisů. Za porušení informačních a oznamovacích povinností hrozí
           správní pokuty řádově ve statisících korun pro právnické osoby, u podnikajících
@@ -276,88 +243,58 @@ export default function FlexinovelaZakonikuPrace2026Page() {
           výkon závislé práce mimo pracovněprávní vztah, který je samostatně sankčně
           postihován.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           Pro zaměstnavatele je proto v praxi důležité mít zdokumentované:
         </p>
-        <ul className="mt-3 space-y-2 text-slate-400">
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>Písemnou dohodu se všemi povinnými náležitostmi</span>
+        <ul>
+          <li>
+            Písemnou dohodu se všemi povinnými náležitostmi
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>Rozvrh pracovní doby (zejména u DPP)</span>
+          <li>
+            Rozvrh pracovní doby (zejména u DPP)
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>Evidenci odpracovaných hodin</span>
+          <li>
+            Evidenci odpracovaných hodin
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>Doklad o splnění oznamovací povinnosti vůči ČSSZ</span>
+          <li>
+            Doklad o splnění oznamovací povinnosti vůči ČSSZ
           </li>
         </ul>
       </section>
-
-      <section id="co-delat" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="co-delat">
+        <h2>
           7. Co by měl zaměstnavatel obvykle zkontrolovat
         </h2>
-        <ol className="space-y-3 text-slate-400">
-          <li className="flex items-start gap-3">
-            <span className="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-amber-500/10 text-xs font-black text-amber-400">
-              1
-            </span>
-            <span>
-              <strong className="text-slate-300">Šablony dohod a smluv</strong> — obsahují
-              všechny náležitosti vyžadované po flexinovele? (informování o zkušební době, o
-              výpovědi, o odborném vzdělávání, o sociálním pojištění)
-            </span>
+        <ol>
+          <li>
+            <strong>Šablony dohod a smluv</strong> — obsahují
+            všechny náležitosti vyžadované po flexinovele? (informování o zkušební době, o
+            výpovědi, o odborném vzdělávání, o sociálním pojištění)
           </li>
-          <li className="flex items-start gap-3">
-            <span className="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-amber-500/10 text-xs font-black text-amber-400">
-              2
-            </span>
-            <span>
-              <strong className="text-slate-300">Proces nástupu</strong> — kdy a jak dohodáři
-              předáváte písemný rozvrh? Probíhá to před zahájením činnosti?
-            </span>
+          <li>
+            <strong>Proces nástupu</strong> — kdy a jak dohodáři
+            předáváte písemný rozvrh? Probíhá to před zahájením činnosti?
           </li>
-          <li className="flex items-start gap-3">
-            <span className="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-amber-500/10 text-xs font-black text-amber-400">
-              3
-            </span>
-            <span>
-              <strong className="text-slate-300">Oznamovací cesta vůči ČSSZ</strong> — kdo a
-              jak elektronicky podává oznámení? Mám doložené odeslání?
-            </span>
+          <li>
+            <strong>Oznamovací cesta vůči ČSSZ</strong> — kdo a
+            jak elektronicky podává oznámení? Mám doložené odeslání?
           </li>
-          <li className="flex items-start gap-3">
-            <span className="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-amber-500/10 text-xs font-black text-amber-400">
-              4
-            </span>
-            <span>
-              <strong className="text-slate-300">Evidence pracovní doby</strong> — máme
-              evidenci, ze které lze prokázat dodržení rozvrhu i limitů (300 hod./rok u DPP,
-              průměrných 20 hod./týden u DPČ)?
-            </span>
+          <li>
+            <strong>Evidence pracovní doby</strong> — máme
+            evidenci, ze které lze prokázat dodržení rozvrhu i limitů (300 hod./rok u DPP,
+            průměrných 20 hod./týden u DPČ)?
           </li>
-          <li className="flex items-start gap-3">
-            <span className="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-amber-500/10 text-xs font-black text-amber-400">
-              5
-            </span>
-            <span>
-              <strong className="text-slate-300">Home office dohody</strong> — máme písemnou
-              úpravu se všemi náležitostmi (místo, rozvrh, náklady, ukončení)?
-            </span>
+          <li>
+            <strong>Home office dohody</strong> — máme písemnou
+            úpravu se všemi náležitostmi (místo, rozvrh, náklady, ukončení)?
           </li>
         </ol>
-        <div className="mt-6 rounded-2xl border border-emerald-500/15 bg-emerald-500/5 p-5 text-sm leading-relaxed text-slate-400">
-          <strong className="text-emerald-400">✓ Tip:</strong> Pokud nasazujete novou šablonu
+        <p className="post-note">
+          <strong>Tip:</strong> Pokud nasazujete novou šablonu
           dohody nebo pracovní smlouvy, je vhodné šablonu jednou ročně revidovat — zákoník
           práce a navazující předpisy se v posledních letech vyvíjejí rychle a změny mívají
           dopad i na běžné krátké dohody.
-        </div>
+        </p>
       </section>
     </ArticlePageLayout>
   );
