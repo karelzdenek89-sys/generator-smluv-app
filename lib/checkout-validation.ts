@@ -21,8 +21,8 @@ const optionalText = z.string().max(20_000).optional();
 /** Zákon č. 254/2004 Sb., § 4: nad 270 000 Kč jen bezhotovostně. */
 const CASH_LIMIT_MESSAGE = 'Platba v hotovosti nad 270 000 Kč není možná. Zvolte bankovní převod.';
 /**
- * Validates only — the original string is passed through to document rendering
- * untouched, so accepting more notations cannot change what a contract says.
+ * Validates only — the original string is stored; normalizeMoneyFields() reads it
+ * with the same parser at rendering, so the contract prints the accepted amount.
  */
 const money = z.union([
   z.number().positive().finite(),

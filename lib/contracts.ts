@@ -6,7 +6,7 @@ import {
   LOAN_ASSIGNMENT_CONSUMER_SAFE,
 } from './legal-constants-2026';
 import { hasCheckoutAddon } from './checkout-addons';
-import { isCashOverLimit, isCzk } from './money';
+import { isCashOverLimit, isCzk, normalizeMoneyFields } from './money';
 import {
   normalizePackageVersion,
   PACKAGE_VERSION_WITH_FLAG_OUTPUTS,
@@ -2635,7 +2635,8 @@ function buildCooperationContractSections(d: StoredContractData): ContractSectio
 // ─────────────────────────────────────────────
 //  DISPATCHER
 // ─────────────────────────────────────────────
-export function buildContractSections(data: StoredContractData): ContractSection[] {
+export function buildContractSections(input: StoredContractData): ContractSection[] {
+  const data = normalizeMoneyFields(input);
   switch (data.contractType) {
     case 'gift':
       return buildGiftContractSections(data);

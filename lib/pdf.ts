@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { jsPDF } from 'jspdf';
+import { normalizeMoneyFields } from './money';
 import { getContractMeta, buildContractSections, resolveTierFeatures, type StoredContractData, type ContractType, type ContractSection } from './contracts';
 import { LEGAL_STATE_DISCLAIMER } from './legal-constants-2026';
 import { LABOR_RATES_2026, LABOR_RATES_2027 } from './legal/labor-rates';
@@ -2365,7 +2366,8 @@ function drawCompleteTierPages(
 //  MAIN RENDER
 // ─────────────────────────────────────────────
 
-export async function renderContractPdf(data: StoredContractData): Promise<Buffer> {
+export async function renderContractPdf(input: StoredContractData): Promise<Buffer> {
+  const data      = normalizeMoneyFields(input);
   const meta      = getContractMeta(data.contractType);
   const sections  = buildContractSections(data);
   const [labelLeft, labelRight] = getSignatureLabels(data.contractType, data);

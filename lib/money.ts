@@ -60,3 +60,31 @@ export function isCzk(currency: unknown): boolean {
 export function isCashOverLimit(amount: unknown, currency?: unknown): boolean {
   return isCzk(currency) && (parseMoney(amount) ?? 0) > CASH_LIMIT_CZK;
 }
+
+/** Pole smluv, která nesou částku (ne procenta, dny ani kilometry). */
+const MONEY_FIELDS = [
+  'agentPenalty', 'amount', 'breachPenalty', 'confidentialityPenalty', 'damagePenalty', 'debtAmount',
+  'declarationPenalty', 'depositAmount', 'fixedFee', 'hiddenDefectPenalty', 'hourlyRate', 'installmentAmount',
+  'loanAmount', 'minLatePenalty', 'monthlyFee', 'ndaPenalty', 'penaltyAmount', 'price', 'priceAmount',
+  'purchasePrice', 'rentAmount', 'salary', 'sellerLatePenalty', 'totalPrice', 'totalRemuneration',
+  'utilitiesAmount', 'utilityAmount',
+] as const;
+
+/**
+ * Converts every amount a contract prints to the plain notation ("50 000 Kč" → "50000").
+ *
+ * Checkout accepts the common Czech notations, while the templates read amounts
+ * with Number(). Without this step an accepted amount could print as an em dash
+ * or silently drop its clause. Values that are not a positive amount stay as they are.
+ */
+export function normalizeMoneyFields<T extends object>(data: T): T {
+  const source = data as Record<string, unknown>;
+  const normalized: Record<string, string> = {};
+  for (const field of MONEY_FIELDS) {
+    const value = source[field];
+    if (typeof value !== 'string') continue;
+    const parsed = parseMoney(value);
+    if (parsed !== null) normalized[field] = String(parsed);
+  }
+  return { ...data, ...normalized };
+}
