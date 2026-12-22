@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import ContractGridPremium from '@/app/components/ContractGridPremium';
 import DifferentiationSection from '@/app/components/marketing/DifferentiationSection';
-import ExpatEntryLinks from '@/app/components/ExpatEntryLinks';
 import TrackedLink from '@/app/components/analytics/TrackedLink';
 import HomepageAnalyticsTracker from '@/app/components/analytics/HomepageAnalyticsTracker';
 import { FOREIGN_LOCALES, LOCALE_META } from '@/lib/i18n/locales';
@@ -200,8 +199,8 @@ const websiteSchema = {
 const sentenceCase = (label: string) => label.charAt(0) + label.slice(1).toLowerCase();
 
 const STEPS = [
-  { title: 'Vyberete situaci', text: 'Nebo rovnou dokument, který potřebujete.' },
-  { title: 'Vyplníte údaje', text: 'Dokument vzniká v náhledu vedle formuláře.' },
+  { title: 'Vyberete dokument', text: 'Podle situace nebo přímo ze seznamu.' },
+  { title: 'Vyplníte údaje', text: 'Náhled dokumentu se průběžně mění podle formuláře.' },
   { title: 'Zkontrolujete cenu', text: 'Variantu i doplňky vidíte před platbou.' },
   { title: 'Stáhnete PDF', text: 'U vybraných dokumentů i DOCX. Odkaz platí až 90 dní.' },
 ] as const;
@@ -222,30 +221,23 @@ export default function Home() {
       <section className={styles.hero}>
         <HeroFolio />
         <div className={styles.heroText}>
-          <h1>Smlouvy online pro životní i{'\u00a0'}podnikatelské situace</h1>
+          <h1>Smlouvy online</h1>
           <p className={styles.heroLead}>
-            Od první dohody až po poslední předání. Vyplníte údaje, zkontrolujete náhled a PDF stáhnete hned po zaplacení.
+            <span>14 typů smluv {HOME_BASIC_PRICE_LABEL}{FREE_BASIC_DPP ? ', základní DPP zdarma' : ''}.</span>{' '}
+            <span>Náhled před platbou, PDF ihned, bez registrace.</span>
           </p>
           <div className={styles.heroActions}>
             <TrackedLink href="#situace" prefetch={false} eventName="situation_started" eventParams={{ surface: 'homepage_hero', cta_type: 'choose_situation' }} className="site-button-primary">
-              Vybrat, co řeším
+              Vybrat podle situace
             </TrackedLink>
-            <Link href="#smlouvy" prefetch={false} className={styles.heroSecondary}>Vím, jaký dokument potřebuji</Link>
+            <Link href="#smlouvy" prefetch={false} className={styles.heroSecondary}>Seznam dokumentů</Link>
           </div>
-          <p className={styles.heroNote}>
-            <span>Dokumenty {HOME_BASIC_PRICE_LABEL}</span>{FREE_BASIC_DPP ? ', základní DPP zdarma' : ''}. Bez registrace a předplatného.
-          </p>
         </div>
       </section>
 
       <div className={styles.content}>
-        <div className={styles.languages}>
-          <p><span lang="en">Don’t speak Czech?</span> <span lang="uk">Не говорите чеською?</span></p>
-          <ExpatEntryLinks className="flex flex-wrap gap-x-6" linkClassName="link-gold-elegant inline-flex min-h-11 items-center gap-2 text-sm" />
-        </div>
-
         <section id="situace" className={styles.section} aria-labelledby="situace-title">
-          <h2 id="situace-title">Co právě řešíte</h2>
+          <h2 id="situace-title">Situace</h2>
           <ContentFinder items={FINDER_ITEMS} />
           <SituationGrid surface="homepage_situations" />
         </section>
@@ -257,7 +249,6 @@ export default function Home() {
 
         <section id="balicky" className={styles.section} aria-labelledby="balicky-title">
           <h2 id="balicky-title">Balíčky</h2>
-          <p className={styles.sectionLead}>Hlavní smlouva a navazující podklady pohromadě.</p>
           <ul className="rows">
             {packages.map((item) => (
               <li key={item.key}>
@@ -268,7 +259,7 @@ export default function Home() {
                   className={styles.document}
                 >
                   <span className={styles.documentName}>{item.title}</span>
-                  <span className={styles.documentHint}>{item.comparisonNote}</span>
+                  <span className={styles.documentHint}>{item.contentsNote}</span>
                   <span className={styles.documentPrice}>{item.priceLabel}</span>
                 </TrackedLink>
               </li>
@@ -276,43 +267,36 @@ export default function Home() {
           </ul>
         </section>
 
-        <section id="jak-to-funguje" className={styles.section} aria-labelledby="jak-to-funguje-title">
-          <h2 id="jak-to-funguje-title">Jak to funguje</h2>
-          <ol className={styles.steps}>
-            {STEPS.map((item) => (
-              <li key={item.title}>
-                <h3>{item.title}</h3>
-                <p>{item.text}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-
         <section className={styles.section} aria-label="Podrobnosti o službě">
           <details className="fold">
-            <summary>
-              <span>
-                <span className="fold__title">Smlouvy pro cizince</span>
-                <span className="fold__hint">Šest smluv česky i v úplném překladu do angličtiny nebo ukrajinštiny</span>
-              </span>
-            </summary>
+            <summary><span className="fold__title">Jak to funguje</span></summary>
+            <div id="jak-to-funguje" className="fold__body">
+              <ol className={styles.steps}>
+                {STEPS.map((item) => (
+                  <li key={item.title}>
+                    <h3>{item.title}</h3>
+                    <p>{item.text}</p>
+                  </li>
+                ))}
+              </ol>
+              <DifferentiationSection />
+            </div>
+          </details>
+
+          <details className="fold">
+            <summary><span className="fold__title">Smlouvy s překladem do angličtiny a ukrajinštiny</span></summary>
             <div className="fold__body">
               <BilingualAdvantageSection locale="cs" compact />
             </div>
           </details>
 
           <details className="fold">
-            <summary>
-              <span>
-                <span className="fold__title">Moje případy</span>
-                <span className="fold__hint">Termíny, checklist a připomínky po nákupu</span>
-              </span>
-            </summary>
+            <summary><span className="fold__title">Termíny a připomínky po nákupu</span></summary>
             <div className={`fold__body ${styles.cases}`}>
               <div>
-                <h2 className="site-heading-lg">Po zaplacení máte další kroky pod kontrolou</h2>
+                <h2 className="site-heading-lg">Moje případy</h2>
                 <p className="mt-4 max-w-[55ch]">
-                  U nájmu, převodu vozidla a smlouvy o dílo si uložíte stav, termín a checklist a zapnete připomínky. Povinný účet nepotřebujete.
+                  U nájmu, převodu vozidla a smlouvy o dílo si po nákupu uložíte termíny a checklist a zapnete e-mailové připomínky. Účet není potřeba.
                 </p>
                 <Link href="/moje-pripady" className="site-button-secondary mt-6">Otevřít Moje případy</Link>
               </div>
@@ -321,15 +305,10 @@ export default function Home() {
           </details>
 
           <details className="fold">
-            <summary>
-              <span>
-                <span className="fold__title">Pomoc zdarma</span>
-                <span className="fold__hint">Checklisty, průvodci a odpovědi bez registrace</span>
-              </span>
-            </summary>
+            <summary><span className="fold__title">Checklisty a návody zdarma</span></summary>
             <div id="pomoc-zdarma" className={`fold__body ${styles.help}`}>
               <nav aria-label="Nástroje zdarma">
-                <h2 className="text-base">Praktické nástroje</h2>
+                <h2 className="text-base">Nástroje</h2>
                 <ul className="rows mt-3">
                   {HOMEPAGE_TOOLS.map((tool) => (
                     <li key={tool.slug}><Link href={`/nastroje/${tool.slug}`} className={styles.plainRow}>{tool.title}</Link></li>
@@ -338,7 +317,7 @@ export default function Home() {
                 <Link href="/nastroje" className={styles.rowAction}>Všechny nástroje</Link>
               </nav>
               <nav aria-label="Návody a odpovědi">
-                <h2 className="text-base">Konkrétní odpovědi</h2>
+                <h2 className="text-base">Návody</h2>
                 <ul className="rows mt-3">
                   {FEATURED_ANSWERS.map((article) => (
                     <li key={article.slug}>
@@ -348,24 +327,13 @@ export default function Home() {
                     </li>
                   ))}
                 </ul>
-                <Link href="/blog" className={styles.rowAction}>Další průvodce</Link>
-              </nav>
-              <nav aria-label="Průvodci nejčastějšími smlouvami" className="flex flex-wrap items-center gap-x-6 text-sm md:col-span-2">
-                <span className="text-sand-dim">Průvodci smlouvami</span>
-                <Link href="/pujcka-smlouva" className={styles.rowAction}>Smlouva o zápůjčce</Link>
-                <Link href="/nda-smlouva" className={styles.rowAction}>NDA smlouva</Link>
-                <Link href="/smlouva-o-dilo-online" className={styles.rowAction}>Smlouva o dílo</Link>
+                <Link href="/blog" className={styles.rowAction}>Všechny články</Link>
               </nav>
             </div>
           </details>
 
           <details className="fold">
-            <summary>
-              <span>
-                <span className="fold__title">Změny v zákonech 2027</span>
-                <span className="fold__hint">Co dnes platí a co se mění, s oficiálními zdroji</span>
-              </span>
-            </summary>
+            <summary><span className="fold__title">Změny v zákonech 2027</span></summary>
             <div id="radar" className="fold__body">
               <ul className="rows">
                 {HOMEPAGE_RADAR.map((change) => (
@@ -375,27 +343,12 @@ export default function Home() {
                   </li>
                 ))}
               </ul>
-              <Link href="/zmeny-2027" className={styles.rowAction}>Otevřít celý radar</Link>
+              <Link href="/zmeny-2027" className={styles.rowAction}>Všechny změny</Link>
             </div>
           </details>
 
           <details className="fold">
-            <summary>
-              <span>
-                <span className="fold__title">Jak dokument vzniká</span>
-                <span className="fold__hint">Opora v zákoně, kontrola voleb a srovnání se vzorem</span>
-              </span>
-            </summary>
-            <div className="fold__body"><DifferentiationSection /></div>
-          </details>
-
-          <details className="fold">
-            <summary>
-              <span>
-                <span className="fold__title">Časté otázky</span>
-                <span className="fold__hint">Cena, registrace, formáty a rozsah služby</span>
-              </span>
-            </summary>
+            <summary><span className="fold__title">Časté otázky</span></summary>
             <dl id="faq" className={`fold__body ${styles.faq}`}>
               {faqItems.map((item) => (
                 <div key={item.question}>
@@ -407,10 +360,6 @@ export default function Home() {
           </details>
         </section>
 
-        <p className={styles.scope}>
-          SmlouvaHned sestavuje standardizované dokumenty, neposkytuje individuální právní radu.{' '}
-          <Link href="/o-projektu" className="link-gold-elegant">Rozsah služby</Link>
-        </p>
       </div>
     </main>
   );

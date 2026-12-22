@@ -136,12 +136,13 @@ function testLocalePropagation() {
   assert.match(landing, /item\.flag/);
 
   const homepage = read('app/page.tsx');
-  assert.match(homepage, /úplném překladu do angličtiny nebo ukrajinštiny/);
+  assert.match(homepage, /Smlouvy s překladem do angličtiny a ukrajinštiny/);
   assert.match(homepage, /<LanguageSuggestion \/>/);
-  assert.match(homepage, /lang="en"[\s\S]*Don’t speak Czech\?/);
-  assert.match(homepage, /lang="uk"[\s\S]*Не говорите чеською\?/);
-  // Cizojazyčné sdělení pro návštěvníky české homepage nese pruh v hero (EN/UA + odkazy ExpatEntryLinks);
-  // sekce s ukázkou překladu ho od 2026-12-21 neopakuje.
+  // Cizojazyčné návštěvníky vede nabídka jazyka podle prohlížeče a přepínač v panelu;
+  // odkazy na /en a /ua zůstávají v HTML české patičky (od 2026-12-22, dřív pruh v hero).
+  const footer = read('app/components/Footer.tsx');
+  assert.match(footer, /href="\/en" hrefLang="en" lang="en" className/);
+  assert.match(footer, /href="\/ua" hrefLang="uk" lang="uk" className/);
   assert.match(homepage, /<BilingualAdvantageSection locale="cs" compact \/>/);
   const suggestion = read('app/components/marketing/LanguageSuggestion.tsx');
   assert.match(suggestion, /startsWith\('cs'\) \|\| primary\.startsWith\('sk'\)/);
@@ -150,10 +151,8 @@ function testLocalePropagation() {
   // Přepínač jazyka je od redesignu v globálním levém panelu, který se vykresluje i na homepage.
   assert.match(read('app/components/SiteHeader.tsx'), /LanguageSwitcher current="cs"/);
   assert.match(read('app/components/RouteChrome.tsx'), /<SiteHeader\b/);
-  assert.match(homepage, /ExpatEntryLinks/);
   assert.match(read('lib/i18n/locales.ts'), /nativeName/);
   assert.match(read('app/components/LanguageSwitcher.tsx'), /m\.flag/);
-  assert.match(read('app/components/ExpatEntryLinks.tsx'), /Огляд договорів українською/);
   assert.doesNotMatch(homepage, /\/vn/);
   assert.doesNotMatch(homepage, /Bạn cần|ngôn ngữ|label: 'VI'/);
 

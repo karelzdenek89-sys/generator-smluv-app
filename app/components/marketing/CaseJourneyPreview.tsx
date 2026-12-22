@@ -9,9 +9,9 @@ const subscribeNoop = () => () => {};
 const useHydrated = () => useSyncExternalStore(subscribeNoop, () => true, () => false);
 
 const STAGES = [
-  { label: 'Dohoda', title: 'Nejdřív dobrá smlouva', description: 'Rozsah práce, cena a termín. Podmínky, ke kterým se můžete vrátit.', document: 'Smlouva o dílo', detail: 'Rozsah · cena · termín · předání', task: 'Připravit podklady k zakázce', next: 'Po zaplacení můžete zdarma založit Moje zakázka.' },
-  { label: 'Průběh', title: 'Změny mají své místo', description: 'Vícepráce nebo jiný termín? Zachyťte změnu samostatným dokumentem.', document: 'Změnový list', detail: 'Co se mění · nová cena · termín', task: 'Potvrdit změnu s druhou stranou', next: 'Zapněte si e-mailové připomínky před termínem.' },
-  { label: 'Předání', title: 'Na předání nezapomenout', description: 'Sepište, co se předalo, a případné vady. Vše zůstane u vaší zakázky.', document: 'Předávací protokol', detail: 'Stav díla · výhrady · podpisy', task: 'Projít checklist předání', next: 'Navazující dokumenty 99 Kč; v Zakázka Plus zahrnuté.' },
+  { label: 'Dohoda', title: 'Smlouva', description: 'Rozsah práce, cena, termín a podmínky předání.', document: 'Smlouva o dílo', detail: 'Rozsah · cena · termín · předání', task: 'Připravit podklady k zakázce', next: 'Po zaplacení můžete zdarma založit Moje zakázka.' },
+  { label: 'Průběh', title: 'Změna zakázky', description: 'Vícepráce nebo jiný termín zachytí samostatný dokument.', document: 'Změnový list', detail: 'Co se mění · nová cena · termín', task: 'Potvrdit změnu s druhou stranou', next: 'Zapněte si e-mailové připomínky před termínem.' },
+  { label: 'Předání', title: 'Předání díla', description: 'Protokol zaznamená předané dílo a případné vady.', document: 'Předávací protokol', detail: 'Stav díla · výhrady · podpisy', task: 'Projít checklist předání', next: 'Navazující dokumenty 99 Kč; v Zakázka Plus zahrnuté.' },
 ] as const;
 
 export default function CaseJourneyPreview({ documentPrice, includesDocuments }: { documentPrice: string; includesDocuments: boolean }) {
@@ -41,7 +41,7 @@ export default function CaseJourneyPreview({ documentPrice, includesDocuments }:
             <div className={styles.paperSignature} aria-hidden="true"><span>Objednatel</span><span>Zhotovitel</span></div>
           </div>
           <div className={styles.previewTask}><Check size={16} /><span>{stage.task}</span></div>
-          <div className={styles.previewTask}><Bell size={16} /><span>Termín a připomínky na jednom místě</span></div>
+          <div className={styles.previewTask}><Bell size={16} /><span>Nastavit připomínku termínu</span></div>
         </div>
       </div>
       <div className={styles.journeyFooter}>

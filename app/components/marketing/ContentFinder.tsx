@@ -25,13 +25,12 @@ export default function ContentFinder({ items }: { items: FinderItem[] }) {
   const results = words.length ? items.filter(item => words.every(word => normalize(`${item.title} ${item.keywords}`).includes(word))).slice(0, 6) : [];
   return (
     <div className={styles.finder}>
-      <label htmlFor={id}>Hledáte něco konkrétního?</label>
+      <label htmlFor={id}>Hledat dokument, návod nebo nástroj</label>
       <div className={styles.finderInput}>
         <Search size={19} aria-hidden="true" />
-        <input id={id} type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Např. vícepráce, nájem, prodej auta…" autoComplete="off" disabled={!hydrated} data-hydrated={hydrated ? "true" : "false"} aria-describedby={`${id}-hint`} aria-controls={words.length ? `${id}-results` : undefined} />
+        <input id={id} type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Např. nájem, vícepráce, prodej auta" autoComplete="off" disabled={!hydrated} data-hydrated={hydrated ? "true" : "false"} aria-controls={words.length ? `${id}-results` : undefined} />
         {query ? <button type="button" onClick={() => setQuery('')} aria-label="Vymazat hledání"><X size={18} /></button> : null}
       </div>
-      <p id={`${id}-hint`} className={styles.searchPrivacy}>Hledáte pouze v obsahu webu. Text hledání nikam neodesíláme.</p>
       <div role="status" className="sr-only">{words.length ? (results.length ? formatResultCount(results.length) : 'Žádný výsledek. Zkuste obecnější výraz.') : ''}</div>
       {words.length ? (
         <div id={`${id}-results`} className={styles.finderResults}>
@@ -39,7 +38,7 @@ export default function ContentFinder({ items }: { items: FinderItem[] }) {
             <TrackedLink key={item.href} href={item.href} eventName="situation_started" eventParams={{ surface: 'homepage_search', cta_type: 'search_result' }}>
               <span>{item.title}</span><small>{item.kind}</small>
             </TrackedLink>
-          )) : <p>Nenašli jsme přesnou shodu. Zkuste kratší výraz nebo si vyberte situaci níže.</p>}
+          )) : <p>Nenašli jsme přesnou shodu. Zkuste kratší výraz nebo vyberte situaci níže.</p>}
         </div>
       ) : null}
     </div>

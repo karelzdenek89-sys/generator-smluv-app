@@ -4,7 +4,7 @@ import { HOMEPAGE_SITUATIONS, type PortalSituation } from '@/lib/portal/situatio
 import styles from '@/app/components/marketing/homepage.module.css';
 
 /**
- * „Co právě řešíte?“ — hlavní rozcestník podle situace. Hlavní odkaz vždy
+ * Hlavní rozcestník podle situace. Hlavní odkaz vždy
  * znamená skutečnou akci (začít dokument), hub je sekundární.
  */
 export default function SituationGrid({

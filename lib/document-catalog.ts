@@ -40,7 +40,7 @@ export const FEATURED_DOCUMENTS: readonly DocumentCatalogEntry[] = [
   },
   {
     title: 'Pracovní smlouva',
-    subtitle: 'Vznik pracovního poměru v souladu se zákoníkem práce. Místo, druh práce, plat.',
+    subtitle: 'Pracovní poměr podle zákoníku práce s místem, druhem práce a mzdou.',
     href: '/pracovni',
     paragraph: '§ 33 a násl. ZP',
     contractType: 'employment',
@@ -58,7 +58,7 @@ export const FEATURED_DOCUMENTS: readonly DocumentCatalogEntry[] = [
 export const MORE_DOCUMENTS: readonly DocumentCatalogEntry[] = [
   {
     title: 'Darovací smlouva',
-    subtitle: 'Převod peněz, vozidla nebo věci jako dar — pro rodinu i třetí osoby.',
+    subtitle: 'Převod peněz, vozidla nebo věci jako dar, v rodině i mimo ni.',
     href: '/darovaci',
     paragraph: '§ 2055 a násl. OZ',
     contractType: 'gift',
@@ -86,7 +86,7 @@ export const MORE_DOCUMENTS: readonly DocumentCatalogEntry[] = [
   },
   {
     title: 'Smlouva o spolupráci',
-    subtitle: 'Obchodní spolupráce mezi OSVČ nebo firmami. Plnění, podíly a exit klauzule.',
+    subtitle: 'Obchodní spolupráce mezi OSVČ nebo firmami. Plnění, podíly a podmínky ukončení.',
     href: '/spoluprace',
     paragraph: '§ 1746 OZ',
     contractType: 'cooperation',
@@ -100,7 +100,7 @@ export const MORE_DOCUMENTS: readonly DocumentCatalogEntry[] = [
   },
   {
     title: 'Uznání dluhu',
-    subtitle: 'Písemné uznání pohledávky s novým termínem splatnosti — posílí vymahatelnost.',
+    subtitle: 'Písemné uznání pohledávky s novým termínem splatnosti.',
     href: '/uznani-dluhu',
     paragraph: '§ 2053 OZ',
     contractType: 'debt_acknowledgment',
@@ -114,7 +114,7 @@ export const MORE_DOCUMENTS: readonly DocumentCatalogEntry[] = [
   },
   {
     title: 'Plná moc',
-    subtitle: 'Oprávnění jednat jménem jiné osoby — obecná nebo pro konkrétní úkon.',
+    subtitle: 'Oprávnění jednat jménem jiné osoby, obecně nebo pro konkrétní úkon.',
     href: '/plna-moc',
     paragraph: '§ 441 a násl. OZ',
     contractType: 'power_of_attorney',
