@@ -48,65 +48,59 @@ export default function AutorskaPravaSmlouvaODilo2026Page() {
           'Vysokohodnotné softwarové projekty, licence na obrázky a hudbu pro masové šíření, sporné nároky autorů na dodatečnou odměnu, mezinárodní distribuce, kolektivní díla a hromadné správce práv (OSA, INTERGRAM, DILIA).',
       }}
       relatedLinks={[
-        { href: '/smlouva-o-dilo', label: '🛠️ Smlouva o dílo — formulář' },
-        { href: '/spoluprace', label: '🤝 Smlouva o spolupráci — formulář' },
-        { href: '/blog/expat/freelancer-copyright-czechia-2026-guide-en', label: '🇬🇧 English guide (expats)' },
-        { href: '/blog/expat/freelancer-copyright-czechia-2026-guide-ua', label: '🇺🇦 Український гід' },
-        { href: '/sluzby', label: '💼 Smlouva o poskytování služeb' },
-        { href: '/nda', label: '🔐 NDA — smlouva o mlčenlivosti' },
-        { href: '/blog/smlouva-o-dilo-2026', label: '📘 Smlouva o dílo — průvodce' },
-        { href: '/slovnik#smlouva-o-dilo', label: '📖 Slovník: Smlouva o dílo' },
+        { href: '/smlouva-o-dilo', label: 'Smlouva o dílo — formulář' },
+        { href: '/spoluprace', label: 'Smlouva o spolupráci — formulář' },
+        { href: '/blog/expat/freelancer-copyright-czechia-2026-guide-en', label: 'English guide (expats)' },
+        { href: '/blog/expat/freelancer-copyright-czechia-2026-guide-ua', label: 'Український гід' },
+        { href: '/sluzby', label: 'Smlouva o poskytování služeb' },
+        { href: '/nda', label: 'NDA — smlouva o mlčenlivosti' },
+        { href: '/blog/smlouva-o-dilo-2026', label: 'Smlouva o dílo — průvodce' },
+        { href: '/slovnik#smlouva-o-dilo', label: 'Slovník: Smlouva o dílo' },
       ]}
     >
-      <section id="autorske-pravo" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="autorske-pravo">
+        <h2>
           1. Co je autorské právo a co chrání
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Autorské právo v ČR upravuje zákon č. 121/2000 Sb., autorský zákon. Chrání
           výsledky tvůrčí činnosti autora, které mají povahu jedinečnosti — typicky:
         </p>
-        <ul className="mb-5 space-y-2 text-slate-400">
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>Literární díla (texty, články, knihy, scénáře, marketingové texty s vyšší tvůrčí přidanou hodnotou)</span>
+        <ul>
+          <li>
+            Literární díla (texty, články, knihy, scénáře, marketingové texty s vyšší tvůrčí přidanou hodnotou)
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>Výtvarná a fotografická díla (grafický design, ilustrace, fotografie)</span>
+          <li>
+            Výtvarná a fotografická díla (grafický design, ilustrace, fotografie)
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>Hudební a zvukově obrazová díla</span>
+          <li>
+            Hudební a zvukově obrazová díla
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>Software (počítačový program včetně přípravných materiálů)</span>
+          <li>
+            Software (počítačový program včetně přípravných materiálů)
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>Architektonická a kartografická díla</span>
+          <li>
+            Architektonická a kartografická díla
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>Databáze (zvláštní právo pořizovatele databáze)</span>
+          <li>
+            Databáze (zvláštní právo pořizovatele databáze)
           </li>
         </ul>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Důležité jsou dvě roviny autorského práva:
         </p>
-        <div className="space-y-3">
-          <div className="rounded-2xl border border-white/8 lg-card p-5">
-            <div className="mb-1 text-sm font-black text-white">Osobnostní práva autora</div>
-            <p className="text-sm leading-relaxed text-slate-400">
+        <div className="rows">
+          <div>
+            <p><strong>Osobnostní práva autora</strong></p>
+            <p>
               Právo na autorství (podpis), právo rozhodnout o zveřejnění, právo na
               nedotknutelnost díla. Tato práva jsou nepřenosná a nezcizitelná — zůstávají
               autorovi i po smlouvě.
             </p>
           </div>
-          <div className="rounded-2xl border border-white/8 lg-card p-5">
-            <div className="mb-1 text-sm font-black text-white">Majetková práva autora</div>
-            <p className="text-sm leading-relaxed text-slate-400">
+          <div>
+            <p><strong>Majetková práva autora</strong></p>
+            <p>
               Právo dílo užít — rozmnožovat, rozšiřovat, sdělovat veřejnosti, upravovat,
               zařadit do jiného díla. Tato práva lze udělit smlouvou — formou licence.
               Trvají po dobu života autora a 70 let po jeho smrti.
@@ -114,98 +108,87 @@ export default function AutorskaPravaSmlouvaODilo2026Page() {
           </div>
         </div>
       </section>
-
-      <section id="licence-vs-prevod" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="licence-vs-prevod">
+        <h2>
           2. Licence vs. 'převod" — jak to v ČR funguje
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           V anglosaském světě (USA, UK) se běžně mluví o 'transfer of copyright" — převodu
           autorského práva. České autorské právo tento institut v plné šíři nezná.
-          Majetková autorská práva se v ČR <strong className="text-slate-300">
+          Majetková autorská práva se v ČR <strong>
             neudělují převodem, ale licencí
           </strong>. Smlouva, která říká 'převádím na vás autorské právo k tomuto dílu",
           se vykládá jako licenční smlouva — soud rozhodne, jaký rozsah licence ze smlouvy
           plyne.
         </p>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           To má v praxi několik důsledků:
         </p>
-        <ul className="mb-5 space-y-2 text-slate-400">
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>
-              Pokud chcete jako objednatel maximální kontrolu nad dílem, je nutné si
-              vyjednat <strong className="text-slate-300">výhradní licenci k všem
-              způsobům užití na celou dobu trvání majetkových práv</strong>.
-            </span>
+        <ul>
+          <li>
+            Pokud chcete jako objednatel maximální kontrolu nad dílem, je nutné si
+            vyjednat <strong>výhradní licenci k všem
+            způsobům užití na celou dobu trvání majetkových práv</strong>.
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>
-              Pokud licence v smlouvě není výslovně sjednána, použijí se podpůrná pravidla
-              autorského zákona — obvykle nevýhradní licence na účel objednání. To bývá
-              úzké.
-            </span>
+          <li>
+            Pokud licence v smlouvě není výslovně sjednána, použijí se podpůrná pravidla
+            autorského zákona — obvykle nevýhradní licence na účel objednání. To bývá
+            úzké.
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>
-              Osobnostní práva autor neztrácí ani při 'úplném" převodu — má právo žádat
-              uvedení svého jména a chránit dílo před znetvořením.
-            </span>
+          <li>
+            Osobnostní práva autor neztrácí ani při 'úplném" převodu — má právo žádat
+            uvedení svého jména a chránit dílo před znetvořením.
           </li>
         </ul>
       </section>
-
-      <section id="typy-licenci" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="typy-licenci">
+        <h2>
           3. Typy licencí: výhradní, nevýhradní, územní, časová
         </h2>
-        <div className="space-y-3">
-          <div className="rounded-2xl border border-white/8 lg-card p-5">
-            <div className="mb-1 text-sm font-black text-white">Nevýhradní licence</div>
-            <p className="text-sm leading-relaxed text-slate-400">
+        <div className="rows">
+          <div>
+            <p><strong>Nevýhradní licence</strong></p>
+            <p>
               Autor smí stejné dílo poskytnout i jiným osobám. Vhodné pro tvorbu šablon,
               stock fotografie, opakovaně použitelné designové prvky. Pokud smlouva
               výhradnost neuvádí, jde o nevýhradní licenci.
             </p>
           </div>
-          <div className="rounded-2xl border border-white/8 lg-card p-5">
-            <div className="mb-1 text-sm font-black text-white">Výhradní licence</div>
-            <p className="text-sm leading-relaxed text-slate-400">
+          <div>
+            <p><strong>Výhradní licence</strong></p>
+            <p>
               Nabyvatel je jediný, kdo smí dílo užít v daném rozsahu — sám autor jeho užití
               nesmí poskytnout třetí osobě, ani sám dílo užít nad rámec, který si
               ponechal. Výhradní licence vyžaduje písemnou formu.
             </p>
           </div>
-          <div className="rounded-2xl border border-white/8 lg-card p-5">
-            <div className="mb-1 text-sm font-black text-white">Územní rozsah</div>
-            <p className="text-sm leading-relaxed text-slate-400">
+          <div>
+            <p><strong>Územní rozsah</strong></p>
+            <p>
               Licence může být omezena na konkrétní území (ČR, EU, celý svět). Pro online
               obsah má smysl uvádět 'celosvětově" — internet hranice nemá.
             </p>
           </div>
-          <div className="rounded-2xl border border-white/8 lg-card p-5">
-            <div className="mb-1 text-sm font-black text-white">Časový rozsah</div>
-            <p className="text-sm leading-relaxed text-slate-400">
+          <div>
+            <p><strong>Časový rozsah</strong></p>
+            <p>
               Licence může být časově omezená (např. 5 let, doba trvání kampaně) nebo na
               celou dobu trvání majetkových práv (život autora + 70 let). Pro investici do
               loga, identity nebo softwaru je vhodná dlouhodobá licence.
             </p>
           </div>
-          <div className="rounded-2xl border border-white/8 lg-card p-5">
-            <div className="mb-1 text-sm font-black text-white">Způsoby užití</div>
-            <p className="text-sm leading-relaxed text-slate-400">
+          <div>
+            <p><strong>Způsoby užití</strong></p>
+            <p>
               Autorský zákon rozlišuje konkrétní způsoby užití — rozmnožování, rozšiřování,
               pronájem, sdělování veřejnosti, úprava. Licence by měla vyjmenovat, které
               způsoby zahrnuje. Klauzule 'licence ke všem způsobům užití" je obvyklá a
               v praxi nejširší.
             </p>
           </div>
-          <div className="rounded-2xl border border-white/8 lg-card p-5">
-            <div className="mb-1 text-sm font-black text-white">Sublicence a postoupení</div>
-            <p className="text-sm leading-relaxed text-slate-400">
+          <div>
+            <p><strong>Sublicence a postoupení</strong></p>
+            <p>
               Standardně nabyvatel licence nesmí udělit sublicenci ani licenci postoupit.
               Pokud objednatel počítá s tím, že dílo bude sdílet například v rámci skupiny
               firem nebo poskytne třetí straně, je nutné to ve smlouvě výslovně sjednat.
@@ -213,36 +196,34 @@ export default function AutorskaPravaSmlouvaODilo2026Page() {
           </div>
         </div>
       </section>
-
-      <section id="zamestnanecke-dilo" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="zamestnanecke-dilo">
+        <h2>
           4. Zaměstnanecké dílo
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Pokud autor dílo vytvořil ke splnění svých povinností vyplývajících z pracovního
-          poměru, jde o tzv. <strong className="text-slate-300">zaměstnanecké dílo</strong>.
+          poměru, jde o tzv. <strong>zaměstnanecké dílo</strong>.
           Zaměstnavatel vykonává majetková práva k tomuto dílu, není-li ujednáno jinak.
           Autorovi zůstávají osobnostní práva.
         </p>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Klíčové: režim zaměstnaneckého díla se vztahuje na výsledky vytvořené v rámci
           pracovní smlouvy. Pro DPP a DPČ se uplatní jen tehdy, pokud to konkrétní úprava
           připouští a stranami sjednáno. Pro spolupráci s OSVČ na fakturu se zaměstnanecké
           dílo neuplatní — tam je nutné mít licenční ujednání ve smlouvě.
         </p>
-        <div className="rounded-2xl border border-sky-500/15 bg-sky-500/5 p-5 text-sm leading-relaxed text-slate-400">
-          <strong className="text-sky-400">📌 Praktický důsledek:</strong> Pokud řešíte
+        <p className="post-note">
+          <strong>Praktický důsledek:</strong> Pokud řešíte
           vývoj produktu kombinací interních zaměstnanců a externích freelancerů, máte
           dva právní režimy najednou. Zaměstnanecká část je 'automaticky" u firmy,
           freelancerská část vyžaduje výslovná licenční ustanovení.
-        </div>
+        </p>
       </section>
-
-      <section id="kolektivni-dilo-software" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="kolektivni-dilo-software">
+        <h2>
           5. Kolektivní dílo a software
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           U softwaru je situace zvláštní. Počítačový program vytvořený autorem na objednávku
           může být podle autorského zákona posuzován obdobně jako zaměstnanecké dílo, pokud
           jsou splněny zákonné podmínky — zejména jde-li o program vytvořený fyzickou osobou
@@ -250,12 +231,12 @@ export default function AutorskaPravaSmlouvaODilo2026Page() {
           výslovně upravenou licenci, předání zdrojových kódů, rozsah užití, právo na úpravy,
           sublicence, open-source komponenty a předání dokumentace.
         </p>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Režim se liší podle toho, zda dodavatelem je přímo fyzická osoba–autor, nebo
           firma či agentura, která zapojuje více autorů. U agentury bývá klíčové, kdo smí
           poskytnout licenci a zda smlouva pokrývá i díla subdodavatelů.
         </p>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           U softwaru vytvořeného více osobami může podle okolností jít o kolektivní dílo,
           zaměstnanecké dílo, dílo na objednávku nebo kombinaci více samostatných autorských
           příspěvků. Záleží na konkrétním řízení tvorby, oddělitelnosti příspěvků a smluvním
@@ -263,19 +244,18 @@ export default function AutorskaPravaSmlouvaODilo2026Page() {
           kdo je oprávněn licenci poskytnout, zda jsou pokryti subdodavatelé a jaká práva
           objednatel získává ke zdrojovým kódům, dokumentaci a použitým komponentám.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           U open-source komponent, které freelancer použije při vývoji, se uplatňují licence
           příslušných projektů (MIT, Apache 2.0, GPL …). Smlouva by měla obsahovat
           prohlášení zhotovitele, že použité open-source komponenty jsou kompatibilní s
           předpokládaným užitím a že firma získává čistou licenci na vlastní kód.
         </p>
       </section>
-
-      <section id="caste-chyby" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="caste-chyby">
+        <h2>
           6. Časté chyby v B2B smlouvách
         </h2>
-        <div className="space-y-4">
+        <div className="rows">
           {[
             {
               t: 'Klauzule převádím autorské právo',
@@ -298,65 +278,52 @@ export default function AutorskaPravaSmlouvaODilo2026Page() {
               d: 'Grafici a vývojáři často používají stock fotografie, fonty, ikony, knihovny. Smlouva by měla říkat, kdo zajišťuje licence k těmto třetím stranám a kdo nese odpovědnost za případné porušení.',
             },
           ].map((c) => (
-            <div key={c.t} className="rounded-2xl border border-white/8 lg-card p-5">
-              <div className="mb-2 text-sm font-black text-white">{c.t}</div>
-              <p className="text-sm leading-relaxed text-slate-400">{c.d}</p>
+            <div key={c.t}>
+              <p><strong>{c.t}</strong></p>
+              <p>{c.d}</p>
             </div>
           ))}
         </div>
       </section>
-
-      <section id="checklist" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="checklist">
+        <h2>
           7. Checklist pro objednatele i zhotovitele
         </h2>
-        <h3 className="mb-3 text-lg font-black text-white">Objednatel by měl ve smlouvě hledat:</h3>
-        <ul className="mb-6 space-y-2 text-slate-400">
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-emerald-500">✓</span>
-            <span>Výslovnou výhradní licenci, pokud chce dílo užívat sám</span>
+        <h3>Objednatel by měl ve smlouvě hledat:</h3>
+        <ul>
+          <li>
+            Výslovnou výhradní licenci, pokud chce dílo užívat sám
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-emerald-500">✓</span>
-            <span>Územní rozsah 'celosvětově" a časový 'na celou dobu trvání majetkových práv"</span>
+          <li>
+            Územní rozsah 'celosvětově" a časový 'na celou dobu trvání majetkových práv"
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-emerald-500">✓</span>
-            <span>Právo upravovat, vytvářet odvozená díla, překládat, zařadit do jiného díla</span>
+          <li>
+            Právo upravovat, vytvářet odvozená díla, překládat, zařadit do jiného díla
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-emerald-500">✓</span>
-            <span>Právo poskytovat sublicence (důležité pro skupiny firem a další distribuci)</span>
+          <li>
+            Právo poskytovat sublicence (důležité pro skupiny firem a další distribuci)
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-emerald-500">✓</span>
-            <span>Klauzuli 'cena zahrnuje odměnu za poskytnutí licence"</span>
+          <li>
+            Klauzuli 'cena zahrnuje odměnu za poskytnutí licence"
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-emerald-500">✓</span>
-            <span>Prohlášení autora, že dílo neporušuje práva třetích osob</span>
+          <li>
+            Prohlášení autora, že dílo neporušuje práva třetích osob
           </li>
         </ul>
-        <h3 className="mb-3 text-lg font-black text-white">Zhotovitel by měl ve smlouvě hlídat:</h3>
-        <ul className="space-y-2 text-slate-400">
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-emerald-500">✓</span>
-            <span>Jasné vymezení rozsahu díla — co je 'součástí" a co je již vícepráce</span>
+        <h3>Zhotovitel by měl ve smlouvě hlídat:</h3>
+        <ul>
+          <li>
+            Jasné vymezení rozsahu díla — co je 'součástí" a co je již vícepráce
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-emerald-500">✓</span>
-            <span>
-              Právo uvést dílo v portfoliu sjednat výslovně, zejména pokud výstup obsahuje
-              důvěrné informace klienta
-            </span>
+          <li>
+            Právo uvést dílo v portfoliu sjednat výslovně, zejména pokud výstup obsahuje
+            důvěrné informace klienta
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-emerald-500">✓</span>
-            <span>Vyloučení odpovědnosti za zákazníky podklady a třetí strany</span>
+          <li>
+            Vyloučení odpovědnosti za zákazníky podklady a třetí strany
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-emerald-500">✓</span>
-            <span>Splatnost odměny svázanou s předáním díla a podpisem akceptačního protokolu</span>
+          <li>
+            Splatnost odměny svázanou s předáním díla a podpisem akceptačního protokolu
           </li>
         </ul>
       </section>

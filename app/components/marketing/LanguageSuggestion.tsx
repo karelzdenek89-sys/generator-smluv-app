@@ -2,18 +2,17 @@
 
 import { useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
-import { ArrowRight, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import styles from './language-suggestion.module.css';
 
 type Suggestion = 'en' | 'ua';
 
 const STORAGE_KEY = 'sh-language-suggestion';
 
-const COPY: Record<Suggestion, { lang: string; flag: string; title: string; text: string; cta: string; href: string; close: string }> = {
+const COPY: Record<Suggestion, { lang: string; title: string; text: string; cta: string; href: string; close: string }> = {
   en: {
     lang: 'en',
-    flag: '🇬🇧',
-    title: 'This page is in Czech.',
+    title: 'This page is in Czech',
     text: 'Czech contracts with a complete English translation are in English here.',
     cta: 'Continue in English',
     href: '/en',
@@ -21,8 +20,7 @@ const COPY: Record<Suggestion, { lang: string; flag: string; title: string; text
   },
   ua: {
     lang: 'uk',
-    flag: '🇺🇦',
-    title: 'Ця сторінка чеською.',
+    title: 'Ця сторінка чеською',
     text: 'Чеські договори з повним українським перекладом — українською тут.',
     cta: 'Продовжити українською',
     href: '/ua',
@@ -71,32 +69,22 @@ export default function LanguageSuggestion() {
       lang={copy.lang}
       role="region"
       aria-label={copy.title}
-      className={`${styles.toast} fixed inset-x-3 top-[76px] z-[60] mx-auto max-w-md lg-panel rounded-2xl border border-sky-300/30 px-4 py-3 text-slate-200 sm:p-4 sm:left-auto sm:right-5 sm:top-[88px]`}
+      className={`${styles.toast} lg-panel fixed inset-x-3 top-[76px] z-[60] mx-auto max-w-md rounded-2xl py-4 pl-5 pr-14 sm:left-auto sm:right-5 sm:top-[88px]`}
     >
-      <div className="flex items-start gap-3">
-        <span aria-hidden="true" className="text-xl leading-none">{copy.flag}</span>
-        <div className="min-w-0 flex-1">
-          <p className="pr-8 text-sm font-semibold text-white">{copy.title}</p>
-          <p className="mt-1 hidden text-xs leading-5 text-slate-400 sm:block">{copy.text}</p>
-          <Link
-            href={copy.href}
-            hrefLang={copy.lang}
-            onClick={dismiss}
-            className="mt-2.5 inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-xl bg-sky-300 px-4 text-sm font-bold text-[#07111e] transition hover:bg-sky-200 sm:mt-3 sm:min-h-9 sm:text-xs"
-          >
-            {copy.cta} <ArrowRight size={14} aria-hidden="true" />
-          </Link>
-        </div>
-        <button
-          type="button"
-          onClick={dismiss}
-          aria-label={copy.close}
-          title={copy.close}
-          className="absolute right-1.5 top-1.5 flex h-10 w-10 items-center justify-center rounded-lg text-slate-400 transition hover:bg-white/5 hover:text-white"
-        >
-          <X size={18} aria-hidden="true" />
-        </button>
-      </div>
+      <p className="text-base font-medium text-cream">{copy.title}</p>
+      <p className="mt-1 hidden text-sm leading-relaxed text-sand sm:block">{copy.text}</p>
+      <Link href={copy.href} hrefLang={copy.lang} onClick={dismiss} className="site-button-secondary mt-3">
+        {copy.cta}
+      </Link>
+      <button
+        type="button"
+        onClick={dismiss}
+        aria-label={copy.close}
+        title={copy.close}
+        className="absolute right-1.5 top-1.5 flex h-11 w-11 items-center justify-center rounded-lg text-sand-dim transition-colors hover:bg-navy-high hover:text-cream"
+      >
+        <X size={18} aria-hidden="true" />
+      </button>
     </div>
   );
 }

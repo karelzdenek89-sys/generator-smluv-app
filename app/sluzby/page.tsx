@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import React, { useId, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import type { CheckoutAuthorization } from '@/lib/checkout-authorization';
 import { useBuilderDraft } from '@/lib/use-builder-draft';
 import ContractPreview from '@/app/components/ContractPreview';
@@ -11,6 +11,17 @@ import { buildContractSections } from '@/lib/contracts';
 import type { StoredContractData } from '@/lib/contracts';
 import PaymentModal from '@/app/components/LazyPaymentModal';
 import BuilderHeader from '@/app/components/BuilderHeader';
+import {
+  BuilderCheckoutPanel,
+  BuilderFormHeading,
+  BuilderMissing,
+  BuilderReview,
+  Field,
+  SectionTitle,
+  builderAsideClass,
+  builderLayoutClass,
+  builderSectionClass,
+} from '@/app/components/BuilderFormParts';
 
 type FormData = {
   providerName: string; providerIco: string; providerAddress: string; providerEmail: string; providerPhone: string;
@@ -29,26 +40,7 @@ type FormData = {
 };
 
 const inputClass = 'site-input';
-const cardClass = 'builder-card p-6';
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  const autoId = useId();
-  const child = React.isValidElement<{ id?: string }>(children)
-    ? React.cloneElement(children, { id: children.props.id ?? autoId })
-    : children;
-  const targetId = React.isValidElement<{ id?: string }>(child) ? child.props.id : autoId;
-  return (
-    <label htmlFor={targetId} className="block"><span className="site-form-label">{label}</span>{child}</label>
-  );
-}
-function SectionTitle({ index, title, subtitle }: { index: string; title: string; subtitle?: string }) {
-  return (
-    <div className="mb-6">
-      <div className="builder-kicker">{index}. {title}</div>
-      {subtitle && <p className="builder-help mt-2 text-sm">{subtitle}</p>}
-    </div>
-  );
-}
+const cardClass = builderSectionClass;
 
 export default function SluzbyPage() {
   const [form, setForm] = useBuilderDraft<FormData>({
@@ -115,69 +107,63 @@ export default function SluzbyPage() {
     } catch { alert('Chyba platební brány.'); setIsProcessing(false); }
   };
 
-  const scoreColor = risk.score >= 85 ? 'text-emerald-400' : risk.score >= 65 ? 'text-amber-400' : 'text-red-400';
-
   return (
     <>
-    <main className="site-page contract-builder min-h-screen pb-24">
-      <BuilderHeader docType="Smlouva o poskytování služeb — § 1746 OZ" />
+      <main className="site-page contract-builder pb-24">
+        <BuilderHeader docType="Smlouva o poskytování služeb — § 1746 OZ" />
 
-      <ContractLandingSection
-        badge="§ 1746 odst. 2 občanského zákoníku"
-        h1Main="Smlouva o poskytování"
-        h1Accent="služeb online"
-        subtitle="Vytvořte smlouvu o poskytování služeb pro kontinuální nebo opakovanou spolupráci mezi poskytovatelem a klientem. Vhodné pro freelancery, OSVČ i firmy — pokrývá cenu, fakturaci, IP práva a podmínky ukončení."
-        benefits={[
-          { icon: '⚖️', text: 'Inominátní smlouva dle § 1746 OZ — flexibilní základ pro B2B i B2C' },
-          { icon: '📄', text: 'Okamžité PDF ke stažení po zaplacení' },
-          { icon: '💼', text: 'Pokrývá hodinovou i paušální cenu, fakturaci a IP práva' },
-          { icon: '🔒', text: 'Jasně vymezená odpovědnost, výpovědní podmínky a sankce' },
-        ]}
-        contents={[
-          'Identifikaci poskytovatele a klienta',
-          'Popis poskytovaných služeb a výstupů',
-          'Cenu služeb (hodinová sazba nebo měsíční paušál)',
-          'Fakturační cyklus a splatnost',
-          'Vlastnictví duševního vlastnictví vzniklého při plnění',
-          'Výpovědní dobu a podmínky ukončení smlouvy',
-          'Smluvní pokuty a sankce za prodlení',
-          'Závěrečná ustanovení, GDPR a vyšší moc',
-        ]}
-        whenSuitable={[
-          'Kontinuální nebo opakovaná spolupráce s OSVČ nebo firmou',
-          'Marketing, grafický design, programování nebo jiné odborné služby na fakturu',
-          'Vztahy, kde je klíčové ošetřit duševní vlastnictví a podmínky ukončení',
-          'B2B smlouvy bez vzniku pracovněprávního vztahu',
-        ]}
-        whenOther={[
-          { label: 'Smlouva o dílo', href: '/smlouva-o-dilo', text: 'Pro jednorázové výsledky — zhotovení konkrétního díla s předáním a akceptací (stavba, vývoj softwaru jako projekt).' },
-          { label: 'Dohoda o provedení práce (DPP)', href: '/dpp', text: 'Pokud jde o fyzickou osobu vykonávající práci v pracovněprávním vztahu do 300 hodin ročně.' },
-        ]}
-        faq={[
-          { q: 'Jaký je rozdíl mezi smlouvou o službách a smlouvou o dílo?', a: 'Smlouva o poskytování služeb pokrývá průběžné nebo opakované plnění (měsíční paušál za marketing, IT správu apod.). Smlouva o dílo je zaměřena na konkrétní výsledek — dílo, které se předává a přijímá (dokončená stavba, webová stránka).' },
-          { q: 'Je smlouva vhodná i pro zahraniční klienty?', a: 'Dokument je sestaven dle českého práva. Pro zahraniční vztahy doporučujeme doplnit ujednání o rozhodném právu a jurisdikci.' },
-          { q: 'Kdo vlastní výstupy — já nebo klient?', a: 'Závisí na smluvním ujednání. Formulář umožňuje zvolit, zda IP práva přechází na klienta, nebo zůstávají poskytovateli. Bez explicitního ujednání může být situace sporná.' },
-          { q: 'Dostanu dokument ihned po zaplacení?', a: 'Ano, PDF je k dispozici ke stažení okamžitě po dokončení platby.' },
-        ]}
-        ctaLabel="Vytvořit smlouvu o službách"
-        formId="formular"
-        guideHref="/smlouva-o-sluzbach"
-        guideLabel="Průvodce smlouvou o službách — SLA, IP práva, mlčenlivost a paušál"
-      />
+        <ContractLandingSection
+          badge="§ 1746 odst. 2 občanského zákoníku"
+          h1Main="Smlouva o poskytování"
+          h1Accent="služeb online"
+          subtitle="Vytvořte smlouvu o poskytování služeb pro kontinuální nebo opakovanou spolupráci mezi poskytovatelem a klientem. Vhodné pro freelancery, OSVČ i firmy — pokrývá cenu, fakturaci, IP práva a podmínky ukončení."
+          benefits={[
+            { text: 'Inominátní smlouva dle § 1746 OZ — flexibilní základ pro B2B i B2C' },
+            { text: 'Okamžité PDF ke stažení po zaplacení' },
+            { text: 'Pokrývá hodinovou i paušální cenu, fakturaci a IP práva' },
+            { text: 'Jasně vymezená odpovědnost, výpovědní podmínky a sankce' },
+          ]}
+          contents={[
+            'Identifikaci poskytovatele a klienta',
+            'Popis poskytovaných služeb a výstupů',
+            'Cenu služeb (hodinová sazba nebo měsíční paušál)',
+            'Fakturační cyklus a splatnost',
+            'Vlastnictví duševního vlastnictví vzniklého při plnění',
+            'Výpovědní dobu a podmínky ukončení smlouvy',
+            'Smluvní pokuty a sankce za prodlení',
+            'Závěrečná ustanovení, GDPR a vyšší moc',
+          ]}
+          whenSuitable={[
+            'Kontinuální nebo opakovaná spolupráce s OSVČ nebo firmou',
+            'Marketing, grafický design, programování nebo jiné odborné služby na fakturu',
+            'Vztahy, kde je klíčové ošetřit duševní vlastnictví a podmínky ukončení',
+            'B2B smlouvy bez vzniku pracovněprávního vztahu',
+          ]}
+          whenOther={[
+            { label: 'Smlouva o dílo', href: '/smlouva-o-dilo', text: 'Pro jednorázové výsledky — zhotovení konkrétního díla s předáním a akceptací (stavba, vývoj softwaru jako projekt).' },
+            { label: 'Dohoda o provedení práce (DPP)', href: '/dpp', text: 'Pokud jde o fyzickou osobu vykonávající práci v pracovněprávním vztahu do 300 hodin ročně.' },
+          ]}
+          faq={[
+            { q: 'Jaký je rozdíl mezi smlouvou o službách a smlouvou o dílo?', a: 'Smlouva o poskytování služeb pokrývá průběžné nebo opakované plnění (měsíční paušál za marketing, IT správu apod.). Smlouva o dílo je zaměřena na konkrétní výsledek — dílo, které se předává a přijímá (dokončená stavba, webová stránka).' },
+            { q: 'Je smlouva vhodná i pro zahraniční klienty?', a: 'Dokument je sestaven dle českého práva. Pro zahraniční vztahy doporučujeme doplnit ujednání o rozhodném právu a jurisdikci.' },
+            { q: 'Kdo vlastní výstupy — já nebo klient?', a: 'Závisí na smluvním ujednání. Formulář umožňuje zvolit, zda IP práva přechází na klienta, nebo zůstávají poskytovateli. Bez explicitního ujednání může být situace sporná.' },
+            { q: 'Dostanu dokument ihned po zaplacení?', a: 'Ano, PDF je k dispozici ke stažení okamžitě po dokončení platby.' },
+          ]}
+          ctaLabel="Vytvořit smlouvu o službách"
+          formId="formular"
+          guideHref="/smlouva-o-sluzbach"
+          guideLabel="Průvodce smlouvou o službách — SLA, IP práva, mlčenlivost a paušál"
+        />
 
-      <div className="max-w-7xl mx-auto px-4 py-8 lg:px-8">
-        <div className="grid lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-7 space-y-6">
+        <div className={builderLayoutClass}>
+          <div className="min-w-0">
 
-            <div id="formular" className="space-y-6">
-              <div className="mb-6 border-t border-white/[0.08] pt-8">
-                <h2 className="text-lg font-black text-white uppercase tracking-wide">Vyplňte údaje dokumentu</h2>
-                <p className="text-sm text-slate-400 mt-1">Všechna povinná pole jsou označena *</p>
-              </div>
+            <div id="formular">
+              <BuilderFormHeading title="Vyplňte údaje dokumentu" hint="Všechna povinná pole jsou označena *" />
 
               <section className={cardClass}>
-                <SectionTitle index="01" title="Poskytovatel služeb" subtitle="Freelancer, agentura nebo firma poskytující služby." />
-                <div className="grid sm:grid-cols-2 gap-4">
+                <SectionTitle title="Poskytovatel služeb" subtitle="Freelancer, agentura nebo firma poskytující služby." />
+                <div className="grid sm:grid-cols-2 gap-5">
                   <Field label="Jméno / název *"><input className={inputClass} name="providerName" value={form.providerName} onChange={set} placeholder="Jan Novák, webdesigner" required /></Field>
                   <Field label="IČO (OSVČ/firma)"><input className={inputClass} name="providerIco" value={form.providerIco} onChange={set} placeholder="12345678" /></Field>
                   <Field label="Adresa / sídlo *"><input className={inputClass} name="providerAddress" value={form.providerAddress} onChange={set} placeholder="Ulice 1, Praha 5" /></Field>
@@ -193,8 +179,8 @@ export default function SluzbyPage() {
               </section>
 
               <section className={cardClass}>
-                <SectionTitle index="02" title="Objednatel" />
-                <div className="grid sm:grid-cols-2 gap-4">
+                <SectionTitle title="Objednatel" />
+                <div className="grid sm:grid-cols-2 gap-5">
                   <Field label="Jméno / název *"><input className={inputClass} name="clientName" value={form.clientName} onChange={set} placeholder="XYZ s.r.o." required /></Field>
                   <Field label="IČO / datum nar. *"><input className={inputClass} name="clientId" value={form.clientId} onChange={set} placeholder="87654321" /></Field>
                   <Field label="Adresa / sídlo *"><input className={inputClass} name="clientAddress" value={form.clientAddress} onChange={set} placeholder="Náměstí 5, Brno" /></Field>
@@ -203,13 +189,13 @@ export default function SluzbyPage() {
               </section>
 
               <section className={cardClass}>
-                <SectionTitle index="03" title="Předmět a rozsah služeb" subtitle="Čím přesnější, tím menší riziko sporů o rozsah plnění." />
+                <SectionTitle title="Předmět a rozsah služeb" subtitle="Čím přesnější, tím menší riziko sporů o rozsah plnění." />
                 <div className="space-y-4">
                   <Field label="Název / popis služeb *">
-                    <textarea className="w-full min-h-[80px] resize-y lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-[#e8d092]/70 transition" name="serviceDescription" value={form.serviceDescription} onChange={set} placeholder="Správa sociálních sítí, tvorba obsahu, SEO optimalizace…" required />
+                    <textarea className="site-textarea" name="serviceDescription" value={form.serviceDescription} onChange={set} placeholder="Správa sociálních sítí, tvorba obsahu, SEO optimalizace…" required />
                   </Field>
                   <Field label="Podrobná specifikace">
-                    <textarea className="w-full min-h-[70px] resize-y lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-[#e8d092]/70 transition" name="serviceDetails" value={form.serviceDetails} onChange={set} placeholder="2× týdně příspěvky na Instagram a Facebook, měsíční report, 4 blogové články/měsíc…" />
+                    <textarea className="site-textarea" name="serviceDetails" value={form.serviceDetails} onChange={set} placeholder="2× týdně příspěvky na Instagram a Facebook, měsíční report, 4 blogové články/měsíc…" />
                   </Field>
                   <Field label="Výstupy / dodávky (co konkrétně objednatel dostane)">
                     <input className={inputClass} name="deliverables" value={form.deliverables} onChange={set} placeholder="Reporty, zdrojové soubory, přístup k analytics…" />
@@ -219,8 +205,8 @@ export default function SluzbyPage() {
               </section>
 
               <section className={cardClass}>
-                <SectionTitle index="04" title="Trvání smlouvy" />
-                <div className="grid sm:grid-cols-2 gap-4">
+                <SectionTitle title="Trvání smlouvy" />
+                <div className="grid sm:grid-cols-2 gap-5">
                   <Field label="Typ smlouvy">
                     <select className={inputClass} name="durationType" value={form.durationType} onChange={set}>
                       <option value="indefinite">Na dobu neurčitou</option>
@@ -235,8 +221,8 @@ export default function SluzbyPage() {
               </section>
 
               <section className={cardClass}>
-                <SectionTitle index="05" title="Cena a fakturace" />
-                <div className="grid sm:grid-cols-2 gap-4">
+                <SectionTitle title="Cena a fakturace" />
+                <div className="grid sm:grid-cols-2 gap-5">
                   <Field label="Model ceny">
                     <select className={inputClass} name="pricingType" value={form.pricingType} onChange={set}>
                       <option value="monthly_flat">Měsíční paušál</option>
@@ -256,8 +242,8 @@ export default function SluzbyPage() {
               </section>
 
               <section className={cardClass}>
-                <SectionTitle index="06" title="Duševní vlastnictví" />
-                <div className="grid sm:grid-cols-2 gap-4">
+                <SectionTitle title="Duševní vlastnictví" />
+                <div className="grid sm:grid-cols-2 gap-5">
                   <Field label="Vlastnictví výstupů">
                     <select className={inputClass} name="ipOwnership" value={form.ipOwnership} onChange={set}>
                       <option value="client">Objednatel (výstupy patří klientovi)</option>
@@ -269,9 +255,9 @@ export default function SluzbyPage() {
 
               {form.tier === 'complete' && (
                 <section className={cardClass}>
-                  <SectionTitle index="07" title="SLA — úroveň služby (Rozšířený dokument)" subtitle="Volitelné parametry pro Service Level Agreement." />
-                  <div className="grid sm:grid-cols-2 gap-4">
-                    <Field label="Dostupnost služby (%, např. 99)"><input className={inputClass} name="uptime" type="number" min="0" max="100" value={form.uptime} onChange={set} placeholder="99" /></Field>
+                  <SectionTitle title="SLA — úroveň služby (Rozšířený dokument)" subtitle="Volitelné parametry pro Service Level Agreement." />
+                  <div className="grid sm:grid-cols-2 gap-5">
+                    <Field label="Dostupnost služby (%)"><input className={inputClass} name="uptime" type="number" min="0" max="100" value={form.uptime} onChange={set} placeholder="99" /></Field>
                     <Field label="Reakční doba na incident (hodiny)"><input className={inputClass} name="responseTime" type="number" value={form.responseTime} onChange={set} placeholder="4" /></Field>
                     <Field label="Akceptační lhůta (prac. dnů)"><input className={inputClass} name="acceptanceDays" type="number" value={form.acceptanceDays} onChange={set} placeholder="10" /></Field>
                     <Field label="Sleva při porušení SLA (% z měs. ceny)"><input className={inputClass} name="slaDiscount" type="number" value={form.slaDiscount} onChange={set} placeholder="5" /></Field>
@@ -284,94 +270,81 @@ export default function SluzbyPage() {
 
                 {/* Řešení sporů */}
                 <div className="mb-6">
-                  <div className="text-xs font-black uppercase tracking-widest text-slate-400 mb-3">Řešení sporů</div>
-                  <select className={inputClass} name="disputeResolution" value={form.disputeResolution} onChange={set} aria-label="Řešení sporů">
-                    <option value="court">Obecný soud (výchozí)</option>
-                    <option value="mediation">Mediace (zákon č. 202/2012 Sb.)</option>
-                </select>
+                  <Field label="Řešení sporů">
+                    <select className={inputClass} name="disputeResolution" value={form.disputeResolution} onChange={set} aria-label="Řešení sporů">
+                      <option value="court">Obecný soud (výchozí)</option>
+                      <option value="mediation">Mediace (zákon č. 202/2012 Sb.)</option>
+                    </select>
+                  </Field>
                 </div>
-                <div className="mt-6">
-                  <BuilderTierSelector
-                    contractType="service"
-                    tier={form.tier}
-                    onTierChange={(tier) =>
-                      setForm((prev) => ({ ...prev, tier, notaryUpsell: tier !== 'basic' }))
-                    }
-                  />
-                </div>
+                <BuilderTierSelector
+                  contractType="service"
+                  tier={form.tier}
+                  onTierChange={(tier) =>
+                    setForm((prev) => ({ ...prev, tier, notaryUpsell: tier !== 'basic' }))
+                  }
+                />
               </section>
             </div>
           </div>
 
-          {/* Sidebar */}
-          <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-24">
-            {/* Watermarked document preview */}
+          <aside className={builderAsideClass}>
+            <BuilderReview
+              title="Analýza smlouvy"
+              verdict={risk.label}
+              score={risk.score}
+              warnings={risk.warnings}
+              okText="Smlouva je kompletní."
+            />
+
             {previewSections.length > 0 && (
               <ContractPreview sections={previewSections} title="Smlouva o poskytování služeb" />
             )}
-            <div className={cardClass}>
-              <div className="builder-kicker mb-4">Analýza smlouvy</div>
-              <div className="flex items-center gap-4 mb-4">
-                <div className={`text-5xl font-black ${scoreColor}`}>{risk.score}</div>
-                <div><div className={`font-bold ${scoreColor}`}>{risk.label}</div><div className="text-xs text-slate-400">ze 100 bodů</div></div>
-              </div>
-              {risk.warnings.length === 0
-                ? <p className="text-sm text-emerald-400">✓ Smlouva je kompletní.</p>
-                : <ul className="space-y-2">{risk.warnings.map((w, i) => (
-                    <li key={i} className={`text-xs rounded-lg px-3 py-2 ${w.level === 'high' ? 'bg-red-500/10 text-red-300' : 'bg-amber-500/10 text-amber-300'}`}>
-                      {w.level === 'high' ? '⚠ ' : '▲ '}{w.text}
-                    </li>
-                  ))}</ul>
-              }
-            </div>
-
-            <div className={cardClass}>
+            <BuilderCheckoutPanel>
               <BuilderCheckoutSummary
                 contractType="service"
                 tier={form.tier}
                 documentLabel="Smlouva o službách"
                 onUpgrade={() => setForm((prev) => ({ ...prev, tier: 'complete', notaryUpsell: true }))}
               />
-              {(!form.providerName || !form.clientName || !form.serviceDescription) && !isProcessing && (
-                <div className="mt-4 rounded-xl bg-white/[0.03] border border-white/[0.08] px-4 py-3">
-                  <div className="font-semibold mb-1 text-slate-400">Před platbou vyplňte:</div>
-                  {!form.providerName && <div className="text-slate-400 text-sm">• Jméno poskytovatele</div>}
-                  {!form.clientName && <div className="text-slate-400 text-sm">• Jméno objednatele</div>}
-                  {!form.serviceDescription && <div className="text-slate-400 text-sm">• Popis služeb</div>}
-                </div>
+              {!isProcessing && (
+                <BuilderMissing
+                  title="Před platbou vyplňte:"
+                  items={[
+                    !form.providerName && 'Jméno poskytovatele',
+                    !form.clientName && 'Jméno objednatele',
+                    !form.serviceDescription && 'Popis služeb',
+                  ]}
+                />
               )}
-                              {/* Tlačítko generování */}
-                <button
-                  data-builder-generate=""
-                  onClick={() => setShowPreviewModal(true)}
-                  className="w-full py-5 bg-gradient-to-r from-[#b38d44] via-[#c9a852] to-[#e8d092] text-[#0a0c12] font-black text-base rounded-full hover:brightness-[1.06] transition-all shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_14px_36px_-12px_rgba(201,168,82,0.55)] active:scale-[0.98] uppercase tracking-tight"
-                >
-                  Vygenerovat smlouvu →
-                </button>
-
-                <p className="mt-3 text-center text-[11px] text-slate-400">
-                  Zobrazí se náhled dokumentu připraveného k odemčení
-                </p>
-            </div>
-          </div>
+              <button
+                type="button"
+                data-builder-generate=""
+                onClick={() => setShowPreviewModal(true)}
+                className="site-button-primary w-full"
+              >
+                Vygenerovat smlouvu
+              </button>
+              <p className="mt-3 text-center text-sm leading-6 text-sand-dim">
+                Zobrazí se náhled dokumentu připraveného k odemčení
+              </p>
+            </BuilderCheckoutPanel>
+          </aside>
         </div>
-      </div>
-    </main>
-    {showPreviewModal && (
-      <PaymentModal
-        sections={previewSections}
-        title="Smlouva o poskytování služeb"
-        tier={form.tier}
-        onTierChange={(t) => setForm((prev) => ({ ...prev, tier: t }))}
-        contractType="service"
-        onPay={handlePayment}
-        isProcessing={isProcessing}
-        onClose={() => setShowPreviewModal(false)}
-      />
-    )}
+      </main>
+      {showPreviewModal && (
+        <PaymentModal
+          sections={previewSections}
+          title="Smlouva o poskytování služeb"
+          tier={form.tier}
+          onTierChange={(t) => setForm((prev) => ({ ...prev, tier: t }))}
+          contractType="service"
+          onPay={handlePayment}
+          isProcessing={isProcessing}
+          onClose={() => setShowPreviewModal(false)}
+        />
+      )}
     </>
   );
 }
-
-
 

@@ -48,11 +48,11 @@ export default function SmlouvaODiloVsDpp2026Page() {
         { href: '/blog/smlouva-o-dilo-freelancer-2026', label: 'Smlouva o dílo pro freelancera' },
       ]}
     >
-      <section id="zakladni-rozdil" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="zakladni-rozdil">
+        <h2>
           1. Základní rozdíl mezi DPP a smlouvou o dílo
         </h2>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="rows">
           {[
             [
               'DPP (dohoda o provedení práce)',
@@ -63,78 +63,71 @@ export default function SmlouvaODiloVsDpp2026Page() {
               'Občanskoprávní vztah — zhotovitel dodává konkrétní výsledek (dílo). Vztahuje se občanský zákoník, fakturace, autorská práva.',
             ],
           ].map(([title, text]) => (
-            <div key={title} className="rounded-xl border border-white/8 lg-card p-4">
-              <div className="mb-1 text-sm font-black text-white">{title}</div>
-              <p className="text-sm leading-7 text-slate-400">{text}</p>
+            <div key={title}>
+              <p><strong>{title}</strong></p>
+              <p>{text}</p>
             </div>
           ))}
         </div>
       </section>
-
-      <section id="kdy-dpp" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">2. Kdy dává smysl DPP</h2>
-        <ul className="space-y-3 text-slate-400">
+      <section id="kdy-dpp">
+        <h2>2. Kdy dává smysl DPP</h2>
+        <ul>
           {[
             `Krátkodobá práce do ${DPP_MAX_HOURS_PER_YEAR} hodin ročně u jednoho zaměstnavatele.`,
             'Brigáda se sjednanou hodinovou odměnou a konkrétním druhem práce.',
             'Sezónní nebo jednorázová pomoc — úklid, inventura, akce, sklad.',
             'Zaměstnavatel řídí, kdy a jak se práce vykonává.',
           ].map((item) => (
-            <li key={item} className="flex items-start gap-3">
-              <span className="mt-1 text-amber-500">•</span>
-              <span>{item}</span>
+            <li key={item}>
+              {item}
             </li>
           ))}
         </ul>
       </section>
-
-      <section id="kdy-dilo" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="kdy-dilo">
+        <h2>
           3. Kdy dává smysl smlouva o dílo
         </h2>
-        <ul className="space-y-3 text-slate-400">
+        <ul>
           {[
             'Dodání konkrétního výsledku — web, logo, text, rekonstrukce, software.',
             'OSVČ fakturuje za dílo, ne za odpracované hodiny v pracovním poměru.',
             'Objednatel neřídí denní pracovní dobu zhotovitele, ale akceptuje výsledek.',
             'Spolupráce s externím dodavatelem, ne se zaměstnancem na dohodu.',
           ].map((item) => (
-            <li key={item} className="flex items-start gap-3">
-              <span className="mt-1 text-amber-500">•</span>
-              <span>{item}</span>
+            <li key={item}>
+              {item}
             </li>
           ))}
         </ul>
       </section>
-
-      <section id="svarcsystem" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">4. Riziko švarcsystému</h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+      <section id="svarcsystem">
+        <h2>4. Riziko švarcsystému</h2>
+        <p>
           Švarcsystém nastává, když OSVČ fakticky vykonává závislou práci, ale formálně jde o
           smlouvu o dílo nebo o jiný občanskoprávní vztah. Inspekce práce posuzuje znaky
           závislé práce — podřízenost, stanovenou pracovní dobu, použití prostředků
           zaměstnavatele, opakovanost vztahu.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           Pokud spolupráce vypadá jako zaměstnání, správnou cestou je pracovní smlouva nebo
           DPP/DPČ — ne smlouva o dílo s fakturou.
         </p>
       </section>
-
-      <section id="rozhodovaci-logika" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="rozhodovaci-logika">
+        <h2>
           5. Praktická rozhodovací logika
         </h2>
-        <ul className="space-y-3 text-slate-400">
+        <ul>
           {[
             'Dodávám konkrétní výsledek? → smlouva o dílo.',
             'Pracuji podle pokynů zaměstnavatele na hodiny? → DPP nebo pracovní smlouva.',
             'Spolupráce trvá dlouhodobě a opakuje se? → spíše pracovní poměr nebo DPČ, ne série DPP.',
             'Nejste si jisti? → konzultace s advokátem nebo inspekce práce.',
           ].map((item) => (
-            <li key={item} className="flex items-start gap-3">
-              <span className="mt-1 text-amber-500">•</span>
-              <span>{item}</span>
+            <li key={item}>
+              {item}
             </li>
           ))}
         </ul>

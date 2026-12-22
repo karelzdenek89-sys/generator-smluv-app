@@ -220,7 +220,7 @@ function contractArticleUa(
     contractKey: contract,
     category: 'Для інозemців (UA)',
     readTime: opts.readTime,
-    dateLabel: '17. května 2026',
+    dateLabel: '17 травня 2026',
     dateTime: '2026-05-17',
     title: opts.title,
     excerpt: opts.excerpt,
@@ -334,7 +334,7 @@ const EXPAT_BLOG_ARTICLES: ExpatBlogArticle[] = [
     contractKey: 'hub',
     category: 'Для інозemців (UA)',
     readTime: '6 хв',
-    dateLabel: '17. května 2026',
+    dateLabel: '17 травня 2026',
     dateTime: '2026-05-17',
     title: 'Чеські договори для іноземців: який документ обрати у 2026',
     excerpt:

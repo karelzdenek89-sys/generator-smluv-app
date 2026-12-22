@@ -11,6 +11,18 @@ import { buildContractSections } from '@/lib/contracts';
 import type { StoredContractData } from '@/lib/contracts';
 import PaymentModal from '@/app/components/LazyPaymentModal';
 import BuilderHeader from '@/app/components/BuilderHeader';
+import {
+  BuilderCheckoutPanel,
+  BuilderFormHeading,
+  BuilderReview,
+  CheckRow,
+  ChoiceButtons,
+  Field,
+  SectionTitle,
+  builderAsideClass,
+  builderLayoutClass,
+  builderSectionClass,
+} from '@/app/components/BuilderFormParts';
 
 type NdaFormData = {
   ndaType: 'unilateral' | 'bilateral';
@@ -39,38 +51,9 @@ type NdaFormData = {
   disputeResolution: 'court' | 'mediation';
 };
 
-const inputClass =
-  'w-full lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-[#e8d092]/70 focus:ring-2 focus:ring-[#e8d092]/15 transition text-sm';
-const textareaClass =
-  'w-full min-h-[90px] resize-y lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-[#e8d092]/70 focus:ring-2 focus:ring-[#e8d092]/15 transition text-sm';
-const cardClass =
-  'lg-card border border-white/[0.1] rounded-3xl p-6';
-const labelClass = 'block text-xs font-bold uppercase tracking-[0.12em] text-slate-400 mb-1.5';
-
-function SectionTitle({ index, title, subtitle }: { index: string; title: string; subtitle?: string }) {
-  return (
-    <div className="mb-5">
-      <div className="text-[10px] font-black uppercase tracking-[0.22em] text-[#e8d092] mb-1">{index}</div>
-      <h2 className="text-lg font-black text-white tracking-tight">{title}</h2>
-      {subtitle && <p className="text-xs text-slate-400 mt-0.5">{subtitle}</p>}
-    </div>
-  );
-}
-
-function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
-  return (
-    <button
-      type="button"
-      onClick={() => onChange(!checked)}
-      className={`flex items-center gap-3 w-full p-3 rounded-xl border transition text-left ${checked ? 'border-[#c9a852]/50 bg-[#c9a852]/[0.06] text-white' : 'lg-card border-white/[0.1] text-slate-300 hover:border-[#e8d092]/35'}`}
-    >
-      <div className={`w-4 h-4 rounded border-2 flex items-center justify-center flex-shrink-0 ${checked ? 'border-amber-500 bg-amber-500' : 'border-slate-600'}`}>
-        {checked && <span className="text-black text-[10px] font-black">✓</span>}
-      </div>
-      <span className="text-sm font-semibold">{label}</span>
-    </button>
-  );
-}
+const inputClass = 'site-input';
+const textareaClass = 'site-textarea';
+const cardClass = builderSectionClass;
 
 export default function NdaBuilderPage() {
   const [formData, setFormData] = useBuilderDraft<NdaFormData>({
@@ -145,8 +128,6 @@ export default function NdaBuilderPage() {
     }
   }, [formData]);
 
-  const scoreColor = riskAnalysis.score >= 85 ? 'text-emerald-400' : riskAnalysis.score >= 65 ? 'text-amber-400' : 'text-red-400';
-
   const handleSubmit = async (addOns: string[], authorization: CheckoutAuthorization) => {
     if (!formData.disclosingName || !formData.receivingName) {
       alert('Vyplňte prosím jména obou smluvních stran.');
@@ -185,202 +166,175 @@ export default function NdaBuilderPage() {
 
   return (
     <>
-    <main className="min-h-screen bg-transparent text-slate-200 pb-20">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(245,158,11,0.07),transparent_30%)] pointer-events-none" />
+      <main className="site-page contract-builder pb-24">
 
-      <BuilderHeader docType="NDA — § 1746 odst. 2 OZ" note="Platba zabezpečena přes Stripe" badge="od 99 Kč" />
+        <BuilderHeader docType="NDA — § 1746 odst. 2 OZ" note="Platba zabezpečena přes Stripe" badge="od 99 Kč" />
 
-      <ContractLandingSection
-        badge="§ 1746 odst. 2 občanského zákoníku"
-        h1Main="NDA — smlouva o"
-        h1Accent="mlčenlivosti online"
-        subtitle="Vytvořte smlouvu o mlčenlivosti (NDA) pro ochranu důvěrných informací při obchodní spolupráci, jednáních nebo sdílení interních dat. Pokrývá rozsah důvěrných informací, dobu trvání závazku i sankce za porušení."
-        benefits={[
-          { icon: '🔐', text: 'Chrání obchodní tajemství, technická řešení i klientská data' },
-          { icon: '⚖️', text: 'Sestaveno dle § 1746 OZ a § 504 OZ (obchodní tajemství)' },
-          { icon: '📄', text: 'PDF ke stažení ihned po ověřené platbě' },
-          { icon: '🔒', text: 'Pokrývá jednostranné i vzájemné NDA, zákaz konkurence' },
-        ]}
-        contents={[
-          'Identifikaci stran (sdělující a přijímající strana)',
-          'Definici důvěrných informací a jejich rozsahu',
-          'Povinnosti přijímající strany (účel, uchování, omezení)',
-          'Výjimky z mlčenlivosti (veřejně dostupné informace)',
-          'Dobu trvání závazku mlčenlivosti',
-          'Smluvní pokutu za porušení mlčenlivosti',
-          'Volitelný zákaz konkurence (non-compete)',
-          'Závěrečná ustanovení, GDPR a vyšší moc',
-        ]}
-        whenSuitable={[
-          'Před obchodním jednáním, kde sdílíte citlivé informace',
-          'Při zadávání projektu externistovi nebo dodavateli',
-          'Při představení produktu nebo investorovi',
-          'Kdykoli potřebujete ochranu interních dat, algoritmů nebo klientských databází',
-        ]}
-        whenOther={[
-          { label: 'Smlouva o spolupráci', href: '/spoluprace', text: 'Pokud potřebujete mlčenlivost jako součást širšího smluvního rámce spolupráce.' },
-          { label: 'Smlouva o poskytování služeb', href: '/sluzby', text: 'Pokud sdílíte informace v rámci servisního nebo dodavatelského vztahu.' },
-        ]}
-        faq={[
-          { q: 'Co je NDA a kdy ho potřebuji?', a: 'NDA (Non-Disclosure Agreement) neboli smlouva o mlčenlivosti zavazuje příjemce informací k jejich utajení. Potřebujete ji vždy, když sdílíte citlivé informace — obchodní plány, technická řešení, klientské databáze — s někým, kdo není vázán jiným závazkem.' },
-          { q: 'Jaký je rozdíl mezi jednostranným a vzájemným NDA?', a: 'Jednostranné NDA zavazuje pouze jednu stranu (typicky příjemce informací). Vzájemné NDA zavazuje obě strany — vhodné, pokud obě strany sdílejí citlivé informace navzájem.' },
-          { q: 'Jak dlouho může závazek mlčenlivosti trvat?', a: 'Zákon délku neomezuje. Doporučujeme 2–5 let pro obchodní informace, u obchodního tajemství může být závazek sjednán bez časového omezení.' },
-          { q: 'Je NDA vymahatelné?', a: 'Ano, při porušení závazku má sdělující strana právo na náhradu škody a při sjednané smluvní pokutě i na její zaplacení. Písemná forma je pro vymahatelnost zásadní.' },
-          { q: 'Dostanu dokument ihned po zaplacení?', a: 'Ano, PDF je k dispozici ke stažení okamžitě po dokončení platby.' },
-        ]}
-        ctaLabel="Vytvořit smlouvu o mlčenlivosti"
-        formId="formular"
-        guideHref="/nda-smlouva"
-        guideLabel="Průvodce NDA — jednostranná vs. oboustranná mlčenlivost a rozsah závazku"
-      />
+        <ContractLandingSection
+          badge="§ 1746 odst. 2 občanského zákoníku"
+          h1Main="NDA — smlouva o"
+          h1Accent="mlčenlivosti online"
+          subtitle="Vytvořte smlouvu o mlčenlivosti (NDA) pro ochranu důvěrných informací při obchodní spolupráci, jednáních nebo sdílení interních dat. Pokrývá rozsah důvěrných informací, dobu trvání závazku i sankce za porušení."
+          benefits={[
+            { text: 'Chrání obchodní tajemství, technická řešení i klientská data' },
+            { text: 'Sestaveno dle § 1746 OZ a § 504 OZ (obchodní tajemství)' },
+            { text: 'PDF ke stažení ihned po ověřené platbě' },
+            { text: 'Pokrývá jednostranné i vzájemné NDA, zákaz konkurence' },
+          ]}
+          contents={[
+            'Identifikaci stran (sdělující a přijímající strana)',
+            'Definici důvěrných informací a jejich rozsahu',
+            'Povinnosti přijímající strany (účel, uchování, omezení)',
+            'Výjimky z mlčenlivosti (veřejně dostupné informace)',
+            'Dobu trvání závazku mlčenlivosti',
+            'Smluvní pokutu za porušení mlčenlivosti',
+            'Volitelný zákaz konkurence (non-compete)',
+            'Závěrečná ustanovení, GDPR a vyšší moc',
+          ]}
+          whenSuitable={[
+            'Před obchodním jednáním, kde sdílíte citlivé informace',
+            'Při zadávání projektu externistovi nebo dodavateli',
+            'Při představení produktu nebo investorovi',
+            'Kdykoli potřebujete ochranu interních dat, algoritmů nebo klientských databází',
+          ]}
+          whenOther={[
+            { label: 'Smlouva o spolupráci', href: '/spoluprace', text: 'Pokud potřebujete mlčenlivost jako součást širšího smluvního rámce spolupráce.' },
+            { label: 'Smlouva o poskytování služeb', href: '/sluzby', text: 'Pokud sdílíte informace v rámci servisního nebo dodavatelského vztahu.' },
+          ]}
+          faq={[
+            { q: 'Co je NDA a kdy ho potřebuji?', a: 'NDA (Non-Disclosure Agreement) neboli smlouva o mlčenlivosti zavazuje příjemce informací k jejich utajení. Potřebujete ji vždy, když sdílíte citlivé informace — obchodní plány, technická řešení, klientské databáze — s někým, kdo není vázán jiným závazkem.' },
+            { q: 'Jaký je rozdíl mezi jednostranným a vzájemným NDA?', a: 'Jednostranné NDA zavazuje pouze jednu stranu (typicky příjemce informací). Vzájemné NDA zavazuje obě strany — vhodné, pokud obě strany sdílejí citlivé informace navzájem.' },
+            { q: 'Jak dlouho může závazek mlčenlivosti trvat?', a: 'Zákon délku neomezuje. Doporučujeme 2–5 let pro obchodní informace, u obchodního tajemství může být závazek sjednán bez časového omezení.' },
+            { q: 'Je NDA vymahatelné?', a: 'Ano, při porušení závazku má sdělující strana právo na náhradu škody a při sjednané smluvní pokutě i na její zaplacení. Písemná forma je pro vymahatelnost zásadní.' },
+            { q: 'Dostanu dokument ihned po zaplacení?', a: 'Ano, PDF je k dispozici ke stažení okamžitě po dokončení platby.' },
+          ]}
+          ctaLabel="Vytvořit smlouvu o mlčenlivosti"
+          formId="formular"
+          guideHref="/nda-smlouva"
+          guideLabel="Průvodce NDA — jednostranná vs. oboustranná mlčenlivost a rozsah závazku"
+        />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 py-8 lg:px-8">
-        <div className="grid lg:grid-cols-12 gap-8 items-start">
-          {/* Left column */}
-          <div className="lg:col-span-7 space-y-6">
+        <div className={builderLayoutClass}>
+          <div className="min-w-0">
 
             {/* Form container */}
             <div id="formular">
-              <div className="mb-6 border-t border-white/[0.08] pt-8">
-                <h2 className="text-lg font-black text-white uppercase tracking-wide">Vyplňte údaje dokumentu</h2>
-                <p className="text-sm text-slate-400 mt-1">Všechna povinná pole jsou označena *</p>
-              </div>
+              <BuilderFormHeading title="Vyplňte údaje dokumentu" hint="Všechna povinná pole jsou označena *" />
 
               {/* 01 Typ NDA */}
               <section className={cardClass}>
-                <SectionTitle index="01" title="Typ NDA" />
-                <div className="grid sm:grid-cols-2 gap-3">
-                  {(['unilateral', 'bilateral'] as const).map(type => (
-                    <button key={type} onClick={() => set('ndaType', type)}
-                      className={`p-4 rounded-2xl border text-left transition ${formData.ndaType === type ? 'border-[#c9a852]/60 bg-[#c9a852]/[0.08]' : 'lg-card border-white/[0.1] hover:border-[#e8d092]/35'}`}>
-                      <div className="font-bold text-white text-sm mb-1">{type === 'unilateral' ? 'Jednostranná' : 'Oboustranná'}</div>
-                      <div className="text-xs text-slate-400">
-                        {type === 'unilateral' ? 'Jedna strana sdílí informace druhé.' : 'Obě strany si vzájemně sdílejí informace.'}
-                      </div>
-                    </button>
-                  ))}
-                </div>
+                <SectionTitle title="Typ NDA" />
+                <ChoiceButtons
+                  label="Typ NDA"
+                  hideLabel
+                  value={formData.ndaType}
+                  onChange={(type) => set('ndaType', type)}
+                  options={[
+                    { value: 'unilateral', label: 'Jednostranná', hint: 'Jedna strana sdílí informace druhé.' },
+                    { value: 'bilateral', label: 'Oboustranná', hint: 'Obě strany si vzájemně sdílejí informace.' },
+                  ]}
+                />
               </section>
 
               {/* 02 Poskytující strana */}
               <section className={cardClass}>
-                <SectionTitle index="02" title="Poskytující strana" subtitle="Strana, která sdílí důvěrné informace." />
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className={labelClass}>Jméno / název *</label>
+                <SectionTitle title="Poskytující strana" subtitle="Strana, která sdílí důvěrné informace." />
+                <div className="grid sm:grid-cols-2 gap-5">
+                  <Field label="Jméno / název *">
                     <input name="disclosingName" value={formData.disclosingName} onChange={e => set('disclosingName', e.target.value)} placeholder="Acme s.r.o." aria-label="Jméno / název *" className={inputClass} />
-                  </div>
-                  <div>
-                    <label className={labelClass}>IČO / rodné číslo</label>
+                  </Field>
+                  <Field label="IČO / rodné číslo">
                     <input value={formData.disclosingId} onChange={e => set('disclosingId', e.target.value)} placeholder="12345678" aria-label="IČO / rodné číslo" className={inputClass} />
-                  </div>
-                  <div>
-                    <label className={labelClass}>Sídlo / adresa</label>
+                  </Field>
+                  <Field label="Sídlo / adresa">
                     <input value={formData.disclosingAddress} onChange={e => set('disclosingAddress', e.target.value)} placeholder="Václavské nám. 1, Praha 1" aria-label="Sídlo / adresa" className={inputClass} />
-                  </div>
-                  <div>
-                    <label className={labelClass}>E-mail</label>
+                  </Field>
+                  <Field label="E-mail">
                     <input type="email" value={formData.disclosingEmail} onChange={e => set('disclosingEmail', e.target.value)} placeholder="kontakt@acme.cz" aria-label="E-mail" className={inputClass} />
-                  </div>
+                  </Field>
                 </div>
               </section>
 
               {/* 03 Přijímající strana */}
               <section className={cardClass}>
-                <SectionTitle index="03" title="Přijímající strana" subtitle="Strana, která přijímá a chrání důvěrné informace." />
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className={labelClass}>Jméno / název *</label>
+                <SectionTitle title="Přijímající strana" subtitle="Strana, která přijímá a chrání důvěrné informace." />
+                <div className="grid sm:grid-cols-2 gap-5">
+                  <Field label="Jméno / název *">
                     <input name="receivingName" value={formData.receivingName} onChange={e => set('receivingName', e.target.value)} placeholder="Jan Novák" aria-label="Jméno / název *" className={inputClass} />
-                  </div>
-                  <div>
-                    <label className={labelClass}>IČO / rodné číslo</label>
+                  </Field>
+                  <Field label="IČO / rodné číslo">
                     <input value={formData.receivingId} onChange={e => set('receivingId', e.target.value)} placeholder="850101/1234" aria-label="IČO / rodné číslo" className={inputClass} />
-                  </div>
-                  <div>
-                    <label className={labelClass}>Sídlo / adresa</label>
+                  </Field>
+                  <Field label="Sídlo / adresa">
                     <input value={formData.receivingAddress} onChange={e => set('receivingAddress', e.target.value)} placeholder="Dlouhá 5, Brno" aria-label="Sídlo / adresa" className={inputClass} />
-                  </div>
-                  <div>
-                    <label className={labelClass}>E-mail</label>
+                  </Field>
+                  <Field label="E-mail">
                     <input type="email" value={formData.receivingEmail} onChange={e => set('receivingEmail', e.target.value)} placeholder="jan.novak@email.cz" aria-label="E-mail" className={inputClass} />
-                  </div>
+                  </Field>
                 </div>
               </section>
 
               {/* 04 Předmět a účel */}
               <section className={cardClass}>
-                <SectionTitle index="04" title="Předmět a účel NDA" subtitle="Přesné vymezení chráněných informací je klíčem k vymahatelnosti." />
+                <SectionTitle title="Předmět a účel NDA" subtitle="Přesné vymezení chráněných informací je klíčem k vymahatelnosti." />
                 <div className="space-y-4">
-                  <div>
-                    <label className={labelClass}>Popis důvěrných informací *</label>
+                  <Field label="Popis důvěrných informací *" hint="Čím přesnější popis, tím silnější ochrana v případě sporu.">
                     <textarea name="confidentialInfoDesc" value={formData.confidentialInfoDesc} onChange={e => set('confidentialInfoDesc', e.target.value)}
-                      placeholder="Obchodní strategie, cenové kalkulace, zdrojové kódy, databáze zákazníků, výrobní postupy…"
                       aria-label="Obchodní strategie, cenové kalkulace, zdrojové kódy, databáze zákazníků, výrobní postupy…"
                       className={textareaClass} />
-                    <p className="text-xs text-slate-400 mt-1">Čím přesnější popis, tím silnější ochrana v případě sporu.</p>
-                  </div>
-                  <div>
-                    <label className={labelClass}>Účel sdílení informací</label>
+                  </Field>
+                  <Field label="Účel sdílení informací">
                     <textarea name="purposeOfDisclosure" value={formData.purposeOfDisclosure} onChange={e => set('purposeOfDisclosure', e.target.value)}
-                      placeholder="Hodnocení potenciální obchodní spolupráce / vývoj softwarového produktu / due diligence…"
                       aria-label="Hodnocení potenciální obchodní spolupráce / vývoj softwarového produktu / due diligence…"
                       className={textareaClass} />
-                  </div>
-                  <div>
-                    <label className={labelClass}>Zvláštní kategorie chráněných informací (volitelné)</label>
+                  </Field>
+                  <Field label="Zvláštní kategorie chráněných informací (volitelné)">
                     <input value={formData.specialInfoCategories} onChange={e => set('specialInfoCategories', e.target.value)}
                       placeholder="Osobní údaje, zdravotní záznamy, finanční data…" aria-label="Zvláštní kategorie chráněných informací" className={inputClass} />
-                  </div>
+                  </Field>
                 </div>
               </section>
 
               {/* 05 Podmínky NDA */}
               <section className={cardClass}>
-                <SectionTitle index="05" title="Podmínky a sankce" />
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className={labelClass}>Doba trvání NDA</label>
+                <SectionTitle title="Podmínky a sankce" />
+                <div className="grid sm:grid-cols-2 gap-5">
+                  <Field label="Doba trvání NDA">
                     <input value={formData.ndaDuration} onChange={e => set('ndaDuration', e.target.value)} placeholder="3 let" aria-label="Doba trvání NDA" className={inputClass} />
-                  </div>
-                  <div>
-                    <label className={labelClass}>Důvěrnost po ukončení</label>
+                  </Field>
+                  <Field label="Důvěrnost po ukončení">
                     <input value={formData.confidentialityAfterTermination} onChange={e => set('confidentialityAfterTermination', e.target.value)} placeholder="5 let" aria-label="Důvěrnost po ukončení" className={inputClass} />
-                  </div>
-                  <div>
-                    <label className={labelClass}>Smluvní pokuta (Kč)</label>
+                  </Field>
+                  <Field label="Smluvní pokuta (Kč)" hint="Min. 50 000 Kč pro reálnou odstrašující hodnotu.">
                     <input type="number" value={formData.penaltyAmount} onChange={e => set('penaltyAmount', e.target.value)} placeholder="100 000" aria-label="Smluvní pokuta (Kč)" className={inputClass} />
-                    <p className="text-xs text-slate-400 mt-1">Min. 50 000 Kč pro reálnou odstrašující hodnotu.</p>
-                  </div>
+                  </Field>
                 </div>
               </section>
 
               {/* 06 Volitelné doložky */}
               <section className={cardClass}>
-                <SectionTitle index="06" title="Volitelné doložky" subtitle="Rozšiřte ochranu o zákaz přetahování zaměstnanců nebo zákaz konkurence." />
-                <div className="space-y-3">
-                  <Toggle checked={formData.nonSolicitation} onChange={v => set('nonSolicitation', v)} label="Zákaz přetahování zaměstnanců / klientů" />
+                <SectionTitle title="Volitelné doložky" subtitle="Rozšiřte ochranu o zákaz přetahování zaměstnanců nebo zákaz konkurence." />
+                <div className="rows">
+                  <CheckRow checked={formData.nonSolicitation} onChange={e => set('nonSolicitation', e.target.checked)} label="Zákaz přetahování zaměstnanců / klientů" />
                   {formData.nonSolicitation && (
-                    <div className="ml-7">
-                      <label className={labelClass}>Délka zákazu přetahování</label>
-                      <input value={formData.nonSolicitationPeriod} onChange={e => set('nonSolicitationPeriod', e.target.value)} placeholder="12 měsíců" aria-label="Délka zákazu přetahování" className={inputClass} />
+                    <div className="pb-4 pl-8 pt-4">
+                      <Field label="Délka zákazu přetahování">
+                        <input value={formData.nonSolicitationPeriod} onChange={e => set('nonSolicitationPeriod', e.target.value)} placeholder="12 měsíců" aria-label="Délka zákazu přetahování" className={inputClass} />
+                      </Field>
                     </div>
                   )}
-                  <Toggle checked={formData.nonCompete} onChange={v => set('nonCompete', v)} label="Zákaz konkurence" />
+                  <CheckRow checked={formData.nonCompete} onChange={e => set('nonCompete', e.target.checked)} label="Zákaz konkurence" />
                   {formData.nonCompete && (
-                    <div className="ml-7 space-y-3">
-                      <div>
-                        <label className={labelClass}>Délka zákazu konkurence</label>
+                    <div className="space-y-4 pb-4 pl-8 pt-4">
+                      <Field label="Délka zákazu konkurence">
                         <input value={formData.nonCompetePeriod} onChange={e => set('nonCompetePeriod', e.target.value)} placeholder="24 měsíců" aria-label="Délka zákazu konkurence" className={inputClass} />
-                      </div>
-                      <div>
-                        <label className={labelClass}>Rozsah / odvětví</label>
+                      </Field>
+                      <Field label="Rozsah / odvětví">
                         <input value={formData.nonCompeteScope} onChange={e => set('nonCompeteScope', e.target.value)} placeholder="Vývoj CRM softwaru pro pojišťovny v ČR" aria-label="Rozsah / odvětví" className={inputClass} />
-                      </div>
-                      <div>
-                        <label className={labelClass}>Územní rozsah</label>
+                      </Field>
+                      <Field label="Územní rozsah">
                         <input value={formData.nonCompeteTerritory} onChange={e => set('nonCompeteTerritory', e.target.value)} placeholder="Česká republika" aria-label="Územní rozsah" className={inputClass} />
-                      </div>
+                      </Field>
                     </div>
                   )}
                 </div>
@@ -389,17 +343,17 @@ export default function NdaBuilderPage() {
               {/* Řešení sporů */}
               <section className={cardClass}>
                 <div className="mb-4">
-                  <div className="text-xs font-black uppercase tracking-widest text-slate-400 mb-3">Řešení sporů</div>
-                  <select aria-label="Obecný soud (výchozí)" className={inputClass} name="disputeResolution" value={formData.disputeResolution} onChange={(e) => setFormData(p => ({ ...p, disputeResolution: e.target.value as 'court' | 'mediation' }))}>
-                    <option value="court">Obecný soud (výchozí)</option>
-                    <option value="mediation">Mediace (zákon č. 202/2012 Sb.)</option>
-                  </select>
+                  <Field label="Řešení sporů">
+                    <select aria-label="Řešení sporů" className={inputClass} name="disputeResolution" value={formData.disputeResolution} onChange={(e) => setFormData(p => ({ ...p, disputeResolution: e.target.value as 'court' | 'mediation' }))}>
+                      <option value="court">Obecný soud (výchozí)</option>
+                      <option value="mediation">Mediace (zákon č. 202/2012 Sb.)</option>
+                    </select>
+                  </Field>
                 </div>
               </section>
 
               {/* 07 Vyberte úroveň zpracování dokumentu */}
               <section className={cardClass}>
-                <SectionTitle index="07" title="Vyberte úroveň zpracování dokumentu" subtitle="Zvolte úroveň ochrany odpovídající hodnotě sdílených informací." />
                 <BuilderTierSelector
                   contractType="nda"
                   tier={formData.tier}
@@ -409,78 +363,55 @@ export default function NdaBuilderPage() {
                 />
               </section>
             </div>
-
           </div>
 
-          {/* Right sidebar */}
-          <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-24">
-            {/* Watermarked document preview */}
+          <aside className={builderAsideClass}>
+            <BuilderReview
+              title="Analýza smlouvy"
+              verdict={riskAnalysis.label}
+              score={riskAnalysis.score}
+              warnings={riskAnalysis.warnings}
+              okText="NDA je v pořádku."
+            />
+
             {previewSections.length > 0 && (
               <ContractPreview sections={previewSections} title="Smlouva o mlčenlivosti (NDA)" />
             )}
-
-            {/* Risk analysis */}
-            <div className={cardClass}>
-              <div className="text-[10px] font-black uppercase tracking-widest text-[#e8d092] mb-4">Analýza smlouvy</div>
-              <div className="flex items-center gap-4 mb-4">
-                <div className={`text-5xl font-black ${scoreColor}`}>{riskAnalysis.score}</div>
-                <div>
-                  <div className={`font-bold ${scoreColor}`}>{riskAnalysis.label}</div>
-                  <div className="text-xs text-slate-400">ze 100 bodů</div>
-                </div>
-              </div>
-              {riskAnalysis.warnings.length === 0
-                ? <p className="text-sm text-emerald-400">✓ NDA je v pořádku.</p>
-                : <ul className="space-y-2">{riskAnalysis.warnings.map((w, i) => (
-                    <li key={i} className={`text-xs rounded-lg px-3 py-2 ${w.level === 'high' ? 'bg-red-500/10 text-red-300' : 'bg-amber-500/10 text-amber-300'}`}>
-                      {w.level === 'high' ? '⚠ ' : '▲ '}{w.text}
-                    </li>
-                  ))}</ul>
-              }
-            </div>
-
-            {/* Payment card */}
-            <div className={cardClass}>
+            <BuilderCheckoutPanel>
               <BuilderCheckoutSummary
                 contractType="nda"
                 tier={formData.tier}
                 documentLabel="NDA smlouva"
                 onUpgrade={() => setFormData((prev) => ({ ...prev, tier: 'complete', notaryUpsell: true }))}
               />
-
-              {/* GDPR */}
-                              {/* Tlačítko generování */}
-                <button
-                  data-builder-generate=""
-                  onClick={() => setShowPreviewModal(true)}
-                  className="w-full py-5 bg-gradient-to-r from-[#b38d44] via-[#c9a852] to-[#e8d092] text-[#0a0c12] font-black text-base rounded-full hover:brightness-[1.06] transition-all shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_14px_36px_-12px_rgba(201,168,82,0.55)] active:scale-[0.98] uppercase tracking-tight"
-                >
-                  Vygenerovat smlouvu →
-                </button>
-
-                <p className="mt-3 text-center text-[11px] text-slate-400">
-                  Zobrazí se náhled dokumentu připraveného k odemčení
-                </p>
-            </div>
-          </div>
+              <button
+                type="button"
+                data-builder-generate=""
+                onClick={() => setShowPreviewModal(true)}
+                className="site-button-primary w-full"
+              >
+                Vygenerovat smlouvu
+              </button>
+              <p className="mt-3 text-center text-sm leading-6 text-sand-dim">
+                Zobrazí se náhled dokumentu připraveného k odemčení
+              </p>
+            </BuilderCheckoutPanel>
+          </aside>
         </div>
-      </div>
-    </main>
-    {showPreviewModal && (
-      <PaymentModal
-        sections={previewSections}
-        title="Smlouva o mlčenlivosti (NDA)"
-        tier={formData.tier}
-        onTierChange={(t) => setFormData((prev) => ({ ...prev, tier: t }))}
-        contractType="nda"
-        onPay={handleSubmit}
-        isProcessing={isProcessing}
-        onClose={() => setShowPreviewModal(false)}
-      />
-    )}
+      </main>
+      {showPreviewModal && (
+        <PaymentModal
+          sections={previewSections}
+          title="Smlouva o mlčenlivosti (NDA)"
+          tier={formData.tier}
+          onTierChange={(t) => setFormData((prev) => ({ ...prev, tier: t }))}
+          contractType="nda"
+          onPay={handleSubmit}
+          isProcessing={isProcessing}
+          onClose={() => setShowPreviewModal(false)}
+        />
+      )}
     </>
   );
 }
-
-
 

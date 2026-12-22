@@ -42,60 +42,56 @@ export default function LimitDpp2027Page() {
         { href: '/zmeny-2027', label: 'Přehled změn pro rok 2027' },
       ]}
     >
-      <section id="od-kolika" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">Od kolika korun se v roce 2027 platí pojistné</h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+      <section id="od-kolika">
+        <h2>Od kolika korun se v roce 2027 platí pojistné</h2>
+        <p>
           Rozhoduje započitatelný hrubý příjem zúčtovaný za kalendářní měsíc. Při dosažení hranice vzniká účast na
           nemocenském a důchodovém pojištění. Stejná hranice se používá pro posouzení, zda je pracovník z DPP
           zaměstnancem pro účely veřejného zdravotního pojištění.
         </p>
-        <ul className="list-disc space-y-2 pl-5 leading-relaxed text-slate-400">
+        <ul>
           <li><strong>Méně než {amount(limit)} Kč.</strong> Z této DPP se v daném měsíci sociální ani zdravotní pojistné neodvádí, pokud u téhož zaměstnavatele součet příjmů z DPP zůstane pod hranicí.</li>
           <li><strong>Od {amount(limit)} Kč včetně.</strong> Pojistné se počítá z vyměřovacího základu podle pravidel daného pojištění, nikoli jen z části odměny nad hranicí. U zdravotního pojištění může hrát roli minimální vyměřovací základ.</li>
         </ul>
       </section>
-
-      <section id="scitani-dohod" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">Kdy se příjmy z více DPP sčítají</h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+      <section id="scitani-dohod">
+        <h2>Kdy se příjmy z více DPP sčítají</h2>
+        <p>
           Sečtěte všechny započitatelné příjmy z DPP u stejného zaměstnavatele v daném měsíci. Příjmy z DPP
           u různých zaměstnavatelů posuzujte zvlášť. K rozhodné částce pro DPP se nepřičítá příjem z pracovního
           poměru ani z DPČ, a to ani u stejného zaměstnavatele.
         </p>
-        <ul className="list-disc space-y-2 pl-5 leading-relaxed text-slate-400">
+        <ul>
           <li><strong>Dvě DPP u stejné firmy.</strong> Odměny 7 000 Kč a 5 500 Kč dají v jednom měsíci dohromady {amount(limit)} Kč. Hranice je dosažena.</li>
           <li><strong>Dvě DPP u různých firem.</strong> Každý zaměstnavatel posuzuje jen vlastní zúčtovanou odměnu. Při odměnách 7 000 Kč a 5 500 Kč hranice dosažena není ani u jednoho.</li>
         </ul>
       </section>
-
-      <section id="zdravotni-pojisteni" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">Kdo řeší zdravotní pojištění pod limitem</h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+      <section id="zdravotni-pojisteni">
+        <h2>Kdo řeší zdravotní pojištění pod limitem</h2>
+        <p>
           Pokud jste účastníkem českého veřejného zdravotního pojištění, ověřte, kdo za vás pojistné hradí.
           Při DPP pod hranicí ho může pokrývat jiné zaměstnání, samostatná výdělečná činnost nebo status státního
           pojištěnce. Pokud žádný z těchto důvodů netrvá ani část kalendářního měsíce, může vzniknout povinnost
           přihlásit se u zdravotní pojišťovny jako osoba bez zdanitelných příjmů (OBZP) a platit si pojistné.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           Částka {amount(limit)} Kč určuje účast na pojištění. Výši čisté odměny ovlivňují i pravidla daně z příjmů,
           Prohlášení poplatníka a případné slevy. Pro výpočet čisté odměny si nechte ověřit celý mzdový výpočet.
         </p>
       </section>
-
-      <section id="limit-hodin-a-evidence" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">Co hlídat vedle měsíční hranice</h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+      <section id="limit-hodin-a-evidence">
+        <h2>Co hlídat vedle měsíční hranice</h2>
+        <p>
           U DPP lze u jednoho zaměstnavatele odpracovat nejvýše 300 hodin za kalendářní rok. Sčítají se hodiny
           skutečně odpracované na jeho DPP. Tento roční limit sledujte samostatně vedle měsíční hranice pro pojištění
           a podmínek vzniku dovolené.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           Zaměstnavatel vede evidenci zaměstnanců a podává jednotné měsíční hlášení (JMHZ) i u DPP, ze kterých účast
           na pojištění nevznikla. Před zpracováním lednových mezd aktualizujte hranici v mzdovém systému a zkontrolujte,
           zda přehled správně sčítá více dohod stejného zaměstnance.
         </p>
       </section>
-
       <OfficialSources sources={[
         { label: 'e-Sbírka — Sdělení MPSV č. 184/2026 Sb., rozhodná částka od 1. ledna 2027', href: DPP_THRESHOLD_2027_SOURCE },
         { label: 'ČSSZ — Jak se u DPP posuzuje účast na pojištění a souběh dohod', href: 'https://www.cssz.gov.cz/web/cz/-/dohody-o-provedeni-prace-pravidla-pro-ucast-na-pojisteni-od-1-1-2025' },

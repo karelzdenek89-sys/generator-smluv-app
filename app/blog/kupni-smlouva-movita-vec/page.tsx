@@ -4,6 +4,8 @@ import ArticleInlineCta from '@/app/components/blog/ArticleInlineCta';
 import ArticleTrustBox from '@/app/components/blog/ArticleTrustBox';
 import RelatedContracts from '@/app/components/RelatedContracts';
 import BlogArticleSchemas from '@/app/components/seo/BlogArticleSchemas';
+import InformativeDisclaimer from '@/app/components/blog/InformativeDisclaimer';
+import { ArticleBreadcrumb, ArticleCta, ArticleLinks, ArticleMeta, ArticleToc } from '@/app/components/blog/ArticleParts';
 import RelatedArticles from '@/app/components/blog/RelatedArticles';
 
 export const metadata = blogArticlePageMetadata("kupni-smlouva-movita-vec", {
@@ -17,72 +19,63 @@ export const metadata = blogArticlePageMetadata("kupni-smlouva-movita-vec", {
     'kupní smlouva OZ',],
 });
 
-
 export default function KupniSmlouvaMovitaVecPage() {
   return (
-    <article className="mx-auto max-w-3xl px-6 py-12">
+    <article className="site-frame post">
       <BlogArticleSchemas slug="kupni-smlouva-movita-vec" />
-
       {/* Breadcrumb */}
-      <nav className="mb-8 text-xs text-slate-400" aria-label="Breadcrumb">
-        <Link href="/" className="hover:text-slate-300 transition">SmlouvaHned</Link>
-        <span className="mx-2 text-slate-700">›</span>
-        <Link href="/blog" className="hover:text-slate-300 transition">Blog</Link>
-        <span className="mx-2 text-slate-700">›</span>
-        <span className="text-slate-400">Kupní smlouva na věc 2026</span>
-      </nav>
-
+      <ArticleBreadcrumb current="Kupní smlouva na věc 2026" />
       {/* Article header */}
-      <header className="mb-10">
-        <div className="mb-4 flex flex-wrap items-center gap-3">
-          <span className="lg-chip text-[11px] uppercase tracking-wider text-slate-200">Prodej a koupě</span>
-          <span className="text-xs text-slate-400">7 min čtení</span>
-          <time className="text-xs text-slate-400" dateTime="2026-03-25">25. března 2026</time>
-        </div>
-        <h1 className="text-3xl font-black leading-tight tracking-tight text-white md:text-4xl">
+      <header>
+        <h1>
           Kupní smlouva na movitou věc 2026: obsah a chyby
         </h1>
-        <p className="mt-5 text-lg leading-relaxed text-slate-400">
+        <p className="post-lead">
           Prodáváte nebo kupujete věc — elektroniku, nábytek, stroj nebo jiný hodnotný předmět?
           Správná kupní smlouva ochrání obě strany při sporech o stav věci, skrytých vadách nebo
           odmítnutí zaplatit. Bez ní se spoléháte jen na dobrou vůli druhé strany.
         </p>
-
-        <div className="mt-7 rounded-2xl border border-amber-500/20 bg-amber-500/8 p-5">
-          <p className="mb-3 text-sm font-bold text-white">Chcete přeskočit teorii?</p>
-          <p className="mb-4 text-sm text-slate-400">Vytvořte si kupní smlouvu online — formulář vás provede krok za krokem, hotovo za 5 minut.</p>
-          <Link
-            href="/kupni"
-            className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-black uppercase tracking-tight text-black transition hover:bg-amber-400"
-          >
-            Vytvořit kupní smlouvu →
-          </Link>
-        </div>
+        <ArticleMeta
+          category="Prodej a koupě"
+          readTime="7 min čtení"
+          dateTime="2026-03-25"
+          dateLabel="25. března 2026"
+        />
+        <ArticleCta title="Chcete přeskočit teorii?">
+          <p>Vytvořte si kupní smlouvu online — formulář vás provede krok za krokem, hotovo za 5 minut.</p>
+          <p className="post-cta__action">
+            <Link
+              href="/kupni"
+              className="site-button-primary w-full sm:w-auto"
+            >
+              Vytvořit kupní smlouvu
+            </Link>
+          </p>
+        </ArticleCta>
       </header>
-
       {/* Table of contents */}
-      <nav className="mb-10 rounded-2xl border border-white/8 lg-card p-6" aria-label="Obsah článku">
-        <div className="mb-3 text-xs font-black uppercase tracking-widest text-slate-400">Obsah článku</div>
-        <ol className="space-y-1.5 text-sm text-slate-400">
-          <li><a href="#co-musi-obsahovat" className="hover:text-amber-400 transition">1. Co musí kupní smlouva obsahovat</a></li>
-          <li><a href="#popis-predmetu" className="hover:text-amber-400 transition">2. Jak správně popsat předmět koupě</a></li>
-          <li><a href="#odpovdnost-za-vady" className="hover:text-amber-400 transition">3. Odpovědnost za vady a záruky</a></li>
-          <li><a href="#bezpecne-predani" className="hover:text-amber-400 transition">4. Bezpečné předání a zaplacení</a></li>
-          <li><a href="#nejcastejsi-chyby" className="hover:text-amber-400 transition">5. Nejčastější chyby</a></li>
-          <li><a href="#zaver" className="hover:text-amber-400 transition">6. Shrnutí</a></li>
-        </ol>
-      </nav>
-
+      <div className="post-folds">
+        <ArticleToc
+          items={[
+            { href: '#co-musi-obsahovat', label: 'Co musí kupní smlouva obsahovat' },
+            { href: '#popis-predmetu', label: 'Jak správně popsat předmět koupě' },
+            { href: '#odpovdnost-za-vady', label: 'Odpovědnost za vady a záruky' },
+            { href: '#bezpecne-predani', label: 'Bezpečné předání a zaplacení' },
+            { href: '#nejcastejsi-chyby', label: 'Nejčastější chyby' },
+            { href: '#zaver', label: 'Shrnutí' },
+          ]}
+        />
+        <InformativeDisclaimer />
+      </div>
       {/* ── SECTION 1 ───────────────────────────── */}
-      <section id="co-musi-obsahovat" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">1. Co musí kupní smlouva obsahovat</h2>
-        <p className="mb-4 text-slate-400 leading-relaxed">
-          Kupní smlouva se řídí <strong className="text-slate-300">§ 2079 a násl. zákona č. 89/2012 Sb. (občanský zákoník)</strong>.
+      <section id="co-musi-obsahovat">
+        <h2>1. Co musí kupní smlouva obsahovat</h2>
+        <p>
+          Kupní smlouva se řídí <strong>§ 2079 a násl. zákona č. 89/2012 Sb. (občanský zákoník)</strong>.
           Zákon nestanoví pevný seznam náležitostí pro movité věci, ale z obecných pravidel plyne,
           co smlouva musí obsahovat, aby byla platná a vymahatelná.
         </p>
-
-        <div className="mb-6 grid gap-3 sm:grid-cols-2">
+        <div className="rows">
           {[
             { t: 'Identifikace prodávajícího', d: 'Celé jméno (nebo název firmy), adresa, datum narození nebo IČO. U firem: název, sídlo, IČO, zápis v obchodním rejstříku.' },
             { t: 'Identifikace kupujícího', d: 'Stejné údaje jako u prodávajícího. Obě strany musí být jednoznačně identifikovatelné.' },
@@ -91,116 +84,101 @@ export default function KupniSmlouvaMovitaVecPage() {
             { t: 'Datum a místo předání', d: 'Kdy a kde dojde k fyzickému předání věci. Od tohoto okamžiku přechází nebezpečí škody na kupujícím.' },
             { t: 'Prohlášení o stavu věci', d: 'Zda věc nemá vady, jaký je její stav, zda je zaplacena (bez zástavního práva, nelegálního původu).' },
           ].map(i => (
-            <div key={i.t} className="rounded-xl border border-white/8 lg-card p-4">
-              <div className="mb-1 text-sm font-black text-white">{i.t}</div>
-              <p className="text-xs text-slate-400 leading-relaxed">{i.d}</p>
+            <div key={i.t}>
+              <p><strong>{i.t}</strong></p>
+              <p>{i.d}</p>
             </div>
           ))}
         </div>
-
-        <div className="rounded-2xl border border-sky-500/15 bg-sky-500/5 p-5 text-sm text-slate-400 leading-relaxed">
-          <strong className="text-sky-400">📌 Kdy je kupní smlouva povinně písemná?</strong> Pro movité věci zákon písemnou formu nevyžaduje —
+        <p className="post-note">
+          <strong>Kdy je kupní smlouva povinně písemná?</strong> Pro movité věci zákon písemnou formu nevyžaduje —
           věc lze platně prodat i ústní dohodou při předání. V praxi ale doporučujeme písemnou smlouvu
           vždy, kdy hodnota přesahuje 5 000 Kč. Bez ní nemůžete v případě sporu prokázat dohodnuté podmínky.
-        </div>
+        </p>
       </section>
-
       {/* ── SECTION 2 ───────────────────────────── */}
-      <section id="popis-predmetu" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">2. Jak správně popsat předmět koupě</h2>
-        <p className="mb-4 text-slate-400 leading-relaxed">
+      <section id="popis-predmetu">
+        <h2>2. Jak správně popsat předmět koupě</h2>
+        <p>
           Přesný popis předmětu je nejdůležitější částí kupní smlouvy — a zároveň nejčastěji podceňovanou.
           Vágní popis vede ke sporům o to, co vlastně bylo prodáno, v jakém stavu a s jakým příslušenstvím.
         </p>
-
-        <h3 className="mb-3 text-lg font-black text-white">Co zahrnout do popisu věci</h3>
-        <ul className="mb-5 space-y-2 text-slate-400">
-          <li className="flex items-start gap-2"><span className="mt-1 flex-shrink-0 text-amber-500">•</span><span><strong className="text-slate-300">Výrobce a model</strong> — plný název, ne jen „notebook" nebo „pračka"</span></li>
-          <li className="flex items-start gap-2"><span className="mt-1 flex-shrink-0 text-amber-500">•</span><span><strong className="text-slate-300">Sériové číslo nebo jiný identifikátor</strong> — u elektroniky, nářadí, přístrojů</span></li>
-          <li className="flex items-start gap-2"><span className="mt-1 flex-shrink-0 text-amber-500">•</span><span><strong className="text-slate-300">Rok výroby nebo datum zakoupení</strong> — relevantní pro odpovědnost za vady</span></li>
-          <li className="flex items-start gap-2"><span className="mt-1 flex-shrink-0 text-amber-500">•</span><span><strong className="text-slate-300">Stav věci</strong> — nová, použitá, stav X/10, viditelné opotřebení</span></li>
-          <li className="flex items-start gap-2"><span className="mt-1 flex-shrink-0 text-amber-500">•</span><span><strong className="text-slate-300">Příslušenství a dokumentace</strong> — co je součástí prodeje (kabely, obaly, manuály, záruční list)</span></li>
-          <li className="flex items-start gap-2"><span className="mt-1 flex-shrink-0 text-amber-500">•</span><span><strong className="text-slate-300">Známé vady nebo nedostatky</strong> — výslovné prohlášení chrání prodávajícího před pozdějšími reklamacemi</span></li>
+        <h3>Co zahrnout do popisu věci</h3>
+        <ul>
+          <li><strong>Výrobce a model</strong> — plný název, ne jen „notebook" nebo „pračka"</li>
+          <li><strong>Sériové číslo nebo jiný identifikátor</strong> — u elektroniky, nářadí, přístrojů</li>
+          <li><strong>Rok výroby nebo datum zakoupení</strong> — relevantní pro odpovědnost za vady</li>
+          <li><strong>Stav věci</strong> — nová, použitá, stav X/10, viditelné opotřebení</li>
+          <li><strong>Příslušenství a dokumentace</strong> — co je součástí prodeje (kabely, obaly, manuály, záruční list)</li>
+          <li><strong>Známé vady nebo nedostatky</strong> — výslovné prohlášení chrání prodávajícího před pozdějšími reklamacemi</li>
         </ul>
-
-        <div className="rounded-2xl border border-amber-500/15 bg-amber-500/5 p-5 text-sm text-slate-400 leading-relaxed">
-          <strong className="text-amber-400">⚠ Příklad špatného popisu:</strong> „Jeden notebook."<br />
-          <strong className="text-emerald-400 mt-2 inline-block">✓ Správný popis:</strong> „Laptop Lenovo ThinkPad X1 Carbon Gen 10, s/n PF3XY12, rok výroby 2023, 16 GB RAM, 512 GB SSD, barva černá, použitý, funkční stav, mírné škrábance na víku, bez adaptéru."
-        </div>
+        <p className="post-note">
+          <strong>Příklad špatného popisu:</strong> „Jeden notebook."<br />
+          <strong>Správný popis:</strong> „Laptop Lenovo ThinkPad X1 Carbon Gen 10, s/n PF3XY12, rok výroby 2023, 16 GB RAM, 512 GB SSD, barva černá, použitý, funkční stav, mírné škrábance na víku, bez adaptéru."
+        </p>
       </section>
-
       {/* ── SECTION 3 ───────────────────────────── */}
-      <section id="odpovdnost-za-vady" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">3. Odpovědnost za vady a záruky</h2>
-        <p className="mb-4 text-slate-400 leading-relaxed">
+      <section id="odpovdnost-za-vady">
+        <h2>3. Odpovědnost za vady a záruky</h2>
+        <p>
           Zákon stanoví povinnou záruční dobu 2 roky pro spotřebitele při koupi od podnikatele (§ 2165 OZ).
           U prodeje mezi fyzickými osobami (soukromé osoby) zákon záruční dobu nepředepisuje — platí to,
           co si strany dohodnou.
         </p>
-
-        <div className="mb-5 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl border border-emerald-500/15 bg-emerald-500/5 p-5">
-            <div className="mb-3 text-sm font-black text-emerald-400">B2C — podnikatel prodává spotřebiteli</div>
-            <ul className="space-y-2 text-sm text-slate-400">
-              <li className="flex items-start gap-2"><span className="flex-shrink-0 text-emerald-400">✓</span>Zákonná záruka 2 roky</li>
-              <li className="flex items-start gap-2"><span className="flex-shrink-0 text-emerald-400">✓</span>Kupující může reklamovat, opravit, vrátit</li>
-              <li className="flex items-start gap-2"><span className="flex-shrink-0 text-emerald-400">✓</span>Prodávající nemůže odpovědnost smluvně omezit</li>
+        <div className="rows">
+          <div>
+            <p><strong>B2C — podnikatel prodává spotřebiteli</strong></p>
+            <ul>
+              <li>Zákonná záruka 2 roky</li>
+              <li>Kupující může reklamovat, opravit, vrátit</li>
+              <li>Prodávající nemůže odpovědnost smluvně omezit</li>
             </ul>
           </div>
-          <div className="rounded-2xl border border-slate-700/40 bg-slate-800/20 p-5">
-            <div className="mb-3 text-sm font-black text-slate-400">C2C — fyzická osoba prodává fyzické osobě</div>
-            <ul className="space-y-2 text-sm text-slate-400">
-              <li className="flex items-start gap-2"><span className="flex-shrink-0">•</span>Záruka jen pokud ji smlouva výslovně sjednává</li>
-              <li className="flex items-start gap-2"><span className="flex-shrink-0">•</span>Lze sjednat kratší záruční dobu (i nulovou)</li>
-              <li className="flex items-start gap-2"><span className="flex-shrink-0">•</span>Prodávající odpovídá za vady, o nichž věděl a mlčel</li>
+          <div>
+            <p><strong>C2C — fyzická osoba prodává fyzické osobě</strong></p>
+            <ul>
+              <li>Záruka jen pokud ji smlouva výslovně sjednává</li>
+              <li>Lze sjednat kratší záruční dobu (i nulovou)</li>
+              <li>Prodávající odpovídá za vady, o nichž věděl a mlčel</li>
             </ul>
           </div>
         </div>
-
-        <div className="rounded-2xl border border-amber-500/15 bg-amber-500/5 p-5 text-sm text-slate-400 leading-relaxed">
-          <strong className="text-amber-400">⚠ Důležité:</strong> Prodávající vždy odpovídá za vady, o nichž věděl a úmyslně je zatajil (§ 2103 OZ).
+        <p className="post-note">
+          <strong>Důležité:</strong> Prodávající vždy odpovídá za vady, o nichž věděl a úmyslně je zatajil (§ 2103 OZ).
           Klauzule „prodáno v daném stavu, bez nároku na reklamaci" chrání pouze před neznámými vadami,
           nikoli před záměrně skrytými závadami.
-        </div>
+        </p>
       </section>
-
       {/* ── SECTION 4 ───────────────────────────── */}
-      <section id="bezpecne-predani" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">4. Bezpečné předání a zaplacení</h2>
-
-        <h3 className="mb-3 text-lg font-black text-white">Předání věci</h3>
-        <p className="mb-4 text-slate-400 leading-relaxed">
+      <section id="bezpecne-predani">
+        <h2>4. Bezpečné předání a zaplacení</h2>
+        <h3>Předání věci</h3>
+        <p>
           Okamžikem předání přechází nebezpečí škody na kupujícím (§ 2121 OZ) — tedy pokud věc
           po předání shoří, rozbije se nebo bude odcizena, je to problém kupujícího. Proto je důležité:
         </p>
-        <ul className="mb-5 space-y-2 text-slate-400">
-          <li className="flex items-start gap-2"><span className="mt-1 flex-shrink-0 text-amber-500">•</span>Ve smlouvě uvést přesné datum a místo předání</li>
-          <li className="flex items-start gap-2"><span className="mt-1 flex-shrink-0 text-amber-500">•</span>Kupující si věc před podpisem prohlédne a případné nedostatky uvede do smlouvy</li>
-          <li className="flex items-start gap-2"><span className="mt-1 flex-shrink-0 text-amber-500">•</span>Příslušenství a dokumenty se předají spolu s věcí — vyjmenované ve smlouvě</li>
+        <ul>
+          <li>Ve smlouvě uvést přesné datum a místo předání</li>
+          <li>Kupující si věc před podpisem prohlédne a případné nedostatky uvede do smlouvy</li>
+          <li>Příslušenství a dokumenty se předají spolu s věcí — vyjmenované ve smlouvě</li>
         </ul>
-
-        <h3 className="mb-3 text-lg font-black text-white">Bezpečná platba</h3>
-        <ul className="mb-5 space-y-3 text-slate-400">
-          <li className="flex items-start gap-3">
-            <span className="mt-1 flex-shrink-0 text-emerald-500">✓</span>
-            <span><strong className="text-slate-300">Bankovní převod s identifikovaným účelem</strong> — nejsnadnější pro doložení platby</span>
+        <h3>Bezpečná platba</h3>
+        <ul>
+          <li>
+            <strong>Bankovní převod s identifikovaným účelem</strong> — nejsnadnější pro doložení platby
           </li>
-          <li className="flex items-start gap-3">
-            <span className="mt-1 flex-shrink-0 text-emerald-500">✓</span>
-            <span><strong className="text-slate-300">Hotovost + příjmový doklad</strong> — prodávající potvrdí příjem podpisem na smlouvě nebo zvláštním příjmovým dokladem</span>
+          <li>
+            <strong>Hotovost + příjmový doklad</strong> — prodávající potvrdí příjem podpisem na smlouvě nebo zvláštním příjmovým dokladem
           </li>
-          <li className="flex items-start gap-3">
-            <span className="mt-1 flex-shrink-0 text-red-400">✗</span>
-            <span><strong className="text-slate-300">Hotovost bez dokladu</strong> — v případě sporu nemůžete platbu prokázat. Obzvlášť rizikové u vyšších částek.</span>
+          <li>
+            <strong>Hotovost bez dokladu</strong> — v případě sporu nemůžete platbu prokázat. Obzvlášť rizikové u vyšších částek.
           </li>
         </ul>
       </section>
-
       {/* ── SECTION 5 ───────────────────────────── */}
-      <section id="nejcastejsi-chyby" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">5. Nejčastější chyby</h2>
-
-        <div className="space-y-5">
+      <section id="nejcastejsi-chyby">
+        <h2>5. Nejčastější chyby</h2>
+        <div className="rows">
           {[
             {
               n: '1',
@@ -228,17 +206,13 @@ export default function KupniSmlouvaMovitaVecPage() {
               body: 'Strany si věc předají a peníze zaplatí, smlouvu podepíší až druhý den. To může vytvářet nejistotu o tom, kdy přešlo nebezpečí škody a kdy nastaly záruční povinnosti. Smlouvu ideálně podepisujte při fyzickém předání.',
             },
           ].map(c => (
-            <div key={c.n} className="rounded-2xl border border-white/8 lg-card p-5">
-              <div className="mb-2 flex items-center gap-3">
-                <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-red-500/10 text-xs font-black text-red-400 border border-red-500/20">{c.n}</span>
-                <h3 className="font-black text-white">{c.title}</h3>
-              </div>
-              <p className="text-sm leading-relaxed text-slate-400">{c.body}</p>
+            <div key={c.n}>
+              <h3>{c.title}</h3>
+              <p>{c.body}</p>
             </div>
           ))}
         </div>
       </section>
-
       {/* ── MID CTA ─────────────────────────────── */}
       <ArticleInlineCta
         title="Nechcete chyby řešit dodatečně?"
@@ -246,11 +220,10 @@ export default function KupniSmlouvaMovitaVecPage() {
         buttonLabel="Vytvořit kupní smlouvu"
         href="/kupni"
       />
-
       {/* ── SECTION 6: ZÁVĚR ────────────────────── */}
-      <section id="zaver" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">6. Shrnutí</h2>
-        <div className="mb-6 space-y-2">
+      <section id="zaver">
+        <h2>6. Shrnutí</h2>
+        <ul>
           {[
             'Popis předmětu koupě musí být přesný — výrobce, model, sériové číslo, stav, vady',
             'U prodeje fyzická osoba → fyzická osoba zákon záruční dobu nevyžaduje — sjednejte ji smluvně nebo ji výslovně vyloučte',
@@ -259,51 +232,42 @@ export default function KupniSmlouvaMovitaVecPage() {
             'Veškeré příslušenství zahrňte do smlouvy — co tam není, nebylo součástí prodeje',
             'Pro věci nad 50 000 Kč nebo nestandardní podmínky zvažte konzultaci advokáta',
           ].map(t => (
-            <div key={t} className="flex items-start gap-2 text-sm text-slate-300">
-              <span className="mt-0.5 flex-shrink-0 text-amber-400 font-bold">✓</span>
+            <li key={t}>
               {t}
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
-
       {/* ── TRUST BOX ───────────────────────────── */}
       <ArticleTrustBox
         generatorSuitable="Prodej nebo koupě movité věci mezi fyzickými osobami nebo od podnikatele — elektronika, nábytek, nářadí, stroje nebo jiné hodnotné předměty. Generátor pokryje popis věci, prohlášení o stavu a způsob předání."
         lawyerSuitable="Prodej věci vyšší hodnoty (nad 200 000 Kč), spory o vady nebo stav věci, koupě věci zatížené zástavním právem nebo probíhající exekucí, obchodní transakce mezi firmami."
       />
-
       {/* ── FINAL CTA ───────────────────────────── */}
-      <div className="rounded-[2rem] border border-amber-500/20 bg-gradient-to-br from-amber-500/10 to-amber-500/3 p-8 text-center">
-        <div className="mb-2 text-[11px] font-black uppercase tracking-widest text-amber-400">Připraveni?</div>
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">Vytvořte kupní smlouvu online</h2>
-        <p className="mx-auto mb-6 max-w-sm text-sm leading-relaxed text-slate-400">
+      <ArticleCta title="Vytvořte kupní smlouvu online">
+        <p>
           Formulář vás provede každou částí smlouvy. Hotovo za méně než 5 minut, PDF ke stažení ihned.
         </p>
-        <Link
-          href="/kupni"
-          className="inline-flex items-center gap-2 rounded-2xl bg-amber-500 px-8 py-4 text-sm font-black uppercase tracking-tight text-black shadow-[0_0_40px_rgba(245,158,11,0.25)] transition hover:bg-amber-400"
-        >
-          Vytvořit kupní smlouvu →
-        </Link>
-        <div className="mt-3 text-xs text-slate-400">Od 99 Kč · Dle § 2079 OZ · Platné pro 2026</div>
-      </div>
-
+        <p className="post-cta__action">
+          <Link
+            href="/kupni"
+            className="site-button-primary w-full sm:w-auto"
+          >
+            Vytvořit kupní smlouvu
+          </Link>
+        </p>
+        <p className="post-small">Od 99 Kč · Dle § 2079 OZ · Platné pro 2026</p>
+      </ArticleCta>
       {/* ── RELATED ─────────────────────────────── */}
-      <div className="mt-12 border-t border-white/8 pt-10">
-        <div className="mb-5 text-xs font-black uppercase tracking-widest text-slate-400">Mohlo by vás zajímat</div>
-        <div className="flex flex-wrap gap-3">
-          {[
-            { href: '/kupni-smlouva', label: '🛒 Kupní smlouva — přehled' },
-            { href: '/blog/kupni-smlouva-na-auto-2026', label: '🚗 Kupní smlouva na auto' },
-            { href: '/blog/darovaci-smlouva-2026', label: '🎁 Darovací smlouva' },
-            { href: '/blog/smlouva-o-zapujcce-2026', label: '💰 Smlouva o zápůjčce' },
-            { href: '/', label: '📋 Všechny smlouvy' },
-          ].map(l => (
-            <Link key={l.href} href={l.href} className="rounded-full border border-white/[0.1] bg-white/[0.04] px-4 py-2 text-sm text-slate-300 transition hover:border-[#c9a852]/40 hover:text-white">{l.label}</Link>
-          ))}
-        </div>
-      </div>
+      <ArticleLinks
+        links={[
+          { href: '/kupni-smlouva', label: 'Kupní smlouva — přehled' },
+          { href: '/blog/kupni-smlouva-na-auto-2026', label: 'Kupní smlouva na auto' },
+          { href: '/blog/darovaci-smlouva-2026', label: 'Darovací smlouva' },
+          { href: '/blog/smlouva-o-zapujcce-2026', label: 'Smlouva o zápůjčce' },
+          { href: '/', label: 'Všechny smlouvy' },
+        ]}
+      />
       <RelatedContracts currentHref="/blog/kupni-smlouva-movita-vec" cluster="auto" />
       <RelatedArticles currentSlug="kupni-smlouva-movita-vec" />
     </article>

@@ -78,16 +78,15 @@ export default function ContextualProductOffer({
   }, [product, analyticsContractType, articleSlug]);
 
   return (
-    <aside ref={offerRef} data-content-offer={product} className="blog-callout my-10 rounded-[1.5rem] p-6">
-      <div className="site-kicker">Související produkt</div>
-      <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
-        <h3 className="text-2xl font-semibold tracking-[-0.03em] text-[#f2e7c8]">{title}</h3>
-        <span className="shrink-0 whitespace-nowrap text-lg font-bold text-[#f2e7c8]">
+    <aside ref={offerRef} data-content-offer={product} className="site-content-card my-10 rounded-2xl p-6 md:p-8">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+        <h3 className="text-xl leading-snug">{title}</h3>
+        <span className="shrink-0 whitespace-nowrap text-lg font-medium tabular-nums text-gold-light">
           {price}
         </span>
       </div>
-      <p className="mt-4 text-base leading-8 text-[#d2c8b9]">{description}</p>
-      {note && <p className="mt-3 text-sm leading-7 text-[#a99e8f]">{note}</p>}
+      <p className="mt-3 max-w-[65ch] text-base leading-relaxed text-sand">{description}</p>
+      {note && <p className="mt-3 max-w-[65ch] text-sm leading-relaxed text-sand-dim">{note}</p>}
       <div className="mt-6">
         <TrackedLink
           href={href}

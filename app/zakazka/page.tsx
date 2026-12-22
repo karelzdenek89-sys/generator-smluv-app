@@ -5,11 +5,13 @@ import TrackedLink from '@/app/components/analytics/TrackedLink';
 import ExtraWorkCalculator from '@/app/components/portal/ExtraWorkCalculator';
 import PortalShell, {
   EscalationNotice,
+  FaqFolds,
   LinkList,
   OfficialSourceList,
-  PortalCard,
   PortalDisclaimer,
+  PortalRow,
   PortalSection,
+  PortalStack,
 } from '@/app/components/portal/PortalShell';
 import { CASE_DOCUMENT_LIST, CASE_DOCUMENT_PRICE_LABEL } from '@/lib/cases/documents';
 import { WORK_ORDER_STAGE_LIST } from '@/lib/cases/workflow';
@@ -68,27 +70,33 @@ export default function ZakazkaHubPage() {
   return (
     <PortalShell
       crumbs={[{ label: 'SmlouvaHned', href: '/' }, { label: 'Řeším zakázku', href: '/zakazka' }]}
-      kicker="Řeším zakázku"
       title="Zakázka od smlouvy po předání"
       lead="Smlouva o dílo je začátek. Během zakázky přijdou změny rozsahu, vícepráce, termín, předání a někdy vady. SmlouvaHned vám dá dokumenty pro každý krok, pohlídá termín a připomene, co je na řadě."
     >
       <TrackView eventName="situation_viewed" eventParams={{ portal_situation: 'zakazka', surface: 'situation_hub' }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(faqPageSchema(faq)) }} />
 
-      <div className="space-y-16">
-        <section className="grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]" aria-labelledby="start-title">
-          <PortalCard highlighted>
-            <h2 id="start-title" className="font-serif text-2xl font-bold text-white">Začít zakázku</h2>
-            <p className="mt-3 text-sm leading-7 text-slate-300">
+      <PortalStack>
+        <div className="grid gap-x-16 gap-y-14 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+          <section aria-labelledby="start-title">
+            <h2 id="start-title" className="site-heading-lg">Začít zakázku</h2>
+            <p className="mt-3 max-w-[65ch] text-base leading-relaxed text-sand">
               Vyplníte údaje o stranách, díle, ceně a termínu. Před platbou vidíte přesnou cenu a vyberete variantu.
               Po zaplacení {caseEngine ? 'můžete pokračovat jako zakázka s termíny a připomínkami.' : 'stáhnete hotové PDF.'}
             </p>
-            <ul className="mt-4 space-y-1 text-sm text-slate-400">
-              <li>• Základní smlouva o dílo — {PRICING_TIER_CONFIG.basic.priceLabel}</li>
-              <li>• Rozšířená smlouva o dílo — {PRICING_TIER_CONFIG.complete.priceLabel}</li>
-              {zakazkaPlus ? <li>• Zakázka Plus (smlouva + všechny navazující dokumenty) — {WORK_ORDER.priceLabel}</li> : null}
-            </ul>
-            <div className="mt-6 flex flex-wrap gap-3">
+            <dl className="rows mt-6 text-base">
+              {[
+                { label: 'Základní smlouva o dílo', price: PRICING_TIER_CONFIG.basic.priceLabel },
+                { label: 'Rozšířená smlouva o dílo', price: PRICING_TIER_CONFIG.complete.priceLabel },
+                ...(zakazkaPlus ? [{ label: 'Zakázka Plus (smlouva + všechny navazující dokumenty)', price: WORK_ORDER.priceLabel }] : []),
+              ].map((row) => (
+                <div key={row.label} className="flex items-baseline justify-between gap-6 py-3.5">
+                  <dt className="text-cream">{row.label}</dt>
+                  <dd className="whitespace-nowrap font-medium tabular-nums text-gold-light">{row.price}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-3">
               <TrackedLink
                 href="/smlouva-o-dilo"
                 eventName="situation_started"
@@ -104,75 +112,80 @@ export default function ZakazkaHubPage() {
                   href="/balicek-zakazka"
                   eventName="bundle_viewed"
                   eventParams={{ portal_situation: 'zakazka', surface: 'situation_hub', package_key: 'work_order', price_band: '399' }}
-                  className="site-button-secondary"
+                  className="link-gold-elegant inline-flex min-h-11 items-center"
                 >
                   Zakázka Plus
                 </TrackedLink>
               ) : null}
             </div>
-          </PortalCard>
-          <PortalCard>
-            <h2 className="font-serif text-xl font-bold text-white">Máte už zakázku?</h2>
-            <p className="mt-3 text-sm leading-7 text-slate-400">
+          </section>
+          <section aria-labelledby="existing-title">
+            <h2 id="existing-title" className="text-xl">Máte už zakázku?</h2>
+            <p className="mt-3 text-base leading-relaxed text-sand">
               Otevřete ji odkazem z e-mailu, nebo si nechte poslat nový návratový odkaz. Bez hesla, bez registrace.
             </p>
             <Link href="/moje-zakazka/obnovit" className="site-button-secondary mt-5">Poslat návratový odkaz</Link>
-            <p className="mt-4 text-xs leading-6 text-slate-400">
+            <p className="mt-8 text-sm leading-relaxed text-sand-dim">
               Pro odhad ceny stavby nebo rozpočet použijte samostatnou službu{' '}
-              <a href="https://www.planstavby.cz/?utm_source=smlouvahned&utm_medium=cross_sell&utm_campaign=zakazka" target="_blank" rel="noopener noreferrer" className="text-[#e2c77b] underline underline-offset-2">PlanStavby.cz</a>
+              <a href="https://www.planstavby.cz/?utm_source=smlouvahned&utm_medium=cross_sell&utm_campaign=zakazka" target="_blank" rel="noopener noreferrer" className="link-gold-elegant">PlanStavby.cz</a>
               . Údaje z vaší smlouvy se nepřenášejí.
             </p>
-          </PortalCard>
-        </section>
+          </section>
+        </div>
 
-        <PortalSection id="prubeh" kicker="Jak zakázka probíhá" title="Šest fází, ke každé správný dokument">
-          <ol className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <PortalSection id="prubeh" title="Šest fází, ke každé správný dokument">
+          <ol className="rows">
             {WORK_ORDER_STAGE_LIST.map((stage, index) => (
-              <li key={stage.key} className="site-content-card rounded-2xl p-5">
-                <div className="flex items-center gap-3">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#c9a852]/30 text-sm font-bold text-[#c9a852]">{index + 1}</span>
-                  <h3 className="font-semibold text-white">{stage.label}</h3>
+              <li key={stage.key} className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-y-1 py-5 lg:grid-cols-[1.75rem_minmax(0,17.25rem)_minmax(0,1fr)] lg:gap-x-0">
+                <span className="text-[1.0625rem] font-medium leading-snug tabular-nums text-gold" aria-hidden="true">{index + 1}.</span>
+                <h3 className="pr-6 text-[1.0625rem] leading-snug">{stage.label}</h3>
+                <div className="col-start-2 max-w-[65ch] lg:col-start-3 lg:pl-10">
+                  <p className="text-base leading-relaxed text-sand">{stage.description}</p>
+                  {stage.documents.length > 0 ? (
+                    <p className="mt-1 text-sm text-sand-dim">
+                      Dokumenty: {stage.documents.map((kind) => CASE_DOCUMENT_LIST.find((doc) => doc.kind === kind)?.shortTitle).filter(Boolean).join(', ')}
+                    </p>
+                  ) : null}
                 </div>
-                <p className="mt-3 text-sm leading-7 text-slate-400">{stage.description}</p>
-                {stage.documents.length > 0 ? (
-                  <p className="mt-3 text-xs text-slate-400">
-                    Dokumenty: {stage.documents.map((kind) => CASE_DOCUMENT_LIST.find((doc) => doc.kind === kind)?.shortTitle).filter(Boolean).join(', ')}
-                  </p>
-                ) : null}
               </li>
             ))}
           </ol>
         </PortalSection>
 
         {caseEngine ? (
-          <PortalSection id="moje-zakazka" kicker="Moje zakázka" title="Pokračujte v celé situaci, ne jen v prvním PDF">
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-              <div className="space-y-4 text-sm leading-7 text-slate-400">
+          <PortalSection id="moje-zakazka" title="Pokračujte v celé situaci, ne jen v prvním PDF">
+            <div className="grid gap-x-16 gap-y-12 lg:grid-cols-2">
+              <div className="max-w-[65ch] space-y-4 text-base leading-relaxed text-sand">
                 <p>
-                  Po zaplacení smlouvy o dílo nabídneme <strong className="text-white">Pokračovat jako zakázka</strong>. Zakázka drží termín,
+                  Po zaplacení smlouvy o dílo nabídneme <strong className="font-semibold text-cream">Pokračovat jako zakázka</strong>. Zakázka drží termín,
                   cenový režim, aktuální fázi, vytvořené dokumenty a doporučené další kroky.
                 </p>
                 <p>
-                  Připomínky přijdou 30, 14 a 7 dní před termínem a den předem — vždy s konkrétním krokem
-                  („Blíží se termín předání. Připravte předávací protokol.“), ne jen „máte připomínku“.
+                  Připomínky přijdou 30, 14 a 7 dní před termínem a den předem, vždy s konkrétním krokem:
+                  „Blíží se termín předání. Připravte předávací protokol.“
                 </p>
-                <p>
-                  Obsah smlouvy ani údaje protistrany se ze smlouvy do zakázky nepřebírají — zakázka nese název, termín, fázi
-                  a to, co sami doplníte do navazujících dokumentů (například jména stran v předávacím protokolu). Uchovává se 12 měsíců
-                  od poslední změny, uzavřená 6 měsíců; kdykoli ji můžete exportovat nebo smazat.
-                </p>
+                <details className="fold !mt-8">
+                  <summary><span className="fold__title">Co se do zakázky ukládá a jak dlouho</span></summary>
+                  <div className="fold__body">
+                    <p>
+                      Obsah smlouvy ani údaje protistrany se ze smlouvy do zakázky nepřebírají — zakázka nese název, termín, fázi
+                      a to, co sami doplníte do navazujících dokumentů (například jména stran v předávacím protokolu). Uchovává se 12 měsíců
+                      od poslední změny, uzavřená 6 měsíců; kdykoli ji můžete exportovat nebo smazat.
+                    </p>
+                  </div>
+                </details>
               </div>
-              <div className="site-content-card rounded-2xl p-5">
-                <div className="mb-3 text-[10px] font-black uppercase tracking-widest text-[#c9a852]">Navazující dokumenty v zakázce</div>
-                <ul className="space-y-3">
+              <div>
+                <h3 className="text-[1.0625rem]">Navazující dokumenty v zakázce</h3>
+                <ul className="rows mt-3">
                   {CASE_DOCUMENT_LIST.map((document) => (
-                    <li key={document.kind}>
-                      <div className="text-sm font-semibold text-white">{document.title}</div>
-                      <div className="text-xs leading-6 text-slate-400">{document.whenToUse}</div>
+                    <li key={document.kind} className="py-3.5">
+                      <p className="text-base font-medium text-cream">{document.title}</p>
+                      <p className="mt-0.5 text-sm leading-relaxed text-sand-dim">{document.whenToUse}</p>
                     </li>
                   ))}
                 </ul>
-                <p className="mt-4 text-xs leading-6 text-slate-400">
+                <p className="mt-4 text-sm leading-relaxed text-sand-dim">
                   {zakazkaPlus ? `V balíčku Zakázka Plus jsou všechny v ceně. ` : ''}U samostatné smlouvy {CASE_DOCUMENT_PRICE_LABEL} za dokument.
                 </p>
               </div>
@@ -180,51 +193,48 @@ export default function ZakazkaHubPage() {
           </PortalSection>
         ) : null}
 
-        <PortalSection id="nastroje" kicker="Zdarma" title="Nástroje k zakázce">
-          <div className="grid gap-4 md:grid-cols-2">
+        <PortalSection id="nastroje" title="Nástroje k zakázce zdarma">
+          <ul className="rows">
             {tools.map((tool) => (
-              <Link key={tool.slug} href={`/nastroje/${tool.slug}`} className="site-content-card interactive-card group rounded-2xl p-5 transition hover:border-[#c9a852]/40">
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">{tool.kind === 'wizard' ? 'Průvodce' : 'Checklist'}</span>
-                <span className="mt-2 block font-serif text-lg font-bold text-white group-hover:text-[#e2c77b]">{tool.title}</span>
-                <span className="mt-2 block text-sm leading-7 text-slate-400">{tool.description}</span>
-              </Link>
+              <PortalRow key={tool.slug} href={`/nastroje/${tool.slug}`} title={tool.title} description={tool.description} meta={tool.kind === 'wizard' ? 'Průvodce' : 'Checklist'} />
             ))}
-          </div>
+          </ul>
+          <details className="fold !border-t-0">
+            <summary>
+              <span>
+                <span className="fold__title">Kalkulačka víceprací a DPH</span>
+                <span className="fold__hint">Překročení rozpočtu podle občanského zákoníku a režim DPH ve stavebnictví</span>
+              </span>
+            </summary>
+            <div className="fold__body max-w-[51rem]"><ExtraWorkCalculator embedded /></div>
+          </details>
         </PortalSection>
 
-        <ExtraWorkCalculator />
-
-        <OfficialSourceList
-          sources={[
-            { label: 'Občanský zákoník (zákon č. 89/2012 Sb., § 2586–2650 smlouva o dílo) — e-Sbírka', href: 'https://www.e-sbirka.cz/sb/2012/89' },
-            { label: 'Stavební zákon (zákon č. 283/2021 Sb., § 166 stavební deník) — e-Sbírka', href: 'https://www.e-sbirka.cz/sb/2021/283' },
-            { label: 'Vyhláška č. 131/2024 Sb., o dokumentaci staveb — e-Sbírka', href: 'https://www.e-sbirka.cz/sb/2024/131' },
-            { label: 'Zákon o dani z přidané hodnoty (zákon č. 235/2004 Sb., § 48, § 48a, § 92e) — e-Sbírka', href: 'https://www.e-sbirka.cz/sb/2004/235' },
-          ]}
-        />
-
-        <PortalSection id="odpovedi" kicker="Odpovědi" title="Co lidé u zakázek řeší nejčastěji">
-          <div className="grid gap-6 md:grid-cols-2">
+        <PortalSection id="odpovedi" title="Co lidé u zakázek řeší nejčastěji">
+          <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
             <LinkList eyebrow="Praktické odpovědi" items={situation.articles} />
             <LinkList eyebrow="Dokumenty" items={situation.documents} />
           </div>
         </PortalSection>
 
         <section aria-labelledby="faq-title">
-          <h2 id="faq-title" className="font-serif text-2xl font-bold text-white md:text-3xl">Časté otázky</h2>
-          <dl className="mt-5 grid gap-4 md:grid-cols-2">
-            {faq.map((item) => (
-              <div key={item.question} className="rounded-2xl border border-white/[0.1] lg-card p-5">
-                <dt className="font-semibold text-white">{item.question}</dt>
-                <dd className="mt-2 text-sm leading-7 text-slate-400">{item.answer}</dd>
-              </div>
-            ))}
-          </dl>
+          <h2 id="faq-title" className="site-heading-lg mb-7">Časté otázky</h2>
+          <FaqFolds items={faq} />
         </section>
 
-        <EscalationNotice text="Spor o kvalitu díla, nejasné vlastnictví pozemku nebo stavby, významná odpovědnost za škodu, veřejná zakázka nebo neobvyklé rozdělení rizik — tam může situace vyžadovat individuální právní posouzení." />
-        <PortalDisclaimer />
-      </div>
+        <div className="space-y-14">
+          <EscalationNotice text="Spor o kvalitu díla, nejasné vlastnictví pozemku nebo stavby, významná odpovědnost za škodu, veřejná zakázka nebo neobvyklé rozdělení rizik — tam může situace vyžadovat individuální právní posouzení." />
+          <OfficialSourceList
+            sources={[
+              { label: 'Občanský zákoník (zákon č. 89/2012 Sb., § 2586–2650 smlouva o dílo) — e-Sbírka', href: 'https://www.e-sbirka.cz/sb/2012/89' },
+              { label: 'Stavební zákon (zákon č. 283/2021 Sb., § 166 stavební deník) — e-Sbírka', href: 'https://www.e-sbirka.cz/sb/2021/283' },
+              { label: 'Vyhláška č. 131/2024 Sb., o dokumentaci staveb — e-Sbírka', href: 'https://www.e-sbirka.cz/sb/2024/131' },
+              { label: 'Zákon o dani z přidané hodnoty (zákon č. 235/2004 Sb., § 48, § 48a, § 92e) — e-Sbírka', href: 'https://www.e-sbirka.cz/sb/2004/235' },
+            ]}
+          />
+          <PortalDisclaimer />
+        </div>
+      </PortalStack>
     </PortalShell>
   );
 }

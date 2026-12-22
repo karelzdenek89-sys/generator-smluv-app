@@ -47,20 +47,20 @@ export default function EnergetickyStitekNajemne2026Page() {
           'Spor o platnost smlouvy z důvodu chybějícího PENB, pokuty od Státní energetické inspekce, komplexní revitalizace s dopadem na klasifikaci, kombinace s podporami a dotacemi.',
       }}
       relatedLinks={[
-        { href: '/najem', label: '🏠 Nájemní smlouva — formulář' },
-        { href: '/blog/expat/energy-certificate-rental-czechia-2026-guide-en', label: '🇬🇧 English guide (expats)' },
-        { href: '/blog/expat/energy-certificate-rental-czechia-2026-guide-ua', label: '🇺🇦 Український гід' },
-        { href: '/blog/kratkodoby-pronajem-airbnb-2026', label: '🏠 Krátkodobý pronájem a Airbnb' },
-        { href: '/blog/najemni-smlouva-vzor-2026', label: '📘 Nájemní smlouva — průvodce' },
-        { href: '/blog/valorizace-najemneho-2026', label: '📈 Valorizace nájemného' },
-        { href: '/slovnik#najemni-smlouva', label: '📖 Slovník: Nájemní smlouva' },
+        { href: '/najem', label: 'Nájemní smlouva — formulář' },
+        { href: '/blog/expat/energy-certificate-rental-czechia-2026-guide-en', label: 'English guide (expats)' },
+        { href: '/blog/expat/energy-certificate-rental-czechia-2026-guide-ua', label: 'Український гід' },
+        { href: '/blog/kratkodoby-pronajem-airbnb-2026', label: 'Krátkodobý pronájem a Airbnb' },
+        { href: '/blog/najemni-smlouva-vzor-2026', label: 'Nájemní smlouva — průvodce' },
+        { href: '/blog/valorizace-najemneho-2026', label: 'Valorizace nájemného' },
+        { href: '/slovnik#najemni-smlouva', label: 'Slovník: Nájemní smlouva' },
       ]}
     >
-      <section id="co-je-penb" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="co-je-penb">
+        <h2>
           1. Co je PENB a kdy je povinný
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Průkaz energetické náročnosti budovy (PENB) je dokument, který informuje o
           energetické náročnosti budovy nebo její samostatné části (typicky bytu). Vychází
           ze zákona o hospodaření energií č. 406/2000 Sb. a navazující vyhlášky. Vystavuje
@@ -68,48 +68,43 @@ export default function EnergetickyStitekNajemne2026Page() {
           Platnost PENB je obvykle 10 let — pokud nedojde k zásadní rekonstrukci, která by
           klasifikaci změnila.
         </p>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           PENB je v praxi povinný zejména při:
         </p>
-        <ul className="mb-5 space-y-2 text-slate-400">
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>Výstavbě nové budovy a jejím dokončení.</span>
+        <ul>
+          <li>
+            Výstavbě nové budovy a jejím dokončení.
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>Větší změně dokončené budovy (typicky stavební úpravy nad určitou intenzitu).</span>
+          <li>
+            Větší změně dokončené budovy (typicky stavební úpravy nad určitou intenzitu).
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>Prodeji budovy nebo její ucelené části.</span>
+          <li>
+            Prodeji budovy nebo její ucelené části.
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>Pronájmu budovy nebo její ucelené části (typicky byt).</span>
+          <li>
+            Pronájmu budovy nebo její ucelené části (typicky byt).
           </li>
         </ul>
-        <div className="rounded-2xl border border-sky-500/15 bg-sky-500/5 p-5 text-sm leading-relaxed text-slate-400">
-          <strong className="text-sky-400">📌 Pozn.:</strong> U bytové jednotky může vlastník
+        <p className="post-note">
+          <strong>Pozn.:</strong> U bytové jednotky může vlastník
           v určitých situacích splnit informační povinnost předložením vyúčtování energií za
           poslední tři roky — zejména pokud si PENB od SVJ nebo společenství vlastníků písemně
           vyžádal a nedostal jej v zákonem stanovené lhůtě. MPO uvádí také výjimku pro budovy
           postavené před rokem 1947, pokud se na tom pronajímatel a nájemce písemně dohodnou.
           Není to obecná náhrada PENB pro „starší budovy" — vždy záleží na typu nemovitosti,
           jednotky vs. celé budovy a na konkrétních podmínkách zákona.
-        </div>
+        </p>
       </section>
-
-      <section id="tridy-a-g" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="tridy-a-g">
+        <h2>
           2. Třídy A–G a co znamenají
         </h2>
-        <p className="mb-5 leading-relaxed text-slate-400">
+        <p>
           Klasifikace probíhá v sedmi třídách od A do G — analogicky s energetickými štítky
           spotřebičů. Třída se vztahuje k roční měrné spotřebě energie na celkovou
           podlahovou plochu (kWh/m² · rok). Konkrétní hranice se v čase upravují vyhláškou.
         </p>
-        <div className="space-y-2">
+        <div className="rows">
           {[
             { c: 'A', l: 'Mimořádně úsporná', d: 'Pasivní a nízkoenergetické budovy s rekuperací, kvalitní izolací.' },
             { c: 'B', l: 'Velmi úsporná', d: 'Nové domy s vysokým standardem zateplení a moderním vytápěním.' },
@@ -121,142 +116,112 @@ export default function EnergetickyStitekNajemne2026Page() {
           ].map((t) => (
             <div
               key={t.c}
-              className="flex items-start gap-4 rounded-2xl border border-white/8 lg-card p-4"
             >
-              <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-2xl font-black text-amber-400">
-                {t.c}
-              </div>
-              <div>
-                <div className="font-bold text-white">{t.l}</div>
-                <p className="mt-1 text-sm leading-relaxed text-slate-400">{t.d}</p>
-              </div>
+              <p>
+                <strong>
+                  {t.c} – {t.l}
+                </strong>
+              </p>
+              <p>{t.d}</p>
             </div>
           ))}
         </div>
-        <p className="mt-5 leading-relaxed text-slate-400">
+        <p>
           Pro nájemce má třída zásadní praktický význam — určuje, kolik bude pravděpodobně
           platit za energie. U větších bytů nebo domů může být rozdíl v ročních nákladech na
           vytápění významný, někdy i v řádu desítek tisíc korun — záleží na velikosti bytu,
           typu vytápění a cenách energií.
         </p>
       </section>
-
-      <section id="inzerce" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="inzerce">
+        <h2>
           3. Povinnost v inzerci a v nájemní smlouvě
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           V inzerátu prodeje nebo pronájmu musí být uvedena klasifikační třída energetické
           náročnosti — typicky písmenem A–G a slovním označením. Pokud pronajímatel třídu
           neuvede, vystavuje se riziku pokuty od Státní energetické inspekce.
         </p>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           V okamžiku uzavření nájemní smlouvy je pronajímatel povinen předat nájemci PENB —
           buď v listinné, nebo elektronické podobě. V praxi se PENB stává přílohou nájemní
           smlouvy a jeho předání se v textu smlouvy potvrzuje.
         </p>
-        <div className="rounded-2xl border border-amber-500/20 bg-amber-500/6 p-5 text-sm leading-relaxed text-slate-400">
-          <strong className="text-amber-400">✓ V praxi se osvědčilo:</strong> V nájemní
+        <p className="post-note">
+          <strong>V praxi se osvědčilo:</strong> V nájemní
           smlouvě uvést větu typu 'Pronajímatel předal nájemci průkaz energetické náročnosti
           budovy (PENB) ze dne …, třída …, který tvoří přílohu č. … této smlouvy." Tím je
           splněna informační i důkazní rovina.
-        </div>
+        </p>
       </section>
-
-      <section id="vliv-na-najem" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="vliv-na-najem">
+        <h2>
           4. Vliv energetické náročnosti na nájem
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Zákon přímo neříká, že nájem v bytě třídy F musí být nižší než v bytě třídy B.
           Cenu určuje trh a dohoda smluvních stran. V praxi ale třída zásadně ovlivňuje:
         </p>
-        <ul className="mb-5 space-y-2 text-slate-400">
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>
-              <strong className="text-slate-300">Celkové měsíční náklady nájemce</strong> —
-              součet nájmu a energií. Pro nájemce je relevantní celá tato částka, ne jen
-              čisté nájemné.
-            </span>
+        <ul>
+          <li>
+            <strong>Celkové měsíční náklady nájemce</strong> —
+            součet nájmu a energií. Pro nájemce je relevantní celá tato částka, ne jen
+            čisté nájemné.
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>
-              <strong className="text-slate-300">Atraktivitu nabídky</strong> — pronajímatel
-              bytu třídy E nebo F obvykle naráží na delší dobu obsazení a vyšší fluktuaci.
-            </span>
+          <li>
+            <strong>Atraktivitu nabídky</strong> — pronajímatel
+            bytu třídy E nebo F obvykle naráží na delší dobu obsazení a vyšší fluktuaci.
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>
-              <strong className="text-slate-300">Vyjednávací pozici</strong> — nájemce má
-              při třídě F větší argument pro nižší nájemné nebo pro vyšší zápočet záloh.
-            </span>
+          <li>
+            <strong>Vyjednávací pozici</strong> — nájemce má
+            při třídě F větší argument pro nižší nájemné nebo pro vyšší zápočet záloh.
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>
-              <strong className="text-slate-300">Možnost dotace</strong> — programy Nová
-              zelená úsporám pro pronajímatele (revitalizace, výměna oken, fotovoltaika)
-              mohou energetickou náročnost vylepšit s podporou státu.
-            </span>
+          <li>
+            <strong>Možnost dotace</strong> — programy Nová
+            zelená úsporám pro pronajímatele (revitalizace, výměna oken, fotovoltaika)
+            mohou energetickou náročnost vylepšit s podporou státu.
           </li>
         </ul>
       </section>
-
-      <section id="vyuctovani" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="vyuctovani">
+        <h2>
           5. Vyúčtování energií u nájmu bytu
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Vedle PENB má nájem druhou energetickou stránku — vyúčtování záloh za služby
           (teplo, teplá voda, studená voda, společné prostory). Postup vyúčtování upravuje
           zákon č. 67/2013 Sb. a navazující vyhlášky.
         </p>
-        <p className="mb-4 leading-relaxed text-slate-400">Klíčová pravidla:</p>
-        <ul className="mb-5 space-y-2 text-slate-400">
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>
-              Vyúčtování se zpracovává za zúčtovací období (typicky kalendářní rok) a
-              musí být doručeno do 4 měsíců od jeho konce.
-            </span>
+        <p>Klíčová pravidla:</p>
+        <ul>
+          <li>
+            Vyúčtování se zpracovává za zúčtovací období (typicky kalendářní rok) a
+            musí být doručeno do 4 měsíců od jeho konce.
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>
-              Nájemce má lhůtu pro vznesení námitek (zpravidla 30 dnů od doručení).
-            </span>
+          <li>
+            Nájemce má lhůtu pro vznesení námitek (zpravidla 30 dnů od doručení).
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>
-              Přeplatek se vrací typicky do 4 měsíců od skončení reklamačního období,
-              nedoplatek bývá splatný ve stejné lhůtě.
-            </span>
+          <li>
+            Přeplatek se vrací typicky do 4 měsíců od skončení reklamačního období,
+            nedoplatek bývá splatný ve stejné lhůtě.
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500">•</span>
-            <span>
-              Rozúčtování tepla mezi nájemce v domě se řídí samostatnou vyhláškou — část
-              spotřeby se rozpočítává podle podlahové plochy, část podle náměrů
-              individuálních měřidel.
-            </span>
+          <li>
+            Rozúčtování tepla mezi nájemce v domě se řídí samostatnou vyhláškou — část
+            spotřeby se rozpočítává podle podlahové plochy, část podle náměrů
+            individuálních měřidel.
           </li>
         </ul>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           U bytů, kde má nájemce vlastní samostatné odběry (elektřina, plyn), si nájemce
           obvykle uzavírá smlouvu přímo s dodavatelem a vyúčtování řeší mimo nájemní vztah.
           V nájemní smlouvě je pak vhodné uvést, kdo odběry 'přepíše" a kdy.
         </p>
       </section>
-
-      <section id="caste-otazky" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="caste-otazky">
+        <h2>
           6. Časté otázky
         </h2>
-        <div className="space-y-4">
+        <div className="rows">
           {[
             {
               q: 'Musím mít PENB i u pronájmu jednoho pokoje?',
@@ -275,9 +240,9 @@ export default function EnergetickyStitekNajemne2026Page() {
               a: 'Seznam vede Ministerstvo průmyslu a obchodu. Zpracování PENB pro byt v bytovém domě stojí v praxi řádově nižší tisíce korun, pro rodinný dům vyšší.',
             },
           ].map((c) => (
-            <div key={c.q} className="rounded-2xl border border-white/8 lg-card p-5">
-              <div className="mb-2 text-sm font-black text-white">{c.q}</div>
-              <p className="text-sm leading-relaxed text-slate-400">{c.a}</p>
+            <div key={c.q}>
+              <p><strong>{c.q}</strong></p>
+              <p>{c.a}</p>
             </div>
           ))}
         </div>

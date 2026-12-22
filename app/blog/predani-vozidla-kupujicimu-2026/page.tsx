@@ -6,11 +6,9 @@ export const metadata = blogArticlePageMetadata("predani-vozidla-kupujicimu-2026
   description: "Praktický přehled toho, co řešit při předání vozidla kupujícímu. Stav vozu, klíče, technické doklady, příslušenství a proč je vhodné mít vše zachycené písemně.",
 });
 
-
 export default function PredaniVozidlaKupujicimu2026Page() {
   return (
     <>
-
       <ArticlePageLayout
         category="Vozidla"
         readTime="7 min"
@@ -51,49 +49,46 @@ export default function PredaniVozidlaKupujicimu2026Page() {
           { href: '/blog/doklady-pri-prodeji-auta-2026', label: 'Jaké doklady předat při prodeji auta' },
         ]}
       >
-        <section id="proc-predani-sepsat" className="mb-12 scroll-mt-6">
-          <h2 className="mb-4 text-2xl font-black tracking-tight text-white">1. Proč zachytit předání vozidla samostatně</h2>
-          <p className="mb-4 leading-relaxed text-slate-400">
+        <section id="proc-predani-sepsat">
+          <h2>1. Proč zachytit předání vozidla samostatně</h2>
+          <p>
             Pokud se po podpisu smlouvy objeví spor, bývá důležité vědět nejen to, co bylo ve smlouvě, ale i v jakém stavu bylo auto skutečně předáno. U ojetých vozů se to týká hlavně tachometru, viditelných vad, výbavy a dokladů.
           </p>
-          <p className="leading-relaxed text-slate-400">
+          <p>
             Samostatný podklad k předání pomáhá oběma stranám. Prodávající může doložit, v jakém stavu vozidlo předal, a kupující má jasně zachyceno, co všechno převzal.
           </p>
         </section>
-
-        <section id="co-predat" className="mb-12 scroll-mt-6">
-          <h2 className="mb-4 text-2xl font-black tracking-tight text-white">2. Co předat spolu s vozidlem</h2>
-          <div className="grid gap-4 sm:grid-cols-2">
+        <section id="co-predat">
+          <h2>2. Co předat spolu s vozidlem</h2>
+          <div className="rows">
             {[
               ['Klíče a ovladače', 'Počet klíčů, dálkových ovladačů, servisních klíčů nebo zabezpečovacích prvků.'],
               ['Doklady', 'Technické doklady, protokoly k STK nebo dalším kontrolám, servisní knížka a další relevantní podklady.'],
               ['Příslušenství', 'Náhradní kola, povinná výbava, nabíječka, střešní nosiče nebo další předávané vybavení.'],
               ['Stav vozidla', 'Stav tachometru, viditelné vady, poškození karoserie nebo interiéru a další důležité poznámky.'],
             ].map(([title, text]) => (
-              <div key={title} className="rounded-xl border border-white/8 lg-card p-4">
-                <div className="mb-1 text-sm font-black text-white">{title}</div>
-                <p className="text-sm leading-7 text-slate-400">{text}</p>
+              <div key={title}>
+                <p><strong>{title}</strong></p>
+                <p>{text}</p>
               </div>
             ))}
           </div>
         </section>
-
-        <section id="predavaci-protokol" className="mb-12 scroll-mt-6">
-          <h2 className="mb-4 text-2xl font-black tracking-tight text-white">3. Co má obsahovat předávací protokol k vozidlu</h2>
-          <p className="mb-4 leading-relaxed text-slate-400">
+        <section id="predavaci-protokol">
+          <h2>3. Co má obsahovat předávací protokol k vozidlu</h2>
+          <p>
             V běžné situaci dává smysl, aby protokol navazoval na kupní smlouvu a obsahoval minimálně identifikaci vozidla, datum předání, stav tachometru, výčet předaných klíčů a dokladů a prostor pro podpis obou stran.
           </p>
-          <p className="leading-relaxed text-slate-400">
+          <p>
             Užitečné bývá doplnit i stručný popis zjevného stavu vozidla. Ne proto, aby se vytvářel rozsáhlý znalecký dokument, ale aby bylo jasné, co bylo při předání zjevné a co bylo součástí dohody.
           </p>
         </section>
-
-        <section id="kdy-zvolit-balicek" className="mb-12 scroll-mt-6">
-          <h2 className="mb-4 text-2xl font-black tracking-tight text-white">4. Kdy stačí smlouva a kdy je praktičtější balíček</h2>
-          <p className="mb-4 leading-relaxed text-slate-400">
+        <section id="kdy-zvolit-balicek">
+          <h2>4. Kdy stačí smlouva a kdy je praktičtější balíček</h2>
+          <p>
             Pokud řešíte jednoduchý převod a stačí vám samotná kupní smlouva, dává smysl zůstat u samostatného dokumentu. Pokud ale chcete vedle smlouvy i podklady k fyzickému předání auta a dokladů, bývá praktičtější zvolit tematický balíček.
           </p>
-          <p className="leading-relaxed text-slate-400">
+          <p>
             Tematický balíček na SmlouvaHned není jiný typ služby. Je to širší standardizované řešení pro běžný převod vozidla, kdy vedle samotné smlouvy řešíte i praktickou stránku předání.
           </p>
         </section>

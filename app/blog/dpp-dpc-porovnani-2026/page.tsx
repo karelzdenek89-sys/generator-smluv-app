@@ -8,13 +8,11 @@ export const metadata = blogArticlePageMetadata("dpp-dpc-porovnani-2026", {
   description: "Praktický přehled rozdílů mezi dohodou o provedení práce a dohodou o pracovní činnosti. Limity hodin, odvody, písemná forma a kdy která dohoda dává smysl.",
 });
 
-
 export default function DppDpcPorovnani2026Page() {
   const dppOffer = getContextualOffer('dpp');
 
   return (
     <>
-
       <ArticlePageLayout
         category="Práce a zaměstnání"
         readTime="6 min"
@@ -57,22 +55,22 @@ export default function DppDpcPorovnani2026Page() {
           { href: '/blog/pracovni-smlouva-2026', label: 'Pracovní smlouva 2026' },
         ]}
       >
-        <section id="dpp-parametry" className="mb-12 scroll-mt-6">
-          <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+        <section id="dpp-parametry">
+          <h2>
             1. DPP — základní parametry
           </h2>
-          <p className="mb-4 leading-relaxed text-slate-400">
+          <p>
             Dohoda o provedení práce (DPP) je upravena § 75 zákoníku práce. Lze ji uzavřít na rozsah
             práce nejvýše 300 hodin ročně u jednoho zaměstnavatele. Do tohoto limitu se počítají
             hodiny ze všech dohod o provedení práce uzavřených u téhož zaměstnavatele v daném
             kalendářním roce.
           </p>
-          <p className="mb-4 leading-relaxed text-slate-400">
+          <p>
             DPP musí mít písemnou formu a musí v ní být vymezena práce (pracovní úkol), rozsah
             a doba, na kterou se dohoda uzavírá. Odměna není zákonem jako povinná náležitost
             stanovena, ale v praxi se vždy uvádí.
           </p>
-          <p className="leading-relaxed text-slate-400">
+          <p>
             Z hlediska odvodů platí, že pokud odměna z DPP u jednoho zaměstnavatele nepřesáhne
             rozhodný příjem 12 000 Kč hrubého měsíčně (pro rok 2026), nevzniká účast
             na nemocenském a důchodovém pojištění a z odměny se neodvádí sociální a zdravotní
@@ -81,28 +79,26 @@ export default function DppDpcPorovnani2026Page() {
             podle průměrné mzdy.
           </p>
         </section>
-
-        <section id="dpc-parametry" className="mb-12 scroll-mt-6">
-          <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+        <section id="dpc-parametry">
+          <h2>
             2. DPČ — základní parametry
           </h2>
-          <p className="mb-4 leading-relaxed text-slate-400">
+          <p>
             Dohoda o pracovní činnosti (DPČ) je upravena § 76 zákoníku práce. Na rozdíl od DPP
             nemá roční hodinový strop — je limitována průměrným týdenním rozsahem, který nesmí
             přesáhnout polovinu stanovené týdenní pracovní doby, tedy zpravidla 20 hodin týdně.
             Průměr se posuzuje za dobu, na kterou je dohoda uzavřena, nejdéle za 52 týdnů.
           </p>
-          <p className="mb-4 leading-relaxed text-slate-400">
+          <p>
             DPČ musí být uzavřena písemně. Povinné náležitosti zahrnují sjednané práce, rozsah
             pracovní doby a dobu, na kterou se dohoda uzavírá.
           </p>
-          <p className="leading-relaxed text-slate-400">
+          <p>
             Odvody z DPČ se platí při překročení rozhodného příjmu. Přesná hranice pro rok 2026
             se může lišit od předchozích let — doporučujeme ji před uzavřením dohody ověřit
             u mzdové účetní nebo na ČSSZ.
           </p>
         </section>
-
         <ArticleInlineCta
           title="Sestavte DPP přehledně online"
           body={`${dppOffer.description} ${dppOffer.price}.`}
@@ -111,89 +107,85 @@ export default function DppDpcPorovnani2026Page() {
           variant="subtle"
           articleSlug="dpp-dpc-porovnani-2026"
         />
-
-        <section id="klic-rozdily" className="mb-12 scroll-mt-6">
-          <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+        <section id="klic-rozdily">
+          <h2>
             3. Klíčové rozdíly přehledně
           </h2>
-          <div className="mb-6 lg-card overflow-x-auto rounded-2xl border border-white/[0.08]">
-            <table className="w-full tabular-nums text-sm">
+          <div className="post-table" role="region" aria-label="Klíčové rozdíly přehledně" tabIndex={0}>
+            <table>
               <thead>
-                <tr className="border-b border-white/[0.08] bg-white/[0.04]">
-                  <th className="px-4 py-3 text-left font-bold text-white">Parametr</th>
-                  <th className="px-4 py-3 text-left font-bold text-amber-400">DPP</th>
-                  <th className="px-4 py-3 text-left font-bold text-slate-300">DPČ</th>
+                <tr>
+                  <th scope="col">Parametr</th>
+                  <th scope="col">DPP</th>
+                  <th scope="col">DPČ</th>
                 </tr>
               </thead>
-              <tbody className="text-slate-400">
-                <tr className="border-b border-white/[0.06]">
-                  <td className="px-4 py-3">Hodinový limit</td>
-                  <td className="px-4 py-3">300 hod./rok u jednoho zaměstnavatele</td>
-                  <td className="px-4 py-3">Max. 20 hod./týden průměrně</td>
-                </tr>
-                <tr className="border-b border-white/[0.06]">
-                  <td className="px-4 py-3">Zákonný paragraf</td>
-                  <td className="px-4 py-3">§ 75 ZP</td>
-                  <td className="px-4 py-3">§ 76 ZP</td>
-                </tr>
-                <tr className="border-b border-white/[0.06]">
-                  <td className="px-4 py-3">Písemná forma</td>
-                  <td className="px-4 py-3">Povinná</td>
-                  <td className="px-4 py-3">Povinná</td>
-                </tr>
-                <tr className="border-b border-white/[0.06]">
-                  <td className="px-4 py-3">Limit bez odvodů SP/ZP (2026)</td>
-                  <td className="px-4 py-3">Do 11 999 Kč/měs.; účast od 12 000 Kč</td>
-                  <td className="px-4 py-3">Do 4 499 Kč/měs.; účast od 4 500 Kč</td>
+              <tbody>
+                <tr>
+                  <td>Hodinový limit</td>
+                  <td>300 hod./rok u jednoho zaměstnavatele</td>
+                  <td>Max. 20 hod./týden průměrně</td>
                 </tr>
                 <tr>
-                  <td className="px-4 py-3">Typické použití</td>
-                  <td className="px-4 py-3">Brigáda, jednorázová zakázka, kreativní práce</td>
-                  <td className="px-4 py-3">Pravidelná spolupráce, výpomoc do 20 hod./týden</td>
+                  <td>Zákonný paragraf</td>
+                  <td>§ 75 ZP</td>
+                  <td>§ 76 ZP</td>
+                </tr>
+                <tr>
+                  <td>Písemná forma</td>
+                  <td>Povinná</td>
+                  <td>Povinná</td>
+                </tr>
+                <tr>
+                  <td>Limit bez odvodů SP/ZP (2026)</td>
+                  <td>Do 11 999 Kč/měs.; účast od 12 000 Kč</td>
+                  <td>Do 4 499 Kč/měs.; účast od 4 500 Kč</td>
+                </tr>
+                <tr>
+                  <td>Typické použití</td>
+                  <td>Brigáda, jednorázová zakázka, kreativní práce</td>
+                  <td>Pravidelná spolupráce, výpomoc do 20 hod./týden</td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <p className="text-sm leading-relaxed text-slate-400">
+          <p>
             Limity odvodů se mohou meziročně měnit. Před uzavřením dohody doporučujeme ověřit
             aktuální hodnoty na stránkách ČSSZ nebo u mzdové účetní.
           </p>
         </section>
-
-        <section id="kdy-dpp" className="mb-12 scroll-mt-6">
-          <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+        <section id="kdy-dpp">
+          <h2>
             4. Kdy použít DPP
           </h2>
-          <p className="mb-4 leading-relaxed text-slate-400">
+          <p>
             DPP je vhodná pro situace, kdy rozsah práce nepřesáhne 300 hodin ročně u jednoho
             zaměstnavatele a kdy jde o jednorázový úkol nebo časově ohraničenou spolupráci.
             Typicky: sezonní brigáda, překlad dokumentu, grafické zpracování, přednáška nebo
             jednorázový projekt.
           </p>
-          <p className="leading-relaxed text-slate-400">
+          <p>
             DPP je zpravidla administrativně jednodušší než DPČ — zejména pokud odměna zůstane
             pod limitem pro odvody. Z pohledu zaměstnavatele to znamená nižší mzdové náklady
             a méně povinností vůči správě sociálního zabezpečení.
           </p>
         </section>
-
-        <section id="kdy-dpc" className="mb-12 scroll-mt-6">
-          <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+        <section id="kdy-dpc">
+          <h2>
             5. Kdy použít DPČ
           </h2>
-          <p className="mb-4 leading-relaxed text-slate-400">
+          <p>
             DPČ dává smysl tam, kde spolupráce probíhá pravidelně a kde by rozsah práce přesáhl
             300 hodin ročně — tedy kde DPP nestačí. Typicky jde o opakující se výpomoc s pevnějším
             rozvrhem, kdy si strany chtějí udržet flexibilitu bez plného pracovního poměru.
           </p>
-          <p className="leading-relaxed text-slate-400">
+          <p>
             Limit 20 hodin týdně průměrně ale znamená, že DPČ není vhodná pro situace, kde by
             zaměstnanec pracoval ve výši nebo blízko standardního plného úvazku. Pokud by
             spolupráce fakticky odpovídala pracovnímu poměru, je vhodnější uzavřít pracovní
             smlouvu.
           </p>
         </section>
-
         <ArticleInlineCta
           title="Spolupráce odpovídá plnému úvazku?"
           body="Pokud by dohoda fakticky nahrazovala pracovní poměr, je vhodnější uzavřít pracovní smlouvu online — včetně zkušební doby a povinných náležitostí."
@@ -202,18 +194,17 @@ export default function DppDpcPorovnani2026Page() {
           variant="subtle"
           articleSlug="dpp-dpc-porovnani-2026"
         />
-
-        <section id="co-musi-obsahovat" className="mb-12 scroll-mt-6">
-          <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+        <section id="co-musi-obsahovat">
+          <h2>
             6. Co musí každá dohoda obsahovat
           </h2>
-          <p className="mb-4 leading-relaxed text-slate-400">
+          <p>
             Obě dohody vyžadují písemnou formu. Zákon pro DPP vyžaduje: vymezení pracovního
             úkolu, sjednaný rozsah práce a dobu, na kterou se dohoda uzavírá. Pro DPČ platí
             totéž s tím, že místo pracovního úkolu se uvádí sjednané práce a jejich rozsah
             nesmí přesáhnout zmíněný týdenní průměr.
           </p>
-          <p className="leading-relaxed text-slate-400">
+          <p>
             V praxi se do obou dohod zpravidla uvádí i výše odměny, způsob a termín vyplacení,
             případně ujednání o mlčenlivosti nebo autorských právech u kreativních prací.
             Dobrá dohoda by měla být konkrétní — vágní vymezení úkolu nebo odměny bývá

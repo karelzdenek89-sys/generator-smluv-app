@@ -38,38 +38,20 @@ export default function RelatedArticles({ currentSlug, limit = 3 }: Props) {
   if (items.length === 0) return null;
 
   return (
-    <section className="mt-14 border-t border-white/8 pt-10" aria-labelledby="related-articles-heading">
-      <div className="mb-5 text-[11px] font-black uppercase tracking-widest text-slate-400">
-        Další články z blogu
-      </div>
-      <h2 id="related-articles-heading" className="mb-6 text-xl font-black tracking-tight text-white">
-        Mohlo by vás zajímat
-      </h2>
-      <div className="grid gap-4 md:grid-cols-3">
+    <section className="post-end" aria-labelledby="related-articles-heading">
+      <h2 id="related-articles-heading">Další články z blogu</h2>
+      <ul className="rows post-links">
         {items.map((article) => (
-          <Link
-            key={article.slug}
-            href={article.href}
-            className="group block rounded-2xl border border-white/8 lg-card p-5 transition hover:-translate-y-0.5 hover:border-amber-500/30"
-          >
-            <div className="mb-3 flex flex-wrap items-center gap-2">
-              <span className="lg-chip text-[10px] uppercase tracking-wider text-slate-200">
-                {article.category}
-              </span>
-              <span className="text-[11px] text-slate-400">{article.readTime}</span>
-            </div>
-            <h3 className="mb-2 text-sm font-black leading-snug tracking-tight text-white transition group-hover:text-amber-400">
+          <li key={article.slug}>
+            <Link href={article.href}>
               {article.title}
-            </h3>
-            <p className="line-clamp-3 text-xs leading-relaxed text-slate-400">
-              {article.excerpt}
-            </p>
-            <div className="mt-3 text-[11px] font-bold uppercase tracking-wider text-amber-400">
-              Číst článek →
-            </div>
-          </Link>
+              <small>
+                {article.category} · {article.readTime}
+              </small>
+            </Link>
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   );
 }

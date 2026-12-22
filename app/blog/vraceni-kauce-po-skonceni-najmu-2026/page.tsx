@@ -62,41 +62,37 @@ export default function VraceniKaucePage() {
         { href: '/blog/vypoved-z-najmu-bytu-2026', label: 'Výpověď z nájmu bytu' },
       ]}
     >
-      <section id="co-je-jistota" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">1. Co je jistota a jaký platí limit</h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+      <section id="co-je-jistota">
+        <h2>1. Co je jistota a jaký platí limit</h2>
+        <p>
           Jistota podle § 2254 občanského zákoníku (v běžné mluvě kauce) je peněžní částka, kterou nájemce
           složí pronajímateli k zajištění nájemného a dalších povinností z nájmu. Nejde o platbu předem, ale
           o zádržnou částku, kterou pronajímatel po skončení nájmu vrací.
         </p>
-        <div className="rounded-2xl border border-white/8 lg-card p-5 text-sm leading-7 text-slate-400">
-          <ul className="space-y-2">
-            <li>• jistota se sjednává písemně v nájemní smlouvě,</li>
-            <li>• jistota a případná smluvní pokuta nesmí dohromady přesáhnout trojnásobek měsíčního nájemného,</li>
-            <li>• po skončení nájmu má nájemce právo na vrácení jistoty i na úroky z ní.</li>
+          <ul>
+            <li>jistota se sjednává písemně v nájemní smlouvě,</li>
+            <li>jistota a případná smluvní pokuta nesmí dohromady přesáhnout trojnásobek měsíčního nájemného,</li>
+            <li>po skončení nájmu má nájemce právo na vrácení jistoty i na úroky z ní.</li>
           </ul>
-        </div>
-        <p className="mt-4 leading-relaxed text-slate-400">
+        <p>
           Limit tří měsíčních nájmů se počítá ze samotného nájemného, nikoli z nájemného včetně záloh na
           služby. Sjednání vyšší jistoty nemá oporu v zákoně.
         </p>
       </section>
-
-      <section id="kdy-se-vraci" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">2. Kdy a jak se jistota vrací</h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+      <section id="kdy-se-vraci">
+        <h2>2. Kdy a jak se jistota vrací</h2>
+        <p>
           Nárok na vrácení jistoty vzniká při skončení nájmu. Zákon výslovně říká, že pronajímatel jistotu
           vrátí nájemci při skončení nájmu. V praxi se vrací bez zbytečného odkladu poté, co nájemce byt
           předá a je zřejmé, zda má pronajímatel proti němu nějaké pohledávky.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           Pokud část jistoty souvisí se zálohami na služby, ponechávají si pronajímatelé někdy poměrnou část
           do vyúčtování služeb. Zadržení celé jistoty na dlouhé měsíce ale zákonnou oporu nemá a bývá častým
           důvodem sporu. Konkrétní lhůtu i způsob vrácení (na účet, proti podpisu) je proto vhodné sjednat
           přímo ve smlouvě.
         </p>
       </section>
-
       <ArticleInlineCta
         title="Zachyťte jistotu a její vrácení písemně"
         body="Formulář nájemní smlouvy pomůže nastavit výši jistoty, úročení i lhůtu a způsob jejího vrácení."
@@ -105,43 +101,40 @@ export default function VraceniKaucePage() {
         variant="subtle"
         articleSlug="vraceni-kauce-po-skonceni-najmu-2026"
       />
-
-      <section id="zapocet" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">3. Co si smí pronajímatel započíst</h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+      <section id="zapocet">
+        <h2>3. Co si smí pronajímatel započíst</h2>
+        <p>
           Při vrácení může pronajímatel proti jistotě započíst to, co mu nájemce z nájmu dluží — například
           neuhrazené nájemné, nedoplatek za služby nebo náhradu prokazatelné škody nad rámec běžného
           opotřebení. Jistota tedy neslouží k úhradě běžného opotřebení bytu, které je součástí obvyklého
           užívání.
         </p>
-        <ul className="space-y-3 text-slate-400">
+        <ul>
           {[
             'Dlužné nájemné a nedoplatky za služby lze z jistoty odečíst.',
             'Škoda nad rámec běžného opotřebení musí být doložitelná — pomůže předávací protokol a fotografie.',
             'Běžné opotřebení (vyšlapaný koberec, drobné oděrky) není důvod ke krácení jistoty.',
           ].map((item) => (
-            <li key={item} className="flex items-start gap-3"><span className="mt-1 text-amber-500">•</span><span>{item}</span></li>
+            <li key={item}>{item}</li>
           ))}
         </ul>
       </section>
-
-      <section id="uroky" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">4. Úroky z jistoty</h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+      <section id="uroky">
+        <h2>4. Úroky z jistoty</h2>
+        <p>
           Nájemce má podle § 2254 odst. 2 občanského zákoníku právo na úroky z jistoty od jejího poskytnutí
           alespoň ve výši zákonné sazby. Úrok tedy běží po celou dobu, kdy pronajímatel jistotu drží, a
           vyplácí se spolu s vrácením jistoty.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           Konkrétní výše „zákonné sazby" je v odborné praxi vykládána různě, protože zákon u jistoty
           nestanoví přesné procento. Právě proto se vyplatí výši úroku (nebo způsob jeho výpočtu) sjednat
           přímo ve smlouvě — předejdete tak dohadům při vracení.
         </p>
       </section>
-
-      <section id="jak-predejit-sporum" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">5. Jak předejít sporům při vracení</h2>
-        <ul className="space-y-3 text-slate-400">
+      <section id="jak-predejit-sporum">
+        <h2>5. Jak předejít sporům při vracení</h2>
+        <ul>
           {[
             'Je ve smlouvě uvedena přesná výše jistoty a to, že nepřesahuje trojnásobek nájemného?',
             'Je sjednána lhůta a způsob vrácení jistoty po skončení nájmu?',
@@ -149,11 +142,11 @@ export default function VraceniKaucePage() {
             'Je při nastěhování i vystěhování sepsán předávací protokol se stavem bytu a odečty měřidel?',
             'Je dohodnuta výše nebo způsob výpočtu úroků z jistoty?',
           ].map((item) => (
-            <li key={item} className="flex items-start gap-3"><span className="mt-1 text-amber-500">•</span><span>{item}</span></li>
+            <li key={item}>{item}</li>
           ))}
         </ul>
-        <p className="mt-6 text-sm leading-relaxed text-slate-400">
-          Zdroj: <a className="text-amber-400 hover:text-amber-300" href="https://www.zakonyprolidi.cz/cs/2012-89" target="_blank" rel="noreferrer">§ 2254 zákona č. 89/2012 Sb., občanský zákoník</a> (jistota při nájmu bytu, její limit, vrácení a úročení).
+        <p className="post-small">
+          Zdroj: <a href="https://www.zakonyprolidi.cz/cs/2012-89" target="_blank" rel="noreferrer">§ 2254 zákona č. 89/2012 Sb., občanský zákoník</a> (jistota při nájmu bytu, její limit, vrácení a úročení).
         </p>
       </section>
     </ArticlePageLayout>

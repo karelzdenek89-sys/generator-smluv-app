@@ -36,24 +36,41 @@ export default function LegislationWatchForm({ changeKey }: { changeKey: string 
   };
 
   if (state === 'sent') {
-    return <div className="mt-4 rounded-xl border border-emerald-500/25 bg-emerald-500/[0.05] p-3 text-xs leading-6 text-emerald-100" role="status">Potvrzovací odkaz jsme poslali na zadaný e-mail. Sledování se aktivuje až po potvrzení.</div>;
+    return (
+      <p className="mt-3 max-w-[65ch] text-base leading-relaxed text-cream" role="status">
+        Potvrzovací odkaz jsme poslali na zadaný e-mail. Sledování se aktivuje až po potvrzení.
+      </p>
+    );
   }
 
   if (!open) {
-    return <button type="button" onClick={() => setOpen(true)} className="mt-4 rounded-lg border border-white/10 px-3 py-2 text-xs font-semibold text-slate-300 transition hover:border-[#c9a852]/40 hover:text-white">Upozornit mě při změně stavu</button>;
+    return (
+      <button type="button" onClick={() => setOpen(true)} className="link-gold-elegant min-h-11 cursor-pointer text-base">
+        Upozornit mě při změně stavu
+      </button>
+    );
   }
 
   return (
-    <form onSubmit={submit} className="mt-4 rounded-xl border border-white/8 bg-white/[0.02] p-4">
-      <div className="text-xs font-semibold text-white">Funkční upozornění na tuto změnu</div>
-      <p className="mt-1 text-xs leading-5 text-slate-400">E-mail pošleme pouze při změně legislativního statusu nebo data účinnosti. Nejde o newsletter.</p>
-      <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-        <label htmlFor={`watch-${changeKey}`} className="sr-only">E-mail pro upozornění</label>
-        <input id={`watch-${changeKey}`} type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" placeholder="vas@email.cz" className="site-input min-w-0 flex-1" />
+    <form onSubmit={submit} className="site-content-card mt-4 w-full max-w-xl p-5">
+      <p className="text-sm leading-relaxed text-sand">E-mail pošleme pouze při změně legislativního statusu nebo data účinnosti. Nejde o newsletter.</p>
+      <label htmlFor={`watch-${changeKey}`} className="site-form-label mt-4">E-mail pro upozornění</label>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <input
+          id={`watch-${changeKey}`}
+          type="email"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          autoComplete="email"
+          placeholder="vas@email.cz"
+          aria-invalid={state === 'error' || undefined}
+          aria-describedby={state === 'error' ? `watch-${changeKey}-error` : undefined}
+          className="site-input min-w-0 flex-1"
+        />
         <button type="submit" disabled={state === 'sending'} className="site-button-secondary whitespace-nowrap">{state === 'sending' ? 'Odesílám…' : 'Poslat potvrzení'}</button>
       </div>
-      {state === 'error' ? <p role="alert" className="mt-2 text-xs text-red-300">{error}</p> : null}
-      <button type="button" onClick={() => { setOpen(false); setState('idle'); setError(''); }} className="mt-2 text-xs text-slate-400 underline decoration-slate-700 underline-offset-4 hover:text-white">Zavřít</button>
+      {state === 'error' ? <p id={`watch-${changeKey}-error`} role="alert" className="mt-2 text-sm text-red-400">{error}</p> : null}
+      <button type="button" onClick={() => { setOpen(false); setState('idle'); setError(''); }} className="mt-1 min-h-11 cursor-pointer text-sm text-sand-dim transition-colors hover:text-cream">Zavřít</button>
     </form>
   );
 }

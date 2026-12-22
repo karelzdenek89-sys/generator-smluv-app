@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import TrackView from '@/app/components/analytics/TrackView';
 import LegalChangeCard, { LegalStatusBadge } from '@/app/components/portal/LegalChangeCard';
-import PortalShell, { PortalDisclaimer, PortalSection, formatIsoDateCz } from '@/app/components/portal/PortalShell';
+import PortalShell, { PortalDisclaimer, PortalRow, PortalSection, PortalStack, formatIsoDateCz } from '@/app/components/portal/PortalShell';
 import {
   LEGAL_AUDIENCE_LIST,
   LEGAL_CHANGES,
@@ -43,72 +42,63 @@ export default function LegalRadarPage() {
   return (
     <PortalShell
       crumbs={[{ label: 'SmlouvaHned', href: '/' }, { label: 'Změny 2027', href: '/zmeny-2027' }]}
-      kicker="Legislativní radar"
       title="Změny 2027: co platí, co je schválené a co se teprve projednává"
-      lead="Každá položka má explicitní status, datum, dopad na vaše dokumenty a odkaz na oficiální zdroj. U konkrétní změny si můžete zapnout bezplatné e-mailové upozornění na změnu statusu nebo data účinnosti. Návrh zákona nikdy neprezentujeme jako platné právo."
+      lead="Každá položka má status, datum, dopad na vaše dokumenty a odkaz na oficiální zdroj. Návrh zákona nikdy neprezentujeme jako platné právo."
       updatedAt={verifiedAt}
       verifiedAt={verifiedAt}
+      action={<a href="#vsechny-zmeny" className="site-button-secondary">Vybrat změnu, kterou chci sledovat</a>}
     >
       <TrackView eventName="situation_viewed" eventParams={{ portal_situation: 'zmeny-2027', surface: 'legal_radar' }} />
 
-      <section className="mb-10 rounded-2xl border border-[#c9a852]/20 bg-[#c9a852]/[0.05] p-6" aria-labelledby="watch-intro-title">
-        <p className="site-kicker mb-2">Funkční upozornění zdarma</p>
-        <h2 id="watch-intro-title" className="font-serif text-2xl font-semibold text-white">Nemusíte změny kontrolovat ručně</h2>
-        <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-400">U konkrétní legislativní změny si můžete zapnout e-mailové upozornění. Zprávu odešleme pouze při změně legislativního statusu nebo data účinnosti. Nejde o newsletter.</p>
-        <a href="#vsechny-zmeny" className="site-button-secondary mt-5">Vybrat změnu, kterou chci sledovat</a>
-      </section>
-
-      <div className="space-y-14">
-        <section aria-labelledby="statuses-title">
-          <h2 id="statuses-title" className="sr-only">Jak číst statusy</h2>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {LEGAL_CHANGE_STATUSES.map((status) => (
-              <div key={status} className="lg-card rounded-2xl border border-white/[0.08] p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <LegalStatusBadge status={status} />
-                  <span className="text-xs text-slate-400">{counts[status]}</span>
-                </div>
-                <p className="mt-2 text-xs leading-6 text-slate-400">{LEGAL_CHANGE_STATUS_DESCRIPTIONS[status]}</p>
-              </div>
+      <PortalStack>
+        <PortalSection id="koho-se-tyka" title="Koho se změny týkají">
+          <ul className="rows">
+            {LEGAL_AUDIENCE_LIST.map((hub) => (
+              <PortalRow
+                key={hub.key}
+                href={hub.href}
+                title={hub.title}
+                description={hub.description}
+                meta={formatItemsCountCz(LEGAL_CHANGES.filter((change) => change.audiences.includes(hub.key)).length)}
+              />
             ))}
-          </div>
-        </section>
-
-        <PortalSection id="koho-se-tyka" kicker="Vyberte, koho se změny týkají" title="Tematické přehledy">
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {LEGAL_AUDIENCE_LIST.map((hub) => {
-              const hubChanges = LEGAL_CHANGES.filter((change) => change.audiences.includes(hub.key));
-              return (
-                <Link key={hub.key} href={hub.href} className="site-content-card group flex h-full flex-col rounded-2xl p-5 transition hover:border-[#c9a852]/40">
-                  <span className="text-[10px] font-black uppercase tracking-widest text-[#c9a852]">{hub.shortTitle}</span>
-                  <span className="mt-2 font-serif text-lg font-bold text-white group-hover:text-[#e2c77b]">{hub.title}</span>
-                  <span className="mt-2 flex-grow text-sm leading-7 text-slate-400">{hub.description}</span>
-                  <span className="mt-4 text-xs text-slate-400">{formatItemsCountCz(hubChanges.length)} · otevřít →</span>
-                </Link>
-              );
-            })}
-          </div>
+          </ul>
         </PortalSection>
 
-        <PortalSection id="vsechny-zmeny" kicker="Kompletní přehled" title="Všechny sledované změny">
-          <div className="space-y-5">
+        <PortalSection
+          id="vsechny-zmeny"
+          title="Všechny sledované změny"
+          lead="U každé změny si můžete zdarma zapnout e-mailové upozornění. Zprávu odešleme pouze při změně legislativního statusu nebo data účinnosti. Nejde o newsletter."
+        >
+          <dl className="mb-10 grid gap-x-16 gap-y-5 border-t border-gold/15 pt-6 sm:grid-cols-2">
+            {LEGAL_CHANGE_STATUSES.map((status) => (
+              <div key={status}>
+                <dt className="flex flex-wrap items-baseline gap-x-3">
+                  <LegalStatusBadge status={status} />
+                  <span className="text-sm text-sand-dim">{formatItemsCountCz(counts[status])}</span>
+                </dt>
+                <dd className="mt-1.5 max-w-[60ch] text-sm leading-relaxed text-sand-dim">{LEGAL_CHANGE_STATUS_DESCRIPTIONS[status]}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="rows">
             {LEGAL_CHANGES.map((change) => (
               <LegalChangeCard key={change.key} change={change} compact />
             ))}
           </div>
         </PortalSection>
 
-        <section className="rounded-2xl border border-white/8 lg-card p-6" aria-labelledby="method-title">
-          <h2 id="method-title" className="font-serif text-xl font-bold text-white">Jak radar vzniká</h2>
-          <ul className="mt-3 space-y-2 text-sm leading-7 text-slate-400">
-            <li>• Zdrojem jsou výhradně oficiální předpisy a úřady: e-Sbírka, Poslanecká sněmovna, MPSV, ČSSZ, Finanční správa, MPO, EUR-Lex.</li>
-            <li>• Každá položka nese datum poslední ruční kontroly (naposledy {formatIsoDateCz(verifiedAt)}). Položky po 90 dnech označujeme interně k revizi.</li>
-            <li>• Automatizace smí označit, že je potřeba kontrola; nikdy sama nemění právní obsah dokumentů. Nové verze šablon procházejí ručním review.</li>
+        <section aria-labelledby="method-title">
+          <h2 id="method-title" className="text-xl">Jak radar vzniká</h2>
+          <ul className="mt-3 max-w-[70ch] list-disc space-y-2 pl-5 text-base leading-relaxed text-sand marker:text-gold">
+            <li>Zdrojem jsou výhradně oficiální předpisy a úřady: e-Sbírka, Poslanecká sněmovna, MPSV, ČSSZ, Finanční správa, MPO, EUR-Lex.</li>
+            <li>Každá položka nese datum poslední ruční kontroly (naposledy {formatIsoDateCz(verifiedAt)}). Položky po 90 dnech označujeme interně k revizi.</li>
+            <li>Automatizace smí označit, že je potřeba kontrola; nikdy sama nemění právní obsah dokumentů. Nové verze šablon procházejí ručním review.</li>
           </ul>
         </section>
 
         <PortalDisclaimer />
-      </div>
+      </PortalStack>
     </PortalShell>
   );
 }

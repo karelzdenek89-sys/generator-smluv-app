@@ -21,6 +21,7 @@ import { LANDINGS } from '@/lib/i18n/landings';
 import { SITE_URL } from '@/lib/seo/site';
 import { getTierPriceCzk } from '@/lib/pricing';
 import { FOREIGN_LOCALES, LOCALE_META } from '@/lib/i18n/locales';
+import { LandingHero, LandingSection, landingLinkClass } from '@/app/components/landing/LandingBlocks';
 import BilingualAdvantageSection from '@/app/components/marketing/BilingualAdvantageSection';
 
 type LocalePageProps = {
@@ -28,7 +29,6 @@ type LocalePageProps = {
 };
 
 const pageCopy: Record<Exclude<AppLocale, 'cs'>, {
-  eyebrow: string;
   title: string;
   subtitle: string;
   coreHeading: string;
@@ -42,7 +42,6 @@ const pageCopy: Record<Exclude<AppLocale, 'cs'>, {
 }> = {
   en: {
     learnMore: 'Learn more',
-    eyebrow: 'Contracts for foreigners in the Czech Republic',
     title: 'SmlouvaHned for expats',
     subtitle:
       `Fill in the form in English and get the Czech contract and a complete English translation of every article in one PDF. Paid documents start at CZK ${getTierPriceCzk('basic')}, with the explanatory translation included.`,
@@ -54,7 +53,6 @@ const pageCopy: Record<Exclude<AppLocale, 'cs'>, {
     cta: 'Open form',
   },
   ua: {
-    eyebrow: 'Документи для іноземців у Чехії',
     title: 'SmlouvaHned для іноземців',
     subtitle:
       `Заповніть форму українською й отримайте чеський договір і повний український переклад кожної статті в одному PDF. Платні документи коштують від ${getTierPriceCzk('basic')} чеських крон. Пояснювальний переклад включено в ціну.`,
@@ -175,155 +173,142 @@ export default async function LocaleLandingPage({ params }: LocalePageProps) {
       ? OTHER_CONTRACTS_CZECH_ONLY_HINT[locale]
       : OTHER_CONTRACTS_CZECH_ONLY_HINT.en;
 
+  // Rozsah překladu je u všech šesti smluv stejný, proto stojí jednou nad seznamem.
+  const capability =
+    locale === 'en' || locale === 'ua'
+      ? getExpatContractCapability(locale, coreContracts[0].capabilityKey)
+      : copy.supportedBadge;
+
   return (
-    <main className="min-h-screen bg-transparent text-slate-200">
-      <section className="mx-auto max-w-7xl px-6 py-10 md:px-10 md:py-16">
-        <nav className="mb-8 flex flex-wrap items-center justify-between gap-4 md:mb-16">
-          <Link href="/" className="font-serif italic text-lg font-semibold text-white">
+    <main className="site-page">
+      <div className="site-frame pb-20 pt-4 md:pb-28 md:pt-6">
+        <nav className="flex flex-wrap items-center justify-between gap-x-6 text-sm text-sand">
+          <Link href="/" className="inline-flex min-h-11 items-center text-lg font-medium text-cream">
             SmlouvaHned.cz
           </Link>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-x-6">
             <Link
               href="/blog#expat-guides-heading"
-              className="text-xs font-semibold text-slate-400 transition hover:text-white"
+              className="inline-flex min-h-11 items-center transition-colors hover:text-cream"
             >
               {locale === 'en' ? 'Blog' : 'Блог'}
             </Link>
-          <div className="flex flex-wrap gap-2 text-xs font-bold uppercase tracking-widest text-slate-400">
             {localeLinks.map((item) => (
               <Link
                 key={item.locale}
                 href={item.href}
                 aria-label={item.ariaLabel}
                 aria-current={item.locale === locale ? 'page' : undefined}
-                className={`inline-flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
-                  item.locale === locale
-                    ? 'border-[#c9a852]/50 bg-[#c9a852]/10 text-[#c9a852]'
-                    : 'border-white/10 bg-white/5 hover:border-white/20 hover:text-white'
-                }`}
+                className="inline-flex min-h-11 items-center gap-2 transition-colors hover:text-cream aria-[current=page]:text-cream"
               >
                 <span aria-hidden="true">{item.flag}</span>
-                {item.label}
+                <span className={item.locale === locale ? 'underline decoration-gold underline-offset-8' : undefined}>
+                  {item.label}
+                </span>
               </Link>
             ))}
           </div>
-          </div>
         </nav>
 
-        <div className="max-w-3xl">
-          <p className="site-kicker mb-4">{copy.eyebrow}</p>
-          <h1 className="font-serif text-5xl font-bold tracking-tight text-white md:text-7xl">
-            {copy.title}
-          </h1>
-          <p className="mt-7 max-w-2xl text-lg leading-8 text-slate-300">
-            {copy.subtitle}
-          </p>
-          <div className="mt-6 flex flex-wrap items-center gap-4">
-            <Link href="#documents" className="site-button-primary">
-              {locale === 'en' ? 'Choose a contract' : 'Обрати договір'} <span aria-hidden="true" className="ml-2">↓</span>
-            </Link>
-            <Link href={withLocale('/zakaznicka-zona', locale)} className="text-sm font-semibold text-[#e8d092] underline-offset-4 hover:underline">
-              {locale === 'en' ? 'My documents' : 'Мої документи'}
-            </Link>
-          </div>
-          <p className="mt-5 max-w-2xl text-sm leading-7 text-slate-400">
-            {copy.legalStrip ??
-              'Not legal advice. Not immigration advice. Not a certified or official translation. Czech wording prevails.'}
-          </p>
-        </div>
-      </section>
+        <LandingHero
+          title={copy.title}
+          lead={copy.subtitle}
+          note={
+            copy.legalStrip ??
+            'Not legal advice. Not immigration advice. Not a certified or official translation. Czech wording prevails.'
+          }
+        >
+          <Link href="#documents" className="site-button-primary">
+            {locale === 'en' ? 'Choose a contract' : 'Обрати договір'}
+          </Link>
+          <Link href={withLocale('/zakaznicka-zona', locale)} className={landingLinkClass}>
+            {locale === 'en' ? 'My documents' : 'Мої документи'}
+          </Link>
+        </LandingHero>
 
-      <div className="mx-auto max-w-7xl px-6 pb-16 md:px-10">
-        <BilingualAdvantageSection locale={locale === 'ua' ? 'ua' : 'en'} id="translation" />
-      </div>
-
-      <section id="documents" className="mx-auto max-w-7xl scroll-mt-8 px-6 pb-12 md:px-10">
-        <div className="mb-8">
-          <p className="site-kicker mb-2">{locale === 'ua' ? 'Для іноземців' : 'Foreigner / Expat Pack'}</p>
-          <h2 className="font-serif text-4xl font-bold text-white">{copy.coreHeading}</h2>
-          <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-400">{copy.coreSub}</p>
-        </div>
-
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {coreContracts.map((contract) => {
-            const card = coreContractCopy(locale, contract.capabilityKey);
-            return (
-            <div
-              key={contract.href}
-              className="group rounded-2xl border border-[#c9a852]/25 lg-card p-6 transition hover:border-[#c9a852]/60"
-            >
-              <p className="mb-3 text-[10px] font-bold leading-snug tracking-wide text-emerald-200">
-                {locale === 'en' || locale === 'ua'
-                  ? getExpatContractCapability(locale, contract.capabilityKey)
-                  : copy.supportedBadge}
-              </p>
-              <h3 className="text-xl font-bold text-white group-hover:text-[#c9a852]">{card.title}</h3>
-              <p className="mt-3 text-sm leading-7 text-slate-400">{card.description}</p>
-              <div className="mt-5 flex flex-wrap gap-3">
-                <Link
-                  href={withLocale(contract.href, locale)}
-                  className="text-sm font-bold text-[#c9a852] hover:text-[#e8d5a8]"
+        <LandingSection
+          id="documents"
+          title={copy.coreHeading}
+          lead={copy.coreSub}
+          className="scroll-mt-4"
+        >
+          <p className="-mt-4 mb-8 max-w-[65ch] text-sm leading-relaxed text-sand-dim">{capability}</p>
+          <ul className="rows">
+            {coreContracts.map((contract) => {
+              const card = coreContractCopy(locale, contract.capabilityKey);
+              return (
+                <li
+                  key={contract.href}
+                  className="grid gap-x-10 gap-y-1 py-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_auto]"
                 >
-                  {copy.cta} →
-                </Link>
-                {(locale === 'en' || locale === 'ua') ? (
-                  <Link
-                    href={locale === 'ua' ? contract.seoHrefUa : contract.seoHrefEn}
-                    className="text-sm font-semibold text-slate-400 hover:text-white"
-                  >
-                    {copy.learnMore ?? 'Learn more'}
-                  </Link>
-                ) : null}
-              </div>
-            </div>
-            );
-          })}
-        </div>
-      </section>
+                  <h3 className="text-base leading-relaxed">{card.title}</h3>
+                  <p className="max-w-[60ch] leading-relaxed">{card.description}</p>
+                  <div className="flex flex-wrap gap-x-6 md:-mt-2.5 md:self-start md:justify-end">
+                    <Link
+                      href={withLocale(contract.href, locale)}
+                      aria-label={`${copy.cta}: ${card.title}`}
+                      className={landingLinkClass}
+                    >
+                      {copy.cta}
+                    </Link>
+                    {locale === 'en' || locale === 'ua' ? (
+                      <Link
+                        href={locale === 'ua' ? contract.seoHrefUa : contract.seoHrefEn}
+                        aria-label={`${copy.learnMore ?? 'Learn more'}: ${card.title}`}
+                        className="inline-flex min-h-11 items-center text-sm text-sand transition-colors hover:text-cream"
+                      >
+                        {copy.learnMore ?? 'Learn more'}
+                      </Link>
+                    ) : null}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </LandingSection>
 
-      <section className="mx-auto max-w-7xl px-6 pb-10 md:px-10">
-        <div className="lg-card rounded-2xl border border-white/[0.1] p-6">
-          <h2 className="text-lg font-bold text-white">
-            {locale === 'en' ? 'Blog guides for foreigners' : 'Блог для іноземців'}
-          </h2>
-          <p className="mt-2 text-sm leading-7 text-slate-400">
-            {locale === 'en'
+        <div className="pt-16 md:pt-24">
+          <BilingualAdvantageSection locale={locale === 'ua' ? 'ua' : 'en'} id="translation" />
+        </div>
+
+        <LandingSection
+          title={locale === 'en' ? 'Blog guides for foreigners' : 'Блог для іноземців'}
+          lead={
+            locale === 'en'
               ? 'Step-by-step articles linking to each English contract form.'
-              : 'Покрокові статті з посиланнями на форми українською.'}
-          </p>
+              : 'Покрокові статті з посиланнями на форми українською.'
+          }
+        >
           <Link
             href={
               locale === 'en'
                 ? '/blog/expat/foreigners-czech-contracts-guide-en'
                 : '/blog/expat/foreigners-czech-contracts-guide-ua'
             }
-            className="mt-4 inline-flex text-sm font-bold text-[#c9a852] hover:text-[#e8d5a8]"
+            className={`-mt-4 ${landingLinkClass}`}
           >
-            {locale === 'en' ? 'Read all guides →' : 'Усі гіди →'}
+            {locale === 'en' ? 'Read all guides' : 'Усі гіди'}
           </Link>
-        </div>
-      </section>
+        </LandingSection>
 
-      <section className="mx-auto max-w-7xl px-6 pb-20 md:px-10">
-        <div className="mb-6">
-          <h2 className="font-serif text-3xl font-bold text-white">{copy.otherHeading}</h2>
-          <p className="mt-2 text-sm leading-7 text-slate-400">{otherContractsHint}</p>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {otherContracts.map(({ title, href }) => (
-            <Link
-              key={href}
-              href={withLocale(href, locale)}
-              className="lg-card lg-interactive rounded-2xl border border-white/[0.1] p-4 text-sm text-slate-300 hover:text-white"
-            >
-              <div className="mb-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                {copy.czechBadge}
-              </div>
-              {title}
-            </Link>
-          ))}
-        </div>
-      </section>
+        <LandingSection title={copy.otherHeading} lead={otherContractsHint}>
+          <ul
+            aria-label={copy.czechBadge}
+            className="grid gap-x-12 border-b border-[var(--line)] sm:grid-cols-2 lg:grid-cols-3"
+          >
+            {otherContracts.map(({ title, href }) => (
+              <li key={href} className="border-t border-[var(--line)]">
+                <Link
+                  href={withLocale(href, locale)}
+                  className="flex min-h-14 items-center py-3 text-cream transition-colors hover:text-gold-light"
+                >
+                  {title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </LandingSection>
+      </div>
     </main>
   );
 }

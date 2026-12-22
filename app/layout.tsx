@@ -2,11 +2,11 @@ import type { Metadata } from 'next';
 import { LOCALE_BOOTSTRAP_SCRIPT } from '@/lib/locale-bootstrap';
 import { SIDEBAR_BOOTSTRAP_SCRIPT } from '@/lib/sidebar-bootstrap';
 import { buildSearchIndex } from '@/lib/search-index';
-import GlassLight from '@/app/components/shell/GlassLight';
-import { Inter, Newsreader } from 'next/font/google';
+import { Forum, Inter, Marcellus } from 'next/font/google';
 import './globals.css';
 import CookiesBanner from '@/app/components/CookiesBanner';
 import Footer from '@/app/components/Footer';
+import EngraveFilter from '@/app/components/shell/EngraveFilter';
 import RouteChrome from '@/app/components/RouteChrome';
 import SiteAnalytics from '@/app/components/SiteAnalytics';
 import GoogleAnalytics from '@/app/components/analytics/GoogleAnalytics';
@@ -19,13 +19,24 @@ const inter = Inter({
   display: 'swap',
 });
 
-// Nadpisy: vzpřímený editorský serif (Newsreader) místo kurzívového Playfair —
-// střízlivější, čitelnější a bližší charakteru smluvního portálu.
-const newsreader = Newsreader({
+// Nadpisy: lapidární písmo odvozené z nápisů tesaných do kamene, proto na něm
+// rytina působí přirozeně (DESIGN.md › Typografie). Má jediný řez.
+const marcellus = Marcellus({
   subsets: ['latin', 'latin-ext'],
-  weight: ['400', '500', '600', '700'],
+  weight: '400',
   variable: '--font-serif',
   display: 'swap',
+  // Automatická náhrada (Times) umí azbuku, takže by předběhla Forum.
+  adjustFontFallback: false,
+});
+
+// Marcellus nemá azbuku; ukrajinské nadpisy doplňuje Forum ze stejné tradice.
+const forum = Forum({
+  subsets: ['cyrillic'],
+  weight: '400',
+  variable: '--font-serif-cyrillic',
+  display: 'swap',
+  preload: false,
 });
 
 const BASE_URL = SITE_URL;
@@ -86,7 +97,7 @@ export default function RootLayout({
       <head>
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="dns-prefetch" href="https://checkout.stripe.com" />
-        <meta name="theme-color" content="#070b14" />
+        <meta name="theme-color" content="#0b1a30" />
         <meta
           name="seznam-wmt"
           content="irwgPLPYV6BMauGdQg0JouWP5IPhHwKx"
@@ -95,11 +106,11 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: SIDEBAR_BOOTSTRAP_SCRIPT }} />
       </head>
       <body
-        className={`${inter.variable} ${newsreader.variable} antialiased text-[#d7dee8]`}
+        className={`${inter.variable} ${marcellus.variable} ${forum.variable} antialiased`}
         style={{ colorScheme: 'dark' }}
       >
+        <EngraveFilter />
         <RouteChrome searchItems={SEARCH_INDEX} />
-        <GlassLight />
         <div id="hlavni-obsah" tabIndex={-1} className="outline-none">{children}</div>
         <Footer />
         <CookiesBanner />

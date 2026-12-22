@@ -7,7 +7,6 @@ export const metadata = blogArticlePageMetadata("podnajem-vs-najem-cizinci-2026"
   description: "Rozdíl mezi nájemní a podnájemní smlouvou pro cizince v ČR 2026. Jaké doklady vyžaduje OAMP a proč chybějící souhlas vlastníka ohrozí vízum.",
 });
 
-
 export default function PodnajemVsNajemCizinciPage() {
   return (
     <ArticlePageLayout
@@ -50,50 +49,42 @@ export default function PodnajemVsNajemCizinciPage() {
         { href: '/blog/chyby-pri-pronajmu-bytu-2026', label: 'Chyby při pronájmu bytu' },
       ]}
     >
-      <section id="hlavni-rozdil" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="hlavni-rozdil">
+        <h2>
           1. Hlavní rozdíl: Nájem vs. podnájem
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Základní rozdíl spočívá v tom, kdo s kým smlouvu uzavírá:
         </p>
-        <ul className="mb-6 space-y-3 text-slate-400">
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500 font-bold">→</span>
-            <div>
-              <strong className="text-white">Nájemní smlouva (Nájem):</strong> Uzavírá se přímo mezi{' '}
-              <strong className="text-slate-300">vlastníkem nemovitosti</strong> a nájemcem. Nájemce získává silnou zákonnou ochranu podle občanského zákoníku.
-            </div>
+        <ul>
+          <li>
+            <strong>Nájemní smlouva (Nájem):</strong> Uzavírá se přímo mezi{' '}
+            <strong>vlastníkem nemovitosti</strong> a nájemcem. Nájemce získává silnou zákonnou ochranu podle občanského zákoníku.
           </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 flex-shrink-0 text-amber-500 font-bold">→</span>
-            <div>
-              <strong className="text-white">Podnájemní smlouva (Podnájem):</strong> Uzavírá se mezi{' '}
-              <strong className="text-slate-300">nájemcem bytu</strong> (který má byt pronajatý od vlastníka) a třetí osobou (podnájemcem). Vlastník bytu není přímou stranou této smlouvy.
-            </div>
+          <li>
+            <strong>Podnájemní smlouva (Podnájem):</strong> Uzavírá se mezi{' '}
+            <strong>nájemcem bytu</strong> (který má byt pronajatý od vlastníka) a třetí osobou (podnájemcem). Vlastník bytu není přímou stranou této smlouvy.
           </li>
         </ul>
-        <div className="rounded-2xl border border-sky-500/15 bg-sky-500/5 p-5 text-sm text-slate-400 leading-relaxed">
-          <strong className="text-sky-400">Příklad:</strong> Pokud si pronajímáte byt od družstva (družstevní byt), družstvo je vlastník, člen družstva je nájemce a vy jste z právního hlediska podnájemce. Smlouva, kterou podepisujete, je podnájemní smlouva.
-        </div>
+        <p className="post-note">
+          <strong>Příklad:</strong> Pokud si pronajímáte byt od družstva (družstevní byt), družstvo je vlastník, člen družstva je nájemce a vy jste z právního hlediska podnájemce. Smlouva, kterou podepisujete, je podnájemní smlouva.
+        </p>
       </section>
-
-      <section id="oamp-pozadavky" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="oamp-pozadavky">
+        <h2>
           2. Požadavky OAMP a doklad o ubytování
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Při žádosti o vízum, dlouhodobý pobyt nebo při nahlášení změny adresy na OAMP (Ministerstvo vnitra ČR) musíte předložit formální{' '}
-          <strong className="text-slate-300">Doklad o ubytování</strong>. Tímto dokladem může být buď vyplněný formulář s úředně ověřeným podpisem vlastníka, nebo přímo nájemní/podnájemní smlouva.
+          <strong>Doklad o ubytování</strong>. Tímto dokladem může být buď vyplněný formulář s úředně ověřeným podpisem vlastníka, nebo přímo nájemní/podnájemní smlouva.
         </p>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Pokud předkládáte nájemní smlouvu uzavřenou s vlastníkem, úředníkům to plně dostačuje. Vlastnictví si OAMP ověří v katastru nemovitostí.
         </p>
-        <p className="mb-4 leading-relaxed text-slate-400">
-          Pokud však předkládáte <strong className="text-slate-300">podnájemní smlouvu</strong>, úřad vyžaduje doložení celého řetězce smluv a souhlasů. Konkrétně musíte prokázat, že osoba, která vám byt podnajala (nájemce), má k tomu oprávnění od vlastníka.
+        <p>
+          Pokud však předkládáte <strong>podnájemní smlouvu</strong>, úřad vyžaduje doložení celého řetězce smluv a souhlasů. Konkrétně musíte prokázat, že osoba, která vám byt podnajala (nájemce), má k tomu oprávnění od vlastníka.
         </p>
       </section>
-
       <ArticleInlineCta
         title="Vygenerujte si smlouvu v češtině s cizojazyčným vedením"
         body="OAMP vyžaduje dokumenty v českém jazyce. SmlouvaHned vám umožní vyplnit údaje v angličtině či ukrajinštině, ale výsledné PDF je sestaveno v bezchybné úřední češtině."
@@ -101,40 +92,38 @@ export default function PodnajemVsNajemCizinciPage() {
         href="/podnajem"
         variant="subtle"
       />
-
-      <section id="souhlas-vlastnika" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="souhlas-vlastnika">
+        <h2>
           3. Souhlas vlastníka — kritický bod pro podnájem
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Podle § 2275 občanského zákoníku platí, že pokud nájemce v bytě sám trvale nebydlí, může jej přenechat do podnájmu{' '}
-          <strong className="text-slate-300">pouze s písemným souhlasem pronajímatele (vlastníka)</strong>.
+          <strong>pouze s písemným souhlasem pronajímatele (vlastníka)</strong>.
         </p>
-        <p className="mb-4 leading-relaxed text-slate-400">
-          Pokud na OAMP doložíte podnájemní smlouvu, ale <strong className="text-slate-300">nepředložíte písemný souhlas vlastníka</strong> s podnájmem, úřad vaše ubytování neuzná. OAMP vám určí lhůtu k nápravě, a pokud souhlas nedoložíte, vaše žádost o vízum nebo pobyt bude{' '}
-          <strong className="text-slate-300">zamítnuta</strong>.
+        <p>
+          Pokud na OAMP doložíte podnájemní smlouvu, ale <strong>nepředložíte písemný souhlas vlastníka</strong> s podnájmem, úřad vaše ubytování neuzná. OAMP vám určí lhůtu k nápravě, a pokud souhlas nedoložíte, vaše žádost o vízum nebo pobyt bude{' '}
+          <strong>zamítnuta</strong>.
         </p>
-        <div className="rounded-2xl border border-red-500/15 bg-red-500/5 p-5 text-sm text-slate-400 leading-relaxed mb-4">
-          <strong className="text-red-400">⚠️ Pozor:</strong> Podnájem bez písemného souhlasu vlastníka (pokud nájemce v bytě nebydlí) je hrubým porušením nájemní smlouvy. Vlastník může nájemci okamžitě vypovědět nájem, což automaticky ukončí i váš podnájem a budete se muset vystěhovat.
-        </div>
+        <p className="post-note">
+          <strong>Pozor:</strong> Podnájem bez písemného souhlasu vlastníka (pokud nájemce v bytě nebydlí) je hrubým porušením nájemní smlouvy. Vlastník může nájemci okamžitě vypovědět nájem, což automaticky ukončí i váš podnájem a budete se muset vystěhovat.
+        </p>
       </section>
-
-      <section id="rozdil-v-pravech" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="rozdil-v-pravech">
+        <h2>
           4. Rozdíl v právech a ochraně před výpovědí
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Kromě vízových záležitostí má typ smlouvy obrovský dopad na vaše jistoty bydlení. Podnájemce má výrazně slabší postavení než nájemce:
         </p>
-        <ul className="mb-6 space-y-3 text-slate-400">
-          <li className="flex items-start gap-2">
-            <strong className="text-white">Žádná zákonná ochrana výpovědních důvodů:</strong> U nájemní smlouvy může pronajímatel dát výpověď jen ze zákonem definovaných důvodů (např. neplacení nájemného). U podnájemní smlouvy si smluvní strany mohou sjednat výpověď z jakéhokoliv důvodu nebo zcela bez udání důvodů.
+        <ul>
+          <li>
+            <strong>Žádná zákonná ochrana výpovědních důvodů:</strong> U nájemní smlouvy může pronajímatel dát výpověď jen ze zákonem definovaných důvodů (např. neplacení nájemného). U podnájemní smlouvy si smluvní strany mohou sjednat výpověď z jakéhokoliv důvodu nebo zcela bez udání důvodů.
           </li>
-          <li className="flex items-start gap-2">
-            <strong className="text-white">Automatický zánik:</strong> Pokud skončí nájemní smlouva mezi vlastníkem a hlavním nájemcem (např. dohodou nebo výpovědí), váš podnájem okamžitě a bez náhrady zaniká. Nemáte žádné právo v bytě zůstat.
+          <li>
+            <strong>Automatický zánik:</strong> Pokud skončí nájemní smlouva mezi vlastníkem a hlavním nájemcem (např. dohodou nebo výpovědí), váš podnájem okamžitě a bez náhrady zaniká. Nemáte žádné právo v bytě zůstat.
           </li>
-          <li className="flex items-start gap-2">
-            <strong className="text-white">Hlášený pobyt a doklady pro úřady:</strong> U nájmu bývá doložení adresy jednodušší, protože smlouva je přímo s vlastníkem. U podnájmu je potřeba pečlivě doložit, že hlavní nájemce smí byt nebo jeho část dál přenechat, případně přiložit písemný souhlas vlastníka.
+          <li>
+            <strong>Hlášený pobyt a doklady pro úřady:</strong> U nájmu bývá doložení adresy jednodušší, protože smlouva je přímo s vlastníkem. U podnájmu je potřeba pečlivě doložit, že hlavní nájemce smí byt nebo jeho část dál přenechat, případně přiložit písemný souhlas vlastníka.
           </li>
         </ul>
       </section>

@@ -5,10 +5,12 @@ import TrackedLink from '@/app/components/analytics/TrackedLink';
 import WizardToolView from '@/app/components/portal/WizardToolView';
 import PortalShell, {
   EscalationNotice,
+  FaqFolds,
   LinkList,
-  PortalCard,
   PortalDisclaimer,
+  PortalRow,
   PortalSection,
+  PortalStack,
 } from '@/app/components/portal/PortalShell';
 import { LegalStatusBadge } from '@/app/components/portal/LegalChangeCard';
 import { getLegalChangesForAudience } from '@/lib/legal/radar';
@@ -65,113 +67,96 @@ export default function ZamestnavamHubPage() {
   return (
     <PortalShell
       crumbs={[{ label: 'SmlouvaHned', href: '/' }, { label: 'Zaměstnávám', href: '/zamestnavam' }]}
-      kicker="Zaměstnávám"
       title="Co potřebujete vyřešit?"
-      lead="Ne paragrafy, ale situace: přijímám člověka, potřebuji brigádníka, spolupracuji s OSVČ, chráním know-how, měním podmínky, končím pracovní poměr. Ke každé máte odpověď, nástroj a dokument."
+      lead="Přijímáte člověka, hledáte brigádníka, spolupracujete s OSVČ, měníte podmínky nebo končíte pracovní poměr. Ke každé situaci máte odpověď a postup."
     >
       <TrackView eventName="situation_viewed" eventParams={{ portal_situation: 'zamestnavam', surface: 'situation_hub' }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(faqPageSchema(faq)) }} />
 
-      <div className="space-y-16">
-        <PortalSection id="situace" kicker="Vyberte situaci" title="Šest nejčastějších situací zaměstnavatele">
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <PortalStack>
+        <PortalSection id="situace" title="Nejčastější situace zaměstnavatele">
+          <ul className="rows">
             {articles.map((article) => (
-              <Link key={article.slug} href={articleHref(article)} className="site-content-card interactive-card group flex h-full flex-col rounded-2xl p-5 transition hover:border-[#c9a852]/40">
-                <span className="text-[10px] font-black uppercase tracking-widest text-[#c9a852]">{article.question}</span>
-                <span className="mt-2 font-serif text-lg font-bold text-white group-hover:text-[#e2c77b]">{article.title}</span>
-                <span className="mt-2 flex-grow text-sm leading-7 text-slate-400">{article.answer.split('. ')[0]}.</span>
-                <span className="mt-4 text-xs font-semibold text-slate-400">Odpověď a postup →</span>
-              </Link>
+              <PortalRow key={article.slug} href={articleHref(article)} title={article.title} description={`${article.answer.split('. ')[0]}.`} />
             ))}
-          </div>
+          </ul>
         </PortalSection>
 
         {wizard && wizard.kind === 'wizard' ? (
-          <PortalSection id="pruvodce" kicker="Rozhodovací průvodce zdarma" title="Jaký vztah potřebuji?">
-            <p className="mb-6 max-w-2xl text-sm leading-7 text-slate-400">
-              Několik otázek o délce, řízení práce a rozsahu hodin. Výsledkem je doporučení s vysvětlením — a upozornění tam,
-              kde rozhoduje skutečný průběh vztahu, ne název smlouvy.
-            </p>
+          <PortalSection
+            id="pruvodce"
+            title="Jaký vztah potřebuji?"
+            lead="Několik otázek o délce, řízení práce a rozsahu hodin. Výsledkem je doporučení s vysvětlením a upozornění tam, kde rozhoduje skutečný průběh vztahu, ne název smlouvy."
+          >
             <WizardToolView tool={wizard} />
           </PortalSection>
         ) : null}
 
-        <PortalSection id="dokumenty" kicker="Dokumenty online" title="Vytvořit dokument">
-          <div className="grid gap-4 md:grid-cols-2">
-            <PortalCard highlighted>
-              <h3 className="font-serif text-xl font-bold text-white">Pracovní smlouva</h3>
-              <p className="mt-2 text-sm leading-7 text-slate-400">Druh práce, místo, nástup, zkušební doba podle flexinovely, mzda a home office. {PRICING_TIER_CONFIG.basic.priceLabel} / {PRICING_TIER_CONFIG.complete.priceLabel}.</p>
-              <TrackedLink href="/pracovni" eventName="situation_started" eventParams={{ portal_situation: 'zamestnavam', surface: 'situation_hub', cta_type: 'employment' }} className="site-button-primary mt-4">
-                Vytvořit pracovní smlouvu →
+        <PortalSection id="dokumenty" title="Vytvořit dokument">
+          <ul className="rows">
+            <li className="grid gap-x-10 gap-y-2 py-5 lg:grid-cols-[minmax(0,19rem)_minmax(0,1fr)_auto] lg:items-center">
+              <h3 className="text-[1.0625rem] leading-snug">Pracovní smlouva</h3>
+              <p className="max-w-[65ch] text-base leading-relaxed text-sand">Druh práce, místo, nástup, zkušební doba podle flexinovely, mzda a home office. {PRICING_TIER_CONFIG.basic.priceLabel} / {PRICING_TIER_CONFIG.complete.priceLabel}.</p>
+              <TrackedLink href="/pracovni" eventName="situation_started" eventParams={{ portal_situation: 'zamestnavam', surface: 'situation_hub', cta_type: 'employment' }} className="site-button-primary mt-2 justify-self-start lg:mt-0 lg:w-64">
+                Vytvořit pracovní smlouvu
               </TrackedLink>
-            </PortalCard>
-            <PortalCard>
-              <h3 className="font-serif text-xl font-bold text-white">Dohoda o provedení práce</h3>
-              <p className="mt-2 text-sm leading-7 text-slate-400">Do 300 hodin ročně, s hlídáním minimální hodinové mzdy a rozhodné částky pro pojištění. {PRICING_TIER_CONFIG.basic.priceLabel} / {PRICING_TIER_CONFIG.complete.priceLabel}.</p>
-              <TrackedLink href="/dpp" eventName="situation_started" eventParams={{ portal_situation: 'zamestnavam', surface: 'situation_hub', cta_type: 'dpp' }} className="site-button-secondary mt-4">
-                Vytvořit DPP →
+            </li>
+            <li className="grid gap-x-10 gap-y-2 py-5 lg:grid-cols-[minmax(0,19rem)_minmax(0,1fr)_auto] lg:items-center">
+              <h3 className="text-[1.0625rem] leading-snug">Dohoda o provedení práce</h3>
+              <p className="max-w-[65ch] text-base leading-relaxed text-sand">Do 300 hodin ročně, s hlídáním minimální hodinové mzdy a rozhodné částky pro pojištění. {PRICING_TIER_CONFIG.basic.priceLabel} / {PRICING_TIER_CONFIG.complete.priceLabel}.</p>
+              <TrackedLink href="/dpp" eventName="situation_started" eventParams={{ portal_situation: 'zamestnavam', surface: 'situation_hub', cta_type: 'dpp' }} className="site-button-secondary mt-2 justify-self-start lg:mt-0 lg:w-64">
+                Vytvořit DPP
               </TrackedLink>
-            </PortalCard>
-            <PortalCard>
-              <h3 className="font-serif text-xl font-bold text-white">{EMPLOYER_START.title}</h3>
-              <p className="mt-2 text-sm leading-7 text-slate-400">{EMPLOYER_START.comparisonNote} {EMPLOYER_START.priceLabel}.</p>
-              <TrackedLink href={EMPLOYER_START.href} eventName="bundle_viewed" eventParams={{ portal_situation: 'zamestnavam', surface: 'situation_hub', package_key: 'employer_start', price_band: '599' }} className="site-button-secondary mt-4">
-                Zobrazit balíček →
+            </li>
+            <li className="grid gap-x-10 gap-y-2 py-5 lg:grid-cols-[minmax(0,19rem)_minmax(0,1fr)_auto] lg:items-center">
+              <h3 className="text-[1.0625rem] leading-snug">{EMPLOYER_START.title}</h3>
+              <p className="max-w-[65ch] text-base leading-relaxed text-sand">{EMPLOYER_START.comparisonNote} {EMPLOYER_START.priceLabel}.</p>
+              <TrackedLink href={EMPLOYER_START.href} eventName="bundle_viewed" eventParams={{ portal_situation: 'zamestnavam', surface: 'situation_hub', package_key: 'employer_start', price_band: '599' }} className="site-button-secondary mt-2 justify-self-start lg:mt-0 lg:w-64">
+                Zobrazit balíček
               </TrackedLink>
-            </PortalCard>
-            <PortalCard>
-              <h3 className="font-serif text-xl font-bold text-white">Spolupráce s OSVČ a mlčenlivost</h3>
-              <p className="mt-2 text-sm leading-7 text-slate-400">Smlouva o spolupráci, smlouva o dílo nebo NDA pro dodavatele a spolupracovníky mimo pracovní poměr.</p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                <Link href="/spoluprace" className="site-button-secondary">Smlouva o spolupráci</Link>
-                <Link href="/nda" className="site-button-secondary">NDA</Link>
+            </li>
+            <li className="grid gap-x-10 gap-y-2 py-5 lg:grid-cols-[minmax(0,19rem)_minmax(0,1fr)_auto] lg:items-center">
+              <h3 className="text-[1.0625rem] leading-snug">Spolupráce s OSVČ a mlčenlivost</h3>
+              <p className="max-w-[65ch] text-base leading-relaxed text-sand">Smlouva o spolupráci, smlouva o dílo nebo NDA pro dodavatele a spolupracovníky mimo pracovní poměr.</p>
+              <div className="flex flex-wrap gap-x-6 lg:w-64 lg:flex-col">
+                <Link href="/spoluprace" className="link-gold-elegant inline-flex min-h-11 items-center">Smlouva o spolupráci</Link>
+                <Link href="/nda" className="link-gold-elegant inline-flex min-h-11 items-center">NDA</Link>
               </div>
-            </PortalCard>
-          </div>
+            </li>
+          </ul>
         </PortalSection>
 
-        <PortalSection id="nastroje" kicker="Zdarma" title="Checklisty pro zaměstnavatele">
-          <div className="grid gap-4 md:grid-cols-3">
+        <PortalSection id="nastroje" title="Checklisty pro zaměstnavatele">
+          <ul className="rows">
             {tools.map((tool) => (
-              <Link key={tool.slug} href={`/nastroje/${tool.slug}`} className="site-content-card interactive-card group rounded-2xl p-5 transition hover:border-[#c9a852]/40">
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Checklist</span>
-                <span className="mt-2 block font-serif text-lg font-bold text-white group-hover:text-[#e2c77b]">{tool.title}</span>
-                <span className="mt-2 block text-sm leading-7 text-slate-400">{tool.description}</span>
-              </Link>
+              <PortalRow key={tool.slug} href={`/nastroje/${tool.slug}`} title={tool.title} description={tool.description} />
             ))}
-          </div>
+          </ul>
         </PortalSection>
 
-        <PortalSection id="zmeny-2027" kicker="Legislativní radar" title="Co se pro zaměstnavatele mění">
-          <ul className="space-y-3">
+        <PortalSection id="zmeny-2027" title="Co se pro zaměstnavatele mění">
+          <ul className="rows">
             {radar.map((change) => (
-              <li key={change.key} className="site-content-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4">
+              <li key={change.key} className="grid gap-x-10 gap-y-2 py-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,17rem)] lg:items-baseline">
                 <div className="min-w-0">
-                  <Link href={`/zmeny-2027/zamestnavatele#${change.key}`} className="font-semibold text-white transition hover:text-[#e2c77b]">{change.title}</Link>
-                  <div className="text-xs text-slate-400">{change.dateLabel}</div>
+                  <Link href={`/zmeny-2027/zamestnavatele#${change.key}`} className="text-[1.0625rem] font-medium leading-snug text-cream transition-colors hover:text-gold-light">{change.title}</Link>
+                  <p className="mt-1 text-sm leading-relaxed text-sand-dim">{change.dateLabel}</p>
                 </div>
                 <LegalStatusBadge status={change.status} />
               </li>
             ))}
           </ul>
-          <Link href="/zmeny-2027/zamestnavatele" className="mt-4 inline-block text-sm font-semibold text-[#e2c77b] transition hover:text-white">
-            Všechny změny pro zaměstnavatele →
+          <Link href="/zmeny-2027/zamestnavatele" className="link-gold-elegant mt-4 inline-flex min-h-11 items-center">
+            Všechny změny pro zaměstnavatele
           </Link>
         </PortalSection>
 
         <section aria-labelledby="faq-title">
-          <h2 id="faq-title" className="font-serif text-2xl font-bold text-white md:text-3xl">Časté otázky</h2>
-          <dl className="mt-5 grid gap-4 md:grid-cols-3">
-            {faq.map((item) => (
-              <div key={item.question} className="rounded-2xl border border-white/[0.1] lg-card p-5">
-                <dt className="font-semibold text-white">{item.question}</dt>
-                <dd className="mt-2 text-sm leading-7 text-slate-400">{item.answer}</dd>
-              </div>
-            ))}
-          </dl>
+          <h2 id="faq-title" className="site-heading-lg mb-7">Časté otázky</h2>
+          <FaqFolds items={faq} />
         </section>
 
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-x-16 gap-y-12 md:grid-cols-2">
           <LinkList eyebrow="Související průvodci" items={[
             { href: '/blog/pracovni-smlouva-2026', label: 'Pracovní smlouva 2026 — vzor' },
             { href: '/blog/dpp-dohoda-provedeni-prace', label: 'DPP 2026: limit 300 hodin' },
@@ -181,9 +166,11 @@ export default function ZamestnavamHubPage() {
           <LinkList eyebrow="Dokumenty" items={situation.documents} />
         </div>
 
-        <EscalationNotice text="Výpověď ze strany zaměstnavatele, spor o švarcsystém, hromadné propouštění nebo zaměstnávání cizinců mimo běžné režimy — tam doporučujeme individuální právní posouzení." />
-        <PortalDisclaimer />
-      </div>
+        <div className="space-y-14">
+          <EscalationNotice text="Výpověď ze strany zaměstnavatele, spor o švarcsystém, hromadné propouštění nebo zaměstnávání cizinců mimo běžné režimy — tam doporučujeme individuální právní posouzení." />
+          <PortalDisclaimer />
+        </div>
+      </PortalStack>
     </PortalShell>
   );
 }

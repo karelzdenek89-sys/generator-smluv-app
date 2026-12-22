@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import React, { useId, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import type { CheckoutAuthorization } from '@/lib/checkout-authorization';
 import { useBuilderDraft } from '@/lib/use-builder-draft';
 import ContractPreview from '@/app/components/ContractPreview';
@@ -13,6 +13,18 @@ import PaymentModal from '@/app/components/LazyPaymentModal';
 import BuilderUserRoleField from '@/app/components/partners/BuilderUserRoleField';
 import type { PartnerUserRole } from '@/lib/partners/types';
 import BuilderHeader from '@/app/components/BuilderHeader';
+import {
+  BuilderCheckoutPanel,
+  BuilderFormHeading,
+  BuilderMissing,
+  BuilderReview,
+  CheckRow,
+  Field,
+  SectionTitle,
+  builderAsideClass,
+  builderLayoutClass,
+  builderSectionClass,
+} from '@/app/components/BuilderFormParts';
 
 type FormData = {
   partnerUserRole: PartnerUserRole;
@@ -32,19 +44,7 @@ type FormData = {
 };
 
 const inputClass = 'site-input';
-const cardClass = 'builder-card p-6';
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  const autoId = useId();
-  const child = React.isValidElement<{ id?: string }>(children)
-    ? React.cloneElement(children, { id: children.props.id ?? autoId })
-    : children;
-  const targetId = React.isValidElement<{ id?: string }>(child) ? child.props.id : autoId;
-  return (<label htmlFor={targetId} className="block"><span className="site-form-label">{label}</span>{child}</label>);
-}
-function SectionTitle({ index, title, subtitle }: { index: string; title: string; subtitle?: string }) {
-  return (<div className="mb-6"><div className="builder-kicker">{index}. {title}</div>{subtitle && <p className="builder-help mt-2 text-sm">{subtitle}</p>}</div>);
-}
+const cardClass = builderSectionClass;
 
 export default function SpolupraceePage() {
   const [form, setForm] = useBuilderDraft<FormData>({
@@ -108,66 +108,60 @@ export default function SpolupraceePage() {
     } catch { alert('Chyba platební brány.'); setIsProcessing(false); }
   };
 
-  const scoreColor = risk.score >= 85 ? 'text-emerald-400' : risk.score >= 65 ? 'text-amber-400' : 'text-red-400';
-
   return (
     <>
-    <main className="site-page contract-builder min-h-screen pb-24">
-      <BuilderHeader docType="Smlouva o spolupráci — § 1746 odst. 2 OZ" />
+      <main className="site-page contract-builder pb-24">
+        <BuilderHeader docType="Smlouva o spolupráci — § 1746 odst. 2 OZ" />
 
-      <ContractLandingSection
-        badge="§ 1746 odst. 2 občanského zákoníku"
-        h1Main="Smlouva o"
-        h1Accent="spolupráci online"
-        subtitle="Vytvořte smlouvu o spolupráci pro dlouhodobý obchodní vztah mezi OSVČ nebo firmami. Pokrývá rozdělení odpovědností, podíl na výnosech, duševní vlastnictví, mlčenlivost a podmínky ukončení."
-        benefits={[
-          { icon: '⚖️', text: 'Inominátní smlouva dle § 1746 OZ — pro obchodní partnerství' },
-          { icon: '📄', text: 'Okamžité PDF ke stažení po zaplacení' },
-          { icon: '🤝', text: 'Vhodné pro spolupráci OSVČ, freelancerů nebo firem' },
-          { icon: '🔒', text: 'Pokrývá IP práva, mlčenlivost, zákaz konkurence a exit klauzule' },
-        ]}
-        contents={[
-          'Identifikaci obou spolupracujících stran',
-          'Popis a rozsah spolupráce',
-          'Rozdělení odpovědností a výstupů',
-          'Podíl na výnosech nebo honorář za spolupráci',
-          'Vlastnictví duševního vlastnictví',
-          'Závazek mlčenlivosti',
-          'Zákaz konkurence a jeho rozsah',
-          'Podmínky ukončení a vypořádání (exit klauzule)',
-          'Závěrečná ustanovení, GDPR a vyšší moc',
-        ]}
-        whenSuitable={[
-          'Dlouhodobá obchodní spolupráce dvou OSVČ nebo firem',
-          'Společné projekty nebo výzkumné spolupráce',
-          'Partnerství s podílem na výnosech nebo výsledcích',
-          'Situace, kde je třeba jasně vymezit IP práva a mlčenlivost',
-        ]}
-        whenOther={[
-          { label: 'Smlouva o dílo', href: '/smlouva-o-dilo', text: 'Pro jednorázové zhotovení konkrétního díla s předáním.' },
-          { label: 'NDA (smlouva o mlčenlivosti)', href: '/nda', text: 'Pokud potřebujete pouze závazek mlčenlivosti bez dalšího smluvního rámce.' },
-        ]}
-        faq={[
-          { q: 'Čím se smlouva o spolupráci liší od smlouvy o dílo?', a: 'Smlouva o spolupráci pokrývá dlouhodobý vztah s průběžným plněním a sdílenými cíli. Smlouva o dílo je zaměřena na jednorázový výsledek — dílo, které se zhotovuje a předává.' },
-          { q: 'Je smlouva vhodná pro dvě fyzické osoby podnikající jako OSVČ?', a: 'Ano, smlouva je navržena právě pro spolupráci OSVČ nebo firem. Není vhodná pro vznik pracovního poměru.' },
-          { q: 'Co jsou exit klauzule?', a: 'Ustanovení definující podmínky ukončení spolupráce — výpovědní doba, vypořádání pohledávek, přechod IP práv a případná kompenzace. Chrání obě strany při ukončení vztahu.' },
-          { q: 'Dostanu dokument ihned po zaplacení?', a: 'Ano, PDF je k dispozici ke stažení okamžitě po dokončení platby.' },
-        ]}
-        ctaLabel="Vytvořit smlouvu o spolupráci"
-        formId="formular"
-        guideHref="/blog/smlouva-o-spolupraci-2026"
-        guideLabel="Průvodce smlouvou o spolupráci — podíl na výnosech, IP práva a exit"
-      />
+        <ContractLandingSection
+          badge="§ 1746 odst. 2 občanského zákoníku"
+          h1Main="Smlouva o"
+          h1Accent="spolupráci online"
+          subtitle="Vytvořte smlouvu o spolupráci pro dlouhodobý obchodní vztah mezi OSVČ nebo firmami. Pokrývá rozdělení odpovědností, podíl na výnosech, duševní vlastnictví, mlčenlivost a podmínky ukončení."
+          benefits={[
+            { text: 'Inominátní smlouva dle § 1746 OZ — pro obchodní partnerství' },
+            { text: 'Okamžité PDF ke stažení po zaplacení' },
+            { text: 'Vhodné pro spolupráci OSVČ, freelancerů nebo firem' },
+            { text: 'Pokrývá IP práva, mlčenlivost, zákaz konkurence a exit klauzule' },
+          ]}
+          contents={[
+            'Identifikaci obou spolupracujících stran',
+            'Popis a rozsah spolupráce',
+            'Rozdělení odpovědností a výstupů',
+            'Podíl na výnosech nebo honorář za spolupráci',
+            'Vlastnictví duševního vlastnictví',
+            'Závazek mlčenlivosti',
+            'Zákaz konkurence a jeho rozsah',
+            'Podmínky ukončení a vypořádání (exit klauzule)',
+            'Závěrečná ustanovení, GDPR a vyšší moc',
+          ]}
+          whenSuitable={[
+            'Dlouhodobá obchodní spolupráce dvou OSVČ nebo firem',
+            'Společné projekty nebo výzkumné spolupráce',
+            'Partnerství s podílem na výnosech nebo výsledcích',
+            'Situace, kde je třeba jasně vymezit IP práva a mlčenlivost',
+          ]}
+          whenOther={[
+            { label: 'Smlouva o dílo', href: '/smlouva-o-dilo', text: 'Pro jednorázové zhotovení konkrétního díla s předáním.' },
+            { label: 'NDA (smlouva o mlčenlivosti)', href: '/nda', text: 'Pokud potřebujete pouze závazek mlčenlivosti bez dalšího smluvního rámce.' },
+          ]}
+          faq={[
+            { q: 'Čím se smlouva o spolupráci liší od smlouvy o dílo?', a: 'Smlouva o spolupráci pokrývá dlouhodobý vztah s průběžným plněním a sdílenými cíli. Smlouva o dílo je zaměřena na jednorázový výsledek — dílo, které se zhotovuje a předává.' },
+            { q: 'Je smlouva vhodná pro dvě fyzické osoby podnikající jako OSVČ?', a: 'Ano, smlouva je navržena právě pro spolupráci OSVČ nebo firem. Není vhodná pro vznik pracovního poměru.' },
+            { q: 'Co jsou exit klauzule?', a: 'Ustanovení definující podmínky ukončení spolupráce — výpovědní doba, vypořádání pohledávek, přechod IP práv a případná kompenzace. Chrání obě strany při ukončení vztahu.' },
+            { q: 'Dostanu dokument ihned po zaplacení?', a: 'Ano, PDF je k dispozici ke stažení okamžitě po dokončení platby.' },
+          ]}
+          ctaLabel="Vytvořit smlouvu o spolupráci"
+          formId="formular"
+          guideHref="/blog/smlouva-o-spolupraci-2026"
+          guideLabel="Průvodce smlouvou o spolupráci — podíl na výnosech, IP práva a exit"
+        />
 
-      <div className="max-w-7xl mx-auto px-4 py-8 lg:px-8">
-        <div className="grid lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-7 space-y-6">
+        <div className={builderLayoutClass}>
+          <div className="min-w-0">
 
-            <div id="formular" className="space-y-6">
-              <div className="mb-6 border-t border-white/[0.08] pt-8">
-                <h2 className="text-lg font-black text-white uppercase tracking-wide">Vyplňte údaje dokumentu</h2>
-                <p className="text-sm text-slate-400 mt-1">Všechna povinná pole jsou označena *</p>
-              </div>
+            <div id="formular">
+              <BuilderFormHeading title="Vyplňte údaje dokumentu" hint="Všechna povinná pole jsou označena *" />
               <BuilderUserRoleField
                 contractType="cooperation"
                 locale="cs"
@@ -176,8 +170,8 @@ export default function SpolupraceePage() {
               />
 
               <section className={cardClass}>
-                <SectionTitle index="01" title="Strana A" subtitle="Jedna ze spolupracujících stran (osoba nebo firma)." />
-                <div className="grid sm:grid-cols-2 gap-4">
+                <SectionTitle title="Strana A" subtitle="Jedna ze spolupracujících stran (osoba nebo firma)." />
+                <div className="grid sm:grid-cols-2 gap-5">
                   <Field label="Jméno / název *"><input className={inputClass} name="partyAName" value={form.partyAName} onChange={set} placeholder="Jan Novák / ABC s.r.o." required /></Field>
                   <Field label="IČO / datum nar. *"><input className={inputClass} name="partyAId" value={form.partyAId} onChange={set} placeholder="12345678" /></Field>
                   <Field label="Adresa / sídlo *"><input className={inputClass} name="partyAAddress" value={form.partyAAddress} onChange={set} placeholder="Ulice 1, Praha" /></Field>
@@ -186,8 +180,8 @@ export default function SpolupraceePage() {
               </section>
 
               <section className={cardClass}>
-                <SectionTitle index="02" title="Strana B" />
-                <div className="grid sm:grid-cols-2 gap-4">
+                <SectionTitle title="Strana B" />
+                <div className="grid sm:grid-cols-2 gap-5">
                   <Field label="Jméno / název *"><input className={inputClass} name="partyBName" value={form.partyBName} onChange={set} placeholder="Marie Svobodová / XYZ s.r.o." required /></Field>
                   <Field label="IČO / datum nar. *"><input className={inputClass} name="partyBId" value={form.partyBId} onChange={set} placeholder="87654321" /></Field>
                   <Field label="Adresa / sídlo *"><input className={inputClass} name="partyBAddress" value={form.partyBAddress} onChange={set} placeholder="Ulice 5, Brno" /></Field>
@@ -196,13 +190,13 @@ export default function SpolupraceePage() {
               </section>
 
               <section className={cardClass}>
-                <SectionTitle index="03" title="Předmět spolupráce" subtitle="Co budete společně dělat? Čím konkrétnější, tím lépe." />
+                <SectionTitle title="Předmět spolupráce" subtitle="Co budete společně dělat? Čím konkrétnější, tím lépe." />
                 <div className="space-y-4">
                   <Field label="Oblast / popis spolupráce *">
                     <input className={inputClass} name="cooperationScope" value={form.cooperationScope} onChange={set} placeholder="Společný vývoj softwaru, marketingová kampaň, e-shop…" required />
                   </Field>
                   <Field label="Podrobný popis (nepovinné)">
-                    <textarea className="w-full min-h-[80px] resize-y lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-[#e8d092]/70 transition" name="cooperationDetails" value={form.cooperationDetails} onChange={set} placeholder="Strana A dodá technologické řešení, Strana B zajistí obchodní kanály…" />
+                    <textarea className="site-textarea" name="cooperationDetails" value={form.cooperationDetails} onChange={set} placeholder="Strana A dodá technologické řešení, Strana B zajistí obchodní kanály…" />
                   </Field>
                   <Field label="Cíl spolupráce"><input className={inputClass} name="cooperationGoal" value={form.cooperationGoal} onChange={set} placeholder="Uvedení produktu na trh do Q3 2026" /></Field>
                   <Field label="Začátek spolupráce"><input className={inputClass} name="startDate" value={form.startDate} onChange={set} type="date" /></Field>
@@ -210,20 +204,20 @@ export default function SpolupraceePage() {
               </section>
 
               <section className={cardClass}>
-                <SectionTitle index="04" title="Příspěvky stran" subtitle="Co každá strana přináší — know-how, práce, peníze, kontakty." />
-                <div className="grid sm:grid-cols-2 gap-4">
+                <SectionTitle title="Příspěvky stran" subtitle="Co každá strana přináší — know-how, práce, peníze, kontakty." />
+                <div className="grid sm:grid-cols-2 gap-5">
                   <Field label={`${form.partyAName || 'Strana A'} přispívá`}>
-                    <textarea className="w-full min-h-[70px] resize-y lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-[#e8d092]/70 transition" name="partyAContribution" value={form.partyAContribution} onChange={set} placeholder="Technologie, vývoj, pracovní kapacita…" />
+                    <textarea className="site-textarea" name="partyAContribution" value={form.partyAContribution} onChange={set} placeholder="Technologie, vývoj, pracovní kapacita…" />
                   </Field>
                   <Field label={`${form.partyBName || 'Strana B'} přispívá`}>
-                    <textarea className="w-full min-h-[70px] resize-y lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-[#e8d092]/70 transition" name="partyBContribution" value={form.partyBContribution} onChange={set} placeholder="Obchodní kanály, klientela, finance…" />
+                    <textarea className="site-textarea" name="partyBContribution" value={form.partyBContribution} onChange={set} placeholder="Obchodní kanály, klientela, finance…" />
                   </Field>
                 </div>
               </section>
 
               <section className={cardClass}>
-                <SectionTitle index="05" title="Odměňování a rozdělení výnosů" />
-                <div className="grid sm:grid-cols-2 gap-4">
+                <SectionTitle title="Odměňování a rozdělení výnosů" />
+                <div className="grid sm:grid-cols-2 gap-5">
                   <Field label="Model odměňování">
                     <select className={inputClass} name="revenueModel" value={form.revenueModel} onChange={set}>
                       <option value="revenue_share">Podíl na výnosech (%)</option>
@@ -239,13 +233,13 @@ export default function SpolupraceePage() {
                     </>
                   )}
                   {form.revenueModel === 'fixed_fee' && <Field label={`Pevná odměna ${form.partyBName || 'Straně B'} (Kč/měsíc)`}><input className={inputClass} name="fixedFee" value={form.fixedFee} onChange={set} type="number" placeholder="20000" /></Field>}
-                  {form.revenueModel === 'custom' && <div className="sm:col-span-2"><Field label="Popis odměňování"><textarea className="w-full min-h-[70px] resize-y lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-[#e8d092]/70 transition" name="revenueDesc" value={form.revenueDesc} onChange={set} placeholder="Popište způsob odměňování…" /></Field></div>}
+                  {form.revenueModel === 'custom' && <div className="sm:col-span-2"><Field label="Popis odměňování"><textarea className="site-textarea" name="revenueDesc" value={form.revenueDesc} onChange={set} placeholder="Popište způsob odměňování…" /></Field></div>}
                 </div>
               </section>
 
               <section className={cardClass}>
-                <SectionTitle index="06" title="Duševní vlastnictví a trvání" />
-                <div className="grid sm:grid-cols-2 gap-4">
+                <SectionTitle title="Duševní vlastnictví a trvání" />
+                <div className="grid sm:grid-cols-2 gap-5">
                   <Field label="Vlastnictví výstupů IP">
                     <select className={inputClass} name="ipSharing" value={form.ipSharing} onChange={set}>
                       <option value="joint">Společné vlastnictví (50/50)</option>
@@ -265,15 +259,14 @@ export default function SpolupraceePage() {
               </section>
 
               <section className={cardClass}>
-                <SectionTitle index="07" title="Mlčenlivost a ochrana vztahů" />
-                <div className="grid sm:grid-cols-2 gap-4">
+                <SectionTitle title="Mlčenlivost a ochrana vztahů" />
+                <div className="grid sm:grid-cols-2 gap-5">
                   <Field label="Pokuta za porušení mlčenlivosti (Kč)">
                     <input className={inputClass} name="ndaPenalty" value={form.ndaPenalty} onChange={set} type="number" placeholder="100000" />
                   </Field>
-                  <label className="flex min-h-[54px] items-center gap-3 rounded-xl border border-white/[0.12] lg-field px-4 py-3 text-sm text-slate-200">
-                    <input type="checkbox" name="nonCompete" checked={form.nonCompete} onChange={set} className="h-4 w-4 accent-amber-500" />
-                    Zákaz přetahování zákazníků a klíčových lidí
-                  </label>
+                  <div className="sm:col-span-2">
+                    <CheckRow name="nonCompete" checked={form.nonCompete} onChange={set} label="Zákaz přetahování zákazníků a klíčových lidí" />
+                  </div>
                   {form.nonCompete && (
                     <Field label="Doba zákazu po skončení (měsíce)">
                       <input className={inputClass} name="nonCompetePeriod" value={form.nonCompetePeriod} onChange={set} type="number" placeholder="12" />
@@ -286,86 +279,81 @@ export default function SpolupraceePage() {
 
                 {/* Řešení sporů */}
                 <div className="mb-6">
-                  <div className="text-xs font-black uppercase tracking-widest text-slate-400 mb-3">Řešení sporů</div>
-                  <select className={inputClass} name="disputeResolution" value={form.disputeResolution} onChange={set} aria-label="Řešení sporů">
-                    <option value="court">Obecný soud (výchozí)</option>
-                    <option value="mediation">Mediace (zákon č. 202/2012 Sb.)</option>
-                </select>
+                  <Field label="Řešení sporů">
+                    <select className={inputClass} name="disputeResolution" value={form.disputeResolution} onChange={set} aria-label="Řešení sporů">
+                      <option value="court">Obecný soud (výchozí)</option>
+                      <option value="mediation">Mediace (zákon č. 202/2012 Sb.)</option>
+                    </select>
+                  </Field>
                 </div>
-                <div className="mt-6">
-                  <BuilderTierSelector
-                    contractType="cooperation"
-                    tier={form.tier}
-                    onTierChange={(tier) =>
-                      setForm((prev) => ({ ...prev, tier, notaryUpsell: tier !== 'basic' }))
-                    }
-                  />
-                </div>
+                <BuilderTierSelector
+                  contractType="cooperation"
+                  tier={form.tier}
+                  onTierChange={(tier) =>
+                    setForm((prev) => ({ ...prev, tier, notaryUpsell: tier !== 'basic' }))
+                  }
+                />
               </section>
             </div>
           </div>
 
-          <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-24">
-            {/* Watermarked document preview */}
+          <aside className={builderAsideClass}>
+            <BuilderReview
+              title="Analýza smlouvy"
+              verdict={risk.label}
+              score={risk.score}
+              warnings={risk.warnings}
+              okText="Smlouva o spolupráci je kompletní."
+            />
+
             {previewSections.length > 0 && (
               <ContractPreview sections={previewSections} title="Smlouva o spolupráci" />
             )}
-            <div className={cardClass}>
-              <div className="builder-kicker mb-4">Analýza smlouvy</div>
-              <div className="flex items-center gap-4 mb-4">
-                <div className={`text-5xl font-black ${scoreColor}`}>{risk.score}</div>
-                <div><div className={`font-bold ${scoreColor}`}>{risk.label}</div><div className="text-xs text-slate-400">ze 100 bodů</div></div>
-              </div>
-              {risk.warnings.length === 0 ? <p className="text-sm text-emerald-400">✓ Smlouva o spolupráci je kompletní.</p>
-                : <ul className="space-y-2">{risk.warnings.map((w, i) => (<li key={i} className={`text-xs rounded-lg px-3 py-2 ${w.level === 'high' ? 'bg-red-500/10 text-red-300' : 'bg-amber-500/10 text-amber-300'}`}>{w.level === 'high' ? '⚠ ' : '▲ '}{w.text}</li>))}</ul>}
-            </div>
-            <div className={cardClass}>
+            <BuilderCheckoutPanel>
               <BuilderCheckoutSummary
                 contractType="cooperation"
                 tier={form.tier}
                 documentLabel="Smlouva o spolupráci"
                 onUpgrade={() => setForm((prev) => ({ ...prev, tier: 'complete', notaryUpsell: true }))}
               />
-              {(!form.partyAName || !form.partyBName || !form.cooperationScope) && !isProcessing && (
-                <div className="mt-4 rounded-xl bg-white/[0.03] border border-white/[0.08] px-4 py-3">
-                  <div className="font-semibold mb-1 text-slate-400">Před platbou vyplňte:</div>
-                  {!form.partyAName && <div className="text-slate-400 text-sm">• Jméno strany A</div>}
-                  {!form.partyBName && <div className="text-slate-400 text-sm">• Jméno strany B</div>}
-                  {!form.cooperationScope && <div className="text-slate-400 text-sm">• Předmět spolupráce</div>}
-                </div>
+              {!isProcessing && (
+                <BuilderMissing
+                  title="Před platbou vyplňte:"
+                  items={[
+                    !form.partyAName && 'Jméno strany A',
+                    !form.partyBName && 'Jméno strany B',
+                    !form.cooperationScope && 'Předmět spolupráce',
+                  ]}
+                />
               )}
-                              {/* Tlačítko generování */}
-                <button
-                  data-builder-generate=""
-                  onClick={() => setShowPreviewModal(true)}
-                  className="w-full py-5 bg-gradient-to-r from-[#b38d44] via-[#c9a852] to-[#e8d092] text-[#0a0c12] font-black text-base rounded-full hover:brightness-[1.06] transition-all shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_14px_36px_-12px_rgba(201,168,82,0.55)] active:scale-[0.98] uppercase tracking-tight"
-                >
-                  Vygenerovat smlouvu →
-                </button>
-
-                <p className="mt-3 text-center text-[11px] text-slate-400">
-                  Zobrazí se náhled dokumentu připraveného k odemčení
-                </p>
-            </div>
-          </div>
+              <button
+                type="button"
+                data-builder-generate=""
+                onClick={() => setShowPreviewModal(true)}
+                className="site-button-primary w-full"
+              >
+                Vygenerovat smlouvu
+              </button>
+              <p className="mt-3 text-center text-sm leading-6 text-sand-dim">
+                Zobrazí se náhled dokumentu připraveného k odemčení
+              </p>
+            </BuilderCheckoutPanel>
+          </aside>
         </div>
-      </div>
-    </main>
-    {showPreviewModal && (
-      <PaymentModal
-        sections={previewSections}
-        title="Smlouva o spolupráci"
-        tier={form.tier}
-        onTierChange={(t) => setForm((prev) => ({ ...prev, tier: t }))}
-        contractType="cooperation"
-        onPay={handlePayment}
-        isProcessing={isProcessing}
-        onClose={() => setShowPreviewModal(false)}
-      />
-    )}
+      </main>
+      {showPreviewModal && (
+        <PaymentModal
+          sections={previewSections}
+          title="Smlouva o spolupráci"
+          tier={form.tier}
+          onTierChange={(t) => setForm((prev) => ({ ...prev, tier: t }))}
+          contractType="cooperation"
+          onPay={handlePayment}
+          isProcessing={isProcessing}
+          onClose={() => setShowPreviewModal(false)}
+        />
+      )}
     </>
   );
 }
-
-
 

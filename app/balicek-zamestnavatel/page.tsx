@@ -60,7 +60,6 @@ export default function EmployerStartPackagePage() {
       />
       <GuideLandingPage
         breadcrumbLabel="Zaměstnavatel Start 2026"
-        kicker="Personální balíček · 599 Kč"
         title="Zaměstnavatel Start 2026"
         accent="podklady k nástupu z jednoho formuláře"
         description="Pro standardní pracovní poměr, kdy nechcete skončit jen u pracovní smlouvy. Jednou vyplníte údaje a získáte hlavní dokument i navazující personální podklady připravené ke kontrole, předání a archivaci."
@@ -73,7 +72,6 @@ export default function EmployerStartPackagePage() {
           'Protokol k vybavení, nástupní checklist a PDF i DOCX.',
         ]}
         decisionGuide={{
-          label: 'Vyberte rozsah',
           title: 'Samostatný dokument, nebo celý nástupní balíček',
           intro:
             'Pro samotné sjednání pracovního poměru můžete zvolit pracovní smlouvu. Balíček dává smysl, pokud potřebujete připravit i povinné informace a praktické navazující podklady.',
@@ -84,7 +82,7 @@ export default function EmployerStartPackagePage() {
               priceLabel: '99 Kč',
               description: 'Samostatná pracovní smlouva pro běžný pracovní poměr se základním rozsahem.',
               href: '/pracovni',
-              cta: 'Vytvořit pracovní smlouvu →',
+              cta: 'Vytvořit pracovní smlouvu',
             },
             {
               key: 'employer-complete',
@@ -92,8 +90,7 @@ export default function EmployerStartPackagePage() {
               priceLabel: '199 Kč',
               description: 'Samostatná pracovní smlouva s rozšířenými ustanoveními a praktickými podklady.',
               href: '/pracovni',
-              cta: 'Zvolit rozšířenou variantu →',
-              badge: 'Širší smlouva',
+              cta: 'Zvolit rozšířenou variantu',
             },
             {
               key: 'employer-package',
@@ -102,13 +99,10 @@ export default function EmployerStartPackagePage() {
               priceLabel: '599 Kč',
               description: 'Pracovní smlouva, § 37, home office, vybavení, checklist a DOCX v jednom toku.',
               href: '/pracovni?package=employer_start',
-              cta: 'Otevřít balíček →',
-              badge: 'Celý nástup',
-              highlight: true,
+              cta: 'Otevřít balíček',
             },
           ],
         }}
-        suitableSectionLabel="Pro koho"
         suitableSectionTitle="Kdy se balíček hodí"
         suitableFor={[
           {
@@ -124,7 +118,6 @@ export default function EmployerStartPackagePage() {
             text: 'Podle vašich voleb přidá písemnou dohodu o práci na dálku a protokol o předání vybavení.',
           },
         ]}
-        contentsSectionLabel="Obsah balíčku"
         contentsSectionTitle="Dokumenty pro standardní nástup zaměstnance"
         contents={[
           {

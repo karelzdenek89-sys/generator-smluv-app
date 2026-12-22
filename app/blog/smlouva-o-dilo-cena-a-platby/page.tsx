@@ -45,7 +45,6 @@ export default function SmlouvaODiloCenaAPlatbyPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdScript(faqSchema) }}
       />
-
       <ArticlePageLayout
         category="Podnikání a zakázky"
         readTime="8 min"
@@ -90,50 +89,48 @@ export default function SmlouvaODiloCenaAPlatbyPage() {
           { href: '/smlouva-o-sluzbach', label: 'Smlouva o poskytování služeb' },
         ]}
       >
-        <section id="pevna-cena-vs-rozpocet" className="mb-12 scroll-mt-6">
-          <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+        <section id="pevna-cena-vs-rozpocet">
+          <h2>
             1. Pevná cena nebo položkový rozpočet
           </h2>
-          <p className="mb-4 leading-relaxed text-slate-400">
+          <p>
             Občanský zákoník (§ 2620 a násl.) rozlišuje několik způsobů určení ceny díla. Nejjasnější
             je pevná cena — strany se dohodnou na konkrétní částce, která se nemění bez písemného
             souhlasu objednatele. Zhotovitel nese riziko toho, že cenu správně odhadl; pokud se
             ukáže, že dílo bude nákladnější, nemůže jednostranně cenu navýšit.
           </p>
-          <p className="mb-4 leading-relaxed text-slate-400">
+          <p>
             Alternativou je cena určená odkazem na rozpočet. Pokud smlouva uvádí, že rozpočet
             je závazný, zhotovitel nemůže požadovat jeho překročení. Pokud je rozpočet nezávazný
             (orientační), zákon zhotoviteli přiznává právo na navýšení ceny, ale jen za splnění
             zákonných podmínek a povinnosti objednatele neprodleně informovat.
           </p>
-          <p className="leading-relaxed text-slate-400">
+          <p>
             Pro většinu standardních zakázek je pevná cena přehlednější — objednatel ví, co zaplatí,
             a zhotovitel ví, na co se připravit. Tam, kde rozsah díla není předem přesně znám,
             bývá lepší cenu navázat na skutečně odvedené práce nebo ji rozdělit na fáze.
           </p>
         </section>
-
-        <section id="zalohy" className="mb-12 scroll-mt-6">
-          <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+        <section id="zalohy">
+          <h2>
             2. Zálohy a jejich splatnost
           </h2>
-          <p className="mb-4 leading-relaxed text-slate-400">
+          <p>
             Zákon zálohy u smlouvy o dílo výslovně neupravuje — jde o věc smluvní svobody.
             Zhotovitel může zálohu požadovat, ale jen pokud je sjednána ve smlouvě. Bez výslovného
             ujednání vzniká nárok na odměnu až po dokončení a předání díla.
           </p>
-          <p className="mb-4 leading-relaxed text-slate-400">
+          <p>
             V praxi se zálohy pohybují v rozmezí 20–50 % z celkové ceny díla. Smlouva by měla
             jasně uvádět: výši zálohy, splatnost (nejlépe konkrétní datum nebo odkaz na podpis
             smlouvy) a co se se zálohou stane, pokud dílo nevznikne — zda propadá, nebo se vrací.
           </p>
-          <p className="leading-relaxed text-slate-400">
+          <p>
             Pokud záloha plní funkci jistoty nebo smluvní pokuty při odstoupení od smlouvy,
             mělo by to být ve smlouvě výslovně napsáno. Neurčitá ujednání o záloze bývají
             zdrojem sporů při předčasném ukončení zakázky.
           </p>
         </section>
-
         <ArticleInlineCta
           title="Sestavte smlouvu o dílo s přehledně sjednanými platebními podmínkami"
           body="Formulář pro smlouvu o dílo — pevná cena, zálohy, termíny a předávací podmínky. PDF ke stažení od 99 Kč."
@@ -142,112 +139,106 @@ export default function SmlouvaODiloCenaAPlatbyPage() {
           articleSlug="smlouva-o-dilo-cena-a-platby"
           variant="subtle"
         />
-
-        <section id="platebni-milniky" className="mb-12 scroll-mt-6">
-          <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+        <section id="platebni-milniky">
+          <h2>
             3. Platební milníky a průběžné platby
           </h2>
-          <p className="mb-4 leading-relaxed text-slate-400">
+          <p>
             U rozsáhlejších zakázek se cena díla rozděluje do platebních milníků — každá platba
             je vázána na dokončení konkrétní části díla nebo splnění definované podmínky.
             Tento způsob chrání obě strany: objednatel platí jen za reálně odvedenou práci,
             zhotovitel průběžně dostává odměnu a nefinancuje celou zakázku ze svého.
           </p>
-          <p className="mb-4 leading-relaxed text-slate-400">
+          <p>
             Platební milníky je vhodné ve smlouvě popsat konkrétně: co přesně musí být splněno,
             do kdy má objednatel potvrdit dokončení dané fáze a jaký je termín splatnosti fakturace.
             Vágní formulace jako „po dokončení druhé etapy" bez bližší definice mohou vést ke sporům
             o tom, kdy k dokončení skutečně došlo.
           </p>
-          <p className="leading-relaxed text-slate-400">
+          <p>
             Dobrá praxe je u každého milníku sjednat akceptaci — krátký písemný nebo e-mailový
             souhlas objednatele s tím, že daná část díla byla splněna. Tento záznam pak slouží
             jako doklad při fakturaci i v případě pozdějšího sporu.
           </p>
         </section>
-
-        <section id="viceprace" className="mb-12 scroll-mt-6">
-          <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+        <section id="viceprace">
+          <h2>
             4. Vícepráce a změny zakázky
           </h2>
-          <p className="mb-4 leading-relaxed text-slate-400">
+          <p>
             Vícepráce jsou jednou z nejčastějších příčin sporů u smlouvy o dílo. Objednatel
             přidá požadavky v průběhu zakázky, zhotovitel je splní — a pak se strany nemohou
             dohodnout, zda a za kolik mají být zaplaceny. Podrobněji k tomuto tématu píšeme v{' '}
-            <Link href="/blog/viceprace-smlouva-o-dilo-2026" className="text-amber-400 hover:text-amber-300 transition">
+            <Link href="/blog/viceprace-smlouva-o-dilo-2026">
               článku o vícepracích ve smlouvě o dílo
             </Link>
             .
           </p>
-          <p className="mb-4 leading-relaxed text-slate-400">
+          <p>
             Smlouva by měla jasně definovat, co se za vícepráce považuje a jak se s nimi nakládá.
             Doporučený postup: vícepráce musí být písemně odsouhlaseny před jejich provedením,
             s dohodnutou cenou nebo způsobem ocenění. Ústní souhlas je obtížně prokazatelný —
             zpravidla nestačí.
           </p>
-          <p className="leading-relaxed text-slate-400">
+          <p>
             Pokud smlouva postup pro vícepráce neřeší, může zhotovitel nárok na odměnu za
             neobjednané práce uplatnit — zákon tuto možnost za určitých okolností připouští.
             Spory o rozsah a cenu víceprací jsou ale časté a zpravidla se jim dá předejít
             jasným smluvním ujednáním.
           </p>
         </section>
-
-        <section id="priklad-plateb" className="mb-12 scroll-mt-6">
-          <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+        <section id="priklad-plateb">
+          <h2>
             5. Praktický příklad platebního nastavení
           </h2>
-          <p className="mb-4 leading-relaxed text-slate-400">
+          <p>
             Představte si zakázku na rekonstrukci bytu za pevnou cenu 240 000 Kč. Ve smlouvě o dílo
             můžete platební podmínky nastavit takto:
           </p>
-          <div className="mb-4 rounded-2xl border border-white/8 lg-card p-5 text-sm leading-7 text-slate-400">
-            <ul className="space-y-2">
-              <li>• záloha 30 % (72 000 Kč) splatná do 5 dnů od podpisu smlouvy</li>
-              <li>• 40 % (96 000 Kč) po dokončení hrubých stavebních prací a písemném odsouhlasení objednatelem</li>
-              <li>• 30 % (72 000 Kč) po předání díla a podpisu předávacího protokolu</li>
-              <li>• splatnost každé faktury 14 dnů od doručení</li>
-              <li>• vícepráce jen po předchozím písemném souhlasu s cenou</li>
+            <ul>
+              <li>záloha 30 % (72 000 Kč) splatná do 5 dnů od podpisu smlouvy</li>
+              <li>40 % (96 000 Kč) po dokončení hrubých stavebních prací a písemném odsouhlasení objednatelem</li>
+              <li>30 % (72 000 Kč) po předání díla a podpisu předávacího protokolu</li>
+              <li>splatnost každé faktury 14 dnů od doručení</li>
+              <li>vícepráce jen po předchozím písemném souhlasu s cenou</li>
             </ul>
-          </div>
-          <p className="leading-relaxed text-slate-400">
+          <p>
             Takové nastavení dává objednateli kontrolu nad průběhem plateb a zhotoviteli jistotu,
             že nebude financovat celou zakázku bez průběžné úhrady. U menších zakázek stačí často
             záloha a doplatek po předání — u větších projektů dává smysl více milníků.
           </p>
         </section>
-
-        <section id="co-zapsat" className="mb-12 scroll-mt-6">
-          <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+        <section id="co-zapsat">
+          <h2>
             6. Co do smlouvy vždy zapsat
           </h2>
-          <p className="mb-4 leading-relaxed text-slate-400">
+          <p>
             Platební ujednání ve smlouvě o dílo by mělo být vždy konkrétní. Základní body,
             které se vyplatí mít písemně zachyceny: celková cena díla nebo způsob jejího
             určení, výše a splatnost zálohy (pokud je sjednána), platební milníky s vazbou
             na konkrétní výstupy, splatnost faktur a postup pro schvalování víceprací.
           </p>
-          <p className="leading-relaxed text-slate-400">
+          <p>
             Smlouva by také měla říct, co se stane při prodlení s platbou — zda vzniká
             nárok na smluvní pokutu nebo zákonný úrok z prodlení. U rozšířeného dokumentu
             jsou tyto klauzule součástí standardního rozsahu; základní dokument pokrývá
             povinné náležitosti bez rozšířených sankcí.
           </p>
         </section>
-
-        <section id="faq" className="mb-12 scroll-mt-6">
-          <h2 className="mb-6 text-2xl font-black tracking-tight text-white">Časté otázky</h2>
-          <div className="space-y-3">
+        <section id="faq">
+          <h2>Časté otázky</h2>
+          <div>
             {faq.map((item) => (
               <details
                 key={item.q}
-                className="group rounded-2xl border border-white/8 lg-card p-5 open:border-amber-500/30"
+                className="fold"
               >
-                <summary className="cursor-pointer list-none font-bold text-white text-sm flex items-center justify-between gap-4">
-                  <span>{item.q}</span>
-                  <span className="text-slate-400 group-open:rotate-45 transition flex-shrink-0">+</span>
-                </summary>
-                <p className="mt-3 text-sm text-slate-400 leading-relaxed">{item.a}</p>
+                <summary>
+                <span className="fold__title">{item.q}</span>
+              </summary>
+                <div className="fold__body">
+                <p>{item.a}</p>
+              </div>
               </details>
             ))}
           </div>

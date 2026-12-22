@@ -35,14 +35,14 @@ export default function RequestCaseLinkForm() {
 
   if (state === 'sent') {
     return (
-      <div role="status" className="mt-8 rounded-2xl border border-emerald-400/25 bg-emerald-400/[0.07] p-5 text-sm leading-7 text-emerald-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+      <div role="status" className="site-content-card mt-8 p-5 text-base leading-relaxed text-cream sm:p-6">
         Pokud k tomuto e-mailu vedeme zakázky, během chvíle přijde zpráva s odkazy. Zkontrolujte i složku s nevyžádanou poštou.
       </div>
     );
   }
 
   return (
-    <form onSubmit={submit} className="lg-card mt-8 space-y-4 rounded-3xl border border-white/[0.1] p-6 sm:p-7" noValidate>
+    <form onSubmit={submit} className="site-content-card mt-8 space-y-5 p-5 sm:p-8" noValidate>
       <div>
         <label htmlFor="case-email" className="site-form-label">E-mail z objednávky</label>
         <input
@@ -52,16 +52,17 @@ export default function RequestCaseLinkForm() {
           autoComplete="email"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-          className="site-input mt-1"
-          placeholder="jan@priklad.cz"
+          className="site-input"
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? 'case-email-error' : undefined}
         />
+        {error ? <p id="case-email-error" role="alert" className="mt-2 text-sm leading-relaxed text-red-400">{error}</p> : null}
       </div>
       <div className="hidden" aria-hidden="true">
         <label htmlFor="case-company">Společnost</label>
         <input id="case-company" tabIndex={-1} autoComplete="off" value={company} onChange={(event) => setCompany(event.target.value)} />
       </div>
-      {error ? <p role="alert" className="rounded-xl border border-rose-400/20 bg-rose-500/[0.07] px-4 py-2.5 text-sm text-rose-200">{error}</p> : null}
-      <button type="submit" disabled={state === 'sending' || !email.trim()} className="site-button-primary w-full justify-center disabled:cursor-not-allowed disabled:opacity-40">
+      <button type="submit" disabled={state === 'sending' || !email.trim()} className="site-button-primary w-full">
         {state === 'sending' ? 'Odesílám…' : 'Poslat odkaz'}
       </button>
     </form>

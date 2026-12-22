@@ -5,7 +5,6 @@ const EXPAT_HUB_LINKS = FOREIGN_LOCALES.map((locale) => {
   const meta = LOCALE_META[locale];
   return {
     href: `/${meta.segment}`,
-    flag: meta.flag,
     label: meta.nativeName,
     lang: meta.htmlLang,
     description: locale === 'en'
@@ -22,7 +21,7 @@ type Props = {
 
 export default function ExpatEntryLinks({
   className = 'flex flex-wrap gap-2',
-  linkClassName = 'inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-[#c9a852] transition-colors hover:border-[#c9a852]/50 hover:bg-[#c9a852]/10 hover:text-[#f4df8f]',
+  linkClassName = 'inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-gold transition-colors hover:border-gold/50 hover:bg-gold/10 hover:text-gold-light',
   showBlogLink = false,
 }: Props) {
   return (
@@ -35,9 +34,6 @@ export default function ExpatEntryLinks({
           aria-label={`${item.label} — ${item.description}`}
           className={linkClassName}
         >
-          <span className="text-sm leading-none" aria-hidden="true">
-            {item.flag}
-          </span>
           {item.label}
         </Link>
       ))}

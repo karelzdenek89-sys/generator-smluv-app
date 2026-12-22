@@ -77,11 +77,11 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <section className="lg-card rounded-[28px] border border-white/[0.1] p-6">
+    <section className="mt-16">
       <div className="mb-5">
-        <h2 className="text-2xl font-semibold tracking-tight text-[#f7f0de]">{title}</h2>
+        <h2 className="text-xl">{title}</h2>
         {description ? (
-          <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400">{description}</p>
+          <p className="mt-2 max-w-[65ch] text-sm leading-relaxed text-sand-dim">{description}</p>
         ) : null}
       </div>
       {children}
@@ -97,34 +97,34 @@ function Table({
   rows: Array<Array<ReactNode>>;
 }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-black/[0.12] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
+    <div className="border-y border-[var(--line)]">
       <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-white/[0.08] text-sm">
-          <thead className="bg-white/[0.04]">
+        <table className="min-w-full divide-y divide-[var(--line-strong)] text-sm">
+          <thead>
             <tr>
               {headers.map((header) => (
                 <th
                   key={header}
                   scope="col"
-                  className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400"
+                  className="py-3 pr-6 text-left text-sm font-medium text-sand-dim"
                 >
                   {header}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/[0.06]">
+          <tbody className="divide-y divide-[var(--line)]">
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={headers.length} className="px-4 py-6 text-center text-sm text-slate-400">
+                <td colSpan={headers.length} className="py-6 text-sm text-sand-dim">
                   {'Zat\u00edm nejsou k dispozici \u017e\u00e1dn\u00e1 data za zvolen\u00e9 obdob\u00ed.'}
                 </td>
               </tr>
             ) : (
               rows.map((row, index) => (
-                <tr key={index} className="bg-transparent transition-colors hover:bg-white/[0.03]">
+                <tr key={index} className="transition-colors hover:bg-navy-raised">
                   {row.map((cell, cellIndex) => (
-                    <td key={cellIndex} className="px-4 py-3 align-top tabular-nums text-slate-200">
+                    <td key={cellIndex} className="py-3 pr-6 align-top tabular-nums text-sand">
                       {cell}
                     </td>
                   ))}
@@ -141,16 +141,13 @@ function Table({
 function DashboardContent({ data }: { data: AnalyticsDashboardData }) {
   return (
     <>
-      <section className="rounded-[32px] border border-[#caa45a]/20 bg-[linear-gradient(160deg,rgba(202,164,90,0.1),rgba(255,255,255,0.025)_55%,rgba(255,255,255,0.015))] p-8 shadow-[inset_0_1px_0_rgba(255,255,255,0.11),0_30px_80px_-24px_rgba(0,0,0,0.75)]">
+      <section>
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <div className="mb-3 inline-flex rounded-full border border-[#caa45a]/30 bg-[#caa45a]/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#dcb872]">
-              {'Intern\u00ed reporting'}
-            </div>
-            <h1 className="text-4xl font-semibold tracking-tight text-[#f7f0de] md:text-5xl">
+            <h1 className="site-heading-lg">
               {'P\u0159ehled v\u00fdkonu funnelu a produktov\u00fdch cest'}
             </h1>
-            <p className="mt-4 max-w-3xl text-base leading-7 text-slate-300">
+            <p className="mt-4 max-w-[65ch] text-base leading-relaxed text-sand">
               {
                 'Přehled je postavený nad first-party eventy. Hlavní okno je '
               }
@@ -160,18 +157,18 @@ function DashboardContent({ data }: { data: AnalyticsDashboardData }) {
               }
             </p>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.035] px-4 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-              <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+          <div className="grid shrink-0 gap-x-10 gap-y-3 sm:grid-cols-2">
+            <div>
+              <div className="text-sm text-sand-dim">
                 {'Posledn\u00ed aktualizace'}
               </div>
-              <div className="mt-1 text-sm tabular-nums text-[#f7f0de]">{formatDate(data.generatedAt)}</div>
+              <div className="mt-1 text-sm tabular-nums text-cream">{formatDate(data.generatedAt)}</div>
             </div>
-            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.035] px-4 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-              <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+            <div>
+              <div className="text-sm text-sand-dim">
                 {'Analyzovan\u00e9 eventy'}
               </div>
-              <div className="mt-1 text-sm tabular-nums text-[#f7f0de]">{formatNumber(data.analyzedEvents)}</div>
+              <div className="mt-1 text-sm tabular-nums text-cream">{formatNumber(data.analyzedEvents)}</div>
             </div>
           </div>
         </div>
@@ -181,13 +178,13 @@ function DashboardContent({ data }: { data: AnalyticsDashboardData }) {
         title={`Posledních ${data.recentWindowDays} dní`}
         description="Rychlý týdenní pohled — vhodné pro kontrolu po nasazení nebo kampani."
       >
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-x-10 gap-y-6 sm:grid-cols-2 xl:grid-cols-4">
           {data.recentOverview.map((item) => (
-            <div key={item.key} className="rounded-2xl border border-[#caa45a]/20 bg-[linear-gradient(160deg,rgba(202,164,90,0.09),rgba(202,164,90,0.02))] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
-              <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+            <div key={item.key} className="border-t border-[var(--line)] pt-4">
+              <div className="text-sm text-sand-dim">
                 {item.label}
               </div>
-              <div className="mt-3 text-3xl font-semibold tracking-tight tabular-nums text-[#f7f0de]">
+              <div className="mt-1 text-2xl font-medium tabular-nums text-cream">
                 {item.key === 'recent_revenue'
                   ? formatCurrency(item.value)
                   : formatNumber(item.value)}
@@ -201,20 +198,20 @@ function DashboardContent({ data }: { data: AnalyticsDashboardData }) {
         title={`Interpretace funnelu za posledních ${data.windowDays} dní`}
         description={`Odhadované poměry z hlavního ${data.windowDays}denního okna — ne unikátní uživatelé. Týdenní blok výše je samostatný rychlý přehled.`}
       >
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-x-10 gap-y-6 md:grid-cols-2">
           {data.insights.map((item) => (
             <div
               key={item.label}
-              className="rounded-2xl border border-white/[0.08] lg-card p-5"
+              className="border-t border-[var(--line)] pt-4"
             >
-              <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+              <div className="text-sm text-sand-dim">
                 {item.label}
               </div>
-              <div className="mt-3 text-2xl font-semibold tracking-tight tabular-nums text-[#f7f0de]">
+              <div className="mt-1 text-2xl font-medium tabular-nums text-cream">
                 {item.value}
               </div>
               {item.hint ? (
-                <p className="mt-3 text-sm leading-6 text-slate-400">{item.hint}</p>
+                <p className="mt-3 text-sm leading-relaxed text-sand-dim">{item.hint}</p>
               ) : null}
             </div>
           ))}
@@ -225,13 +222,13 @@ function DashboardContent({ data }: { data: AnalyticsDashboardData }) {
         title={'Hlavn\u00ed metriky'}
         description={`Souhrn za posledních ${data.windowDays} dní — rychlý přehled nad nejdůležitějšími body funnelu.`}
       >
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-x-10 gap-y-6 sm:grid-cols-2 xl:grid-cols-4">
           {data.overview.map((item) => (
-            <div key={item.key} className="rounded-2xl border border-white/[0.08] lg-card p-5">
-              <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+            <div key={item.key} className="border-t border-[var(--line)] pt-4">
+              <div className="text-sm text-sand-dim">
                 {item.label}
               </div>
-              <div className="mt-3 text-3xl font-semibold tracking-tight tabular-nums text-[#f7f0de]">
+              <div className="mt-1 text-2xl font-medium tabular-nums text-cream">
                 {formatNumber(item.value)}
               </div>
             </div>
@@ -250,8 +247,8 @@ function DashboardContent({ data }: { data: AnalyticsDashboardData }) {
           ]}
           rows={data.monetizationPerformance.map((item) => [
             <div key={`${item.contractType}:${item.mode}`}>
-              <div className="font-medium text-[#f7f0de]">{item.contractType}</div>
-              <div className="text-xs text-slate-400">{item.mode}</div>
+              <div className="font-medium text-cream">{item.contractType}</div>
+              <div className="text-xs text-sand-dim">{item.mode}</div>
             </div>,
             formatNumber(item.builderStarts),
             formatNumber(item.builderCompletions),
@@ -275,8 +272,8 @@ function DashboardContent({ data }: { data: AnalyticsDashboardData }) {
           ]}
           rows={data.revenueAttribution.slice(0, 30).map((item) => [
             <div key={`${item.acquisitionChannel}:${item.trafficSource}:${item.landingPage}`}>
-              <div className="font-medium text-[#f7f0de]">{item.landingPage}</div>
-              <div className="text-xs text-slate-400">{item.trafficSource} · {item.acquisitionChannel}</div>
+              <div className="font-medium text-cream">{item.landingPage}</div>
+              <div className="text-xs text-sand-dim">{item.trafficSource} · {item.acquisitionChannel}</div>
             </div>,
             formatNumber(item.landingViews),
             formatNumber(item.productCtaClicks),
@@ -351,12 +348,12 @@ function DashboardContent({ data }: { data: AnalyticsDashboardData }) {
           ]}
           rows={data.partnerPerformance.map((item) => [
             <div key={`${item.partnerId}:${item.offerId}`}>
-              <div className="font-medium text-[#f7f0de]">{item.partnerId}</div>
-              <div className="text-xs text-slate-400">{item.offerId}</div>
+              <div className="font-medium text-cream">{item.partnerId}</div>
+              <div className="text-xs text-sand-dim">{item.offerId}</div>
             </div>,
             <div key={`${item.offerId}:context`} className="text-xs">
               <div>{item.contractType} / {item.userRole}</div>
-              <div className="text-slate-400">{item.locale} / {item.placement}</div>
+              <div className="text-sand-dim">{item.locale} / {item.placement}</div>
             </div>,
             formatNumber(item.eligibleUsers),
             formatNumber(item.impressions),
@@ -373,7 +370,7 @@ function DashboardContent({ data }: { data: AnalyticsDashboardData }) {
             item.revenuePerPurchasedDocument === null ? 'N/A' : formatCurrency(item.revenuePerPurchasedDocument),
           ])}
         />
-        <p className="mt-4 text-xs leading-5 text-slate-400">
+        <p className="mt-4 text-sm leading-relaxed text-sand-dim">
           Revenue per click, eligible signál a zakoupený dokument se počítá pouze u řádků s potvrzeným revenue; jinak zůstává N/A. U post-document umístění se signály deduplikují podle transakce, u redakční karty jde záměrně o události bez trvalého identifikátoru uživatele.
         </p>
       </Section>
@@ -388,8 +385,8 @@ function DashboardContent({ data }: { data: AnalyticsDashboardData }) {
           headers={['Vrstva', 'Klik z p\u0159ehledu', 'Volba ve flow', 'Checkout kliky']}
           rows={data.pricingInterest.map((item) => [
             <div key={`${item.band}-label`}>
-              <div className="font-medium text-[#f7f0de]">{bandLabel(item.band)}</div>
-              <div className="text-xs text-slate-400">{item.band} K\u010d</div>
+              <div className="font-medium text-cream">{bandLabel(item.band)}</div>
+              <div className="text-xs text-sand-dim">{item.band} K\u010d</div>
             </div>,
             formatNumber(item.topFunnel),
             formatNumber(item.selection),
@@ -408,8 +405,8 @@ function DashboardContent({ data }: { data: AnalyticsDashboardData }) {
           headers={['Dopln\u011bk', 'Cena', 'Vybr\u00e1no', 'Odebr\u00e1no', 'Zaplaceno', 'Tr\u017eba', 'N\u00e1kup / v\u00fdb\u011br']}
           rows={data.addOnPerformance.map((item) => [
             <div key={item.key}>
-              <div className="font-medium text-[#f7f0de]">{item.title}</div>
-              <div className="text-xs text-slate-400">{item.key}</div>
+              <div className="font-medium text-cream">{item.title}</div>
+              <div className="text-xs text-sand-dim">{item.key}</div>
             </div>,
             formatCurrency(item.priceCzk),
             formatNumber(item.selections),
@@ -430,8 +427,8 @@ function DashboardContent({ data }: { data: AnalyticsDashboardData }) {
             headers={['Stránka', 'Views', '→ Builder', '→ Balíček']}
             rows={data.seoLandingPerformance.map((item) => [
               <div key={item.pathname}>
-                <div className="font-medium text-[#f7f0de]">{item.label}</div>
-                <div className="text-xs text-slate-400">{item.pathname}</div>
+                <div className="font-medium text-cream">{item.label}</div>
+                <div className="text-xs text-sand-dim">{item.pathname}</div>
               </div>,
               formatNumber(item.views),
               formatNumber(item.toBuilder),
@@ -449,14 +446,14 @@ function DashboardContent({ data }: { data: AnalyticsDashboardData }) {
       >
         <div className="grid gap-6 xl:grid-cols-2">
           <div>
-            <div className="mb-3 text-sm font-medium text-[#f7f0de]">{'Top zdroje do builderu'}</div>
+            <div className="mb-3 text-sm font-medium text-cream">{'Top zdroje do builderu'}</div>
             <Table
               headers={['Zdroj', 'P\u0159echody']}
               rows={data.topSourcesToBuilder.map((item) => [item.label, formatNumber(item.value)])}
             />
           </div>
           <div>
-            <div className="mb-3 text-sm font-medium text-[#f7f0de]">{'Top zdroje do bal\u00ed\u010dku'}</div>
+            <div className="mb-3 text-sm font-medium text-cream">{'Top zdroje do bal\u00ed\u010dku'}</div>
             <Table
               headers={['Zdroj', 'P\u0159echody']}
               rows={data.topSourcesToPackage.map((item) => [item.label, formatNumber(item.value)])}
@@ -465,7 +462,7 @@ function DashboardContent({ data }: { data: AnalyticsDashboardData }) {
         </div>
       </Section>
 
-      <div className="grid gap-8 xl:grid-cols-2">
+      <div className="grid gap-x-10 xl:grid-cols-2">
         <Section
           title={'\u010cl\u00e1nky a jejich produktov\u00fd v\u00fdkon'}
           description={
@@ -476,8 +473,8 @@ function DashboardContent({ data }: { data: AnalyticsDashboardData }) {
             headers={['\u010cl\u00e1nek', 'Views', '\u2192 Builder', '\u2192 Situace', '\u2192 Bal\u00ed\u010dek']}
             rows={data.articlePerformance.map((item) => [
               <div key={item.articleSlug}>
-                <div className="font-medium text-[#f7f0de]">{item.title}</div>
-                <div className="text-xs text-slate-400">/{item.articleSlug}</div>
+                <div className="font-medium text-cream">{item.title}</div>
+                <div className="text-xs text-sand-dim">/{item.articleSlug}</div>
               </div>,
               formatNumber(item.views),
               formatNumber(item.toBuilder),
@@ -505,7 +502,7 @@ function DashboardContent({ data }: { data: AnalyticsDashboardData }) {
         </Section>
       </div>
 
-      <div className="grid gap-8 xl:grid-cols-2">
+      <div className="grid gap-x-10 xl:grid-cols-2">
         <Section
           title={'Bal\u00ed\u010dky a vstup do package flow'}
           description={
@@ -529,14 +526,14 @@ function DashboardContent({ data }: { data: AnalyticsDashboardData }) {
             'Z\u00e1m\u011brn\u011b jednoduch\u00fd pr\u016f\u0159ez nad kl\u00ed\u010dov\u00fdmi p\u0159echody, kter\u00fd se d\u00e1 \u010d\u00edst ka\u017ed\u00fd den bez dal\u0161\u00edho filtru nebo dashboardingu.'
           }
         >
-          <div className="space-y-3">
+          <div className="rows">
             {data.funnel.map((item) => (
               <div
                 key={item.key}
-                className="flex items-center justify-between rounded-xl border border-white/[0.08] lg-card px-4 py-3"
+                className="flex items-baseline justify-between gap-6 py-3"
               >
-                <div className="text-sm text-slate-300">{item.label}</div>
-                <div className="text-lg font-semibold tabular-nums text-[#f7f0de]">{formatNumber(item.value)}</div>
+                <div className="text-sm text-sand">{item.label}</div>
+                <div className="text-lg font-medium tabular-nums text-cream">{formatNumber(item.value)}</div>
               </div>
             ))}
           </div>
@@ -560,14 +557,14 @@ function DashboardContent({ data }: { data: AnalyticsDashboardData }) {
 
 function DashboardError() {
   return (
-    <section className="rounded-[28px] border border-amber-400/20 bg-amber-400/[0.05] p-8 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
-      <h1 className="text-3xl font-semibold tracking-tight text-[#f7f0de]">{'Intern\u00ed reporting'}</h1>
-      <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-300">
+    <section role="alert">
+      <h1 className="site-heading-lg">{'Intern\u00ed reporting'}</h1>
+      <p className="mt-4 max-w-[65ch] text-base leading-relaxed text-sand">
         {
           'Reporting route je p\u0159ipraven\u00e1, ale te\u010f se nepoda\u0159ilo na\u010d\u00edst analytick\u00e1 data. Obvykle to znamen\u00e1, \u017ee nen\u00ed dostupn\u00e1 Redis vrstva nebo je\u0161t\u011b nejsou nastaven\u00e9 pot\u0159ebn\u00e9 prom\u011bnn\u00e9 prost\u0159ed\u00ed.'
         }
       </p>
-      <p className="mt-3 text-sm text-slate-400">
+      <p className="mt-3 text-sm text-sand-dim">
         {
           'Ve\u0159ejn\u00fd web t\u00edm nen\u00ed ovlivn\u011bn\u00fd. Jakmile bude analytick\u00e9 \u00falo\u017ei\u0161t\u011b dostupn\u00e9, str\u00e1nka za\u010dne data zobrazovat bez dal\u0161\u00edch zm\u011bn.'
         }
@@ -593,7 +590,7 @@ function GrowthContent({ data }: { data: AnalyticsDashboardData }) {
     }
   };
   return (
-    <div className="mx-auto mt-10 max-w-6xl space-y-8">
+    <div>
       <Section
         title="Growth Engine — URL → indexace → imprese → kliky → nástroj → dokument → nákup"
         description={`${report.length} měřených URL v clusterech zakázka / zaměstnávám / auto / pronajímám / změny 2027. Indexace a výkon ve vyhledávání pochází z ručního exportu Search Console (${snapshotDate ? `snapshot ${snapshotDate}` : 'zatím žádný export — všechny stránky jsou nové'}); zbytek trychtýře z first-party událostí se zdrojem portal_page za posledních ${ANALYTICS_REPORTING_WINDOW_DAYS} dní. Postup: docs/GROWTH_MEASUREMENT.md.`}
@@ -619,8 +616,8 @@ function GrowthContent({ data }: { data: AnalyticsDashboardData }) {
             headers={['URL', 'Typ', 'Zveřejněno', 'Indexace', 'Imprese', 'Kliky', 'Views', 'CTA', 'Nástroj', 'Dokument', 'Nákupy']}
             rows={report.map((row) => [
               <div key={row.path}>
-                <div className="font-medium text-[#f7f0de]">{row.path}</div>
-                <div className="text-xs text-slate-400">{row.cluster}{row.snapshot?.queryClusters.length ? ` · ${row.snapshot.queryClusters.map((q) => q.label).join(', ')}` : ''}</div>
+                <div className="font-medium text-cream">{row.path}</div>
+                <div className="text-xs text-sand-dim">{row.cluster}{row.snapshot?.queryClusters.length ? ` · ${row.snapshot.queryClusters.map((q) => q.label).join(', ')}` : ''}</div>
               </div>,
               row.kind,
               row.publishedAt,
@@ -643,12 +640,12 @@ function GrowthContent({ data }: { data: AnalyticsDashboardData }) {
 function PortalContent({ portal }: { portal: PortalDashboardData }) {
   const c = portal.counts;
   return (
-    <div className="mx-auto mt-10 max-w-6xl space-y-8">
+    <div>
       <Section
         title="Portál 2.0 — funnel situace → nástroj → dokument → zakázka"
         description={`Nové KPI za posledních ${portal.windowDays} dní. Cíle jsou produktové rozhodovací brány, nikoli statistická dogmata.`}
       >
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
           {[
             ['Situace zobrazeny', c.situation_viewed],
             ['Situace zahájeny (CTA)', c.situation_started],
@@ -667,9 +664,9 @@ function PortalContent({ portal }: { portal: PortalDashboardData }) {
             ['Commercial intent vytvořen', c.commercial_intent_created],
             ['Zájem o předplatné', c.subscription_interest],
           ].map(([label, value]) => (
-            <div key={String(label)} className="rounded-2xl border border-white/[0.08] lg-card p-4">
-              <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">{label}</div>
-              <div className="mt-1 text-2xl font-semibold tabular-nums text-[#f7f0de]">{formatNumber(Number(value))}</div>
+            <div key={String(label)} className="border-t border-[var(--line)] pt-4">
+              <div className="text-sm text-sand-dim">{label}</div>
+              <div className="mt-1 text-2xl font-medium tabular-nums text-cream">{formatNumber(Number(value))}</div>
             </div>
           ))}
         </div>
@@ -684,7 +681,7 @@ function PortalContent({ portal }: { portal: PortalDashboardData }) {
             ])}
           />
         </div>
-        <p className="mt-3 text-xs text-slate-400">
+        <p className="mt-3 text-sm text-sand-dim">
           Tržby z navazujících dokumentů: {formatCurrency(portal.followupRevenueCzk)} · aktivní zakázky (odhad z událostí):{' '}
           {portal.activeCasesApprox === null ? 'N/A' : formatNumber(Math.max(0, portal.activeCasesApprox))} · naplánované připomínky:{' '}
           {portal.dueRemindersApprox === null ? 'N/A' : formatNumber(portal.dueRemindersApprox)}
@@ -702,16 +699,16 @@ function PortalContent({ portal }: { portal: PortalDashboardData }) {
         title="Commercial intents a partner leady"
         description="Fail-closed: bez zapnutého partnera s doručovací metodou zůstávají leady pending a nikam se neposílají. Kontakty se v reportingu nezobrazují."
       >
-        <div className="grid gap-3 sm:grid-cols-4">
+        <div className="grid gap-x-10 gap-y-6 sm:grid-cols-4">
           {[
             ['Intenty', portal.intents.intents],
             ['Leady pending', portal.intents.leadsPending],
             ['Leady odeslané', portal.intents.leadsSent],
             ['Leady přijaté', portal.intents.leadsAccepted],
           ].map(([label, value]) => (
-            <div key={String(label)} className="rounded-2xl border border-white/[0.08] lg-card p-4">
-              <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">{label}</div>
-              <div className="mt-1 text-2xl font-semibold tabular-nums text-[#f7f0de]">{formatNumber(Number(value))}</div>
+            <div key={String(label)} className="border-t border-[var(--line)] pt-4">
+              <div className="text-sm text-sand-dim">{label}</div>
+              <div className="mt-1 text-2xl font-medium tabular-nums text-cream">{formatNumber(Number(value))}</div>
             </div>
           ))}
         </div>
@@ -779,10 +776,12 @@ export default async function InternalAnalyticsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-transparent px-6 py-12 md:px-10">
-      {data ? <DashboardContent data={data} /> : <DashboardError />}
-      {data ? <GrowthContent data={data} /> : null}
-      {portal ? <PortalContent portal={portal} /> : null}
+    <div className="site-page px-5 py-12 sm:px-6 md:px-10">
+      <div className="mx-auto max-w-6xl">
+        {data ? <DashboardContent data={data} /> : <DashboardError />}
+        {data ? <GrowthContent data={data} /> : null}
+        {portal ? <PortalContent portal={portal} /> : null}
+      </div>
     </div>
   );
 }

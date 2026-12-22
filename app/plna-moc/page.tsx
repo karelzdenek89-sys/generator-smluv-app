@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import React, { use, useId, useMemo, useState } from 'react';
+import React, { use, useMemo, useState } from 'react';
 import type { CheckoutAuthorization } from '@/lib/checkout-authorization';
 import { useBuilderDraft } from '@/lib/use-builder-draft';
 import ContractLandingSection from '@/app/components/ContractLandingSection';
@@ -22,6 +22,19 @@ import {
   type BuilderSearchParams,
 } from '@/lib/locale';
 import BuilderHeader from '@/app/components/BuilderHeader';
+import {
+  BuilderCheckoutPanel,
+  BuilderFormHeading,
+  BuilderMissing,
+  BuilderReview,
+  CheckRow,
+  Field,
+  SectionTitle,
+  builderAsideClass,
+  builderLayoutClass,
+  builderRadioClass,
+  builderSectionClass,
+} from '@/app/components/BuilderFormParts';
 
 type FormData = {
   principalName: string; principalId: string; principalAddress: string; principalEmail: string;
@@ -37,19 +50,7 @@ type FormData = {
 };
 
 const inputClass = 'site-input';
-const cardClass = 'builder-card p-6';
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  const autoId = useId();
-  const child = React.isValidElement<{ id?: string }>(children)
-    ? React.cloneElement(children, { id: children.props.id ?? autoId })
-    : children;
-  const targetId = React.isValidElement<{ id?: string }>(child) ? child.props.id : autoId;
-  return (<label htmlFor={targetId} className="block"><span className="site-form-label">{label}</span>{child}</label>);
-}
-function SectionTitle({ index, title, subtitle }: { index: string; title: string; subtitle?: string }) {
-  return (<div className="mb-6"><div className="builder-kicker">{index}. {title}</div>{subtitle && <p className="builder-help mt-2 text-sm">{subtitle}</p>}</div>);
-}
+const cardClass = builderSectionClass;
 
 function PlnaMocPageContent() {
   const builderLocale = useBuilderLocale();
@@ -142,8 +143,6 @@ function PlnaMocPageContent() {
     }
   };
 
-  const scoreColor = risk.score >= 85 ? 'text-emerald-400' : risk.score >= 65 ? 'text-amber-400' : 'text-red-400';
-
   const poaTypeLabels: Record<string, string> = {
     general: fl('poaType_general', 'Obecná plná moc'),
     property: fl('poaType_property', 'Nemovitost'),
@@ -170,35 +169,32 @@ function PlnaMocPageContent() {
 
   return (
     <>
-    <main className="site-page contract-builder font-sans pb-24">
-      <BuilderHeader docType={ui.header.docType} brand={ui.header.brand} locale={builderLocale} />
+      <main className="site-page contract-builder pb-24">
+        <BuilderHeader docType={ui.header.docType} brand={ui.header.brand} locale={builderLocale} />
 
-      <ContractLandingSection {...landingProps} />
+        <ContractLandingSection {...landingProps} />
 
-      <div className="max-w-7xl mx-auto px-4 py-8 lg:px-8" id="formular">
-        <div className="mb-6 border-t border-white/[0.08] pt-8">
-          <h2 className="text-lg font-black text-white uppercase tracking-wide">{ui.form.title}</h2>
-          <p className="text-sm text-slate-400 mt-1">{ui.form.requiredHint}</p>
-        </div>
-
-        <div className="grid lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-7 space-y-6">
-
+        <div className={builderLayoutClass}>
+          <div id="formular" className="min-w-0">
+            <BuilderFormHeading title={ui.form.title} hint={ui.form.requiredHint} />
             <section className={cardClass}>
-              <SectionTitle index="01" title={sec('s01', 'Typ plné moci').title} subtitle={sec('s01', 'Typ plné moci', 'Vyberte typ — podle toho se přizpůsobí text zmocnění.').subtitle} />
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                {Object.entries(poaTypeLabels).map(([key, label]) => (
-                  <label key={key} className={`cursor-pointer rounded-xl border p-3 text-center text-sm transition ${form.poaType === key ? 'border-[#c9a852] bg-[#c9a852]/[0.08] text-white font-bold' : 'lg-card border-white/[0.1] text-slate-300 hover:border-[#e8d092]/35'}`}>
-                    <input type="radio" name="poaType" value={key} checked={form.poaType === key} onChange={set} className="hidden" />
-                    {label}
-                  </label>
-                ))}
-              </div>
+              <SectionTitle title={sec('s01', 'Typ plné moci').title} subtitle={sec('s01', 'Typ plné moci', 'Vyberte typ — podle toho se přizpůsobí text zmocnění.').subtitle} />
+              <fieldset>
+                <legend className="sr-only">{sec('s01', 'Typ plné moci').title}</legend>
+                <div className="rows">
+                  {Object.entries(poaTypeLabels).map(([key, label]) => (
+                    <label key={key} className="flex min-h-12 cursor-pointer items-center gap-3 py-3 text-base text-cream">
+                      <input type="radio" name="poaType" value={key} checked={form.poaType === key} onChange={set} className={builderRadioClass} />
+                      {label}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
             </section>
 
             <section className={cardClass}>
-              <SectionTitle index="02" title={sec('s02', 'Zmocnitel').title} subtitle={sec('s02', 'Zmocnitel', 'Osoba udělující plnou moc (oprávňující zmocněnce jednat).').subtitle} />
-              <div className="grid sm:grid-cols-2 gap-4">
+              <SectionTitle title={sec('s02', 'Zmocnitel').title} subtitle={sec('s02', 'Zmocnitel', 'Osoba udělující plnou moc (oprávňující zmocněnce jednat).').subtitle} />
+              <div className="grid sm:grid-cols-2 gap-5">
                 <Field label={fl('principalName', 'Jméno / název *')}><input className={inputClass} name="principalName" value={form.principalName} onChange={set} placeholder="Jan Novák" required /></Field>
                 <Field label={fl('principalId', 'Datum nar. / IČO *')}><input className={inputClass} name="principalId" value={form.principalId} onChange={set} placeholder="01.01.1970" /></Field>
                 <Field label={fl('principalAddress', 'Trvalé bydliště / sídlo *')}><input className={inputClass} name="principalAddress" value={form.principalAddress} onChange={set} placeholder="Ulice 1, Praha 1" /></Field>
@@ -207,8 +203,8 @@ function PlnaMocPageContent() {
             </section>
 
             <section className={cardClass}>
-              <SectionTitle index="03" title={sec('s03', 'Zmocněnec').title} subtitle={sec('s03', 'Zmocněnec', 'Osoba, která bude jednat za zmocnitele.').subtitle} />
-              <div className="grid sm:grid-cols-2 gap-4">
+              <SectionTitle title={sec('s03', 'Zmocněnec').title} subtitle={sec('s03', 'Zmocněnec', 'Osoba, která bude jednat za zmocnitele.').subtitle} />
+              <div className="grid sm:grid-cols-2 gap-5">
                 <Field label={fl('agentName', 'Jméno / název *')}><input className={inputClass} name="agentName" value={form.agentName} onChange={set} placeholder="Marie Nováková" required /></Field>
                 <Field label={fl('agentId', 'Datum nar. / IČO *')}><input className={inputClass} name="agentId" value={form.agentId} onChange={set} placeholder="05.05.1980" /></Field>
                 <Field label={fl('agentAddress', 'Trvalé bydliště / sídlo *')}><input className={inputClass} name="agentAddress" value={form.agentAddress} onChange={set} placeholder="Ulice 5, Brno" /></Field>
@@ -217,63 +213,47 @@ function PlnaMocPageContent() {
             </section>
 
             <section className={cardClass}>
-              <SectionTitle index="04" title={sec('s04', 'Rozsah zmocnění').title} />
+              <SectionTitle title={sec('s04', 'Rozsah zmocnění').title} />
               <div className="space-y-4">
                 {form.poaType === 'property' && <Field label={fl('propertyAddress', 'Adresa / specifikace nemovitosti *')}><input className={inputClass} name="propertyAddress" value={form.propertyAddress} onChange={set} placeholder="Ulice 10, Praha 6, LV č. 123, KÚ Dejvice" /></Field>}
                 {form.poaType === 'court' && (
-                  <div className="grid sm:grid-cols-2 gap-4">
+                  <div className="grid sm:grid-cols-2 gap-5">
                     <Field label={fl('courtName', 'Název soudu')}><input className={inputClass} name="courtName" value={form.courtName} onChange={set} placeholder="Obvodní soud pro Prahu 1" /></Field>
                     <Field label={fl('caseNumber', 'Sp. zn. / č.j.')}><input className={inputClass} name="caseNumber" value={form.caseNumber} onChange={set} placeholder="10 C 123/2026" /></Field>
                   </div>
                 )}
                 {form.poaType === 'company' && (
-                  <div className="grid sm:grid-cols-2 gap-4">
+                  <div className="grid sm:grid-cols-2 gap-5">
                     <Field label={fl('companyName', 'Název firmy')}><input className={inputClass} name="companyName" value={form.companyName} onChange={set} placeholder="ABC s.r.o." /></Field>
                     <Field label={fl('companyIco', 'IČO firmy')}><input className={inputClass} name="companyIco" value={form.companyIco} onChange={set} placeholder="12345678" /></Field>
                     <div className="sm:col-span-2"><Field label={fl('companyScope', 'Rozsah jednání')}><input className={inputClass} name="companyScope" value={form.companyScope} onChange={set} placeholder="Valná hromada, podepisování smluv, jednání s úřady…" /></Field></div>
                   </div>
                 )}
                 {form.poaType === 'bank' && (
-                  <div className="grid sm:grid-cols-2 gap-4">
+                  <div className="grid sm:grid-cols-2 gap-5">
                     <Field label={fl('bankAccount', 'Číslo účtu')}><input className={inputClass} name="bankAccount" value={form.bankAccount} onChange={set} placeholder="123456789/0800" /></Field>
                     <Field label={fl('bankName', 'Banka')}><input className={inputClass} name="bankName" value={form.bankName} onChange={set} placeholder="Česká spořitelna" /></Field>
                   </div>
                 )}
                 {form.poaType === 'general' && (
                   <Field label={fl('scopeDescription', 'Rozsah zmocnění (popište) *')}>
-                    <textarea className="w-full min-h-[100px] resize-y lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-[#e8d092]/70 transition" name="customScope" value={form.customScope} onChange={set} placeholder="Zastupování při přebírání zásilek, podpis smluv týkajících se…" />
+                    <textarea className="site-textarea" name="customScope" value={form.customScope} onChange={set} placeholder={{ cs: 'Zastupování při přebírání zásilek, podpis smluv týkajících se…', en: 'Collecting parcels, signing contracts relating to…', ua: 'Отримання посилок, підписання договорів щодо…' }[builderLocale]} />
                   </Field>
                 )}
               </div>
             </section>
 
             <section className={cardClass}>
-              <SectionTitle index="05" title={sec('s05', 'Platnost a podmínky').title} />
-              <div className="grid sm:grid-cols-2 gap-4 mb-4">
+              <SectionTitle title={sec('s05', 'Platnost a podmínky').title} />
+              <div className="grid sm:grid-cols-2 gap-5 mb-5">
                 <Field label={fl('validUntil', 'Platná do (prázdné = do odvolání)')}><input className={inputClass} name="validUntil" value={form.validUntil} onChange={set} type="date" /></Field>
               </div>
-              <div className="grid sm:grid-cols-2 gap-3">
-                <label className={`cursor-pointer rounded-xl border p-3 text-sm transition ${form.singleUse ? 'border-[#c9a852]/60 bg-[#c9a852]/[0.08] text-white' : 'lg-card border-white/[0.1] text-slate-300 hover:border-[#e8d092]/35'}`}>
-                  <div className="flex items-center gap-2">
-                    <input type="checkbox" name="singleUse" checked={form.singleUse} onChange={set} className="h-4 w-4 accent-amber-500" />
-                    <div>
-                      <div className="font-semibold text-white">Jednorázová plná moc</div>
-                      <div className="text-xs text-slate-400 mt-0.5">Platí jen pro jedno konkrétní jednání</div>
-                    </div>
-                  </div>
-                </label>
-                <label className={`cursor-pointer rounded-xl border p-3 text-sm transition ${form.allowSubstitution ? 'border-[#c9a852]/60 bg-[#c9a852]/[0.08] text-white' : 'lg-card border-white/[0.1] text-slate-300 hover:border-[#e8d092]/35'}`}>
-                  <div className="flex items-center gap-2">
-                    <input type="checkbox" name="allowSubstitution" checked={form.allowSubstitution} onChange={set} className="h-4 w-4 accent-amber-500" />
-                    <div>
-                      <div className="font-semibold text-white">Substituce povolena</div>
-                      <div className="text-xs text-slate-400 mt-0.5">Zmocněnec smí pověřit třetí osobu</div>
-                    </div>
-                  </div>
-                </label>
+              <div className="rows">
+                <CheckRow name="singleUse" checked={form.singleUse} onChange={set} label={fl('singleUse', 'Jednorázová plná moc')} hint={{ cs: 'Platí jen pro jedno konkrétní jednání', en: 'Valid for one specific act only', ua: 'Діє лише для однієї конкретної дії' }[builderLocale]} />
+                <CheckRow name="allowSubstitution" checked={form.allowSubstitution} onChange={set} label={fl('allowSubstitution', 'Substituce povolena')} hint={{ cs: 'Zmocněnec smí pověřit třetí osobu', en: 'The agent may appoint a third person', ua: 'Представник може уповноважити третю особу' }[builderLocale]} />
               </div>
               {form.tier === 'complete' && (
-                <div className="mt-4 pt-4 border-t border-white/[0.08]">
+                <div className="mt-6">
                   <Field label={fl('breachPenalty', 'Smluvní pokuta při překročení zmocnění (Kč, volitelné)')}>
                     <input className={inputClass} name="agentPenalty" type="number" value={form.agentPenalty} onChange={set} placeholder="50 000" />
                   </Field>
@@ -282,76 +262,75 @@ function PlnaMocPageContent() {
             </section>
 
             <section className={cardClass}>
-              <SectionTitle index="06" title={sec('s06', 'Vyberte úroveň zpracování dokumentu').title} subtitle={sec('s06', 'Vyberte úroveň zpracování dokumentu', 'Zvolte variantu, která odpovídá vaší situaci a požadovanému rozsahu dokumentu.').subtitle} />
               <BuilderTierSelector
                 contractType="power_of_attorney"
+                locale={builderLocale}
                 tier={form.tier}
                 onTierChange={(tier) =>
                   setForm((prev) => ({ ...prev, tier, notaryUpsell: tier !== 'basic' }))
                 }
               />
             </section>
-
           </div>
 
-          <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-24">
-            {/* Watermarked document preview */}
+          <aside className={builderAsideClass}>
+            <BuilderReview
+              title={ui.form.analysisTitle}
+              locale={builderLocale}
+              verdict={risk.label}
+              score={risk.score}
+              warnings={risk.warnings}
+              okText={{ cs: 'Plná moc je kompletní.', en: 'No missing details found.', ua: 'Відсутніх даних не виявлено.' }[builderLocale]}
+            />
+
             {previewSections.length > 0 && (
               <ContractPreview sections={previewSections} title={ui.form.documentLabel} labels={previewLabels} />
             )}
-            <div className={cardClass}>
-              <div className="builder-kicker mb-4">{ui.form.analysisTitle}</div>
-              <div className="flex items-center gap-4 mb-4">
-                <div className={`text-5xl font-black ${scoreColor}`}>{risk.score}</div>
-                <div><div className={`font-bold ${scoreColor}`}>{risk.label}</div><div className="text-xs text-slate-400">ze 100 bodů</div></div>
-              </div>
-              {risk.warnings.length === 0 ? <p className="text-sm text-emerald-400">✓ Plná moc je kompletní.</p>
-                : <ul className="space-y-2">{risk.warnings.map((w, i) => (<li key={i} className={`text-xs rounded-lg px-3 py-2 ${w.level === 'high' ? 'bg-amber-500/10 text-amber-300' : w.level === 'medium' ? 'bg-amber-500/10 text-amber-300' : 'bg-white/[0.05] text-slate-300'}`}>{w.level === 'high' ? '⚠ ' : w.level === 'medium' ? '▲ ' : '○ '}{w.text}</li>))}</ul>}
-            </div>
-            <div className={cardClass}>
+            <BuilderCheckoutPanel>
               <BuilderCheckoutSummary
                 contractType="power_of_attorney"
+                locale={builderLocale}
                 tier={form.tier}
                 documentLabel={ui.form.documentLabel}
                 onUpgrade={() => setForm((prev) => ({ ...prev, tier: 'complete', notaryUpsell: true }))}
               />
-              {(!form.principalName || !form.agentName) && !isProcessing && (
-                <div className="mt-4 rounded-xl bg-white/[0.03] border border-white/[0.08] px-4 py-3 text-xs text-slate-400 space-y-1">
-                  <div className="font-semibold mb-1">Před platbou vyplňte:</div>
-                  {!form.principalName && <div>• Jméno zmocnitele</div>}
-                  {!form.agentName && <div>• Jméno zmocněnce</div>}
-                </div>
+              {!isProcessing && (
+                <BuilderMissing
+                  title={{ cs: 'Před platbou vyplňte:', en: 'Before payment, fill in:', ua: 'Перед оплатою заповніть:' }[builderLocale]}
+                  items={[
+                    !form.principalName && validationFields.principalName,
+                    !form.agentName && validationFields.agentName,
+                  ]}
+                />
               )}
-                              {/* Tlačítko generování */}
-                <button
-                  data-builder-generate=""
-                  onClick={() => setShowPreviewModal(true)}
-                  className="w-full py-5 bg-gradient-to-r from-[#b38d44] via-[#c9a852] to-[#e8d092] text-[#0a0c12] font-black text-base rounded-full hover:brightness-[1.06] transition-all shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_14px_36px_-12px_rgba(201,168,82,0.55)] active:scale-[0.98] uppercase tracking-tight"
-                >
-                  {ui.form.generate}
-                </button>
-
-                <p className="mt-3 text-center text-[11px] text-slate-400">
-                  {ui.form.previewHint}
-                </p>
-            </div>
-          </div>
+              <button
+                type="button"
+                data-builder-generate=""
+                onClick={() => setShowPreviewModal(true)}
+                className="site-button-primary w-full"
+              >
+                {ui.form.generate.replace(/\s*→$/, '')}
+              </button>
+              <p className="mt-3 text-center text-sm leading-6 text-sand-dim">
+                {ui.form.previewHint}
+              </p>
+            </BuilderCheckoutPanel>
+          </aside>
         </div>
-      </div>
-    </main>
-    {showPreviewModal && (
-      <PaymentModal
-        sections={previewSections}
-        title={ui.form.documentLabel}
-        tier={form.tier}
-        onTierChange={(t) => setForm((prev) => ({ ...prev, tier: t }))}
-        contractType="power_of_attorney"
-        lang={builderLocale}
-        onPay={handlePayment}
-        isProcessing={isProcessing}
-        onClose={() => setShowPreviewModal(false)}
-      />
-    )}
+      </main>
+      {showPreviewModal && (
+        <PaymentModal
+          sections={previewSections}
+          title={ui.form.documentLabel}
+          tier={form.tier}
+          onTierChange={(t) => setForm((prev) => ({ ...prev, tier: t }))}
+          contractType="power_of_attorney"
+          lang={builderLocale}
+          onPay={handlePayment}
+          isProcessing={isProcessing}
+          onClose={() => setShowPreviewModal(false)}
+        />
+      )}
     </>
   );
 }
@@ -368,5 +347,4 @@ export default function PlnaMocPage({
     </LocalizedBuilderShell>
   );
 }
-
 

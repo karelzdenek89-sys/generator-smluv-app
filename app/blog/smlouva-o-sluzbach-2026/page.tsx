@@ -1,9 +1,10 @@
 import { blogArticlePageMetadata } from '@/lib/seo/blog-page-metadata';
-import Link from 'next/link';
 import ArticleInlineCta from '@/app/components/blog/ArticleInlineCta';
 import ArticleTrustBox from '@/app/components/blog/ArticleTrustBox';
 import RelatedContracts from '@/app/components/RelatedContracts';
 import BlogArticleSchemas from '@/app/components/seo/BlogArticleSchemas';
+import InformativeDisclaimer from '@/app/components/blog/InformativeDisclaimer';
+import { ArticleBreadcrumb, ArticleCta, ArticleLinks, ArticleMeta, ArticleToc } from '@/app/components/blog/ArticleParts';
 import RelatedArticles from '@/app/components/blog/RelatedArticles';
 import TrackedLink from '@/app/components/analytics/TrackedLink';
 
@@ -18,119 +19,107 @@ export const metadata = blogArticlePageMetadata("smlouva-o-sluzbach-2026", {
     'smlouva o poskytování služeb reklamace',],
 });
 
-
 export default function SmlouvaOSluzbach2026Page() {
   return (
-    <article className="mx-auto max-w-3xl px-6 py-12">
+    <article className="site-frame post">
       <BlogArticleSchemas slug="smlouva-o-sluzbach-2026" />
-
       {/* Breadcrumb */}
-      <nav className="mb-8 text-xs text-slate-400" aria-label="Breadcrumb">
-        <Link href="/" className="hover:text-slate-300 transition">SmlouvaHned</Link>
-        <span className="mx-2 text-slate-700">›</span>
-        <Link href="/blog" className="hover:text-slate-300 transition">Blog</Link>
-        <span className="mx-2 text-slate-700">›</span>
-        <span className="text-slate-400">Smlouva o poskytování služeb 2026</span>
-      </nav>
-
+      <ArticleBreadcrumb current="Smlouva o poskytování služeb 2026" />
       {/* Article header */}
-      <header className="mb-10">
-        <div className="mb-4 flex flex-wrap items-center gap-3">
-          <span className="lg-chip text-[11px] uppercase tracking-wider text-slate-200">Podnikání a OSVČ</span>
-          <span className="text-xs text-slate-400">8 min čtení</span>
-          <time className="text-xs text-slate-400" dateTime="2026-04-02">2. dubna 2026</time>
-        </div>
-        <h1 className="text-3xl font-black leading-tight tracking-tight text-white md:text-4xl">
+      <header>
+        <h1>
           Smlouva o poskytování služeb 2026: vzor a náležitosti
         </h1>
-        <p className="mt-5 text-lg leading-relaxed text-slate-400">
+        <p className="post-lead">
           Poskytujete nebo objednáváte služby? Bez písemné smlouvy riskujete spory o rozsah, cenu
           i odpovědnost za výsledek. Přečtěte si, co musí smlouva o poskytování služeb obsahovat
           a v čem se liší od smlouvy o dílo.
         </p>
-
-        <div className="mt-7 rounded-2xl border border-amber-500/20 bg-amber-500/8 p-5">
-          <p className="mb-3 text-sm font-bold text-white">Potřebujete smlouvu o službách?</p>
-          <p className="mb-4 text-sm text-slate-400">Připravte si údaje poskytovatele a objednatele, rozsah služeb, odměnu a dobu spolupráce. Vyplnění a náhled jsou bez platby; stažení hotového dokumentu je placené. Standard od 99 Kč · Rozšířená varianta od 199 Kč. Konkrétní doporučení podle zadané situace uvidíte před objednávkou. Bez registrace a předplatného.</p>
-          <TrackedLink
-            href="/sluzby#formular"
-            eventName="blog_cta_click"
-            eventParams={{ surface: 'blog_article', cta_type: 'hero_primary', destination: '/sluzby#formular', variant: 'article_entry_v1' }}
-            className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-black uppercase tracking-tight text-black transition hover:bg-amber-400"
-          >
-            Vyplnit smlouvu o službách →
-          </TrackedLink>
-        </div>
+        <ArticleMeta
+          category="Podnikání a OSVČ"
+          readTime="8 min čtení"
+          dateTime="2026-04-02"
+          dateLabel="2. dubna 2026"
+        />
+        <ArticleCta title="Potřebujete smlouvu o službách?">
+          <p>Připravte si údaje poskytovatele a objednatele, rozsah služeb, odměnu a dobu spolupráce. Vyplnění a náhled jsou bez platby; stažení hotového dokumentu je placené. Standard od 99 Kč · Rozšířená varianta od 199 Kč. Konkrétní doporučení podle zadané situace uvidíte před objednávkou. Bez registrace a předplatného.</p>
+          <p className="post-cta__action">
+            <TrackedLink
+              href="/sluzby#formular"
+              eventName="blog_cta_click"
+              eventParams={{ surface: 'blog_article', cta_type: 'hero_primary', destination: '/sluzby#formular', variant: 'article_entry_v1' }}
+              className="site-button-primary w-full sm:w-auto"
+            >
+              Vyplnit smlouvu o službách
+            </TrackedLink>
+          </p>
+        </ArticleCta>
       </header>
-
       {/* Table of contents */}
-      <nav className="mb-10 rounded-2xl border border-white/8 lg-card p-6" aria-label="Obsah článku">
-        <div className="mb-3 text-xs font-black uppercase tracking-widest text-slate-400">Obsah článku</div>
-        <ol className="space-y-1.5 text-sm text-slate-400">
-          <li><a href="#sluzby-vs-dilo" className="hover:text-amber-400 transition">1. Smlouva o službách vs. smlouva o dílo</a></li>
-          <li><a href="#co-musi-obsahovat" className="hover:text-amber-400 transition">2. Co musí smlouva o službách obsahovat</a></li>
-          <li><a href="#cena-platby" className="hover:text-amber-400 transition">3. Cena a platební podmínky</a></li>
-          <li><a href="#odpovědnost-vady" className="hover:text-amber-400 transition">4. Odpovědnost a reklamace</a></li>
-          <li><a href="#ukonceni" className="hover:text-amber-400 transition">5. Ukončení smlouvy</a></li>
-          <li><a href="#nejcastejsi-chyby" className="hover:text-amber-400 transition">6. Nejčastější chyby</a></li>
-          <li><a href="#zaver" className="hover:text-amber-400 transition">7. Shrnutí</a></li>
-        </ol>
-      </nav>
-
+      <div className="post-folds">
+        <ArticleToc
+          items={[
+            { href: '#sluzby-vs-dilo', label: 'Smlouva o službách vs. smlouva o dílo' },
+            { href: '#co-musi-obsahovat', label: 'Co musí smlouva o službách obsahovat' },
+            { href: '#cena-platby', label: 'Cena a platební podmínky' },
+            { href: '#odpovědnost-vady', label: 'Odpovědnost a reklamace' },
+            { href: '#ukonceni', label: 'Ukončení smlouvy' },
+            { href: '#nejcastejsi-chyby', label: 'Nejčastější chyby' },
+            { href: '#zaver', label: 'Shrnutí' },
+          ]}
+        />
+        <InformativeDisclaimer />
+      </div>
       {/* ── SECTION 1 ───────────────────────────── */}
-      <section id="sluzby-vs-dilo" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">1. Smlouva o službách vs. smlouva o dílo</h2>
-        <p className="mb-4 text-slate-400 leading-relaxed">
+      <section id="sluzby-vs-dilo">
+        <h2>1. Smlouva o službách vs. smlouva o dílo</h2>
+        <p>
           Smlouva o poskytování služeb (§ 1746 odst. 2 OZ, inominátní smlouva) a smlouva o dílo
           (§ 2586 OZ) jsou si podobné, ale mají zásadní rozdíl v předmětu plnění.
         </p>
-
-        <div className="mb-5 lg-card overflow-hidden rounded-2xl border border-white/[0.08]">
-          <table className="w-full tabular-nums text-sm">
+        <div className="post-table" role="region" aria-label="Smlouva o službách vs. smlouva o dílo" tabIndex={0}>
+          <table>
             <thead>
-              <tr className="border-b border-white/[0.08] bg-white/[0.04]">
-                <th className="px-4 py-3 text-left font-black text-white">Vlastnost</th>
-                <th className="px-4 py-3 text-left font-black text-white">Smlouva o službách</th>
-                <th className="px-4 py-3 text-left font-black text-white">Smlouva o dílo</th>
+              <tr>
+                <th scope="col">Vlastnost</th>
+                <th scope="col">Smlouva o službách</th>
+                <th scope="col">Smlouva o dílo</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.06] text-slate-400">
+            <tbody>
               <tr>
-                <td className="px-4 py-3 font-semibold text-slate-300">Předmět</td>
-                <td className="px-4 py-3">Proces (výkon činnosti)</td>
-                <td className="px-4 py-3">Výsledek (konkrétní dílo)</td>
+                <td>Předmět</td>
+                <td>Proces (výkon činnosti)</td>
+                <td>Výsledek (konkrétní dílo)</td>
               </tr>
               <tr>
-                <td className="px-4 py-3 font-semibold text-slate-300">Závazek</td>
-                <td className="px-4 py-3">Vynaložit odbornou péči</td>
-                <td className="px-4 py-3">Dodat funkční dílo</td>
+                <td>Závazek</td>
+                <td>Vynaložit odbornou péči</td>
+                <td>Dodat funkční dílo</td>
               </tr>
               <tr>
-                <td className="px-4 py-3 font-semibold text-slate-300">Příklady</td>
-                <td className="px-4 py-3">Správa sítí, účetnictví, poradenství</td>
-                <td className="px-4 py-3">Web, rekonstrukce, software</td>
+                <td>Příklady</td>
+                <td>Správa sítí, účetnictví, poradenství</td>
+                <td>Web, rekonstrukce, software</td>
               </tr>
               <tr>
-                <td className="px-4 py-3 font-semibold text-slate-300">Záruky</td>
-                <td className="px-4 py-3">Odpovědnost za péči, ne výsledek</td>
-                <td className="px-4 py-3">Záruční doba za vady díla</td>
+                <td>Záruky</td>
+                <td>Odpovědnost za péči, ne výsledek</td>
+                <td>Záruční doba za vady díla</td>
               </tr>
             </tbody>
           </table>
         </div>
-
-        <div className="rounded-2xl border border-sky-500/15 bg-sky-500/5 p-5 text-sm text-slate-400 leading-relaxed">
-          <strong className="text-sky-400">📌 Jak vybrat správný typ:</strong> Pokud objednáváte konkrétní výstup (nový web, projekt),
+        <p className="post-note">
+          <strong>Jak vybrat správný typ:</strong> Pokud objednáváte konkrétní výstup (nový web, projekt),
           zvolte smlouvu o dílo. Pokud objednáváte průběžnou péči nebo opakující se výkony (správa, konzultace),
           zvolte smlouvu o poskytování služeb.
-        </div>
+        </p>
       </section>
-
       {/* ── SECTION 2 ───────────────────────────── */}
-      <section id="co-musi-obsahovat" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">2. Co musí smlouva o službách obsahovat</h2>
-
-        <div className="mb-6 grid gap-3 sm:grid-cols-2">
+      <section id="co-musi-obsahovat">
+        <h2>2. Co musí smlouva o službách obsahovat</h2>
+        <div className="rows">
           {[
             { t: 'Identifikace stran', d: 'Poskytovatel a objednatel — jméno/název, IČO, sídlo, zastoupení.' },
             { t: 'Popis služeb', d: 'Přesný popis poskytovaných služeb, jejich rozsah a způsob plnění. Co patří do smlouvy a co je mimo.' },
@@ -139,54 +128,50 @@ export default function SmlouvaOSluzbach2026Page() {
             { t: 'Délka trvání', d: 'Na dobu určitou nebo neurčitou. Výpovědní podmínky pro oba případy.' },
             { t: 'Mlčenlivost a data', d: 'Povinnost mlčenlivosti, pravidla pro nakládání s daty objednatele (zvláště pokud jde o osobní údaje).' },
           ].map(i => (
-            <div key={i.t} className="rounded-xl border border-white/8 lg-card p-4">
-              <div className="mb-1 text-sm font-black text-white">{i.t}</div>
-              <p className="text-xs text-slate-400 leading-relaxed">{i.d}</p>
+            <div key={i.t}>
+              <p><strong>{i.t}</strong></p>
+              <p>{i.d}</p>
             </div>
           ))}
         </div>
-
-        <div className="rounded-2xl border border-amber-500/20 bg-amber-500/6 p-5">
+        <p>
           <TrackedLink
             href="/sluzby"
             eventName="blog_cta_click"
             eventParams={{ surface: 'blog_article', cta_type: 'inline_text', destination: '/sluzby' }}
-            className="text-sm font-bold text-amber-400 underline underline-offset-4 hover:text-amber-300 transition"
+            className="link-gold-elegant post-cta__link"
           >
-            Vytvořit smlouvu o poskytování služeb →
+            Vytvořit smlouvu o poskytování služeb
           </TrackedLink>
-        </div>
+        </p>
       </section>
-
       {/* ── SECTION 3 ───────────────────────────── */}
-      <section id="cena-platby" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">3. Cena a platební podmínky</h2>
-
-        <div className="mb-5 space-y-4">
-          <div className="rounded-xl border border-white/8 lg-card p-5">
-            <div className="mb-2 text-sm font-black text-white">Paušální měsíční cena</div>
-            <p className="text-sm text-slate-400 leading-relaxed">
+      <section id="cena-platby">
+        <h2>3. Cena a platební podmínky</h2>
+        <div className="rows">
+          <div>
+            <p><strong>Paušální měsíční cena</strong></p>
+            <p>
               Pevná částka za sjednaný rozsah výkonů měsíčně. Výhoda: předvídatelný cash flow pro obě strany.
               Nevýhoda: pokud objednatel využije víc, než je sjednáno, musí smlouva definovat, jak se přesčas účtuje.
             </p>
           </div>
-          <div className="rounded-xl border border-white/8 lg-card p-5">
-            <div className="mb-2 text-sm font-black text-white">Hodinová sazba</div>
-            <p className="text-sm text-slate-400 leading-relaxed">
+          <div>
+            <p><strong>Hodinová sazba</strong></p>
+            <p>
               Výkon se účtuje dle skutečně odpracovaných hodin. Nutný reporting — výkaz hodin k faktuře.
               Objednatel platí jen za skutečný výkon, ale nemá předvídatelné náklady.
             </p>
           </div>
-          <div className="rounded-xl border border-white/8 lg-card p-5">
-            <div className="mb-2 text-sm font-black text-white">Sankce za pozdní platbu</div>
-            <p className="text-sm text-slate-400 leading-relaxed">
+          <div>
+            <p><strong>Sankce za pozdní platbu</strong></p>
+            <p>
               Sjednejte úrok z prodlení nebo smluvní pokutu za pozdní platbu. Zákonný úrok z prodlení
               platí automaticky, ale smluvně sjednaný může být vyšší a motivuje k včasnému placení.
             </p>
           </div>
         </div>
       </section>
-
       {/* ── MID CTA ─────────────────────────────── */}
       <ArticleInlineCta
         title="Chcete smlouvu o službách na míru?"
@@ -195,60 +180,53 @@ export default function SmlouvaOSluzbach2026Page() {
         href="/sluzby"
         articleSlug="smlouva-o-sluzbach-2026"
       />
-
       {/* ── SECTION 4 ───────────────────────────── */}
-      <section id="odpovědnost-vady" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">4. Odpovědnost a reklamace</h2>
-        <p className="mb-4 text-slate-400 leading-relaxed">
-          U smlouvy o poskytování služeb se zavazuje poskytovatel ke <strong className="text-white">
+      <section id="odpovědnost-vady">
+        <h2>4. Odpovědnost a reklamace</h2>
+        <p>
+          U smlouvy o poskytování služeb se zavazuje poskytovatel ke <strong>
           kvalitní péči</strong> (standardu odborníka v daném oboru) — ne ke konkrétnímu výsledku.
           Odpovědnost za výsledek musí být ve smlouvě výslovně sjednána.
         </p>
-
-        <div className="mb-5 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl border border-white/8 lg-card p-5">
-            <div className="mb-3 text-sm font-black text-white">Co řešit ve smlouvě</div>
-            <ul className="space-y-2 text-sm text-slate-400">
-              <li className="flex items-start gap-2"><span className="flex-shrink-0 text-amber-400">→</span>Standard kvality (dle best practices, dle pokynů objednatele)</li>
-              <li className="flex items-start gap-2"><span className="flex-shrink-0 text-amber-400">→</span>Postup při reklamaci (lhůta, forma, způsob řešení)</li>
-              <li className="flex items-start gap-2"><span className="flex-shrink-0 text-amber-400">→</span>Omezení odpovědnosti poskytovatele (cap na náhradu škody)</li>
-              <li className="flex items-start gap-2"><span className="flex-shrink-0 text-amber-400">→</span>Vyloučení odpovědnosti za výsledky mimo kontrolu poskytovatele</li>
+        <div className="rows">
+          <div>
+            <p><strong>Co řešit ve smlouvě</strong></p>
+            <ul>
+              <li>Standard kvality (dle best practices, dle pokynů objednatele)</li>
+              <li>Postup při reklamaci (lhůta, forma, způsob řešení)</li>
+              <li>Omezení odpovědnosti poskytovatele (cap na náhradu škody)</li>
+              <li>Vyloučení odpovědnosti za výsledky mimo kontrolu poskytovatele</li>
             </ul>
           </div>
-          <div className="rounded-2xl border border-white/8 lg-card p-5">
-            <div className="mb-3 text-sm font-black text-white">Součinnost objednatele</div>
-            <ul className="space-y-2 text-sm text-slate-400">
-              <li className="flex items-start gap-2"><span className="flex-shrink-0 text-amber-400">→</span>Pokud objednatel neposkytne součinnost, poskytovatel nenese odpovědnost za prodlení</li>
-              <li className="flex items-start gap-2"><span className="flex-shrink-0 text-amber-400">→</span>Sjednejte povinnosti objednatele výslovně — přístupy, podklady, schvalování</li>
+          <div>
+            <p><strong>Součinnost objednatele</strong></p>
+            <ul>
+              <li>Pokud objednatel neposkytne součinnost, poskytovatel nenese odpovědnost za prodlení</li>
+              <li>Sjednejte povinnosti objednatele výslovně — přístupy, podklady, schvalování</li>
             </ul>
           </div>
         </div>
       </section>
-
       {/* ── SECTION 5 ───────────────────────────── */}
-      <section id="ukonceni" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">5. Ukončení smlouvy</h2>
-
-        <ul className="mb-5 space-y-3 text-slate-400">
+      <section id="ukonceni">
+        <h2>5. Ukončení smlouvy</h2>
+        <ul>
           {[
             { t: 'Výpověď (smlouva na dobu neurčitou)', d: 'Sjednejte výpovědní dobu — typicky 1–3 měsíce. Bez sjednání platí přiměřená výpovědní doba dle okolností.' },
             { t: 'Uplynutí doby (smlouva na dobu určitou)', d: 'Automatické ukončení bez výpovědi. Lze sjednat automatické prodloužení, pokud žádná strana nevypoví.' },
             { t: 'Odstoupení od smlouvy', d: 'Možné při podstatném porušení smlouvy — definujte ve smlouvě, co je podstatné porušení (neplacení, opakovaná nekvalita).' },
             { t: 'Dohoda', d: 'Kdykoliv se strany dohodnou — doporučujeme písemnou formu s vyrovnáním závazků (nedokončené výkony, neuhrazené faktury).' },
           ].map(i => (
-            <li key={i.t} className="flex items-start gap-3">
-              <span className="mt-1 flex-shrink-0 text-amber-500 font-bold">→</span>
-              <div><strong className="text-slate-300">{i.t}:</strong> {i.d}</div>
+            <li key={i.t}>
+              <strong>{i.t}:</strong> {i.d}
             </li>
           ))}
         </ul>
       </section>
-
       {/* ── SECTION 6 ───────────────────────────── */}
-      <section id="nejcastejsi-chyby" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">6. Nejčastější chyby</h2>
-
-        <div className="space-y-5">
+      <section id="nejcastejsi-chyby">
+        <h2>6. Nejčastější chyby</h2>
+        <div className="rows">
           {[
             { n: '1', title: 'Vágní popis služeb', body: 'Smlouva říká „správa sociálních sítí" bez konkrétního počtu příspěvků, platforem nebo reportingového formátu. Objednatel čeká víc, poskytovatel méně. Výsledek: spor o rozsah a odměnu.' },
             { n: '2', title: 'Žádná odpovědnost objednatele za součinnost', body: 'Poskytovatel nemůže pracovat, protože objednatel nedodá podklady nebo schválení. Smlouva mlčí o povinnostech objednatele. Poskytovatel fakturuje, objednatel odmítá platit.' },
@@ -256,21 +234,17 @@ export default function SmlouvaOSluzbach2026Page() {
             { n: '4', title: 'Žádná výpovědní podmínka', body: 'Spolupráce se pokazí a ani jedna strana neví, jak ji legálně ukončit. Bez výpovědní doby může být ukončení smlouvy soudním sporem.' },
             { n: '5', title: 'Smlouva o dílo místo smlouvy o službách', body: 'Marketingová agentura uzavře smlouvu o dílo na „průběžnou správu sociálních sítí". Na dílo platí přísnější záruky a akceptační povinnosti — agentura pak odpovídá za výsledky, které nemá plně pod kontrolou.' },
           ].map(c => (
-            <div key={c.n} className="rounded-2xl border border-white/8 lg-card p-5">
-              <div className="mb-2 flex items-center gap-3">
-                <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-red-500/10 text-xs font-black text-red-400 border border-red-500/20">{c.n}</span>
-                <h3 className="font-black text-white">{c.title}</h3>
-              </div>
-              <p className="text-sm leading-relaxed text-slate-400">{c.body}</p>
+            <div key={c.n}>
+              <h3>{c.title}</h3>
+              <p>{c.body}</p>
             </div>
           ))}
         </div>
       </section>
-
       {/* ── SECTION 7: ZÁVĚR ────────────────────── */}
-      <section id="zaver" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">7. Shrnutí</h2>
-        <div className="mb-6 space-y-2">
+      <section id="zaver">
+        <h2>7. Shrnutí</h2>
+        <ul>
           {[
             'Přesně popište rozsah služeb — co patří do smlouvy a co je mimo (a za příplatek)',
             'Sjednejte povinnosti objednatele — bez součinnosti nejde pracovat',
@@ -279,53 +253,44 @@ export default function SmlouvaOSluzbach2026Page() {
             'Vyberte správný smluvní typ: průběžné výkony = smlouva o službách, konkrétní výstup = smlouva o dílo',
             'Smlouva musí být písemná — e-mailová korespondence je nejistý důkaz při sporu',
           ].map(t => (
-            <div key={t} className="flex items-start gap-2 text-sm text-slate-300">
-              <span className="mt-0.5 flex-shrink-0 text-amber-400 font-bold">✓</span>
+            <li key={t}>
               {t}
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
-
       {/* ── TRUST BOX ───────────────────────────── */}
       <ArticleTrustBox
         generatorSuitable="Smlouva o průběžném poskytování služeb — správa sítí, účetnictví, IT podpora, poradenství nebo jiné opakující se výkony mezi podnikateli."
         lawyerSuitable="Služby s vysokou odpovědností (právní, finanční, lékařské poradenství), mezinárodní smlouvy o službách, smlouvy obsahující komplexní zpracování osobních údajů nebo exkluzivitu."
       />
-
       {/* ── FINAL CTA ───────────────────────────── */}
-      <div className="rounded-[2rem] border border-amber-500/20 bg-gradient-to-br from-amber-500/10 to-amber-500/3 p-8 text-center">
-        <div className="mb-2 text-[11px] font-black uppercase tracking-widest text-amber-400">Připraveni?</div>
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">Vytvořte smlouvu o službách online</h2>
-        <p className="mx-auto mb-6 max-w-sm text-sm leading-relaxed text-slate-400">
+      <ArticleCta title="Vytvořte smlouvu o službách online">
+        <p>
           Formulář vás provede popisem služeb, cenou i výpovědí. PDF ke stažení ihned.
         </p>
-        <TrackedLink
-          href="/sluzby"
-          eventName="blog_cta_click"
-          eventParams={{ surface: 'blog_article', cta_type: 'final_primary', destination: '/sluzby' }}
-          className="inline-flex items-center gap-2 rounded-2xl bg-amber-500 px-8 py-4 text-sm font-black uppercase tracking-tight text-black shadow-[0_0_40px_rgba(245,158,11,0.25)] transition hover:bg-amber-400"
-        >
-          Vytvořit smlouvu o službách →
-        </TrackedLink>
-        <div className="mt-3 text-xs text-slate-400">Od 99 Kč · Dle OZ · Platné pro 2026</div>
-      </div>
-
+        <p className="post-cta__action">
+          <TrackedLink
+            href="/sluzby"
+            eventName="blog_cta_click"
+            eventParams={{ surface: 'blog_article', cta_type: 'final_primary', destination: '/sluzby' }}
+            className="site-button-primary w-full sm:w-auto"
+          >
+            Vytvořit smlouvu o službách
+          </TrackedLink>
+        </p>
+        <p className="post-small">Od 99 Kč · Dle OZ · Platné pro 2026</p>
+      </ArticleCta>
       {/* ── RELATED ─────────────────────────────── */}
-      <div className="mt-12 border-t border-white/8 pt-10">
-        <div className="mb-5 text-xs font-black uppercase tracking-widest text-slate-400">Mohlo by vás zajímat</div>
-        <div className="flex flex-wrap gap-3">
-          {[
-            { href: '/smlouva-o-sluzbach', label: '📋 Smlouva o službách — přehled' },
-            { href: '/blog/smlouva-o-dilo-2026', label: '🔨 Smlouva o dílo' },
-            { href: '/blog/smlouva-o-spolupraci-2026', label: '🤝 Smlouva o spolupráci' },
-            { href: '/blog/nda-smlouva-mlcenlivost', label: '🔒 NDA smlouva' },
-            { href: '/', label: '📋 Všechny smlouvy' },
-          ].map(l => (
-            <Link key={l.href} href={l.href} className="rounded-full border border-white/[0.1] bg-white/[0.04] px-4 py-2 text-sm text-slate-300 transition hover:border-[#c9a852]/40 hover:text-white">{l.label}</Link>
-          ))}
-        </div>
-      </div>
+      <ArticleLinks
+        links={[
+          { href: '/smlouva-o-sluzbach', label: 'Smlouva o službách — přehled' },
+          { href: '/blog/smlouva-o-dilo-2026', label: 'Smlouva o dílo' },
+          { href: '/blog/smlouva-o-spolupraci-2026', label: 'Smlouva o spolupráci' },
+          { href: '/blog/nda-smlouva-mlcenlivost', label: 'NDA smlouva' },
+          { href: '/', label: 'Všechny smlouvy' },
+        ]}
+      />
       <RelatedContracts currentHref="/blog/smlouva-o-sluzbach-2026" cluster="prace" />
       <RelatedArticles currentSlug="smlouva-o-sluzbach-2026" />
     </article>

@@ -1,0 +1,165 @@
+/* Čtecí sloupec blogu podle DESIGN.md. Modul připojuje BlogLayoutShell; stránky
+   článků píší jen sémantické HTML a pojmenované bloky `post-*`. Pravidla jsou ve
+   vrstvě components, takže je utilita v konkrétním místě může přepsat. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  .blog { padding-bottom: 8px; }
+
+  /* ─── Sloupec: 65–70 znaků na řádek ────────────────────────────────────── */
+  .blog :global(.post) {
+    padding-top: 24px;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    color: var(--sand);
+    overflow-wrap: break-word;
+  }
+  @media (min-width: 768px) {
+    .blog :global(.post) { padding-top: 48px; font-size: 1.125rem; }
+  }
+
+  /* Šířku drží obsah, ne obal: `.site-frame` začíná na svislici patičky. */
+  .blog :global(.post) > * { max-width: 40rem; }
+
+  /* ─── Hlavička ─────────────────────────────────────────────────────────── */
+  .blog :global(.post-crumbs) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 8px;
+    margin-bottom: 24px;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--sand-dim);
+  }
+  .blog :global(.post-crumbs) a { display: inline-flex; min-height: 44px; align-items: center; }
+  .blog :global(.post-crumbs) a:hover { color: var(--gold-light); }
+  .blog :global(.post) > header h1 { font-size: clamp(2rem, 1.55rem + 2vw, 2.75rem); line-height: 1.15; }
+  .blog :global(.post-lead) { margin-top: 20px; font-size: 1.125rem; line-height: 1.6; text-wrap: pretty; }
+  @media (min-width: 768px) {
+    .blog :global(.post-lead) { font-size: 1.25rem; }
+  }
+  .blog :global(.post-meta) { margin-top: 20px; font-size: 0.875rem; line-height: 1.6; color: var(--sand-dim); }
+
+  /* Obsah článku a rozsah informací: dva sousední rozbalovací řádky. */
+  .blog :global(.post-folds) { margin-top: 40px; }
+  .blog :global(.post) > header:has(> :global(.post-cta):last-child) + :global(.post-folds) { margin-top: -1px; }
+  .blog :global(.post-folds) > * + * { margin-top: -1px; }
+  .blog :global(.post-folds .fold > summary) { min-height: 60px; padding-block: 12px; }
+  .blog :global(.post-folds .fold__body) { padding-bottom: 24px; }
+  .blog :global(.post-toc) { list-style: decimal; padding-left: 1.5em; font-size: 1rem; }
+  .blog :global(.post-toc) li::marker { color: var(--sand-dim); }
+  .blog :global(.post-toc) a { display: block; padding: 6px 0; line-height: 1.45; color: var(--sand); }
+  .blog :global(.post-toc) a:hover { color: var(--gold-light); }
+  @media (pointer: coarse) {
+    .blog :global(.post-toc) a { padding-block: 11px; }
+  }
+
+  /* ─── Text článku ──────────────────────────────────────────────────────── */
+  .blog :global(.post) :is(section[id], :global(.post-text)) { margin-top: 64px; scroll-margin-top: 24px; }
+  .blog :global(.post) :is(section[id], :global(.post-text)) h2 {
+    font-size: clamp(1.625rem, 1.45rem + 0.8vw, 2rem);
+    line-height: 1.2;
+  }
+  .blog :global(.post) section[id] > * + * { margin-top: 1.1em; }
+  .blog :global(.post) section[id] > h2 + * { margin-top: 20px; }
+  .blog :global(.post) section[id] > h3 { margin-top: 40px; font-size: 1.1875rem; line-height: 1.4; }
+  .blog :global(.post) section[id] > h3 + * { margin-top: 10px; }
+  .blog :global(.post) section[id] strong { font-weight: 600; color: var(--cream); }
+  .blog :global(.post) :is(section[id], :global(.post-text), :global(.post-lead)) a:not([class]) {
+    color: var(--gold-light);
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 4px;
+    transition: text-decoration-color 150ms ease;
+  }
+  .blog :global(.post) :is(section[id], :global(.post-text), :global(.post-lead)) a:not([class]):hover {
+    text-decoration-color: currentColor;
+  }
+
+  .blog :global(.post) :is(section[id], :global(.post-text)) :is(ul, ol):not([class]) { padding-left: 1.25em; }
+  .blog :global(.post) :is(section[id], :global(.post-text)) ul:not([class]) { list-style: disc; }
+  .blog :global(.post-text) ul { list-style: disc; padding-left: 1.25em; }
+  .blog :global(.post) section[id] ol:not([class]) { list-style: decimal; }
+  .blog :global(.post) :is(section[id], :global(.post-text)) li + li { margin-top: 0.5em; }
+  .blog :global(.post) section[id] li > p + * { margin-top: 0.35em; }
+  .blog :global(.post) :is(section[id], :global(.post-text)) li::marker { color: var(--gold-deep); }
+  .blog :global(.post) section[id] ol > li::marker { color: var(--sand-dim); }
+
+  /* Dvojice pojem – vysvětlení: řádky s vlasovou linkou. */
+  .blog :global(.post) section[id] :global(.rows) > * { padding-block: 18px; }
+  .blog :global(.post) section[id] :global(.rows) > * > * + * { margin-top: 6px; }
+  .blog :global(.post) section[id] :global(.rows) > * + * { margin-top: 0; }
+  .blog :global(.post) section[id] :global(.rows) h3 { font-size: 1.0625rem; line-height: 1.45; }
+  .blog :global(.post) section[id] :global(.rows) { font-size: 1.0625rem; line-height: 1.6; }
+
+  /* Skutečné kroky v řádcích si pořadí nechávají. */
+  .blog :global(.post) section[id] ol:global(.rows) { counter-reset: krok; }
+  .blog :global(.post) section[id] ol:global(.rows) > li { counter-increment: krok; }
+  .blog :global(.post) section[id] ol:global(.rows) > li > p:first-child > strong::before { content: counter(krok) '. '; }
+
+  /* Poznámka: odsazený odstavec, který uvádí popisné slovo. */
+  .blog :global(.post-note) { padding-left: 24px; font-size: 1.0625rem; line-height: 1.6; }
+  .blog :global(.post) section[id] > :global(.post-note) { margin-block: 28px; }
+  .blog :global(.post) section[id] > :global(.post-note):last-child { margin-bottom: 0; }
+  .blog :global(.post-note) > * + * { margin-top: 0.6em; }
+  .blog :global(.post) :global(.post-small) { font-size: 0.9375rem; line-height: 1.6; color: var(--sand-dim); }
+
+  /* Tabulky: jen vodorovné linky, na mobilu se posouvá obálka, ne stránka. */
+  .blog :global(.post-table) { overflow-x: auto; }
+  .blog :global(.post) section[id] > :global(.post-table) { margin-block: 28px; }
+  .blog :global(.post-table) table { width: 100%; min-width: 560px; font-size: 1rem; line-height: 1.5; font-variant-numeric: tabular-nums; text-align: left; }
+  .blog :global(.post-table) :is(th, td) { padding: 14px 20px 14px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .blog :global(.post-table) :is(th, td):last-child { padding-right: 0; }
+  .blog :global(.post-table) thead th { padding-block: 10px; border-color: var(--line-strong); font-size: 0.875rem; font-weight: 500; color: var(--sand-dim); }
+  .blog :global(.post-table) tbody :is(th, td):first-child { font-weight: 500; color: var(--cream); }
+
+  .blog :global(.post) section[id] :global(.fold__body) { padding-bottom: 28px; }
+
+  /* ─── Výzva a rozsah služby ────────────────────────────────────────────── */
+  .blog :global(.post-cta) { margin-top: 56px; border-block: 1px solid var(--line-strong); padding-block: 24px; font-size: 1.0625rem; line-height: 1.6; }
+  .blog :global(.post) > header > :global(.post-cta) { margin-top: 32px; }
+  .blog :global(.post) section[id] > :global(.post-cta) { margin-top: 40px; }
+  .blog :global(.post) section[id] > :global(.rows) + :global(.post-cta) { margin-top: 0; border-top: 0; }
+  .blog :global(.post-cta) > * + * { margin-top: 8px; }
+  .blog :global(.post-cta__title) { font-size: 1.1875rem; font-weight: 600; line-height: 1.4; color: var(--cream); text-wrap: balance; }
+  .blog :global(.post-cta) > :global(.post-cta__action) { margin-top: 16px; }
+  .blog :global(.post-cta) > :global(.post-cta__action--quiet) { margin-top: 4px; }
+  .blog :global(.post-cta__link) { display: inline-flex; min-height: 44px; align-items: center; }
+  .blog :global(.post-scope) { margin-top: 64px; }
+  .blog :global(.post) section[id] > :global(.post-scope) { margin-top: 48px; }
+  .blog :global(.post-scope) + :global(.post-cta) { margin-top: 40px; }
+
+  /* ─── Závěr článku ─────────────────────────────────────────────────────── */
+  .blog :global(.post-end) { margin-top: 64px; }
+  .blog :global(.post-end) > h2 { font-size: clamp(1.625rem, 1.45rem + 0.8vw, 2rem); line-height: 1.2; margin-bottom: 20px; }
+  .blog :global(.post-links) > * > a { display: block; padding-block: 12px; font-size: 1.0625rem; line-height: 1.5; color: var(--cream); transition: color 150ms ease; }
+  .blog :global(.post-links) > * > a:hover { color: var(--gold-light); }
+  .blog :global(.post-links) small { display: block; font-size: 0.875rem; color: var(--sand-dim); }
+
+  /* ─── Přehled blogu ────────────────────────────────────────────────────── */
+  .blog :global(.blog-index) { padding-top: 40px; }
+  @media (min-width: 768px) { .blog :global(.blog-index) { padding-top: 72px; } }
+  .blog :global(.blog-index) h1 { max-width: 20ch; font-size: clamp(2.25rem, 1.7rem + 2.4vw, 3.25rem); line-height: 1.12; }
+  .blog :global(.blog-topics) { display: flex; flex-wrap: wrap; gap: 0 28px; margin-top: 28px; font-size: 1rem; }
+  .blog :global(.blog-topics) a { display: inline-flex; min-height: 44px; align-items: center; }
+  .blog :global(.blog-group) { margin-top: 72px; scroll-margin-top: 24px; }
+  @media (min-width: 768px) { .blog :global(.blog-group) { margin-top: 96px; } }
+  .blog :global(.blog-group) > h2 { margin-bottom: 20px; font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.375rem); line-height: 1.18; }
+  .blog :global(.blog-row) { display: grid; gap: 4px 48px; padding-block: 20px; }
+  .blog :global(.blog-row) > * { grid-column: 1; }
+  .blog :global(.blog-row) h3 { font-size: 1.125rem; line-height: 1.4; transition: color 150ms ease; }
+  .blog :global(.blog-row):hover h3 { color: var(--gold-light); }
+  .blog :global(.blog-row__text) { max-width: 65ch; font-size: 1rem; line-height: 1.6; color: var(--sand); }
+  .blog :global(.blog-row__meta) { font-size: 0.875rem; line-height: 1.6; color: var(--sand-dim); }
+  @media (min-width: 900px) {
+    .blog :global(.blog-row) { grid-template-columns: minmax(0, 1fr) 200px; }
+    .blog :global(.blog-row__meta) { grid-column: 2; grid-row: 1 / span 2; text-align: right; }
+    .blog :global(.blog-row__meta) span { display: block; }
+    .blog :global(.blog-row__meta) :global(.blog-row__dot) { display: none; }
+  }
+}
+
+/* Mimo vrstvu: sdílený blok s vlastním `.site-frame` leží uvnitř článku, odsazení
+   už má od obalu článku a šířku od jeho sloupce. */
+.blog :global(.post) > :global(.site-frame) { max-width: 40rem; margin: 64px 0 0; padding: 0; }

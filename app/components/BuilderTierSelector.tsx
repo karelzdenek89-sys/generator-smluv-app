@@ -13,6 +13,7 @@ import { getContractTierCopy, getTierSelectorDescription } from '@/lib/tier-copy
 import type { LeaseFormUi } from '@/lib/i18n/lease-form';
 import type { PublicMonetizationPolicy } from '@/lib/monetization-policy';
 import { getFreeBasicPdfCopy } from '@/lib/monetization-copy';
+import { builderRadioClass } from '@/app/components/BuilderFormParts';
 import { normalizeLocale } from '@/lib/locale';
 import { getLocalizedPricingTier } from '@/lib/i18n/pricing-locale';
 
@@ -87,14 +88,11 @@ export default function BuilderTierSelector({
   };
 
   return (
-    <div className="space-y-3">
-      <div className="mb-4">
-        <div className="mb-2 text-xs font-black uppercase tracking-widest text-slate-400">
-          {resolvedTitle}
-        </div>
-        <p className="text-sm leading-relaxed text-slate-400">{resolvedSubtitle}</p>
-      </div>
+    <fieldset>
+      <legend className="text-lg font-semibold leading-snug text-cream">{resolvedTitle}</legend>
+      <p className="mt-1 max-w-[65ch] text-sm leading-6 text-sand-dim">{resolvedSubtitle}</p>
 
+      <div className="rows mt-4">
       {BUILDER_PRICING_OPTIONS.map((opt) => {
         const localizedLabel =
           copy && opt.value === 'basic'
@@ -110,66 +108,35 @@ export default function BuilderTierSelector({
               : normalizedLocale === 'cs'
                 ? getTierSelectorDescription(contractType, opt.value)
                 : getLocalizedPricingTier(opt.value, normalizedLocale).shortDescription;
-        const localizedBadge =
-          copy && opt.value === 'complete'
-            ? copy.completeBadge
-            : getLocalizedPricingTier(opt.value, normalizedLocale).badge;
 
         return (
-        <label
-          key={opt.value}
-          className={`relative block cursor-pointer rounded-2xl border p-4 transition duration-200 ${
-            tier === opt.value
-              ? 'border-[#c9a852]/70 bg-[#c9a852]/[0.08] ring-1 ring-[#c9a852]/35 shadow-[0_12px_32px_-14px_rgba(201,168,82,0.45)]'
-              : 'lg-card border-white/[0.1] hover:border-[#e8d092]/35'
-          }`}
-        >
-          {localizedBadge && tier !== 'complete' ? (
-            <div className="absolute -top-2.5 left-4">
-              <span className="rounded-full bg-gradient-to-r from-[#c9a852] to-[#e8d092] px-3 py-0.5 text-[10px] font-black uppercase tracking-widest text-[#0a0c12] shadow-[inset_0_1px_0_rgba(255,255,255,0.5)]">
-                {localizedBadge}
-              </span>
-            </div>
-          ) : null}
-
-          <div className="flex items-start gap-3">
+          <label key={opt.value} className="flex cursor-pointer items-start gap-3 py-5">
             <input
               type="radio"
               name="tier"
               value={opt.value}
               checked={tier === opt.value}
               onChange={() => handleTierChange(opt.value)}
-              className="mt-1 h-5 w-5 accent-[#c9a852]"
+              className={`${builderRadioClass} mt-0.5`}
             />
-            <div className="flex-1">
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-sm font-black uppercase tracking-wide text-[#e8d092]">
-                  {localizedLabel}
-                </span>
-                <span className="max-w-28 text-right text-xs font-semibold text-white">
+            <span className="min-w-0 flex-1">
+              <span className="flex flex-wrap items-baseline justify-between gap-x-4">
+                <span className="text-base font-semibold leading-6 text-cream">{localizedLabel}</span>
+                <span className="text-base font-semibold tabular-nums text-cream">
                   {opt.value === 'basic' && freeBasic ? freeCopy.priceLabel : PRICING_TIER_CONFIG[opt.value].priceLabel}
                 </span>
-              </div>
-              <div className="mt-1 text-xs leading-relaxed text-slate-400">
-                {localizedDesc}
-              </div>
+              </span>
+              <span className="mt-1 block text-sm leading-6 text-sand">{localizedDesc}</span>
               {opt.value === 'complete' ? (
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {resolvedCompleteHighlights.map((item) => (
-                    <span
-                      key={item}
-                      className="rounded-full border border-[#c9a852]/20 bg-[#c9a852]/10 px-2 py-0.5 text-[10px] font-bold text-[#e8d092]/90"
-                    >
-                      {item}
-                    </span>
-                  ))}
-                </div>
+                <span className="mt-1 block text-sm leading-6 text-sand-dim">
+                  {resolvedCompleteHighlights.join(', ')}
+                </span>
               ) : null}
-            </div>
-          </div>
-        </label>
-      );
+            </span>
+          </label>
+        );
       })}
-    </div>
+      </div>
+    </fieldset>
   );
 }

@@ -73,7 +73,7 @@ export function renderExpatSeoOgImageBySlug(slug: string, locale: AppLocale) {
       title: 'Czech contracts for foreigners',
       subtitle: 'English and Ukrainian guided forms for core Czech contracts.',
       locale: 'en',
-      badge: 'EXPAT CONTRACTS',
+      badge: 'Expat contracts',
     });
   }
 
@@ -94,7 +94,7 @@ export function renderExpatHubOgImage(locale: AppLocale) {
     title: resolved === 'ua' ? UA_HUB_TITLE : 'SmlouvaHned for expats in Czechia',
     subtitle: landing.ogDescription,
     locale: resolved,
-    badge: resolved === 'ua' ? `UA ${DOT} EXPAT HUB` : `EN ${DOT} EXPAT HUB`,
+    badge: resolved === 'ua' ? `UA ${DOT} Expat hub` : `EN ${DOT} Expat hub`,
     footer: resolved === 'ua' ? UA_HUB_FOOTER : `Rental ${DOT} work ${DOT} DPP ${DOT} power of attorney ${DOT} car sale`,
   });
 }
@@ -110,8 +110,8 @@ export function renderBrandOgImage() {
           flexDirection: 'column',
           justifyContent: 'space-between',
           padding: '70px 80px',
-          background: 'linear-gradient(135deg, #040c1a 0%, #07111e 60%, #15110d 100%)',
-          color: '#f2e7c8',
+          background: '#0b1a30',
+          color: '#f3e6c6',
           fontFamily: 'system-ui, sans-serif',
         }}
       >
@@ -124,11 +124,11 @@ export function renderBrandOgImage() {
               alignItems: 'center',
               justifyContent: 'center',
               borderRadius: 12,
-              border: '2px solid #c9a852',
-              background: '#040c1a',
-              color: '#c9a852',
+              border: '2px solid #d9b36c',
+              background: '#0b1a30',
+              color: '#d9b36c',
               fontSize: 22,
-              fontWeight: 800,
+              fontWeight: 600,
             }}
           >
             SH
@@ -136,10 +136,8 @@ export function renderBrandOgImage() {
           <div
             style={{
               fontSize: 22,
-              letterSpacing: 4,
-              textTransform: 'uppercase',
-              color: '#c9a852',
-              fontWeight: 700,
+              color: '#d9b36c',
+              fontWeight: 600,
             }}
           >
             SmlouvaHned
@@ -150,15 +148,15 @@ export function renderBrandOgImage() {
           <div
             style={{
               fontSize: 58,
-              fontWeight: 900,
+              fontWeight: 600,
               letterSpacing: -2,
               lineHeight: 1.05,
-              color: '#ffffff',
+              color: '#f3e6c6',
             }}
           >
             Generování smluv online 2026
           </div>
-          <div style={{ fontSize: 28, lineHeight: 1.35, color: '#d8c9ad' }}>
+          <div style={{ fontSize: 28, lineHeight: 1.35, color: '#dfcfa8' }}>
             Formulář → PDF s citacemi § · Od 99 Kč · Dle legislativy 2026
           </div>
         </div>
@@ -168,12 +166,12 @@ export function renderBrandOgImage() {
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            color: '#bba98c',
+            color: '#b8a57c',
             fontSize: 22,
           }}
         >
           <div>smlouvahned.cz</div>
-          <div style={{ color: '#d6ac60', fontWeight: 700 }}>14 typů dokumentů</div>
+          <div style={{ color: '#d9b36c', fontWeight: 600 }}>14 typů dokumentů</div>
         </div>
       </div>
     ),
@@ -196,8 +194,8 @@ export function renderBlogOgImage({
           flexDirection: 'column',
           justifyContent: 'space-between',
           padding: '70px 80px',
-          background: 'linear-gradient(135deg, #040c1a 0%, #07111e 60%, #15110d 100%)',
-          color: '#f2e7c8',
+          background: '#0b1a30',
+          color: '#f3e6c6',
           fontFamily: 'system-ui, sans-serif',
         }}
       >
@@ -210,11 +208,11 @@ export function renderBlogOgImage({
               alignItems: 'center',
               justifyContent: 'center',
               borderRadius: 12,
-              border: '2px solid #c9a852',
-              background: '#040c1a',
-              color: '#c9a852',
+              border: '2px solid #d9b36c',
+              background: '#0b1a30',
+              color: '#d9b36c',
               fontSize: 22,
-              fontWeight: 800,
+              fontWeight: 600,
             }}
           >
             SH
@@ -222,10 +220,8 @@ export function renderBlogOgImage({
           <div
             style={{
               fontSize: 22,
-              letterSpacing: 4,
-              textTransform: 'uppercase',
-              color: '#c9a852',
-              fontWeight: 700,
+              color: '#d9b36c',
+              fontWeight: 600,
             }}
           >
             {kicker}
@@ -240,13 +236,11 @@ export function renderBlogOgImage({
                 alignSelf: 'flex-start',
                 padding: '8px 18px',
                 borderRadius: 999,
-                border: '1px solid rgba(201, 168, 82, 0.35)',
-                background: 'rgba(201, 168, 82, 0.12)',
-                color: '#d6ac60',
+                border: '1px solid rgba(217, 179, 108, 0.35)',
+                background: 'rgba(217, 179, 108, 0.12)',
+                color: '#d9b36c',
                 fontSize: 22,
-                fontWeight: 700,
-                letterSpacing: 2,
-                textTransform: 'uppercase',
+                fontWeight: 600,
               }}
             >
               {category}
@@ -255,10 +249,10 @@ export function renderBlogOgImage({
           <div
             style={{
               fontSize: title.length > 70 ? 56 : 64,
-              fontWeight: 900,
+              fontWeight: 600,
               letterSpacing: -2,
               lineHeight: 1.05,
-              color: '#ffffff',
+              color: '#f3e6c6',
               maxWidth: 1040,
             }}
           >
@@ -271,12 +265,12 @@ export function renderBlogOgImage({
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            color: '#bba98c',
+            color: '#b8a57c',
             fontSize: 22,
           }}
         >
           <div>smlouvahned.cz/blog</div>
-          <div style={{ color: '#d6ac60', fontWeight: 700 }}>Pravni pruvodce 2026</div>
+          <div style={{ color: '#d9b36c', fontWeight: 600 }}>Pravni pruvodce 2026</div>
         </div>
       </div>
     ),
@@ -298,35 +292,13 @@ function renderExpatOgImage({ title, subtitle, locale, badge, footer }: ExpatOgP
           flexDirection: 'column',
           justifyContent: 'space-between',
           padding: '64px 76px',
-          background: 'linear-gradient(135deg, #031525 0%, #07111e 56%, #17140d 100%)',
-          color: '#f5ead0',
+          background: '#0b1a30',
+          color: '#f3e6c6',
           fontFamily: 'system-ui, sans-serif',
           position: 'relative',
           overflow: 'hidden',
         }}
       >
-        <div
-          style={{
-            position: 'absolute',
-            right: -120,
-            top: -120,
-            width: 430,
-            height: 430,
-            borderRadius: 999,
-            background: 'rgba(201, 168, 82, 0.12)',
-          }}
-        />
-        <div
-          style={{
-            position: 'absolute',
-            right: 60,
-            bottom: 70,
-            width: 310,
-            height: 310,
-            borderRadius: 999,
-            border: '1px solid rgba(201, 168, 82, 0.22)',
-          }}
-        />
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
@@ -338,24 +310,22 @@ function renderExpatOgImage({ title, subtitle, locale, badge, footer }: ExpatOgP
                 alignItems: 'center',
                 justifyContent: 'center',
                 borderRadius: 14,
-                border: '2px solid #c9a852',
-                background: '#07111e',
-                color: '#c9a852',
+                border: '2px solid #d9b36c',
+                background: '#0b1a30',
+                color: '#d9b36c',
                 fontSize: 22,
-                fontWeight: 900,
+                fontWeight: 600,
               }}
             >
               SH
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <div style={{ color: '#ffffff', fontSize: 24, fontWeight: 800 }}>SmlouvaHned</div>
+              <div style={{ color: '#f3e6c6', fontSize: 24, fontWeight: 600 }}>SmlouvaHned</div>
               <div
                 style={{
-                  color: '#c9a852',
+                  color: '#d9b36c',
                   fontSize: 15,
-                  fontWeight: 800,
-                  letterSpacing: 3,
-                  textTransform: 'uppercase',
+                  fontWeight: 600,
                 }}
               >
                 {isUa ? UA_FOR_FOREIGNERS : 'Contracts for foreigners in Czechia'}
@@ -367,14 +337,11 @@ function renderExpatOgImage({ title, subtitle, locale, badge, footer }: ExpatOgP
             style={{
               display: 'flex',
               padding: '10px 18px',
-              borderRadius: 999,
-              border: '1px solid rgba(201, 168, 82, 0.42)',
-              background: 'rgba(201, 168, 82, 0.12)',
-              color: '#f0d58d',
+              borderRadius: 8,
+              border: '1px solid rgba(217, 179, 108, 0.42)',
+              color: '#ecd29a',
               fontSize: 18,
-              fontWeight: 900,
-              letterSpacing: 1.5,
-              textTransform: 'uppercase',
+              fontWeight: 600,
             }}
           >
             {badge}
@@ -388,11 +355,11 @@ function renderExpatOgImage({ title, subtitle, locale, badge, footer }: ExpatOgP
               alignSelf: 'flex-start',
               padding: '9px 18px',
               borderRadius: 12,
-              border: '1px solid rgba(14, 165, 233, 0.35)',
-              background: 'rgba(14, 165, 233, 0.13)',
-              color: '#bae6fd',
+              border: '1px solid rgba(217, 179, 108, 0.35)',
+              background: '#10233f',
+              color: '#f3e6c6',
               fontSize: 20,
-              fontWeight: 800,
+              fontWeight: 600,
             }}
           >
             {safety}
@@ -403,7 +370,7 @@ function renderExpatOgImage({ title, subtitle, locale, badge, footer }: ExpatOgP
               fontWeight: 950,
               letterSpacing: -1.6,
               lineHeight: 1.04,
-              color: '#ffffff',
+              color: '#f3e6c6',
             }}
           >
             {title}
@@ -412,7 +379,7 @@ function renderExpatOgImage({ title, subtitle, locale, badge, footer }: ExpatOgP
             style={{
               fontSize: subtitle.length > 140 ? 25 : 29,
               lineHeight: 1.35,
-              color: '#d8c9ad',
+              color: '#dfcfa8',
               maxWidth: 980,
             }}
           >
@@ -425,12 +392,12 @@ function renderExpatOgImage({ title, subtitle, locale, badge, footer }: ExpatOgP
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            color: '#bba98c',
+            color: '#b8a57c',
             fontSize: 22,
           }}
         >
           <div>{`smlouvahned.cz/${locale}`}</div>
-          <div style={{ color: '#d6ac60', fontWeight: 800 }}>
+          <div style={{ color: '#d9b36c', fontWeight: 600 }}>
             {footer ?? (isUa ? UA_PDF_ANNEX : `Czech PDF ${DOT} explanatory annex`)}
           </div>
         </div>

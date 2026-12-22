@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import PortalShell, { PortalDisclaimer, PortalSection } from '@/app/components/portal/PortalShell';
+import PortalShell, { PortalDisclaimer, PortalRow, PortalSection, PortalStack } from '@/app/components/portal/PortalShell';
 import { PORTAL_SITUATIONS } from '@/lib/portal/situations';
 import { PORTAL_TOOLS } from '@/lib/portal/tools';
 import { DEFAULT_OG_IMAGE, canonicalUrl } from '@/lib/seo/site';
@@ -30,29 +29,27 @@ export default function ToolsIndexPage() {
   return (
     <PortalShell
       crumbs={[{ label: 'SmlouvaHned', href: '/' }, { label: 'Nástroje', href: '/nastroje' }]}
-      kicker="Bezplatné nástroje"
       title="Checklisty a průvodci, které dají výsledek hned"
       lead="Projděte body, získejte doporučení a teprve potom se rozhodněte, zda potřebujete dokument. Bez e-mailu, bez registrace — údaje zůstávají ve vašem prohlížeči."
     >
-      <div className="space-y-12">
+      <PortalStack>
         {groups.map(({ situation, tools }) => (
-          <PortalSection key={situation.key} id={situation.key} kicker={situation.label} title={situation.title}>
-            <div className="grid gap-4 md:grid-cols-2">
+          <PortalSection key={situation.key} id={situation.key} title={situation.title}>
+            <ul className="rows">
               {tools.map((tool) => (
-                <Link key={tool.slug} href={`/nastroje/${tool.slug}`} className="site-content-card group flex h-full flex-col rounded-2xl p-5 transition hover:border-[#c9a852]/40">
-                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-                    {tool.kind === 'wizard' ? 'Rozhodovací průvodce' : 'Checklist'}
-                  </span>
-                  <span className="mt-2 font-serif text-lg font-bold text-white group-hover:text-[#e2c77b]">{tool.title}</span>
-                  <span className="mt-2 flex-grow text-sm leading-7 text-slate-400">{tool.description}</span>
-                  <span className="mt-4 text-xs font-semibold text-[#c9a852]">Otevřít nástroj →</span>
-                </Link>
+                <PortalRow
+                  key={tool.slug}
+                  href={`/nastroje/${tool.slug}`}
+                  title={tool.title}
+                  description={tool.description}
+                  meta={tool.kind === 'wizard' ? 'Průvodce' : 'Checklist'}
+                />
               ))}
-            </div>
+            </ul>
           </PortalSection>
         ))}
         <PortalDisclaimer />
-      </div>
+      </PortalStack>
     </PortalShell>
   );
 }

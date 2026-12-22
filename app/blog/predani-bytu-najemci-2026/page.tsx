@@ -7,11 +7,9 @@ export const metadata = blogArticlePageMetadata("predani-bytu-najemci-2026", {
   description: "Praktický přehled předání bytu nájemci. Co uvést do předávacího protokolu, jak zapsat odečty měřidel, klíče a vybavení a kdy doložit převzetí kauce.",
 });
 
-
 export default function PredaniBytuNajemci2026Page() {
   return (
     <>
-
       <ArticlePageLayout
         category="Bydlení"
         readTime="7 min"
@@ -51,46 +49,44 @@ export default function PredaniBytuNajemci2026Page() {
           { href: '/blog/kauce-pronajem-bytu-2026', label: 'Kauce při pronájmu bytu' },
         ]}
       >
-        <section id="proc-predani-resit" className="mb-12 scroll-mt-6">
-          <h2 className="mb-4 text-2xl font-black tracking-tight text-white">1. Proč řešit předání bytu samostatně</h2>
-          <p className="mb-4 leading-relaxed text-slate-400">
+        <section id="proc-predani-resit">
+          <h2>1. Proč řešit předání bytu samostatně</h2>
+          <p>
             Nájemní smlouva vymezuje právní vztah, ale teprve samotné předání bytu zachycuje jeho faktický stav. Právě v této chvíli se ukazuje, jestli je byt vybavený tak, jak bylo dohodnuto, zda fungují spotřebiče a jaké jsou odečty energií. Pokud smlouvu ještě nemáte připravenou, můžete ji{' '}
-            <Link href="/najem" className="text-amber-400 hover:text-amber-300 transition">
+            <Link href="/najem">
               vytvořit nájemní smlouvu online
             </Link>
             .
           </p>
-          <p className="leading-relaxed text-slate-400">
+          <p>
             Pokud tyto informace zůstanou jen v ústní rovině, bývá po skončení nájmu obtížné prokazovat, co už v bytě bylo poškozené, kolik klíčů bylo předáno nebo z jakého stavu měřidel se mělo vycházet při vyúčtování.
           </p>
         </section>
-
-        <section id="co-zachytit" className="mb-12 scroll-mt-6">
-          <h2 className="mb-4 text-2xl font-black tracking-tight text-white">2. Co zachytit při předání bytu</h2>
-          <div className="grid gap-4 sm:grid-cols-2">
+        <section id="co-zachytit">
+          <h2>2. Co zachytit při předání bytu</h2>
+          <div className="rows">
             {[
               ['Stav bytu', 'Stěny, podlahy, dveře, okna, koupelna, kuchyň a viditelné opotřebení nebo poškození.'],
               ['Vybavení a zařízení', 'Nábytek, spotřebiče, osvětlení a další vybavení, které se v bytě nachází.'],
               ['Odečty měřidel', 'Elektřina, plyn, voda a další odečty, které mají význam pro následné vyúčtování.'],
               ['Předané klíče', 'Počet klíčů, čipy, dálková ovládání, klíče od schránky, sklepa nebo garáže.'],
             ].map(([title, text]) => (
-              <div key={title} className="rounded-xl border border-white/8 lg-card p-4">
-                <div className="mb-1 text-sm font-black text-white">{title}</div>
-                <p className="text-sm leading-7 text-slate-400">{text}</p>
+              <div key={title}>
+                <p><strong>{title}</strong></p>
+                <p>{text}</p>
               </div>
             ))}
           </div>
-          <p className="mt-5 leading-relaxed text-slate-400">
+          <p>
             V běžné situaci dává smysl přiložit také fotografie. Samy o sobě sice nenahradí písemný protokol, ale mohou pomoci zpřesnit, co bylo při předání skutečně zachyceno.
           </p>
         </section>
-
-        <section id="predavaci-protokol" className="mb-12 scroll-mt-6">
-          <h2 className="mb-4 text-2xl font-black tracking-tight text-white">3. Co má obsahovat předávací protokol</h2>
-          <p className="mb-4 leading-relaxed text-slate-400">
+        <section id="predavaci-protokol">
+          <h2>3. Co má obsahovat předávací protokol</h2>
+          <p>
             Předávací protokol je praktická příloha k nájemní smlouvě. V běžném případě by měl obsahovat alespoň identifikaci bytu, datum předání, soupis vybavení, odečty měřidel a místo pro podpis obou stran.
           </p>
-          <ul className="space-y-3 text-slate-400">
+          <ul>
             {[
               'adresu a přesnou identifikaci bytu nebo domu',
               'datum předání a případné poznámky k dalším krokům',
@@ -98,20 +94,18 @@ export default function PredaniBytuNajemci2026Page() {
               'odečty energií a vody',
               'počet předaných klíčů a dalších přístupových prostředků',
             ].map((item) => (
-              <li key={item} className="flex items-start gap-3">
-                <span className="mt-1 text-amber-500">•</span>
-                <span>{item}</span>
+              <li key={item}>
+                {item}
               </li>
             ))}
           </ul>
         </section>
-
-        <section id="kdy-staci-smlouva" className="mb-12 scroll-mt-6">
-          <h2 className="mb-4 text-2xl font-black tracking-tight text-white">4. Kdy stačí smlouva a kdy je praktičtější širší řešení</h2>
-          <p className="mb-4 leading-relaxed text-slate-400">
+        <section id="kdy-staci-smlouva">
+          <h2>4. Kdy stačí smlouva a kdy je praktičtější širší řešení</h2>
+          <p>
             Pokud řešíte jednoduchý pronájem a potřebujete pouze samotnou nájemní smlouvu, bývá samostatný dokument plně dostačující. Jakmile ale vedle smlouvy řešíte i předání bytu, převzetí kauce a navazující podpisové podklady, bývá praktičtější připravit více souvisejících dokumentů v jednom kroku.
           </p>
-          <p className="leading-relaxed text-slate-400">
+          <p>
             Právě proto na SmlouvaHned existuje vedle samostatné nájemní smlouvy i tematický balíček pro pronajímatele. Nejde o jiný typ služby, ale o širší standardizované řešení pro běžnou situaci kolem pronájmu a předání bytu.
           </p>
         </section>

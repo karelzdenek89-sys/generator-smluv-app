@@ -71,7 +71,6 @@ export default function DarovaciSmlouvaPage() {
       />
       <GuideLandingPage
         breadcrumbLabel="Darovací smlouva"
-        kicker="Průvodce dokumentem"
         title="Darovací smlouva"
         accent="pro běžné převody mezi stranami"
         description="Průvodcová stránka k darovací smlouvě pro běžné situace, kdy chcete přehledně zachytit bezúplatný převod peněz, vozidla nebo jiné věci. Pomůže vám pochopit základní rámec dokumentu i jeho limity."

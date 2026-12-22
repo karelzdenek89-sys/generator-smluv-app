@@ -1,6 +1,7 @@
 import TrackedLink from '@/app/components/analytics/TrackedLink';
 import type { AnalyticsEventName, AnalyticsEventParams, PriceBand } from '@/lib/analytics';
 import type { ThematicPackageKey } from '@/lib/packages';
+import { LandingSection } from './landing/LandingBlocks';
 
 const PRICE_BANDS: readonly PriceBand[] = ['99', '199', '299', '399', '599'];
 
@@ -21,6 +22,7 @@ export type ProductPathGuideItem = {
   description: string;
   href: string;
   cta: string;
+  /** Údaje z datových souborů; řádkové zobrazení štítky ani zvýraznění nepoužívá. */
   badge?: string;
   highlight?: boolean;
   /**
@@ -39,43 +41,27 @@ export type ProductPathGuideTrackingContext = {
 };
 
 type ProductPathGuideProps = {
-  label: string;
   title: string;
   intro?: string;
   note?: string;
   items: readonly ProductPathGuideItem[];
-  className?: string;
-  compact?: boolean;
   trackingContext?: ProductPathGuideTrackingContext;
 };
 
+/** Volba rozsahu: jeden řádek na variantu, cena vpravo. */
 export default function ProductPathGuide({
-  label,
   title,
   intro,
   note,
   items,
-  className = '',
-  compact = false,
   trackingContext,
 }: ProductPathGuideProps) {
   return (
-    <section className={className}>
-      <div className={compact ? 'site-content-card p-6 md:p-7' : ''}>
-        <div className={compact ? 'mb-6' : 'mb-8'}>
-          <span className="section-label">{label}</span>
-          <h2 className="font-heading-serif text-[clamp(1.5rem,2.7vw,2.05rem)] font-semibold tracking-tight text-[var(--gold-light)]">
-            {title}
-          </h2>
-          {intro ? (
-            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#d3d8e4]">{intro}</p>
-          ) : null}
-        </div>
-
-        <div className="grid gap-4 lg:grid-cols-3">
-          {items.map((item) => (
+    <LandingSection title={title} lead={intro}>
+      <ul className="rows">
+        {items.map((item) => (
+          <li key={item.key}>
             <TrackedLink
-              key={item.key}
               href={item.href}
               eventName={trackingContext?.eventName ?? 'homepage_pricing_path_click'}
               eventParams={{
@@ -100,37 +86,22 @@ export default function ProductPathGuide({
                     }
                   : undefined
               }
-              className={`interactive-card flex flex-col rounded-2xl border p-5 no-underline ${
-                item.highlight
-                  ? 'border-[rgba(214,172,96,0.28)] bg-[rgba(214,172,96,0.09)]'
-                  : 'lg-card lg-interactive border-white/[0.08]'
-              }`}
+              className="group grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 gap-y-1 py-5 no-underline md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_4.5rem] md:gap-x-10"
             >
-              <div className="mb-4 flex items-start justify-between gap-4">
-                <div>
-                  <div className="text-[10px] font-black uppercase tracking-[0.18em] text-[#b6bece]">
-                    {item.title}
-                  </div>
-                  <div className="mt-2 text-[2rem] font-black tabular-nums tracking-tight text-white">
-                    {item.priceLabel}
-                  </div>
-                </div>
-                {item.badge ? (
-                  <span className="lg-chip border-[#c9a852]/30 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--gold-light)]">
-                    {item.badge}
-                  </span>
-                ) : null}
-              </div>
-              <p className="flex-grow text-sm leading-relaxed text-[#d3d8e4]">{item.description}</p>
-              <span className="link-gold-elegant mt-5 text-sm font-semibold">{item.cta}</span>
+              <span className="font-medium leading-relaxed text-cream transition-colors group-hover:text-gold-light">{item.title}</span>
+              <span className="row-start-2 max-w-[60ch] leading-relaxed text-sand max-md:col-span-2 md:row-start-auto">
+                {item.description}
+                <span className="mt-2 block text-sm text-gold underline decoration-[var(--line-strong)] underline-offset-4 transition-colors group-hover:text-gold-light">
+                  {/* Texty v lib/situations.ts končí šipkou, v rozhraní ji nepoužíváme. */}
+                  {item.cta.replace(/\s*→$/, '')}
+                </span>
+              </span>
+              <span className="whitespace-nowrap text-right font-medium leading-relaxed tabular-nums text-gold-light">{item.priceLabel}</span>
             </TrackedLink>
-          ))}
-        </div>
-
-        {note ? (
-          <p className="mt-5 text-xs leading-relaxed text-[#9b8f7f]">{note}</p>
-        ) : null}
-      </div>
-    </section>
+          </li>
+        ))}
+      </ul>
+      {note ? <p className="mt-5 max-w-[65ch] text-sm leading-relaxed text-sand-dim">{note}</p> : null}
+    </LandingSection>
   );
 }

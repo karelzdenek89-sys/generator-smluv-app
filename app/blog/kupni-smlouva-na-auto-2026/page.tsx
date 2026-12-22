@@ -1,10 +1,11 @@
 import { blogArticlePageMetadata } from '@/lib/seo/blog-page-metadata';
-import Link from 'next/link';
 import ContextualProductOffer from '@/app/components/marketing/ContextualProductOffer';
 import { getContextualOffer } from '@/lib/marketing/contextual-offers';
 import ArticleTrustBox from '@/app/components/blog/ArticleTrustBox';
 import RelatedContracts from '@/app/components/RelatedContracts';
 import BlogArticleSchemas from '@/app/components/seo/BlogArticleSchemas';
+import InformativeDisclaimer from '@/app/components/blog/InformativeDisclaimer';
+import { ArticleBreadcrumb, ArticleCta, ArticleLinks, ArticleMeta, ArticleToc } from '@/app/components/blog/ArticleParts';
 import RelatedArticles from '@/app/components/blog/RelatedArticles';
 import PartnerEditorialOffer from '@/app/components/partners/PartnerEditorialOffer';
 import { getEditorialPartnerOffer } from '@/lib/partners/catalog';
@@ -22,104 +23,92 @@ export const metadata = blogArticlePageMetadata("kupni-smlouva-na-auto-2026", {
     'kupní smlouva auto náležitosti',],
 });
 
-
-
 export default function KupniSmlouvaAutoPage() {
   const cebiaOffer = getEditorialPartnerOffer('cebia_vehicle_history', 'cs');
 
   return (
-    <article className="mx-auto max-w-3xl px-6 py-12">
+    <article className="site-frame post">
       <BlogArticleSchemas slug="kupni-smlouva-na-auto-2026" />
-
       {/* Breadcrumb */}
-      <nav className="mb-8 text-xs text-slate-400" aria-label="Breadcrumb">
-        <Link href="/" className="hover:text-slate-300 transition">SmlouvaHned</Link>
-        <span className="mx-2 text-slate-700">›</span>
-        <Link href="/blog" className="hover:text-slate-300 transition">Blog</Link>
-        <span className="mx-2 text-slate-700">›</span>
-        <span className="text-slate-400">Kupní smlouva na auto 2026</span>
-      </nav>
-
+      <ArticleBreadcrumb current="Kupní smlouva na auto 2026" />
       {/* Article header */}
-      <header className="mb-10">
-        <div className="mb-4 flex flex-wrap items-center gap-3">
-          <span className="lg-chip text-[11px] uppercase tracking-wider text-slate-200">Vozidla</span>
-          <span className="text-xs text-slate-400">9 min čtení</span>
-          <time className="text-xs text-slate-400" dateTime="2026-03-15">15. března 2026</time>
-        </div>
-        <h1 className="text-3xl font-black leading-tight tracking-tight text-white md:text-4xl">
+      <header>
+        <h1>
           Kupní smlouva na auto 2026: co musí obsahovat
         </h1>
-        <p className="mt-5 text-lg leading-relaxed text-slate-400">
+        <p className="post-lead">
           Prodáváte nebo kupujete ojetý vůz? Správně sepsaná kupní smlouva na auto vás ochrání před
           spory o stav vozidla, skryté vady i manipulovaný tachometr. Zjistěte, co nesmí chybět.
         </p>
-
+        <ArticleMeta
+          category="Vozidla"
+          readTime="9 min čtení"
+          dateTime="2026-03-15"
+          dateLabel="15. března 2026"
+        />
         {/* Inline CTA */}
-        <div className="mt-7 rounded-2xl border border-amber-500/20 bg-amber-500/8 p-5">
-          <p className="mb-3 text-sm font-bold text-white">Chcete přeskočit teorii?</p>
-          <p className="mb-4 text-sm text-slate-400">Vytvořte si kupní smlouvu na auto online — formulář pokryje VIN, STK, emise i předání. Hotovo za 5 minut.</p>
-          <TrackedLink
-            href="/auto"
-            eventName="blog_cta_click"
-            eventParams={{ surface: 'blog_article', cta_type: 'hero_primary', destination: '/auto' }}
-            className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-black uppercase tracking-tight text-black transition hover:bg-amber-400"
-          >
-            Vytvořit kupní smlouvu na auto →
-          </TrackedLink>
-        </div>
+        <ArticleCta title="Chcete přeskočit teorii?">
+          <p>Vytvořte si kupní smlouvu na auto online — formulář pokryje VIN, STK, emise i předání. Hotovo za 5 minut.</p>
+          <p className="post-cta__action">
+            <TrackedLink
+              href="/auto"
+              eventName="blog_cta_click"
+              eventParams={{ surface: 'blog_article', cta_type: 'hero_primary', destination: '/auto' }}
+              className="site-button-primary w-full sm:w-auto"
+            >
+              Vytvořit kupní smlouvu na auto
+            </TrackedLink>
+          </p>
+        </ArticleCta>
       </header>
-
       {/* Table of contents */}
-      <nav className="mb-10 rounded-2xl border border-white/8 lg-card p-6" aria-label="Obsah článku">
-        <div className="mb-3 text-xs font-black uppercase tracking-widest text-slate-400">Obsah článku</div>
-        <ol className="space-y-1.5 text-sm text-slate-400">
-          <li><a href="#proc-pisemna-smlouva" className="hover:text-amber-400 transition">1. Proč nestačí jen ústní dohoda nebo rukou psaný lístek</a></li>
-          <li><a href="#co-musi-obsahovat" className="hover:text-amber-400 transition">2. Co musí kupní smlouva na auto obsahovat</a></li>
-          <li><a href="#vin-stkemise" className="hover:text-amber-400 transition">3. VIN, STK a emise — proč jsou klíčové</a></li>
-          <li><a href="#jak-overit-vozidlo" className="hover:text-amber-400 transition">4. Jak ověřit vozidlo před podpisem smlouvy</a></li>
-          <li><a href="#nejcastejsi-chyby" className="hover:text-amber-400 transition">5. Nejčastější chyby při prodeji ojetého vozu</a></li>
-          <li><a href="#predani-a-registrace" className="hover:text-amber-400 transition">6. Předání vozidla a přepis na úřadu</a></li>
-          <li><a href="#zaver" className="hover:text-amber-400 transition">7. Shrnutí a doporučení</a></li>
-        </ol>
-      </nav>
-
+      <div className="post-folds">
+        <ArticleToc
+          items={[
+            { href: '#proc-pisemna-smlouva', label: 'Proč nestačí jen ústní dohoda nebo rukou psaný lístek' },
+            { href: '#co-musi-obsahovat', label: 'Co musí kupní smlouva na auto obsahovat' },
+            { href: '#vin-stkemise', label: 'VIN, STK a emise — proč jsou klíčové' },
+            { href: '#jak-overit-vozidlo', label: 'Jak ověřit vozidlo před podpisem smlouvy' },
+            { href: '#nejcastejsi-chyby', label: 'Nejčastější chyby při prodeji ojetého vozu' },
+            { href: '#predani-a-registrace', label: 'Předání vozidla a přepis na úřadu' },
+            { href: '#zaver', label: 'Shrnutí a doporučení' },
+          ]}
+        />
+        <InformativeDisclaimer />
+      </div>
       {/* ── SECTION 1 ───────────────────────────── */}
-      <section id="proc-pisemna-smlouva" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">1. Proč nestačí jen ústní dohoda nebo rukou psaný lístek</h2>
-        <p className="mb-4 text-slate-400 leading-relaxed">
-          Prodej automobilu upravuje <strong className="text-slate-300">§ 2079 a násl. zákona č. 89/2012 Sb. (občanský zákoník)</strong>.
+      <section id="proc-pisemna-smlouva">
+        <h2>1. Proč nestačí jen ústní dohoda nebo rukou psaný lístek</h2>
+        <p>
+          Prodej automobilu upravuje <strong>§ 2079 a násl. zákona č. 89/2012 Sb. (občanský zákoník)</strong>.
           Zákon písemnou formu kupní smlouvy výslovně nevyžaduje — ale v případě sporu je písemná smlouva
-          <strong className="text-slate-300"> jediným přesvědčivým důkazem</strong> o tom, na čem jste se dohodli.
+          <strong> jediným přesvědčivým důkazem</strong> o tom, na čem jste se dohodli.
         </p>
-        <p className="mb-4 text-slate-400 leading-relaxed">
+        <p>
           Prodej ojetého vozu je jednou z nejčastějších příčin soukromoprávních sporů v ČR. Nejčastěji jde o:
         </p>
-        <ul className="mb-5 space-y-2 text-slate-400">
-          <li className="flex items-start gap-2"><span className="mt-1 text-amber-500 flex-shrink-0">•</span>Spory o stav vozu — kupující tvrdí, že vůz nebyl v deklarovaném stavu</li>
-          <li className="flex items-start gap-2"><span className="mt-1 text-amber-500 flex-shrink-0">•</span>Manipulovaný tachometr — bez smlouvy nelze dokázat, jaký stav km byl při prodeji</li>
-          <li className="flex items-start gap-2"><span className="mt-1 text-amber-500 flex-shrink-0">•</span>Skryté vady — motor, převodovka, karoserie — o nichž prodávající věděl, ale nesdělil je</li>
-          <li className="flex items-start gap-2"><span className="mt-1 text-amber-500 flex-shrink-0">•</span>Spory o kupní cenu nebo způsob platby</li>
+        <ul>
+          <li>Spory o stav vozu — kupující tvrdí, že vůz nebyl v deklarovaném stavu</li>
+          <li>Manipulovaný tachometr — bez smlouvy nelze dokázat, jaký stav km byl při prodeji</li>
+          <li>Skryté vady — motor, převodovka, karoserie — o nichž prodávající věděl, ale nesdělil je</li>
+          <li>Spory o kupní cenu nebo způsob platby</li>
         </ul>
-
-        <div className="rounded-2xl border border-sky-500/15 bg-sky-500/5 p-5 text-sm text-slate-400 leading-relaxed">
-          <strong className="text-sky-400">📌 Praktická poznámka:</strong> Rukou psaná smlouva sepsaná na parkovišti
+        <p className="post-note">
+          <strong>Praktická poznámka:</strong> Rukou psaná smlouva sepsaná na parkovišti
           je sice lepší než nic — ale zpravidla postrádá klíčové náležitosti (VIN, přesný popis stavu,
           prohlášení o vadách), bez nichž může být obtížně vymahatelná.
-        </div>
+        </p>
       </section>
-
       {/* ── SECTION 2 ───────────────────────────── */}
-      <section id="co-musi-obsahovat" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">2. Co musí kupní smlouva na auto obsahovat</h2>
-        <p className="mb-6 text-slate-400 leading-relaxed">
+      <section id="co-musi-obsahovat">
+        <h2>2. Co musí kupní smlouva na auto obsahovat</h2>
+        <p>
           Dobře sestavená kupní smlouva na vozidlo musí zachytit všechny okolnosti, které mohou být
           předmětem sporu. Pokud se prodávající a kupující neshodnou na podmínkách,
-          rozhodne text smlouvy — <strong className="text-slate-300">nebo její absence</strong>.
+          rozhodne text smlouvy — <strong>nebo její absence</strong>.
         </p>
-
-        <h3 className="mb-3 text-lg font-black text-white">Povinné a zásadní náležitosti</h3>
-        <div className="mb-6 grid gap-3 sm:grid-cols-2">
+        <h3>Povinné a zásadní náležitosti</h3>
+        <div className="rows">
           {[
             { t: 'Identifikace stran', d: 'Celé jméno, adresa, datum narození nebo rodné číslo prodávajícího i kupujícího. U firem IČO a sídlo.' },
             { t: 'Přesná identifikace vozidla', d: 'Značka, model, rok výroby, VIN (17místný kód), SPZ, barva, typ karoserie, objem a výkon motoru.' },
@@ -128,147 +117,117 @@ export default function KupniSmlouvaAutoPage() {
             { t: 'Prohlášení o stavu vozidla', d: 'Popis technického stavu, kosmetických vad, stav STK a emisní kontroly, případné nehody v historii.' },
             { t: 'Datum a místo předání', d: 'Kdy a kde proběhne fyzické předání vozidla a klíčů, technického průkazu a dokladů.' },
           ].map(i => (
-            <div key={i.t} className="rounded-xl border border-white/8 lg-card p-4">
-              <div className="mb-1 text-sm font-black text-white">{i.t}</div>
-              <p className="text-xs text-slate-400 leading-relaxed">{i.d}</p>
+            <div key={i.t}>
+              <p><strong>{i.t}</strong></p>
+              <p>{i.d}</p>
             </div>
           ))}
         </div>
-
-        <h3 className="mb-3 text-lg font-black text-white">Doporučená ujednání, která smlouvu posilují</h3>
-        <ul className="mb-6 space-y-3 text-slate-400">
-          <li className="flex items-start gap-3">
-            <span className="mt-1 flex-shrink-0 text-amber-500 font-bold">✓</span>
-            <div>
-              <strong className="text-slate-300">Prohlášení o vadách a zástavním právu</strong> — prodávající výslovně prohlásí,
-              že vozidlo není zastaveno, není předmětem leasingu a že sdělil všechny mu známé vady.
-            </div>
+        <h3>Doporučená ujednání, která smlouvu posilují</h3>
+        <ul>
+          <li>
+            <strong>Prohlášení o vadách a zástavním právu</strong> — prodávající výslovně prohlásí,
+            že vozidlo není zastaveno, není předmětem leasingu a že sdělil všechny mu známé vady.
           </li>
-          <li className="flex items-start gap-3">
-            <span className="mt-1 flex-shrink-0 text-amber-500 font-bold">✓</span>
-            <div>
-              <strong className="text-slate-300">Smluvní pokuta za nepravdivé prohlášení</strong> — motivuje prodávajícího k pravdivosti
-              a dává kupujícímu nárok v případě, že zamlčí vadu.
-            </div>
+          <li>
+            <strong>Smluvní pokuta za nepravdivé prohlášení</strong> — motivuje prodávajícího k pravdivosti
+            a dává kupujícímu nárok v případě, že zamlčí vadu.
           </li>
-          <li className="flex items-start gap-3">
-            <span className="mt-1 flex-shrink-0 text-amber-500 font-bold">✓</span>
-            <div>
-              <strong className="text-slate-300">Stav dokladů a příslušenství</strong> — kolik klíčů je předáváno, zda je servisní knížka,
-              zimní pneumatiky, nabíječka (u elektromobilů), dálniční známka.
-            </div>
+          <li>
+            <strong>Stav dokladů a příslušenství</strong> — kolik klíčů je předáváno, zda je servisní knížka,
+            zimní pneumatiky, nabíječka (u elektromobilů), dálniční známka.
           </li>
-          <li className="flex items-start gap-3">
-            <span className="mt-1 flex-shrink-0 text-amber-500 font-bold">✓</span>
-            <div>
-              <strong className="text-slate-300">Odpovědnost za vady</strong> — prodej jak stojí a leží (as is) u ojetých vozů
-              je legitimitní, ale musí být výslovně sjednán a nesmí zakrývat úmyslně zamlčené vady.
-            </div>
+          <li>
+            <strong>Odpovědnost za vady</strong> — prodej jak stojí a leží (as is) u ojetých vozů
+            je legitimitní, ale musí být výslovně sjednán a nesmí zakrývat úmyslně zamlčené vady.
           </li>
         </ul>
-
-        <div className="rounded-2xl border border-amber-500/20 bg-amber-500/6 p-5">
-          <p className="mb-3 text-sm text-slate-300">
+        <div className="post-note">
+          <p>
             Kupní smlouva na auto od SmlouvaHned pokrývá VIN, STK, stav tachometru, prohlášení o vadách i zástavní právo — vše ve strukturovaném formuláři.
           </p>
-          <TrackedLink
+          <p><TrackedLink
             href="/auto"
             eventName="blog_cta_click"
             eventParams={{ surface: 'blog_article', cta_type: 'inline_text', destination: '/auto' }}
-            className="text-sm font-bold text-amber-400 underline underline-offset-4 hover:text-amber-300 transition"
+            className="link-gold-elegant post-cta__link"
           >
-            Vytvořit kupní smlouvu na auto online →
-          </TrackedLink>
+            Vytvořit kupní smlouvu na auto online
+          </TrackedLink></p>
         </div>
       </section>
-
       {/* ── SECTION 3 ───────────────────────────── */}
-      <section id="vin-stkemise" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">3. VIN, STK a emise — proč jsou klíčové</h2>
-
-        <h3 className="mb-3 text-lg font-black text-white">VIN — jednoznačná identifikace vozidla</h3>
-        <p className="mb-4 text-slate-400 leading-relaxed">
+      <section id="vin-stkemise">
+        <h2>3. VIN, STK a emise — proč jsou klíčové</h2>
+        <h3>VIN — jednoznačná identifikace vozidla</h3>
+        <p>
           VIN (Vehicle Identification Number) je 17místný alfanumerický kód, který jednoznačně identifikuje
           každé vozidlo na světě. Najdete ho na štítku pod čelním sklem, v technickém průkazu a
           vyraženém na karoserii (zpravidla v oblasti prahu dveří nebo podlahy).
         </p>
-        <p className="mb-5 text-slate-400 leading-relaxed">
+        <p>
           VIN je v smlouvě klíčový z několika důvodů: umožňuje ověřit historii vozu ve veřejných
           databázích (CarVertical, Cebia), odhalit přepsaná čísla nebo kradená vozidla a jednoznačně
           prokázat, o kterém vozu smlouva hovoří.
         </p>
-
-        <h3 className="mb-3 text-lg font-black text-white">STK a emisní kontrola</h3>
-        <p className="mb-4 text-slate-400 leading-relaxed">
+        <h3>STK a emisní kontrola</h3>
+        <p>
           Stav STK (Státní technické kontroly) a emisní kontroly má přímý dopad na použitelnost vozidla
           po koupi. Pokud STK brzy vyprší, kupující musí okamžitě investovat do kontroly.
           Ve smlouvě uvádějte:
         </p>
-        <ul className="mb-5 space-y-2 text-slate-400">
-          <li className="flex items-start gap-2"><span className="mt-1 text-amber-500 flex-shrink-0">•</span>Datum platnosti STK (s razítkem a příslušnou přilepenou nálepkou)</li>
-          <li className="flex items-start gap-2"><span className="mt-1 text-amber-500 flex-shrink-0">•</span>Datum poslední emisní kontroly (pro vozy podléhající emisní kontrole)</li>
-          <li className="flex items-start gap-2"><span className="mt-1 text-amber-500 flex-shrink-0">•</span>Případné závady zjištěné při poslední STK (včetně tzv. doporučení)</li>
+        <ul>
+          <li>Datum platnosti STK (s razítkem a příslušnou přilepenou nálepkou)</li>
+          <li>Datum poslední emisní kontroly (pro vozy podléhající emisní kontrole)</li>
+          <li>Případné závady zjištěné při poslední STK (včetně tzv. doporučení)</li>
         </ul>
-
-        <div className="rounded-2xl border border-sky-500/15 bg-sky-500/5 p-5 text-sm text-slate-400 leading-relaxed">
-          <strong className="text-sky-400">📌 Pozor:</strong> Pokud prodávající uvede platnou STK, ale v době prodeje
+        <p className="post-note">
+          <strong>Pozor:</strong> Pokud prodávající uvede platnou STK, ale v době prodeje
           je STK ve skutečnosti propadlá nebo vozidlo STK neprošlo, jde o podstatnou vadu věci.
           Kupující má právo na slevu z kupní ceny nebo odstoupení od smlouvy.
-        </div>
+        </p>
       </section>
-
       {/* ── SECTION 4 ───────────────────────────── */}
-      <section id="jak-overit-vozidlo" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">4. Jak ověřit vozidlo před podpisem smlouvy</h2>
-        <p className="mb-5 text-slate-400 leading-relaxed">
+      <section id="jak-overit-vozidlo">
+        <h2>4. Jak ověřit vozidlo před podpisem smlouvy</h2>
+        <p>
           Před podpisem kupní smlouvy doporučujeme projít následující checklist. Každý bod, který
           vynecháte, může být zdrojem pozdějšího sporu nebo finanční ztráty.
         </p>
-
-        <div className="space-y-4">
+        <div className="rows">
           {[
             {
-              icon: '🔍',
               title: 'Prověřte historii VINem',
               body: 'Zadejte VIN do databází jako Cebia, CarVertical nebo bezplatně do Carjetu. Zjistíte historii servisů, záznamy o nehodách, počty kilometrů v různých zemích a případná zástavní práva.',
             },
             {
-              icon: '🏦',
               title: 'Ověřte zástavní právo',
               body: 'Vozidlo může být předmětem leasingu nebo zajišťovacího převodu vlastnictví — formálně je pak stále v majetku leasingové společnosti, i když je ve fyzické držbě prodávajícího. Tuto informaci lze ověřit v CEZ (Centrální evidence závazků) nebo přes Cebia.',
             },
             {
-              icon: '🔧',
               title: 'Nechte prohlédnout mechanikem',
               body: 'Nezávislá technická prohlídka u důvěryhodného servisu stojí zpravidla 1 000–2 500 Kč a může odhalit závady v hodnotě desetitisíců. Rozumný prodávající prohlídku neodmítne.',
             },
             {
-              icon: '📋',
               title: 'Zkontrolujte servisní historii',
               body: 'Servisní knížka (fyzická nebo elektronická) dokládá pravidelnou údržbu a opravy. Chybějící záznamy nebo velké časové mezery jsou varovným signálem.',
             },
             {
-              icon: '🆔',
               title: 'Ověřte totožnost prodávajícího',
               body: 'Prodávající musí být buď vlastník vozu (dle TP), nebo musí mít plnou moc vlastníka. Požadujte platný občanský průkaz nebo pas a porovnejte jméno s technickým průkazem.',
             },
           ].map(c => (
-            <div key={c.title} className="rounded-2xl border border-white/8 lg-card p-5">
-              <div className="mb-2 flex items-center gap-3">
-                <span className="text-2xl">{c.icon}</span>
-                <h3 className="font-black text-white">{c.title}</h3>
-              </div>
-              <p className="text-sm leading-relaxed text-slate-400">{c.body}</p>
+            <div key={c.title}>
+              <h3>{c.title}</h3>
+              <p>{c.body}</p>
             </div>
           ))}
         </div>
       </section>
-
       {/* ── SECTION 5 ───────────────────────────── */}
-      <section id="nejcastejsi-chyby" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">5. Nejčastější chyby při prodeji ojetého vozu</h2>
-
-        <div className="space-y-5">
+      <section id="nejcastejsi-chyby">
+        <h2>5. Nejčastější chyby při prodeji ojetého vozu</h2>
+        <div className="rows">
           {[
             {
               n: '1',
@@ -296,68 +255,57 @@ export default function KupniSmlouvaAutoPage() {
               body: 'Bez zápisu změny vlastníka v registru zůstáváte v systému stále vedení u vozidla — může to komplikovat přestupky, pojistné události i dálniční poplatky. Žádost o zápis změny vlastníka podejte nejpozději do 10 pracovních dnů od přechodu vlastnického práva (§ 8 odst. 2 zák. č. 56/2001 Sb.).',
             },
           ].map(c => (
-            <div key={c.n} className="rounded-2xl border border-white/8 lg-card p-5">
-              <div className="mb-2 flex items-center gap-3">
-                <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-red-500/10 text-xs font-black text-red-400 border border-red-500/20">
-                  {c.n}
-                </span>
-                <h3 className="font-black text-white">{c.title}</h3>
-              </div>
-              <p className="text-sm leading-relaxed text-slate-400">{c.body}</p>
+            <div key={c.n}>
+              <h3>{c.title}</h3>
+              <p>{c.body}</p>
             </div>
           ))}
         </div>
       </section>
-
       {/* ── MID-ARTICLE CTA ─────────────────────── */}
       <ContextualProductOffer
         {...getContextualOffer('car_sale')}
         articleSlug="kupni-smlouva-na-auto-2026"
       />
-
       {/* ── SECTION 6 ───────────────────────────── */}
-      <section id="predani-a-registrace" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">6. Předání vozidla a přepis na úřadu</h2>
-        <p className="mb-4 text-slate-400 leading-relaxed">
+      <section id="predani-a-registrace">
+        <h2>6. Předání vozidla a přepis na úřadu</h2>
+        <p>
           Samotné podepsání smlouvy nestačí — klíčové jsou také praktické kroky po podpisu.
         </p>
-
-        <h3 className="mb-3 text-lg font-black text-white">Co si předat při fyzickém předání vozu</h3>
-        <ul className="mb-6 space-y-2 text-slate-400">
-          <li className="flex items-start gap-2"><span className="mt-1 text-amber-500 flex-shrink-0">•</span>Klíče (všechny sady) a případně kód imobilizéru nebo radiopřijímače</li>
-          <li className="flex items-start gap-2"><span className="mt-1 text-amber-500 flex-shrink-0">•</span>Velký a malý technický průkaz</li>
-          <li className="flex items-start gap-2"><span className="mt-1 text-amber-500 flex-shrink-0">•</span>Servisní knížka (pokud existuje)</li>
-          <li className="flex items-start gap-2"><span className="mt-1 text-amber-500 flex-shrink-0">•</span>Veškeré příslušenství zmíněné ve smlouvě</li>
+        <h3>Co si předat při fyzickém předání vozu</h3>
+        <ul>
+          <li>Klíče (všechny sady) a případně kód imobilizéru nebo radiopřijímače</li>
+          <li>Velký a malý technický průkaz</li>
+          <li>Servisní knížka (pokud existuje)</li>
+          <li>Veškeré příslušenství zmíněné ve smlouvě</li>
         </ul>
-
-        <h3 className="mb-3 text-lg font-black text-white">Přepis na úřadě</h3>
-        <p className="mb-4 text-slate-400 leading-relaxed">
+        <h3>Přepis na úřadě</h3>
+        <p>
           Přepis vozidla na nového majitele se provádí na příslušném obecním úřadě s rozšířenou působností.
-          Žádost o zápis změny vlastníka se podává <strong className="text-slate-300">do 10 pracovních dnů</strong> od přechodu vlastnického práva (§ 8 odst. 2 zák. č. 56/2001 Sb.).
+          Žádost o zápis změny vlastníka se podává <strong>do 10 pracovních dnů</strong> od přechodu vlastnického práva (§ 8 odst. 2 zák. č. 56/2001 Sb.).
           K přepisu je nutná:
         </p>
-        <ul className="mb-5 space-y-2 text-slate-400">
-          <li className="flex items-start gap-2"><span className="mt-1 text-amber-500 flex-shrink-0">•</span>Kupní smlouva (nebo jiný nabývací titul)</li>
-          <li className="flex items-start gap-2"><span className="mt-1 text-amber-500 flex-shrink-0">•</span>Technický průkaz vozidla</li>
-          <li className="flex items-start gap-2"><span className="mt-1 text-amber-500 flex-shrink-0">•</span>Doklad totožnosti nového vlastníka</li>
-          <li className="flex items-start gap-2"><span className="mt-1 text-amber-500 flex-shrink-0">•</span>Platné pojistné vozidla (povinné ručení musí být uzavřeno před jízdou)</li>
+        <ul>
+          <li>Kupní smlouva (nebo jiný nabývací titul)</li>
+          <li>Technický průkaz vozidla</li>
+          <li>Doklad totožnosti nového vlastníka</li>
+          <li>Platné pojistné vozidla (povinné ručení musí být uzavřeno před jízdou)</li>
         </ul>
-
-        <div className="rounded-2xl border border-emerald-500/15 bg-emerald-500/5 p-5 text-sm leading-relaxed text-slate-400">
-          <strong className="text-emerald-400">✓ Dobré vědět:</strong> Kupní smlouva na auto ze SmlouvaHned je plně přijatelná
+        <p className="post-note">
+          <strong>Dobré vědět:</strong> Kupní smlouva na auto ze SmlouvaHned je plně přijatelná
           jako nabývací doklad pro přepis na úřadu — odpovídá zákonným požadavkům na identifikaci stran,
           vozidla i převodu vlastnictví.
-        </div>
+        </p>
       </section>
-
       {/* ── SECTION 7: ZÁVĚR ────────────────────── */}
-      <section id="zaver" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">7. Shrnutí a doporučení</h2>
-        <p className="mb-4 text-slate-400 leading-relaxed">
+      <section id="zaver">
+        <h2>7. Shrnutí a doporučení</h2>
+        <p>
           Kupní smlouva na auto je při prodeji ojetého vozidla naprosto zásadní. Chrání obě strany —
           prodávajícího před neoprávněnými reklamacemi, kupujícího před skrytými vadami.
         </p>
-        <div className="mb-6 space-y-2">
+        <ul>
           {[
             'Vždy uzavírejte písemnou smlouvu — i při prodeji přátelům nebo rodině',
             'Uveďte VIN, přesný stav tachometru, stav STK a emisí',
@@ -366,39 +314,35 @@ export default function KupniSmlouvaAutoPage() {
             'Prověřte historii vozidla přes VIN databáze (Cebia, CarVertical)',
             'Podejte žádost o zápis změny vlastníka do 10 pracovních dnů (§ 8 odst. 2 zák. č. 56/2001 Sb.)',
           ].map(t => (
-            <div key={t} className="flex items-start gap-2 text-sm text-slate-300">
-              <span className="mt-0.5 flex-shrink-0 text-amber-400 font-bold">✓</span>
+            <li key={t}>
               {t}
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
-
       {/* ── TRUST BOX ───────────────────────────── */}
       <ArticleTrustBox
         generatorSuitable="Standardní soukromý prodej osobního automobilu, motocyklu nebo jiného vozidla mezi fyzickými osobami. Generátor pokryje VIN, STK, stav tachometru, prohlášení o vadách i podmínky předání."
         lawyerSuitable="Prodej vozidla zatíženého zástavním právem, spory o stav nebo cenu vozidla, fleetový nebo komerční prodej, nebo situace kde existuje riziko podvodu (podezřelá historie, nejasný vlastník)."
       />
-
       {/* ── FINAL CTA ───────────────────────────── */}
-      <div className="rounded-[2rem] border border-amber-500/20 bg-gradient-to-br from-amber-500/10 to-amber-500/3 p-8 text-center">
-        <div className="mb-2 text-[11px] font-black uppercase tracking-widest text-amber-400">Připraveni?</div>
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">Vytvořte kupní smlouvu na auto online</h2>
-        <p className="mx-auto mb-6 max-w-sm text-sm leading-relaxed text-slate-400">
+      <ArticleCta title="Vytvořte kupní smlouvu na auto online">
+        <p>
           Formulář pokryje VIN, STK, stav tachometru i prohlášení o vadách.
           Hotovo za méně než 5 minut, PDF ke stažení ihned po zaplacení.
         </p>
-        <TrackedLink
-          href="/auto"
-          eventName="blog_cta_click"
-          eventParams={{ surface: 'blog_article', cta_type: 'final_primary', destination: '/auto' }}
-          className="inline-flex items-center gap-2 rounded-2xl bg-amber-500 px-8 py-4 text-sm font-black uppercase tracking-tight text-black shadow-[0_0_40px_rgba(245,158,11,0.25)] transition hover:bg-amber-400"
-        >
-          Vytvořit kupní smlouvu na auto →
-        </TrackedLink>
-        <div className="mt-3 text-xs text-slate-400">Od 99 Kč · Dle § 2079 OZ · Platné pro 2026</div>
-      </div>
-
+        <p className="post-cta__action">
+          <TrackedLink
+            href="/auto"
+            eventName="blog_cta_click"
+            eventParams={{ surface: 'blog_article', cta_type: 'final_primary', destination: '/auto' }}
+            className="site-button-primary w-full sm:w-auto"
+          >
+            Vytvořit kupní smlouvu na auto
+          </TrackedLink>
+        </p>
+        <p className="post-small">Od 99 Kč · Dle § 2079 OZ · Platné pro 2026</p>
+      </ArticleCta>
       {cebiaOffer ? (
         <PartnerEditorialOffer
           offer={cebiaOffer}
@@ -407,27 +351,15 @@ export default function KupniSmlouvaAutoPage() {
       ) : null}
 
       {/* ── RELATED ARTICLES ────────────────────── */}
-      <div className="mt-12 border-t border-white/8 pt-10">
-        <div className="mb-5 text-xs font-black uppercase tracking-widest text-slate-400">Mohlo by vás zajímat</div>
-        <div className="flex flex-wrap gap-3">
-          {[
-            { href: '/auto', label: '🚗 Kupní smlouva na auto — landing page' },
-            { href: '/kupni', label: '📦 Kupní smlouva na movitou věc' },
-            { href: '/blog/najemni-smlouva-vzor-2026', label: '🏠 Nájemní smlouva — průvodce' },
-            { href: '/plna-moc', label: '📋 Plná moc' },
-            { href: '/', label: '📑 Všechny smlouvy' },
-          ].map(l => (
-            <Link
-              key={l.href}
-              href={l.href}
-              className="rounded-full border border-white/[0.1] bg-white/[0.04] px-4 py-2 text-sm text-slate-300 transition hover:border-[#c9a852]/40 hover:text-white"
-            >
-              {l.label}
-            </Link>
-          ))}
-        </div>
-      </div>
-
+      <ArticleLinks
+        links={[
+          { href: '/auto', label: 'Vytvořit kupní smlouvu na auto' },
+          { href: '/kupni', label: 'Kupní smlouva na movitou věc' },
+          { href: '/blog/najemni-smlouva-vzor-2026', label: 'Nájemní smlouva — průvodce' },
+          { href: '/plna-moc', label: 'Plná moc' },
+          { href: '/', label: 'Všechny smlouvy' },
+        ]}
+      />
       <RelatedContracts currentHref="/blog/kupni-smlouva-na-auto-2026" cluster="auto" />
       <RelatedArticles currentSlug="kupni-smlouva-na-auto-2026" />
     </article>

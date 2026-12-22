@@ -194,7 +194,7 @@ test.describe('builder locale isolation', () => {
 
     await page.goto('/pracovni?package=employer_start&lang=en');
     await expect(page.getByText('Package price')).toBeVisible();
-    await expect(page.getByText('07. Related HR documents', { exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Related HR documents', exact: true })).toBeVisible();
     await expect(page.getByText('Navazující personální podklady')).toHaveCount(0);
   });
 });

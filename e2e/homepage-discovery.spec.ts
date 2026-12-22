@@ -49,10 +49,12 @@ test('service preview explains each stage and supports reduced motion', async ({
   // CI prohlížeč má anglické locale; návrh jazyka (zavíratelný toast) by ležel přes ukázku.
   await page.addInitScript(() => localStorage.setItem('sh-language-suggestion', 'dismissed'));
   await page.goto('/');
+  // Ukázka je od redesignu 2026-12-22 v rozbalovacím řádku.
+  await page.locator('summary').filter({ hasText: 'Termíny, checklist a připomínky po nákupu' }).click();
   const preview = page.locator('[aria-label="Interaktivní ukázka služby Moje zakázka"]');
-  await expect(preview).toContainText('PŘÍKLAD: ZAKÁZKA');
-  await preview.getByRole('button', { name: '03Předání' }).click();
-  await expect(preview.getByRole('button', { name: '03Předání' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(preview).toContainText('Příklad: zakázka');
+  await preview.getByRole('button', { name: 'Předání', exact: true }).click();
+  await expect(preview.getByRole('button', { name: 'Předání', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(preview).toContainText('Předávací protokol');
   await expect(preview).toContainText('99 Kč');
   const animated = preview.locator('[aria-live] > div');

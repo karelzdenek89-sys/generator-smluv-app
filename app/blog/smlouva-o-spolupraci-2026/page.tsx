@@ -5,6 +5,8 @@ import { getContextualOffer } from '@/lib/marketing/contextual-offers';
 import ArticleTrustBox from '@/app/components/blog/ArticleTrustBox';
 import RelatedContracts from '@/app/components/RelatedContracts';
 import BlogArticleSchemas from '@/app/components/seo/BlogArticleSchemas';
+import InformativeDisclaimer from '@/app/components/blog/InformativeDisclaimer';
+import { ArticleBreadcrumb, ArticleCta, ArticleLinks, ArticleMeta, ArticleToc } from '@/app/components/blog/ArticleParts';
 import RelatedArticles from '@/app/components/blog/RelatedArticles';
 
 export const metadata = blogArticlePageMetadata("smlouva-o-spolupraci-2026", {
@@ -18,96 +20,85 @@ export const metadata = blogArticlePageMetadata("smlouva-o-spolupraci-2026", {
     'smlouva o spolupráci autorská práva',],
 });
 
-
 export default function SmlouvaOSpolupraci2026Page() {
   return (
-    <article className="mx-auto max-w-3xl px-6 py-12">
+    <article className="site-frame post">
       <BlogArticleSchemas slug="smlouva-o-spolupraci-2026" />
-
       {/* Breadcrumb */}
-      <nav className="mb-8 text-xs text-slate-400" aria-label="Breadcrumb">
-        <Link href="/" className="hover:text-slate-300 transition">SmlouvaHned</Link>
-        <span className="mx-2 text-slate-700">›</span>
-        <Link href="/blog" className="hover:text-slate-300 transition">Blog</Link>
-        <span className="mx-2 text-slate-700">›</span>
-        <span className="text-slate-400">Smlouva o spolupráci OSVČ 2026</span>
-      </nav>
-
+      <ArticleBreadcrumb current="Smlouva o spolupráci OSVČ 2026" />
       {/* Article header */}
-      <header className="mb-10">
-        <div className="mb-4 flex flex-wrap items-center gap-3">
-          <span className="lg-chip text-[11px] uppercase tracking-wider text-slate-200">Podnikání a OSVČ</span>
-          <span className="text-xs text-slate-400">9 min čtení</span>
-          <time className="text-xs text-slate-400" dateTime="2026-04-02">2. dubna 2026</time>
-        </div>
-        <h1 className="text-3xl font-black leading-tight tracking-tight text-white md:text-4xl">
+      <header>
+        <h1>
           Smlouva o spolupráci OSVČ 2026: co musí obsahovat
         </h1>
-        <p className="mt-5 text-lg leading-relaxed text-slate-400">
+        <p className="post-lead">
           Pracujete jako freelancer nebo OSVČ a fakturujete klientům? Ústní dohoda nestačí.
           Smlouva o spolupráci chrání váš honorář, autorská práva i dobré jméno — a odděluje vás
           od zaměstnaneckého vztahu, který by mohl přilákat pozornost inspektorátu práce.
         </p>
-
-        <div className="mt-7 rounded-2xl border border-amber-500/20 bg-amber-500/8 p-5">
-          <p className="mb-3 text-sm font-bold text-white">Potřebujete smlouvu o spolupráci?</p>
-          <p className="mb-4 text-sm text-slate-400">Vytvořte smlouvu o spolupráci online — s vymezením předmětu, honorářem, autorskými právy a mlčenlivostí. PDF ihned.</p>
-          <Link
-            href="/spoluprace"
-            className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-black uppercase tracking-tight text-black transition hover:bg-amber-400"
-          >
-            Vytvořit smlouvu o spolupráci →
-          </Link>
-        </div>
+        <ArticleMeta
+          category="Podnikání a OSVČ"
+          readTime="9 min čtení"
+          dateTime="2026-04-02"
+          dateLabel="2. dubna 2026"
+        />
+        <ArticleCta title="Potřebujete smlouvu o spolupráci?">
+          <p>Vytvořte smlouvu o spolupráci online — s vymezením předmětu, honorářem, autorskými právy a mlčenlivostí. PDF ihned.</p>
+          <p className="post-cta__action">
+            <Link
+              href="/spoluprace"
+              className="site-button-primary w-full sm:w-auto"
+            >
+              Vytvořit smlouvu o spolupráci
+            </Link>
+          </p>
+        </ArticleCta>
       </header>
-
       {/* Table of contents */}
-      <nav className="mb-10 rounded-2xl border border-white/8 lg-card p-6" aria-label="Obsah článku">
-        <div className="mb-3 text-xs font-black uppercase tracking-widest text-slate-400">Obsah článku</div>
-        <ol className="space-y-1.5 text-sm text-slate-400">
-          <li><a href="#co-je-smlouva-o-spolupraci" className="hover:text-amber-400 transition">1. Co je smlouva o spolupráci a kdy ji použít</a></li>
-          <li><a href="#co-musi-obsahovat" className="hover:text-amber-400 transition">2. Co musí smlouva obsahovat</a></li>
-          <li><a href="#honorar-platby" className="hover:text-amber-400 transition">3. Honorář a platební podmínky</a></li>
-          <li><a href="#autorska-prava" className="hover:text-amber-400 transition">4. Autorská práva a výstupy spolupráce</a></li>
-          <li><a href="#svarcsystem" className="hover:text-amber-400 transition">5. Švarcsystém — jak se chránit</a></li>
-          <li><a href="#nejcastejsi-chyby" className="hover:text-amber-400 transition">6. Nejčastější chyby</a></li>
-          <li><a href="#zaver" className="hover:text-amber-400 transition">7. Shrnutí</a></li>
-        </ol>
-      </nav>
-
+      <div className="post-folds">
+        <ArticleToc
+          items={[
+            { href: '#co-je-smlouva-o-spolupraci', label: 'Co je smlouva o spolupráci a kdy ji použít' },
+            { href: '#co-musi-obsahovat', label: 'Co musí smlouva obsahovat' },
+            { href: '#honorar-platby', label: 'Honorář a platební podmínky' },
+            { href: '#autorska-prava', label: 'Autorská práva a výstupy spolupráce' },
+            { href: '#svarcsystem', label: 'Švarcsystém — jak se chránit' },
+            { href: '#nejcastejsi-chyby', label: 'Nejčastější chyby' },
+            { href: '#zaver', label: 'Shrnutí' },
+          ]}
+        />
+        <InformativeDisclaimer />
+      </div>
       {/* ── SECTION 1 ───────────────────────────── */}
-      <section id="co-je-smlouva-o-spolupraci" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">1. Co je smlouva o spolupráci a kdy ji použít</h2>
-        <p className="mb-4 text-slate-400 leading-relaxed">
+      <section id="co-je-smlouva-o-spolupraci">
+        <h2>1. Co je smlouva o spolupráci a kdy ji použít</h2>
+        <p>
           Smlouva o spolupráci (nebo také rámcová smlouva o poskytování služeb) je smluvní typ
           uzavíraný dle § 1746 odst. 2 občanského zákoníku jako tzv. inominátní (nepojmenovaná) smlouva.
           Není tedy upravena zvláštním zákonným ustanovením — obsah si strany sjednají dle potřeby.
         </p>
-        <p className="mb-4 text-slate-400 leading-relaxed">
+        <p>
           Typicky ji uzavírají OSVČ, freelanceři, konzultanti nebo agentury s klienty při opakované
           nebo projektové spolupráci. Hodí se všude tam, kde vztah není jednorázový (na to slouží
           smlouva o dílo) a zároveň jde o obchodní vztah mezi dvěma podnikateli — ne zaměstnanecký poměr.
         </p>
-
-        <div className="mb-5 grid gap-4 sm:grid-cols-3">
+        <div className="rows">
           {[
             { t: 'Marketingová agentura', d: 'Správa sociálních sítí, PPC kampaně, SEO — opakující se měsíční výkony.' },
             { t: 'IT freelancer', d: 'Vývoj a správa webů nebo aplikací na měsíční retainer nebo projektové bázi.' },
             { t: 'Konzultant / kouč', d: 'Konzultační hodiny, školení, poradenství — pravidelné nebo ad hoc.' },
           ].map(i => (
-            <div key={i.t} className="rounded-xl border border-white/8 lg-card p-4">
-              <div className="mb-1 text-sm font-black text-white">{i.t}</div>
-              <p className="text-xs text-slate-400 leading-relaxed">{i.d}</p>
+            <div key={i.t}>
+              <p><strong>{i.t}</strong></p>
+              <p>{i.d}</p>
             </div>
           ))}
         </div>
       </section>
-
       {/* ── SECTION 2 ───────────────────────────── */}
-      <section id="co-musi-obsahovat" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">2. Co musí smlouva obsahovat</h2>
-
-        <div className="mb-6 grid gap-3 sm:grid-cols-2">
+      <section id="co-musi-obsahovat">
+        <h2>2. Co musí smlouva obsahovat</h2>
+        <div className="rows">
           {[
             { t: 'Identifikace stran', d: 'Jméno / název, IČO, sídlo, zastoupení. U OSVČ: jméno, příjmení, IČO, místo podnikání.' },
             { t: 'Předmět spolupráce', d: 'Přesný popis toho, co OSVČ poskytuje — konkrétní výkony, rozsah, výstupy. Čím konkrétnější, tím méně sporů.' },
@@ -116,133 +107,122 @@ export default function SmlouvaOSpolupraci2026Page() {
             { t: 'Mlčenlivost', d: 'Povinnost chránit důvěrné informace klienta — nebo přímo odkaz na samostatnou NDA.' },
             { t: 'Ukončení spolupráce', d: 'Výpovědní doba (typicky 1–3 měsíce), výpovědní důvody a postup při ukončení.' },
           ].map(i => (
-            <div key={i.t} className="rounded-xl border border-white/8 lg-card p-4">
-              <div className="mb-1 text-sm font-black text-white">{i.t}</div>
-              <p className="text-xs text-slate-400 leading-relaxed">{i.d}</p>
+            <div key={i.t}>
+              <p><strong>{i.t}</strong></p>
+              <p>{i.d}</p>
             </div>
           ))}
         </div>
-
-        <div className="rounded-2xl border border-amber-500/20 bg-amber-500/6 p-5">
-          <Link href="/spoluprace" className="text-sm font-bold text-amber-400 underline underline-offset-4 hover:text-amber-300 transition">
-            Vytvořit smlouvu o spolupráci s přesným vymezením předmětu →
+        <p>
+          <Link href="/spoluprace" className="link-gold-elegant post-cta__link">
+            Vytvořit smlouvu o spolupráci s přesným vymezením předmětu
           </Link>
-        </div>
+        </p>
       </section>
-
       {/* ── SECTION 3 ───────────────────────────── */}
-      <section id="honorar-platby" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">3. Honorář a platební podmínky</h2>
-        <p className="mb-4 text-slate-400 leading-relaxed">
+      <section id="honorar-platby">
+        <h2>3. Honorář a platební podmínky</h2>
+        <p>
           Honorář je srdcem každé smlouvy o spolupráci. Špatně nastavené platební podmínky jsou
           nejčastější příčina sporů mezi OSVČ a klienty. Co sjednat:
         </p>
-
-        <div className="mb-5 space-y-4">
-          <div className="rounded-xl border border-white/8 lg-card p-5">
-            <div className="mb-2 text-sm font-black text-white">Způsob stanovení odměny</div>
-            <p className="text-sm text-slate-400 leading-relaxed">
+        <div className="rows">
+          <div>
+            <p><strong>Způsob stanovení odměny</strong></p>
+            <p>
               Měsíční paušál (retainer) — pevná částka za sjednaný rozsah výkonů. Nebo hodinová
               sazba vynásobená odpracovanými hodinami. Nebo projektová cena za konkrétní výstup.
               Způsob musí být ve smlouvě jasně popsán.
             </p>
           </div>
-          <div className="rounded-xl border border-white/8 lg-card p-5">
-            <div className="mb-2 text-sm font-black text-white">Splatnost faktur</div>
-            <p className="text-sm text-slate-400 leading-relaxed">
+          <div>
+            <p><strong>Splatnost faktur</strong></p>
+            <p>
               Sjednejte splatnost faktury (typicky 14 nebo 30 dní) a úrok z prodlení za pozdní
               platbu (zákonný úrok z prodlení nebo smluvně vyšší). Bez sjednání platí zákonný
               úrok z prodlení dle nařízení vlády č. 351/2013 Sb.
             </p>
           </div>
-          <div className="rounded-xl border border-white/8 lg-card p-5">
-            <div className="mb-2 text-sm font-black text-white">Zálohy a platba předem</div>
-            <p className="text-sm text-slate-400 leading-relaxed">
+          <div>
+            <p><strong>Zálohy a platba předem</strong></p>
+            <p>
               Pro větší zakázky nebo nové klienty doporučujeme zálohu 30–50 % před zahájením
               práce. Chrání OSVČ před situací, kdy klient odmítne zaplatit po dodání výstupu.
             </p>
           </div>
         </div>
       </section>
-
       {/* ── SECTION 4 ───────────────────────────── */}
-      <section id="autorska-prava" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">4. Autorská práva a výstupy spolupráce</h2>
-        <p className="mb-4 text-slate-400 leading-relaxed">
+      <section id="autorska-prava">
+        <h2>4. Autorská práva a výstupy spolupráce</h2>
+        <p>
           Pokud OSVČ vytváří texty, grafiku, software, fotografie nebo jiná autorská díla, musí
           smlouva řešit, kdo je vlastníkem výstupů. Bez smluvní úpravy platí, že autor (OSVČ)
           si ponechává autorská práva a klient má pouze licenci k užití.
         </p>
-
-        <div className="mb-5 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl border border-white/8 lg-card p-5">
-            <div className="mb-3 text-sm font-black text-white">Licenční model</div>
-            <p className="text-sm text-slate-400 leading-relaxed">
+        <div className="rows">
+          <div>
+            <p><strong>Licenční model</strong></p>
+            <p>
               OSVČ si ponechává autorská práva a poskytuje klientovi licenci k užití díla.
               Rozsah licence (teritorium, způsoby užití, exkluzivita) musí být přesně sjednán.
               Vhodné pro fotografy, ilustrátory nebo agentury.
             </p>
           </div>
-          <div className="rounded-2xl border border-white/8 lg-card p-5">
-            <div className="mb-3 text-sm font-black text-white">Převod autorských práv</div>
-            <p className="text-sm text-slate-400 leading-relaxed">
+          <div>
+            <p><strong>Převod autorských práv</strong></p>
+            <p>
               OSVČ převede veškerá majetková autorská práva na klienta. Obvyklé u vývoje softwaru
               nebo tvorby marketingových materiálů. Musí být sjednáno výslovně a zpravidla za vyšší
               odměnu.
             </p>
           </div>
         </div>
-
-        <div className="rounded-2xl border border-sky-500/15 bg-sky-500/5 p-5 text-sm text-slate-400 leading-relaxed">
-          <strong className="text-sky-400">📌 Pozor:</strong> Morální autorská práva (právo být uveden jako autor, právo na nedotknutelnost díla)
+        <p className="post-note">
+          <strong>Pozor:</strong> Morální autorská práva (právo být uveden jako autor, právo na nedotknutelnost díla)
           nelze převést — zůstávají autorovi vždy.
-        </div>
+        </p>
       </section>
-
       {/* ── MID CTA ─────────────────────────────── */}
       <ContextualProductOffer
         {...getContextualOffer('cooperation')}
         articleSlug="smlouva-o-spolupraci-2026"
       />
-
       {/* ── SECTION 5 ───────────────────────────── */}
-      <section id="svarcsystem" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">5. Švarcsystém — jak se chránit</h2>
-        <p className="mb-4 text-slate-400 leading-relaxed">
+      <section id="svarcsystem">
+        <h2>5. Švarcsystém — jak se chránit</h2>
+        <p>
           Švarcsystém je nelegální zastřený pracovní poměr — situace, kdy OSVČ fakticky pracuje
           jako zaměstnanec, ale formálně fakturuje jako podnikatel. Hrozí pokuta pro klienta až
           10 milionů Kč a doměření odvodů za celou dobu spolupráce.
         </p>
-
-        <div className="mb-5 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl border border-red-500/15 bg-red-500/5 p-5">
-            <div className="mb-3 text-sm font-black text-red-400">Znaky švarcsystému</div>
-            <ul className="space-y-1.5 text-sm text-slate-400">
-              <li className="flex items-start gap-2"><span className="flex-shrink-0">•</span>Jeden klient = 100 % příjmů OSVČ</li>
-              <li className="flex items-start gap-2"><span className="flex-shrink-0">•</span>Pevná pracovní doba a místo výkonu</li>
-              <li className="flex items-start gap-2"><span className="flex-shrink-0">•</span>Práce dle pokynů klienta (ne vlastní metodou)</li>
-              <li className="flex items-start gap-2"><span className="flex-shrink-0">•</span>Klient poskytuje nástroje a vybavení</li>
-              <li className="flex items-start gap-2"><span className="flex-shrink-0">•</span>Zákaz práce pro jiné klienty</li>
+        <div className="rows">
+          <div>
+            <p><strong>Znaky švarcsystému</strong></p>
+            <ul>
+              <li>Jeden klient = 100 % příjmů OSVČ</li>
+              <li>Pevná pracovní doba a místo výkonu</li>
+              <li>Práce dle pokynů klienta (ne vlastní metodou)</li>
+              <li>Klient poskytuje nástroje a vybavení</li>
+              <li>Zákaz práce pro jiné klienty</li>
             </ul>
           </div>
-          <div className="rounded-2xl border border-emerald-500/15 bg-emerald-500/5 p-5">
-            <div className="mb-3 text-sm font-black text-emerald-400">Jak se chránit</div>
-            <ul className="space-y-1.5 text-sm text-slate-400">
-              <li className="flex items-start gap-2"><span className="flex-shrink-0">✓</span>Pracujte pro více klientů</li>
-              <li className="flex items-start gap-2"><span className="flex-shrink-0">✓</span>Smlouva definuje výstupy, ne pracovní dobu</li>
-              <li className="flex items-start gap-2"><span className="flex-shrink-0">✓</span>Vlastní vybavení a pracovní prostředky</li>
-              <li className="flex items-start gap-2"><span className="flex-shrink-0">✓</span>Svoboda volby metod a postupů</li>
-              <li className="flex items-start gap-2"><span className="flex-shrink-0">✓</span>Žádný zákaz konkurence ve smlouvě</li>
+          <div>
+            <p><strong>Jak se chránit</strong></p>
+            <ul>
+              <li>Pracujte pro více klientů</li>
+              <li>Smlouva definuje výstupy, ne pracovní dobu</li>
+              <li>Vlastní vybavení a pracovní prostředky</li>
+              <li>Svoboda volby metod a postupů</li>
+              <li>Žádný zákaz konkurence ve smlouvě</li>
             </ul>
           </div>
         </div>
       </section>
-
       {/* ── SECTION 6 ───────────────────────────── */}
-      <section id="nejcastejsi-chyby" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">6. Nejčastější chyby</h2>
-
-        <div className="space-y-5">
+      <section id="nejcastejsi-chyby">
+        <h2>6. Nejčastější chyby</h2>
+        <div className="rows">
           {[
             { n: '1', title: 'Vágní předmět spolupráce', body: 'Smlouva říká „marketingová podpora" bez konkrétního popisu výkonů. Klient pak očekává víc, než OSVČ plánovala dodat, a spor o honorář je na světě. Vždy popište konkrétní výkony, rozsah a výstupy.' },
             { n: '2', title: 'Žádná splatnost ani úrok z prodlení', body: 'Smlouva neobsahuje splatnost faktur ani sankci za prodlení. OSVČ pak čeká na platbu 60–90 dní bez zákonného nároku na penále. Sjednejte splatnost 14–30 dní a úrok z prodlení.' },
@@ -250,21 +230,17 @@ export default function SmlouvaOSpolupraci2026Page() {
             { n: '4', title: 'Žádná výpovědní podmínka', body: 'Spolupráce se pokazí a ani jedna strana neví, jak ji ukončit. Bez výpovědní doby mohou nastat spory o to, zda smlouva trvá a zda vznikl nárok na odměnu. Sjednejte výpovědní dobu a podmínky.' },
             { n: '5', title: 'Ústní dohoda bez smlouvy', body: 'Spolupráce funguje na důvěře a e-mailech. Klient neplatí, OSVČ nemá co předložit soudu. Smlouva musí být písemná — i prostá e-mailová korespondence může být důkazem, ale je to nejisté.' },
           ].map(c => (
-            <div key={c.n} className="rounded-2xl border border-white/8 lg-card p-5">
-              <div className="mb-2 flex items-center gap-3">
-                <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-red-500/10 text-xs font-black text-red-400 border border-red-500/20">{c.n}</span>
-                <h3 className="font-black text-white">{c.title}</h3>
-              </div>
-              <p className="text-sm leading-relaxed text-slate-400">{c.body}</p>
+            <div key={c.n}>
+              <h3>{c.title}</h3>
+              <p>{c.body}</p>
             </div>
           ))}
         </div>
       </section>
-
       {/* ── SECTION 7: ZÁVĚR ────────────────────── */}
-      <section id="zaver" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">7. Shrnutí</h2>
-        <div className="mb-6 space-y-2">
+      <section id="zaver">
+        <h2>7. Shrnutí</h2>
+        <ul>
           {[
             'Přesně popište předmět spolupráce — konkrétní výkony a výstupy, ne obecné fráze',
             'Sjednejte splatnost faktur a úrok z prodlení — chrání váš cash flow',
@@ -273,51 +249,42 @@ export default function SmlouvaOSpolupraci2026Page() {
             'Vyhněte se znakům švarcsystému — pracujte pro více klientů, vlastní metodou',
             'Smlouvu uzavřete vždy písemně — e-mailová výměna je nejistý důkaz',
           ].map(t => (
-            <div key={t} className="flex items-start gap-2 text-sm text-slate-300">
-              <span className="mt-0.5 flex-shrink-0 text-amber-400 font-bold">✓</span>
+            <li key={t}>
               {t}
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
-
       {/* ── TRUST BOX ───────────────────────────── */}
       <ArticleTrustBox
         generatorSuitable="Standardní smlouva o spolupráci mezi OSVČ nebo freelancerem a klientem — marketingové, IT, konzultační nebo kreativní služby. Pokrývá předmět, honorář, autorská práva a mlčenlivost."
         lawyerSuitable="Spolupráce s vysokým finančním objemem, mezinárodní klienti, složité licenční modely nebo situace blízká švarcsystému, kde je nutná analýza pracovněprávního rizika."
       />
-
       {/* ── FINAL CTA ───────────────────────────── */}
-      <div className="rounded-[2rem] border border-amber-500/20 bg-gradient-to-br from-amber-500/10 to-amber-500/3 p-8 text-center">
-        <div className="mb-2 text-[11px] font-black uppercase tracking-widest text-amber-400">Připraveni?</div>
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">Vytvořte smlouvu o spolupráci online</h2>
-        <p className="mx-auto mb-6 max-w-sm text-sm leading-relaxed text-slate-400">
+      <ArticleCta title="Vytvořte smlouvu o spolupráci online">
+        <p>
           Formulář vás provede každou částí smlouvy — od předmětu přes honorář po autorská práva. PDF ihned.
         </p>
-        <Link
-          href="/spoluprace"
-          className="inline-flex items-center gap-2 rounded-2xl bg-amber-500 px-8 py-4 text-sm font-black uppercase tracking-tight text-black shadow-[0_0_40px_rgba(245,158,11,0.25)] transition hover:bg-amber-400"
-        >
-          Vytvořit smlouvu o spolupráci →
-        </Link>
-        <div className="mt-3 text-xs text-slate-400">Od 99 Kč · Dle OZ · Platné pro 2026</div>
-      </div>
-
+        <p className="post-cta__action">
+          <Link
+            href="/spoluprace"
+            className="site-button-primary w-full sm:w-auto"
+          >
+            Vytvořit smlouvu o spolupráci
+          </Link>
+        </p>
+        <p className="post-small">Od 99 Kč · Dle OZ · Platné pro 2026</p>
+      </ArticleCta>
       {/* ── RELATED ─────────────────────────────── */}
-      <div className="mt-12 border-t border-white/8 pt-10">
-        <div className="mb-5 text-xs font-black uppercase tracking-widest text-slate-400">Mohlo by vás zajímat</div>
-        <div className="flex flex-wrap gap-3">
-          {[
-            { href: '/spoluprace', label: '🤝 Vytvořit smlouvu o spolupráci' },
-            { href: '/blog/smlouva-o-dilo-2026', label: '🔨 Smlouva o dílo' },
-            { href: '/blog/nda-smlouva-mlcenlivost', label: '🔒 NDA smlouva' },
-            { href: '/smlouva-o-sluzbach', label: '📋 Smlouva o službách' },
-            { href: '/', label: '📋 Všechny smlouvy' },
-          ].map(l => (
-            <Link key={l.href} href={l.href} className="rounded-full border border-white/[0.1] bg-white/[0.04] px-4 py-2 text-sm text-slate-300 transition hover:border-[#c9a852]/40 hover:text-white">{l.label}</Link>
-          ))}
-        </div>
-      </div>
+      <ArticleLinks
+        links={[
+          { href: '/spoluprace', label: 'Vytvořit smlouvu o spolupráci' },
+          { href: '/blog/smlouva-o-dilo-2026', label: 'Smlouva o dílo' },
+          { href: '/blog/nda-smlouva-mlcenlivost', label: 'NDA smlouva' },
+          { href: '/smlouva-o-sluzbach', label: 'Smlouva o službách' },
+          { href: '/', label: 'Všechny smlouvy' },
+        ]}
+      />
       <RelatedContracts currentHref="/blog/smlouva-o-spolupraci-2026" cluster="b2b" />
       <RelatedArticles currentSlug="smlouva-o-spolupraci-2026" />
     </article>

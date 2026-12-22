@@ -6,11 +6,9 @@ export const metadata = blogArticlePageMetadata("kauce-pronajem-bytu-2026", {
   description: "Praktický průvodce k jistotě při pronájmu bytu. Kdy se používá, co uvést do nájemní smlouvy, jak potvrdit převzetí kauce a kdy ji po skončení nájmu vracet.",
 });
 
-
 export default function KaucePronajemBytu2026Page() {
   return (
     <>
-
       <ArticlePageLayout
         category="Bydlení"
         readTime="7 min"
@@ -52,19 +50,18 @@ export default function KaucePronajemBytu2026Page() {
           { href: '/blog/najemni-smlouva-vzor-2026', label: 'Nájemní smlouva 2026 — průvodce' },
         ]}
       >
-        <section id="co-je-jistota" className="mb-12 scroll-mt-6">
-          <h2 className="mb-4 text-2xl font-black tracking-tight text-white">1. Co je jistota a k čemu slouží</h2>
-          <p className="mb-4 leading-relaxed text-slate-400">
+        <section id="co-je-jistota">
+          <h2>1. Co je jistota a k čemu slouží</h2>
+          <p>
             Jistota slouží jako zajištění povinností nájemce. V běžné situaci kryje zejména dlužné nájemné, nedoplatky na službách nebo škody, které vzniknou v souvislosti s užíváním bytu.
           </p>
-          <p className="leading-relaxed text-slate-400">
+          <p>
             Sama existence jistoty ale nestačí. Pokud není v nájemní smlouvě jasně zachyceno, v jaké výši byla složena a jak se s ní bude pracovat po skončení nájmu, může být její použití zdrojem zbytečných sporů.
           </p>
         </section>
-
-        <section id="co-dat-do-smlouvy" className="mb-12 scroll-mt-6">
-          <h2 className="mb-4 text-2xl font-black tracking-tight text-white">2. Co uvést do nájemní smlouvy</h2>
-          <ul className="space-y-3 text-slate-400">
+        <section id="co-dat-do-smlouvy">
+          <h2>2. Co uvést do nájemní smlouvy</h2>
+          <ul>
             {[
               'výši jistoty a kdy má být uhrazena',
               'způsob úhrady, pokud je důležité rozlišit převod a hotovost',
@@ -72,33 +69,30 @@ export default function KaucePronajemBytu2026Page() {
               'kdy a za jakých podmínek se vrací po skončení nájmu',
               'zda bude případné započtení doloženo vyúčtováním nebo jiným přehledem',
             ].map((item) => (
-              <li key={item} className="flex items-start gap-3">
-                <span className="mt-1 text-amber-500">•</span>
-                <span>{item}</span>
+              <li key={item}>
+                {item}
               </li>
             ))}
           </ul>
-          <p className="mt-5 leading-relaxed text-slate-400">
+          <p>
             Pro běžnou situaci není třeba komplikovaná konstrukce. Důležité je, aby smlouva byla dostatečně konkrétní a později nevznikala pochybnost, jak s jistotou naložit.
           </p>
         </section>
-
-        <section id="potvrzeni-o-prevzeti" className="mb-12 scroll-mt-6">
-          <h2 className="mb-4 text-2xl font-black tracking-tight text-white">3. Proč mít potvrzení o převzetí kauce</h2>
-          <p className="mb-4 leading-relaxed text-slate-400">
+        <section id="potvrzeni-o-prevzeti">
+          <h2>3. Proč mít potvrzení o převzetí kauce</h2>
+          <p>
             Pokud je jistota placena odděleně od podpisu smlouvy nebo v hotovosti, bývá praktické mít samostatné potvrzení o převzetí kauce. V běžném pronájmu tím zjednodušíte dokazování, že částka byla opravdu převzata a v jaké výši.
           </p>
-          <p className="leading-relaxed text-slate-400">
+          <p>
             Samostatné potvrzení neznamená složitější proces. Naopak pomáhá udržet čistý přehled o tom, kdy nájemce jistotu složil a kdy má být při skončení nájmu vrácena nebo započtena.
           </p>
         </section>
-
-        <section id="vraceni-kauce" className="mb-12 scroll-mt-6">
-          <h2 className="mb-4 text-2xl font-black tracking-tight text-white">4. Jak přemýšlet o vrácení jistoty</h2>
-          <p className="mb-4 leading-relaxed text-slate-400">
+        <section id="vraceni-kauce">
+          <h2>4. Jak přemýšlet o vrácení jistoty</h2>
+          <p>
             Po skončení nájmu bývá klíčové mít přehledně zachycený stav bytu, případné škody a vyúčtování služeb. Právě proto spolu otázka kauce úzce souvisí s předávacím protokolem a se stavem bytu při odevzdání.
           </p>
-          <p className="leading-relaxed text-slate-400">
+          <p>
             Pokud řešíte celý proces od podpisu smlouvy po předání bytu a práci s jistotou, bývá praktičtější připravit si více navazujících podkladů najednou. Ušetří to hlavně zmatky, ne právní riziko „na papíře“.
           </p>
         </section>

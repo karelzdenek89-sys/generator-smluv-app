@@ -57,7 +57,6 @@ export default function BalicekPronajimatelPage() {
       />
       <GuideLandingPage
         breadcrumbLabel="Balíček pro pronajímatele"
-        kicker="Tematický balíček"
         title="Balíček pro pronajímatele"
         accent="pro standardní pronájem bytu nebo domu"
         description="Praktické řešení pro situaci, kdy vedle samotné nájemní smlouvy potřebujete i navazující podklady k předání bytu a k převzetí kauce."
@@ -73,7 +72,6 @@ export default function BalicekPronajimatelPage() {
           'Praktické podklady k podpisu, předání a archivaci dokumentů.',
         ]}
         decisionGuide={{
-          label: 'Kdy zvolit co',
           title: 'Jeden dokument, širší varianta nebo celé řešení pronájmu',
           intro:
             'Pokud řešíte jen samotnou nájemní smlouvu, stačí samostatný dokument. Pokud vedle smlouvy potřebujete i podklady k předání bytu a ke kauci, dává smysl tematický balíček.',
@@ -85,7 +83,7 @@ export default function BalicekPronajimatelPage() {
               description:
                 'Pro běžnou situaci, kdy potřebujete samotnou nájemní smlouvu se standardním rozsahem.',
               href: '/najem',
-              cta: 'Pokračovat k nájemní smlouvě →',
+              cta: 'Pokračovat k nájemní smlouvě',
             },
             {
               key: 'landlord-complete',
@@ -94,8 +92,7 @@ export default function BalicekPronajimatelPage() {
               description:
                 'Pro širší rozsah samostatné nájemní smlouvy a praktičtější podklady k jejímu použití.',
               href: '/najem',
-              cta: 'Vybrat rozšířenou variantu →',
-              badge: 'Širší rozsah',
+              cta: 'Vybrat rozšířenou variantu',
             },
             {
               key: 'landlord-package',
@@ -105,13 +102,10 @@ export default function BalicekPronajimatelPage() {
               description:
                 'Pro řešení celé situace kolem pronájmu, předání bytu a potvrzení o převzetí kauce.',
               href: '/najem?package=landlord',
-              cta: 'Otevřít balíček →',
-              badge: 'Celá situace',
-              highlight: true,
+              cta: 'Otevřít balíček',
             },
           ],
         }}
-        suitableSectionLabel="Pro jaké situace"
         suitableSectionTitle="Kdy se balíček obvykle hodí"
         suitableFor={[
           {
@@ -127,7 +121,6 @@ export default function BalicekPronajimatelPage() {
             text: 'Balíček je vhodný tam, kde je praktičtější připravit smlouvu i navazující dokumenty v jednom toku.',
           },
         ]}
-        contentsSectionLabel="Co balíček obsahuje"
         contentsSectionTitle="Výstup pro standardní pronájem v jednom kroku"
         contents={[
           {

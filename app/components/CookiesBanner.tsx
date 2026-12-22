@@ -50,7 +50,10 @@ const COPY: Record<AppLocale, BannerCopy> = {
   },
 };
 
-const FOCUS_RING = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d8bd73]';
+const FOCUS_RING = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-light';
+
+/** Obě volby mají záměrně stejnou váhu. */
+const CHOICE_BUTTON = `min-h-11 whitespace-nowrap rounded-lg border border-[var(--line-strong)] px-3 text-sm font-medium text-cream transition-colors hover:border-gold hover:text-gold-light ${FOCUS_RING}`;
 
 export default function CookiesBanner() {
   const pathname = usePathname();
@@ -99,31 +102,22 @@ export default function CookiesBanner() {
       aria-label={copy.ariaLabel}
       className="pointer-events-none fixed inset-x-0 bottom-0 z-50 px-3 py-3 sm:px-4 lg:left-[var(--shell-offset)]"
     >
-      <div className="pointer-events-auto mx-auto flex max-w-4xl flex-col gap-3 lg-panel rounded-[22px] px-4 py-3 sm:flex-row sm:items-center sm:gap-5 sm:px-5">
-        <p className="flex-1 text-[11px] leading-5 text-slate-300 sm:text-xs">
+      <div className="lg-panel pointer-events-auto mx-auto flex max-w-4xl flex-col gap-3 rounded-2xl px-4 py-3 md:flex-row md:items-center md:gap-6 md:px-5">
+        <p className="flex-1 text-xs leading-[1.45] text-sand sm:text-sm">
           {text}{' '}
           <Link
             href={`${privacyHref(locale)}#cookies`}
             prefetch={false}
-            className={`rounded-sm font-semibold text-[#d8bd73] underline decoration-[#d8bd73]/35 underline-offset-2 transition hover:text-[#f0d992] motion-reduce:transition-none ${FOCUS_RING}`}
+            className={`rounded-sm text-gold underline underline-offset-2 transition-colors hover:text-gold-light ${FOCUS_RING}`}
           >
             {copy.more}
           </Link>
         </p>
-        <div className="grid w-full shrink-0 grid-cols-2 gap-2 sm:w-auto">
-          <button
-            ref={firstButton}
-            type="button"
-            onClick={() => choose(false)}
-            className={`rounded-xl border border-white/18 bg-white/[0.045] px-4 py-2.5 text-[11px] font-bold text-slate-100 transition hover:border-white/30 hover:bg-white/[0.07] motion-reduce:transition-none ${FOCUS_RING}`}
-          >
+        <div className="grid w-full shrink-0 grid-cols-2 gap-2 md:w-auto">
+          <button ref={firstButton} type="button" onClick={() => choose(false)} className={CHOICE_BUTTON}>
             {copy.reject}
           </button>
-          <button
-            type="button"
-            onClick={() => choose(true)}
-            className={`rounded-xl border border-[#d8bd73]/35 bg-[#d8bd73]/[0.07] px-4 py-2.5 text-[11px] font-bold text-[#f2e7c8] transition hover:border-[#d8bd73]/55 hover:bg-[#d8bd73]/[0.11] motion-reduce:transition-none ${FOCUS_RING}`}
-          >
+          <button type="button" onClick={() => choose(true)} className={CHOICE_BUTTON}>
             {copy.accept}
           </button>
         </div>

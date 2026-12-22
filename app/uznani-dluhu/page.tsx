@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import React, { useId, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import type { CheckoutAuthorization } from '@/lib/checkout-authorization';
 import { useBuilderDraft } from '@/lib/use-builder-draft';
 import ContractLandingSection from '@/app/components/ContractLandingSection';
@@ -12,6 +12,17 @@ import type { StoredContractData } from '@/lib/contracts';
 import PaymentModal from '@/app/components/LazyPaymentModal';
 import { isValidMoney } from '@/lib/money';
 import BuilderHeader from '@/app/components/BuilderHeader';
+import {
+  BuilderCheckoutPanel,
+  BuilderFormHeading,
+  BuilderMissing,
+  BuilderReview,
+  Field,
+  SectionTitle,
+  builderAsideClass,
+  builderLayoutClass,
+  builderSectionClass,
+} from '@/app/components/BuilderFormParts';
 
 type FormData = {
   creditorName: string; creditorId: string; creditorAddress: string; creditorEmail: string;
@@ -29,19 +40,7 @@ type FormData = {
 };
 
 const inputClass = 'site-input';
-const cardClass = 'builder-card p-6';
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  const autoId = useId();
-  const child = React.isValidElement<{ id?: string }>(children)
-    ? React.cloneElement(children, { id: children.props.id ?? autoId })
-    : children;
-  const targetId = React.isValidElement<{ id?: string }>(child) ? child.props.id : autoId;
-  return (<label htmlFor={targetId} className="block"><span className="site-form-label">{label}</span>{child}</label>);
-}
-function SectionTitle({ index, title, subtitle }: { index: string; title: string; subtitle?: string }) {
-  return (<div className="mb-6"><div className="builder-kicker">{index}. {title}</div>{subtitle && <p className="builder-help mt-2 text-sm">{subtitle}</p>}</div>);
-}
+const cardClass = builderSectionClass;
 
 export default function UznanidluhuPage() {
   const [form, setForm] = useBuilderDraft<FormData>({
@@ -102,18 +101,16 @@ export default function UznanidluhuPage() {
     } catch { alert('Chyba platební brány.'); setIsProcessing(false); }
   };
 
-  const scoreColor = risk.score >= 85 ? 'text-emerald-400' : risk.score >= 65 ? 'text-amber-400' : 'text-red-400';
-
   const landingProps = {
     badge: '§ 2053 a násl. občanského zákoníku',
     h1Main: 'Uznání dluhu',
     h1Accent: 'online',
     subtitle: 'Vytvořte uznání dluhu pro písemné potvrzení existujícího závazku a nastavení podmínek jeho splacení. Dokument posiluje právní pozici věřitele a obnovuje promlčecí dobu.',
     benefits: [
-      { icon: '⚖️', text: 'Sestaveno dle § 2053 OZ — uznání závazku co do důvodu a výše' },
-      { icon: '📄', text: 'Okamžité PDF ke stažení po zaplacení' },
-      { icon: '🔒', text: 'Obnovuje 10letou promlčecí dobu — klíčové pro věřitele' },
-      { icon: '💰', text: 'Pokrývá jednorázové splacení i splátkový kalendář' },
+      { text: 'Sestaveno dle § 2053 OZ — uznání závazku co do důvodu a výše' },
+      { text: 'Okamžité PDF ke stažení po zaplacení' },
+      { text: 'Obnovuje 10letou promlčecí dobu — klíčové pro věřitele' },
+      { text: 'Pokrývá jednorázové splacení i splátkový kalendář' },
     ],
     contents: [
       'Identifikaci věřitele a dlužníka',
@@ -149,27 +146,20 @@ export default function UznanidluhuPage() {
 
   return (
     <>
-    <main className="site-page contract-builder min-h-screen pb-24">
-      <BuilderHeader docType="Uznání dluhu — § 2053 OZ" />
+      <main className="site-page contract-builder pb-24">
+        <BuilderHeader docType="Uznání dluhu — § 2053 OZ" />
 
-      <ContractLandingSection {...landingProps} />
+        <ContractLandingSection {...landingProps} />
 
-      <div className="max-w-7xl mx-auto px-4 py-8 lg:px-8" id="formular">
-        <div className="mb-6 border-t border-white/[0.08] pt-8">
-          <h2 className="text-lg font-black text-white uppercase tracking-wide">Vyplňte údaje dokumentu</h2>
-          <p className="text-sm text-slate-400 mt-1">Všechna povinná pole jsou označena *</p>
-        </div>
-
-        <div className="grid lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-7 space-y-6">
-
-            <div className="rounded-2xl bg-emerald-500/10 border border-emerald-500/30 p-4 text-sm text-emerald-200">
-              <strong>✓ Klíčová výhoda:</strong> Uznáním dluhu se obnovuje promlčecí lhůta na 10 let (§ 639 OZ). Věřitel získává silný nástroj pro vymáhání.
-            </div>
-
+        <div className={builderLayoutClass}>
+          <div id="formular" className="min-w-0">
+            <BuilderFormHeading title="Vyplňte údaje dokumentu" hint="Všechna povinná pole jsou označena *" />
+            <p className="mb-10 max-w-[65ch] text-sm leading-6 text-sand">
+              Uznáním dluhu se obnovuje promlčecí lhůta na 10 let (§ 639 OZ). Věřitel získává silný nástroj pro vymáhání.
+            </p>
             <section className={cardClass}>
-              <SectionTitle index="01" title="Věřitel" />
-              <div className="grid sm:grid-cols-2 gap-4">
+              <SectionTitle title="Věřitel" />
+              <div className="grid sm:grid-cols-2 gap-5">
                 <Field label="Jméno / název *"><input className={inputClass} name="creditorName" value={form.creditorName} onChange={set} placeholder="Pavel Horák" required /></Field>
                 <Field label="Datum nar. / IČO *"><input className={inputClass} name="creditorId" value={form.creditorId} onChange={set} placeholder="01.01.1975" /></Field>
                 <Field label="Adresa *"><input className={inputClass} name="creditorAddress" value={form.creditorAddress} onChange={set} placeholder="Ulice 1, Praha 4" /></Field>
@@ -178,8 +168,8 @@ export default function UznanidluhuPage() {
             </section>
 
             <section className={cardClass}>
-              <SectionTitle index="02" title="Dlužník" subtitle="Dlužník podpisem uznává, že dluh existuje a zavazuje se ho splatit." />
-              <div className="grid sm:grid-cols-2 gap-4">
+              <SectionTitle title="Dlužník" subtitle="Dlužník podpisem uznává, že dluh existuje a zavazuje se ho splatit." />
+              <div className="grid sm:grid-cols-2 gap-5">
                 <Field label="Jméno / název *"><input className={inputClass} name="debtorName" value={form.debtorName} onChange={set} placeholder="Tomáš Procházka" required /></Field>
                 <Field label="Datum nar. / IČO *"><input className={inputClass} name="debtorId" value={form.debtorId} onChange={set} placeholder="15.04.1988" /></Field>
                 <Field label="Adresa *"><input className={inputClass} name="debtorAddress" value={form.debtorAddress} onChange={set} placeholder="Ulice 10, Brno" /></Field>
@@ -188,8 +178,8 @@ export default function UznanidluhuPage() {
             </section>
 
             <section className={cardClass}>
-              <SectionTitle index="03" title="Výše a původ dluhu" />
-              <div className="grid sm:grid-cols-2 gap-4">
+              <SectionTitle title="Výše a původ dluhu" />
+              <div className="grid sm:grid-cols-2 gap-5">
                 <Field label="Výše dluhu (Kč) *"><input className={inputClass} name="debtAmount" value={form.debtAmount} onChange={set} type="number" placeholder="50000" required /></Field>
                 <Field label="Měna"><select className={inputClass} name="currency" value={form.currency} onChange={set}><option>Kč</option><option>EUR</option></select></Field>
                 <div className="sm:col-span-2"><Field label="Výše dluhu slovy"><input className={inputClass} name="debtAmountWords" value={form.debtAmountWords} onChange={set} placeholder="padesát tisíc korun českých" /></Field></div>
@@ -209,8 +199,8 @@ export default function UznanidluhuPage() {
             </section>
 
             <section className={cardClass}>
-              <SectionTitle index="04" title="Způsob a termín splacení" />
-              <div className="grid sm:grid-cols-2 gap-4">
+              <SectionTitle title="Způsob a termín splacení" />
+              <div className="grid sm:grid-cols-2 gap-5">
                 <Field label="Způsob splácení">
                   <select className={inputClass} name="repaymentType" value={form.repaymentType} onChange={set}>
                     <option value="lump_sum">Jednorázové splacení</option>
@@ -236,86 +226,80 @@ export default function UznanidluhuPage() {
 
               {/* Řešení sporů */}
               <div className="mb-6">
-                <div className="text-xs font-black uppercase tracking-widest text-slate-400 mb-3">Řešení sporů</div>
-                <select className={inputClass} name="disputeResolution" value={form.disputeResolution} onChange={set} aria-label="Řešení sporů">
-                  <option value="court">Obecný soud (výchozí)</option>
-                  <option value="mediation">Mediace (zákon č. 202/2012 Sb.)</option>
-                </select>
+                <Field label="Řešení sporů">
+                  <select className={inputClass} name="disputeResolution" value={form.disputeResolution} onChange={set} aria-label="Řešení sporů">
+                    <option value="court">Obecný soud (výchozí)</option>
+                    <option value="mediation">Mediace (zákon č. 202/2012 Sb.)</option>
+                  </select>
+                </Field>
               </div>
-              {/* === Vyberte úroveň zpracování dokumentu === */}
-              <div className="mt-6">
-                <BuilderTierSelector
-                  contractType="debt_acknowledgment"
-                  tier={form.tier}
-                  onTierChange={(tier) =>
-                    setForm((prev) => ({ ...prev, tier, notaryUpsell: tier !== 'basic' }))
-                  }
-                />
-              </div>
+              <BuilderTierSelector
+                contractType="debt_acknowledgment"
+                tier={form.tier}
+                onTierChange={(tier) =>
+                  setForm((prev) => ({ ...prev, tier, notaryUpsell: tier !== 'basic' }))
+                }
+              />
             </section>
           </div>
 
-          <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-24">
-            {/* Watermarked document preview */}
+          <aside className={builderAsideClass}>
+            <BuilderReview
+              title="Analýza dokumentu"
+              verdict={risk.label}
+              score={risk.score}
+              warnings={risk.warnings}
+              okText="Uznání dluhu je kompletní."
+            />
+
             {previewSections.length > 0 && (
               <ContractPreview sections={previewSections} title="Uznání dluhu" />
             )}
-            <div className={cardClass}>
-              <div className="builder-kicker mb-4">Analýza dokumentu</div>
-              <div className="flex items-center gap-4 mb-4">
-                <div className={`text-5xl font-black ${scoreColor}`}>{risk.score}</div>
-                <div><div className={`font-bold ${scoreColor}`}>{risk.label}</div><div className="text-xs text-slate-400">ze 100 bodů</div></div>
-              </div>
-              {risk.warnings.length === 0 ? <p className="text-sm text-emerald-400">✓ Uznání dluhu je kompletní.</p>
-                : <ul className="space-y-2">{risk.warnings.map((w, i) => (<li key={i} className={`text-xs rounded-lg px-3 py-2 ${w.level === 'high' ? 'bg-amber-500/10 text-amber-300' : 'bg-amber-500/10 text-amber-300'}`}>{w.level === 'high' ? '⚠ ' : '▲ '}{w.text}</li>))}</ul>}
-            </div>
-            <div className={cardClass}>
+            <BuilderCheckoutPanel>
               <BuilderCheckoutSummary
                 contractType="debt_acknowledgment"
                 tier={form.tier}
                 documentLabel="Uznání dluhu"
                 onUpgrade={() => setForm((prev) => ({ ...prev, tier: 'complete', notaryUpsell: true }))}
               />
-              {(!form.creditorName || !form.debtorName || !form.debtAmount) && !isProcessing && (
-                <div className="mt-4 rounded-xl bg-white/[0.03] border border-white/[0.08] px-4 py-3 text-xs text-slate-400 space-y-1">
-                  <div className="font-semibold mb-1">Před platbou vyplňte:</div>
-                  {!form.creditorName && <div>• Jméno věřitele</div>}
-                  {!form.debtorName && <div>• Jméno dlužníka</div>}
-                  {!form.debtAmount && <div>• Výše dluhu</div>}
-                </div>
+              {!isProcessing && (
+                <BuilderMissing
+                  title="Před platbou vyplňte:"
+                  items={[
+                    !form.creditorName && 'Jméno věřitele',
+                    !form.debtorName && 'Jméno dlužníka',
+                    !form.debtAmount && 'Výše dluhu',
+                  ]}
+                />
               )}
-                              {/* Tlačítko generování */}
-                <button
-                  data-builder-generate=""
-                  onClick={() => setShowPreviewModal(true)}
-                  className="w-full py-5 bg-gradient-to-r from-[#b38d44] via-[#c9a852] to-[#e8d092] text-[#0a0c12] font-black text-base rounded-full hover:brightness-[1.06] transition-all shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_14px_36px_-12px_rgba(201,168,82,0.55)] active:scale-[0.98] uppercase tracking-tight"
-                >
-                  Vygenerovat uznání dluhu →
-                </button>
-
-                <p className="mt-3 text-center text-[11px] text-slate-400">
-                  Zobrazí se náhled dokumentu připraveného k odemčení
-                </p>
-            </div>
-          </div>
+              <button
+                type="button"
+                data-builder-generate=""
+                onClick={() => setShowPreviewModal(true)}
+                className="site-button-primary w-full"
+              >
+                Vygenerovat uznání dluhu
+              </button>
+              <p className="mt-3 text-center text-sm leading-6 text-sand-dim">
+                Zobrazí se náhled dokumentu připraveného k odemčení
+              </p>
+            </BuilderCheckoutPanel>
+          </aside>
         </div>
-      </div>
-    </main>
-    {showPreviewModal && (
-      <PaymentModal
-        sections={previewSections}
-        title="Uznání dluhu"
-        tier={form.tier}
-        onTierChange={(t) => setForm((prev) => ({ ...prev, tier: t }))}
-        contractType="debt_acknowledgment"
-        onPay={handlePayment}
-        isProcessing={isProcessing}
-        onClose={() => setShowPreviewModal(false)}
-      />
-    )}
+      </main>
+      {showPreviewModal && (
+        <PaymentModal
+          sections={previewSections}
+          title="Uznání dluhu"
+          tier={form.tier}
+          onTierChange={(t) => setForm((prev) => ({ ...prev, tier: t }))}
+          contractType="debt_acknowledgment"
+          onPay={handlePayment}
+          isProcessing={isProcessing}
+          onClose={() => setShowPreviewModal(false)}
+        />
+      )}
     </>
   );
 }
-
-
 

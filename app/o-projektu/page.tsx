@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { DEFAULT_OG_IMAGE } from '@/lib/seo/site';
 import Link from 'next/link';
+import PortalShell, { PortalSection, PortalStack } from '@/app/components/portal/PortalShell';
 import { O_PROJEKTU_COMPARISON_ROWS } from '@/lib/marketing/differentiation';
 import { jsonLdScript } from '@/lib/schemas';
 
@@ -43,222 +44,157 @@ const organizationSchema = {
   },
 };
 
+const OPERATOR = [
+  { label: 'Provozovatel', value: 'Karel Zdeněk' },
+  { label: 'IČO', value: '23660295' },
+  { label: 'Web', value: 'smlouvahned.cz' },
+  { label: 'Kontaktní e-mail', value: 'info@smlouvahned.cz' },
+  { label: 'Povaha subjektu', value: 'Fyzická osoba — podnikatel (OSVČ)' },
+  { label: 'Povaha nástroje', value: 'SaaS — document automation software' },
+] as const;
+
+const NOT_ITEMS = [
+  {
+    title: 'Není advokátní kanceláří',
+    desc: 'SmlouvaHned.cz neposkytuje právní služby ve smyslu zákona č. 85/1996 Sb., o advokacii. Provozovatel není advokát ani jiný právní profesionál zapsaný v komoře.',
+  },
+  {
+    title: 'Neposkytuje individuální právní poradenství',
+    desc: 'Nástroj nevyhodnocuje vhodnost dokumentu pro konkrétní situaci uživatele. Neřekne vám, zda je konkrétní ujednání pro vás výhodné nebo nevýhodné.',
+  },
+  {
+    title: 'Negarantuje výsledek sporu',
+    desc: 'Žádná smlouva nevylučuje budoucí spor. Kvalitně sestavený dokument spor znesnadňuje a usnadňuje vymáhání — nezaručuje vítězství.',
+  },
+] as const;
+
+const LAWYER_CASES = [
+  'Vyšší finanční hodnota transakce (jednotky milionů Kč a více)',
+  'Mezinárodní prvek (zahraniční strana, jiné rozhodné právo)',
+  'Probíhající nebo hrozící spor mezi stranami',
+  'Nestandardní podmínky, které formulář neumožňuje zachytit',
+  'Potřeba notářského zápisu nebo úřední ověření',
+] as const;
+
+const proseClass = 'max-w-[65ch] space-y-4 text-base leading-relaxed text-sand';
+
 export default function OProjektuPage() {
   return (
-    <main className="relative min-h-screen bg-transparent px-6 py-16 text-slate-200">
+    <PortalShell
+      crumbs={[{ label: 'SmlouvaHned', href: '/' }, { label: 'O projektu', href: '/o-projektu' }]}
+      crumbSchema={false}
+      title="Proč SmlouvaHned.cz vzniklo a jak funguje"
+      lead="Tato stránka říká přesně, co SmlouvaHned.cz je a co není."
+      width="narrow"
+    >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdScript(organizationSchema) }}
       />
 
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_8%,rgba(201,168,82,0.06),transparent_40%)]" />
-
-      <div className="relative z-10 max-w-3xl mx-auto">
-
-        {/* Breadcrumb */}
-        <div className="mb-8">
-          <Link href="/" className="lg-chip transition hover:border-[#e8d092]/40 hover:text-[#e8d092]">
-            ← SmlouvaHned
-          </Link>
-        </div>
-
-        {/* Heading */}
-        <div className="mb-12">
-          <div className="site-kicker mb-3">Transparentnost</div>
-          <h1 className="mb-4 font-serif text-4xl font-semibold tracking-tight text-[#f4ecd6] [text-wrap:balance] md:text-5xl">
-            Proč SmlouvaHned.cz<br />
-            <span className="text-[#e8d092]">vzniklo a jak funguje</span>
-          </h1>
-          <p className="max-w-2xl text-base leading-7 text-slate-300 [text-wrap:pretty]">
-            Věříme, že poctivý digitální produkt se nemusí schovávat za vágní firemní jazyk. Tato stránka říká přesně, co SmlouvaHned.cz je — a co není.
-          </p>
-        </div>
-
-        {/* Identifikace */}
-        <section className="mb-10">
-          <div className="lg-card rounded-3xl border border-white/[0.1] p-6 sm:p-7">
-            <div className="mb-5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#e3c57d]">Provozovatel</div>
-            <div className="grid gap-2 text-sm sm:grid-cols-2">
-              {[
-                { label: 'Provozovatel', value: 'Karel Zdeněk' },
-                { label: 'IČO', value: '23660295' },
-                { label: 'Web', value: 'smlouvahned.cz' },
-                { label: 'Kontaktní e-mail', value: 'info@smlouvahned.cz' },
-                { label: 'Povaha subjektu', value: 'Fyzická osoba — podnikatel (OSVČ)' },
-                { label: 'Povaha nástroje', value: 'SaaS — document automation software' },
-              ].map(item => (
-                <div key={item.label} className="flex flex-col gap-0.5 rounded-xl border border-white/[0.07] bg-white/[0.025] px-4 py-3">
-                  <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">{item.label}</span>
-                  <span className="font-semibold tabular-nums text-slate-100">{item.value}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Srovnání s běžnými alternativami */}
-        <section className="mb-10">
-          <div className="mb-5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#e3c57d]">
-            Proč ne stažený vzor
-          </div>
-          <h2 className="mb-4 font-serif text-2xl font-semibold tracking-tight text-[#f4ecd6]">
-            Kde je rozdíl oproti běžným alternativám
-          </h2>
-          <p className="mb-6 max-w-2xl text-sm leading-7 text-slate-300">
-            Lidé často začínají u souboru z internetu nebo u generátoru, který jen vypíše text.
-            SmlouvaHned stojí mezi tím a cestou k advokátovi — pokrývá typické případy, kde
-            strany chtějí podmínky zachytit písemně sami.
-          </p>
-          <div className="space-y-4">
-            {O_PROJEKTU_COMPARISON_ROWS.map((row) => (
-              <div
-                key={row.source}
-                className="rounded-2xl border border-white/[0.1] lg-card p-5 md:p-6"
-              >
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
-                  {row.source}
-                </p>
-                <p className="mt-2 text-sm leading-7 text-slate-300">{row.problem}</p>
-                <p className="mt-3 border-t border-white/[0.07] pt-3 text-sm leading-7 text-slate-200">
-                  <span className="font-semibold text-[#e3c57d]">SmlouvaHned: </span>
-                  {row.ours}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Co to je */}
-        <section className="mb-10 space-y-8 text-[15px] leading-7 text-slate-300">
-          <div>
-            <h2 className="mb-3 font-serif text-xl font-semibold tracking-tight text-[#f4ecd6]">Co SmlouvaHned.cz je</h2>
+      <PortalStack>
+        <PortalSection id="co-to-je" title="Co SmlouvaHned.cz je">
+          <div className={proseClass}>
             <p>
-              SmlouvaHned.cz je <strong className="text-white">softwarový nástroj kategorie „document automation“</strong> — interaktivní generátor smluvních dokumentů. Funguje tak, že uživatel vyplní formulář s konkrétními podmínkami a systém na základě těchto vstupů sestaví strukturovaný PDF dokument.
+              SmlouvaHned.cz je <strong className="font-semibold text-cream">softwarový nástroj kategorie „document automation“</strong> — interaktivní generátor smluvních dokumentů. Funguje tak, že uživatel vyplní formulář s konkrétními podmínkami a systém na základě těchto vstupů sestaví strukturovaný PDF dokument.
             </p>
-            <p className="mt-3">
+            <p>
               Šablony jsou postaveny na analýze textu příslušných zákonů — zejména zákona č. 89/2012 Sb. (občanský zákoník) a dalších relevantních předpisů. Jsou sestaveny tak, aby zachytily standardní náležitosti pro daný typ dokumentu. Nepovinná nebo volitelná ujednání jsou ve formuláři odlišena.
             </p>
           </div>
+        </PortalSection>
 
-          <div>
-            <h2 className="mb-3 font-serif text-xl font-semibold tracking-tight text-[#f4ecd6]">Jak šablony vznikají</h2>
+        <PortalSection id="co-neni" title="Co SmlouvaHned.cz není">
+          <ul className="rows">
+            {NOT_ITEMS.map((item) => (
+              <li key={item.title} className="py-5">
+                <h3 className="text-[1.0625rem] leading-snug">{item.title}</h3>
+                <p className="mt-1.5 max-w-[65ch] text-base leading-relaxed text-sand">{item.desc}</p>
+              </li>
+            ))}
+          </ul>
+        </PortalSection>
+
+        <PortalSection id="srovnani" title="Kde je rozdíl oproti běžným alternativám">
+          <div className={proseClass}>
+            <p>
+              Lidé často začínají u souboru z internetu nebo u generátoru, který jen vypíše text.
+              SmlouvaHned stojí mezi tím a cestou k advokátovi — pokrývá typické případy, kde
+              strany chtějí podmínky zachytit písemně sami.
+            </p>
+          </div>
+          <ul className="rows mt-7">
+            {O_PROJEKTU_COMPARISON_ROWS.map((row) => (
+              <li key={row.source} className="py-5">
+                <h3 className="text-[1.0625rem] leading-snug">{row.source}</h3>
+                <p className="mt-1.5 max-w-[65ch] text-base leading-relaxed text-sand">{row.problem}</p>
+                <p className="mt-1.5 max-w-[65ch] text-base leading-relaxed text-cream">SmlouvaHned: {row.ours}</p>
+              </li>
+            ))}
+          </ul>
+        </PortalSection>
+
+        <PortalSection id="sablony" title="Jak šablony vznikají">
+          <div className={proseClass}>
             <p>
               Každý typ dokumentu prošel při tvorbě strukturální analýzou: jaké náležitosti zákon pro daný typ smlouvy vyžaduje, jaká ujednání jsou obvyklá v praxi a kde jsou nejčastější mezery v ručně přepisovaných vzorech. Výsledkem je modulární šablona — algoritmus sestavuje konkrétní dokument na základě toho, co uživatel do formuláře zadá.
             </p>
-            <p className="mt-3">
-              Šablony jsou průběžně aktualizovány při legislativních změnách.
+            <p>
+              Při relevantní změně zákona aktualizujeme dotčené šablony. Tento nástroj byl připraven pro českou legislativu platnou v roce 2026 a je průběžně udržován.
             </p>
           </div>
+        </PortalSection>
 
-          <div>
-            <h2 className="mb-3 font-serif text-xl font-semibold tracking-tight text-[#f4ecd6]">Co SmlouvaHned.cz není</h2>
-            <div className="space-y-3 rounded-2xl border border-white/[0.1] lg-card p-6">
-              {[
-                {
-                  title: 'Není advokátní kanceláří',
-                  desc: 'SmlouvaHned.cz neposkytuje právní služby ve smyslu zákona č. 85/1996 Sb., o advokacii. Provozovatel není advokát ani jiný právní profesionál zapsaný v komoře.',
-                },
-                {
-                  title: 'Neposkytuje individuální právní poradenství',
-                  desc: 'Nástroj nevyhodnocuje vhodnost dokumentu pro konkrétní situaci uživatele. Neřekne vám, zda je konkrétní ujednání pro vás výhodné nebo nevýhodné.',
-                },
-                {
-                  title: 'Negarantuje výsledek sporu',
-                  desc: 'Žádná smlouva nevylučuje budoucí spor. Kvalitně sestavený dokument spor znesnadňuje a usnadňuje vymáhání — nezaručuje vítězství.',
-                },
-              ].map(item => (
-                <div key={item.title} className="flex items-start gap-3">
-                  <span className="mt-0.5 flex-shrink-0 font-semibold text-slate-400">—</span>
-                  <div>
-                    <div className="mb-1 text-sm font-semibold text-slate-100">{item.title}</div>
-                    <p className="text-xs leading-6 text-slate-400">{item.desc}</p>
-                  </div>
-                </div>
-              ))}
+        <div>
+          <details className="fold">
+            <summary><span className="fold__title">Kdy doporučujeme advokáta</span></summary>
+            <div className={`fold__body ${proseClass}`}>
+              <p>
+                Generátor je vhodný pro standardní situace, kde se strany shodly na podmínkách a potřebují je správně zachytit písemně. Pokud vaše situace zahrnuje tyto faktory, doporučujeme konzultaci s advokátem:
+              </p>
+              <ul className="list-disc space-y-1.5 pl-5 marker:text-gold">
+                {LAWYER_CASES.map((item) => <li key={item}>{item}</li>)}
+              </ul>
+              <p>
+                Seznam advokátů ve vašem regionu najdete na webu České advokátní komory:{' '}
+                <a href="https://www.cak.cz" target="_blank" rel="noopener noreferrer" className="link-gold-elegant">cak.cz</a>.
+              </p>
             </div>
-          </div>
+          </details>
+          <details className="fold">
+            <summary><span className="fold__title">Zodpovědnost za obsah dokumentu</span></summary>
+            <div className={`fold__body ${proseClass}`}>
+              <p>
+                Obsah každého vygenerovaného dokumentu je dán vstupy uživatele. Provozovatel odpovídá za funkčnost nástroje a správnost struktury šablony — nikoliv za obsahovou správnost konkrétního dokumentu, který závisí na tom, co uživatel do formuláře zadal.
+              </p>
+              <p>
+                Doporučujeme každý dokument před podpisem zkontrolovat — zejména identifikační údaje stran, předmět smlouvy, ceny a termíny.
+              </p>
+            </div>
+          </details>
+        </div>
 
-          <div>
-            <h2 className="mb-3 font-serif text-xl font-semibold tracking-tight text-[#f4ecd6]">Kdy doporučujeme advokáta</h2>
-            <p>
-              Generátor je vhodný pro standardní situace, kde se strany shodly na podmínkách a potřebují je správně zachytit písemně. Pokud vaše situace zahrnuje tyto faktory, doporučujeme konzultaci s advokátem:
-            </p>
-            <ul className="mt-3 space-y-2 pl-4">
-              {[
-                'Vyšší finanční hodnota transakce (jednotky milionů Kč a více)',
-                'Mezinárodní prvek (zahraniční strana, jiné rozhodné právo)',
-                'Probíhající nebo hrozící spor mezi stranami',
-                'Nestandardní podmínky, které formulář neumožňuje zachytit',
-                'Potřeba notářského zápisu nebo úřední ověření',
-              ].map(item => (
-                <li key={item} className="flex items-start gap-2 text-sm text-slate-300">
-                  <span className="mt-0.5 flex-shrink-0 font-semibold text-[#e3c57d]">→</span>
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-4 text-slate-300">
-              Seznam advokátů ve vašem regionu najdete na webu České advokátní komory:{' '}
-              <a
-                href="https://www.cak.cz"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[#e3c57d] underline decoration-[#e3c57d]/40 underline-offset-4 transition hover:text-[#e8d092]"
-              >
-                cak.cz
-              </a>.
-            </p>
-          </div>
-
-          <div>
-            <h2 className="mb-3 font-serif text-xl font-semibold tracking-tight text-[#f4ecd6]">Zodpovědnost za obsah dokumentu</h2>
-            <p>
-              Obsah každého vygenerovaného dokumentu je dán vstupy uživatele. Provozovatel odpovídá za funkčnost nástroje a správnost struktury šablony — nikoliv za obsahovou správnost konkrétního dokumentu, který závisí na tom, co uživatel do formuláře zadal.
-            </p>
-            <p className="mt-3">
-              Doporučujeme každý dokument před podpisem zkontrolovat — zejména identifikační údaje stran, předmět smlouvy, ceny a termíny.
-            </p>
-          </div>
-        </section>
-
-        {/* Aktuálnost */}
-        <section className="mb-10">
-          <div className="rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.05] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-            <div className="flex items-start gap-3">
-              <span className="text-xl flex-shrink-0">🔄</span>
-              <div>
-                <div className="mb-2 text-sm font-semibold text-emerald-100">Sledujeme legislativní vývoj</div>
-                <p className="text-xs leading-6 text-slate-300">
-                  Při relevantní změně zákona aktualizujeme dotčené šablony. Tento nástroj byl připraven pro českou legislativu platnou v roce 2026 a je průběžně udržován.
-                </p>
+        <PortalSection id="provozovatel" title="Provozovatel">
+          <dl className="rows text-base">
+            {OPERATOR.map((item) => (
+              <div key={item.label} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-0.5 py-3.5">
+                <dt className="text-sand-dim">{item.label}</dt>
+                <dd className="tabular-nums text-cream">{item.value}</dd>
               </div>
-            </div>
+            ))}
+          </dl>
+          <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
+            <Link href="/" className="site-button-primary">Vybrat typ smlouvy</Link>
+            <Link href="/kontakt" className="link-gold-elegant inline-flex min-h-11 items-center">Kontakt</Link>
           </div>
-        </section>
+        </PortalSection>
 
-        {/* CTA */}
-        <div className="flex flex-col sm:flex-row gap-4">
-          <Link
-            href="/"
-            className="site-button-primary flex-1 justify-center"
-          >
-            Vybrat typ smlouvy →
-          </Link>
-          <Link
-            href="/kontakt"
-            className="site-button-secondary flex-1 justify-center"
-          >
-            Kontakt
-          </Link>
+        <div className="border-t border-gold/15 pt-6">
+          <p className="max-w-[75ch] text-sm leading-relaxed text-sand-dim">
+            SmlouvaHned.cz je softwarový nástroj pro tvorbu standardizovaných dokumentů. Neposkytuje právní poradenství a není advokátní kanceláří ve smyslu zákona č. 85/1996 Sb.
+          </p>
         </div>
-
-        {/* Legal note */}
-        <div className="mt-10 border-t border-white/[0.08] pt-8 text-xs leading-6 text-slate-400">
-          <p>Provozovatel: Karel Zdeněk · IČO: 23660295 · smlouvahned.cz</p>
-          <p className="mt-1">SmlouvaHned.cz je softwarový nástroj pro tvorbu standardizovaných dokumentů. Neposkytuje právní poradenství a není advokátní kanceláří ve smyslu zákona č. 85/1996 Sb.</p>
-        </div>
-
-      </div>
-    </main>
+      </PortalStack>
+    </PortalShell>
   );
 }

@@ -4,6 +4,8 @@ import { useState, useEffect, useRef } from 'react';
 import { useBuilderDraft } from '@/lib/use-builder-draft';
 import { PRICE_REVEAL_VARIANT } from '@/lib/price-reveal-copy';
 import { usePathname } from 'next/navigation';
+import { Check, X } from 'lucide-react';
+import { builderCheckboxClass } from '@/app/components/BuilderFormParts';
 import { PRICING_TIER_CONFIG } from '@/lib/pricing';
 import {
   getEffectiveIncludedItems,
@@ -41,9 +43,7 @@ const GENERIC_PAYMENT_COPY: Record<AppLocale, {
   close: string;
   readyTitle: string;
   readySubtitle: string;
-  unlockHeading: string;
   paidDescription: string;
-  unlockReady: string;
   unlockEmpty: string;
   tierHeading: string;
   includedHeading: string;
@@ -67,7 +67,6 @@ const GENERIC_PAYMENT_COPY: Record<AppLocale, {
   consentRequired: string;
   processing: string;
   payCta: string;
-  footerSecure: string;
   priceFinal: string;
   seller: string;
   companyHint: string;
@@ -76,9 +75,7 @@ const GENERIC_PAYMENT_COPY: Record<AppLocale, {
     close: 'Zavřít',
     readyTitle: 'Váš dokument je připraven',
     readySubtitle: 'Odemkněte přístup k plnému PDF dokumentu',
-    unlockHeading: 'Odemknout dokument',
     paidDescription: 'Zadejte doručovací e-mail, zkontrolujte objednávku a před platbou potvrďte podmínky.',
-    unlockReady: 'Váš dokument je sestavený a připravený ke stažení. Vyberte variantu a dokončete platbu.',
     unlockEmpty: 'Doplňte zbývající údaje ve formuláři a vyberte variantu dokumentu.',
     tierHeading: 'Varianta dokumentu',
     includedHeading: 'Součástí je',
@@ -103,7 +100,6 @@ const GENERIC_PAYMENT_COPY: Record<AppLocale, {
     processing: 'Přesměrování na platbu…',
     // § 1826a odst. 2 OZ: tlačítko musí jednoznačně říkat, že objednávka zavazuje k platbě.
     payCta: 'Objednávka zavazující k platbě',
-    footerSecure: '🔒 Zabezpečená platba přes Stripe · PDF ke stažení ihned',
     priceFinal: 'Cena je konečná. Prodávající není plátcem DPH.',
     seller: 'Prodávající',
     companyHint: 'Nakupujete na firmu? IČO a název firmy vyplníte na platební stránce Stripe.',
@@ -112,9 +108,7 @@ const GENERIC_PAYMENT_COPY: Record<AppLocale, {
     close: 'Close',
     readyTitle: 'Your document is ready',
     readySubtitle: 'Unlock access to the full PDF document',
-    unlockHeading: 'Unlock document',
     paidDescription: 'Enter the delivery email, review the order and confirm the terms before payment.',
-    unlockReady: 'Your document is assembled and ready to download. Choose a version and complete payment.',
     unlockEmpty: 'Complete the remaining form details and choose a document version.',
     tierHeading: 'Document version',
     includedHeading: 'Included',
@@ -138,7 +132,6 @@ const GENERIC_PAYMENT_COPY: Record<AppLocale, {
     consentRequired: 'Please confirm your consent to the processing of personal data.',
     processing: 'Redirecting to payment…',
     payCta: 'Order with obligation to pay',
-    footerSecure: '🔒 Secure payment via Stripe · PDF available immediately',
     priceFinal: 'The price is final. The seller is not registered for VAT.',
     seller: 'Seller',
     companyHint: 'Buying for a company? Enter the company ID (IČO) and name on the Stripe payment page.',
@@ -147,9 +140,7 @@ const GENERIC_PAYMENT_COPY: Record<AppLocale, {
     close: 'Закрити',
     readyTitle: 'Ваш документ готовий',
     readySubtitle: 'Відкрийте доступ до повного PDF-документа',
-    unlockHeading: 'Відкрити документ',
     paidDescription: 'Введіть email для доставки, перевірте замовлення та підтвердьте умови перед оплатою.',
-    unlockReady: 'Ваш документ сформовано й підготовлено до завантаження. Виберіть версію та завершіть оплату.',
     unlockEmpty: 'Заповніть решту даних у формі та виберіть версію документа.',
     tierHeading: 'Версія документа',
     includedHeading: 'Включено',
@@ -173,7 +164,6 @@ const GENERIC_PAYMENT_COPY: Record<AppLocale, {
     consentRequired: 'Підтвердьте згоду на обробку персональних даних.',
     processing: 'Перенаправляємо до оплати…',
     payCta: 'Замовлення з обов’язком оплати',
-    footerSecure: '🔒 Безпечна оплата через Stripe · PDF доступний одразу',
     priceFinal: 'Ціна остаточна. Продавець не є платником ПДВ.',
     seller: 'Продавець',
     companyHint: 'Купуєте для компанії? IČO та назву компанії введете на платіжній сторінці Stripe.',
@@ -455,121 +445,82 @@ export default function PaymentModal({
       aria-labelledby="checkout-modal-title"
       aria-describedby="checkout-modal-description"
       tabIndex={-1}
-      className="fixed inset-0 z-[9999] flex items-center justify-center p-4"
-      style={{ background: 'rgba(5, 8, 15, 0.92)', backdropFilter: 'blur(8px)' }}
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-navy-deep/90 p-3 sm:p-6"
       onClick={(e) => { if (e.target === e.currentTarget) closeModal('backdrop'); }}
     >
-      <div className="relative flex w-full max-w-5xl rounded-[2rem] overflow-hidden ring-1 ring-white/10 shadow-[0_40px_120px_rgba(0,0,0,0.8)] max-h-[92vh]">
+      <div className="lg-panel relative flex max-h-[94dvh] w-full max-w-5xl overflow-hidden rounded-2xl">
 
         {/* Zavřít */}
         <button
+          type="button"
           onClick={() => closeModal('button')}
-          className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-slate-300 hover:bg-white/[0.12] hover:text-white transition"
+          className="absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-navy-raised text-sand transition-colors hover:bg-navy-high hover:text-cream"
           aria-label={copy?.close ?? genericCopy.close}
         >
-          ✕
+          <X size={20} aria-hidden="true" />
         </button>
 
-        {/* Levá strana — rozmazaný náhled */}
-        <div className="relative hidden w-[55%] overflow-hidden md:block" style={{ background: '#0a0f1e' }}>
-          {/* Náhled smlouvy */}
-          <div
-            className="h-full overflow-hidden"
-            style={{ filter: 'blur(3px)', transform: 'scale(1.02)', opacity: 0.6 }}
-          >
-            <div className="p-6 h-full overflow-hidden">
-              <div className="rounded-2xl overflow-hidden border border-[rgba(166,134,91,0.18)] bg-[#f5efe3]">
-                <div className="border-b border-[#dccdae] px-6 py-5">
-                  <div className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#9f7a40]">SmlouvaHned.cz</div>
-                  <div className="mt-2 text-xl font-semibold tracking-[-0.03em] text-[#5e4827]">{title}</div>
-                  <div className="mt-1 text-[10px] uppercase tracking-[0.2em] text-[#8f7a59]">{today}</div>
-                </div>
-                <div className="space-y-5 px-6 py-6">
-                  {hasSections ? (
-                    sections.slice(0, 8).map((section, sectionIdx) => (
-                      <div key={section.title}>
-                        <div className="border-b border-[#e5d8bf] pb-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#9f7a40]">
-                          {section.title}
-                        </div>
-                        {sectionIdx === 0 ? (
-                          <div className="mt-3 space-y-2">
-                            {section.body.slice(0, 2).map((line, i) => {
-                              const text = String(line ?? '').trim();
-                              if (!text) return null;
-                              return <p key={i} className="text-[12px] leading-6 text-[#4a3d2c]">{text}</p>;
-                            })}
-                          </div>
-                        ) : (
-                          <div className="mt-3 space-y-2" aria-hidden="true">
-                            <div className="h-2.5 w-full rounded bg-[#dccdae]" />
-                            <div className="h-2.5 w-5/6 rounded bg-[#e5d8bf]" />
-                            <div className="h-2.5 w-4/6 rounded bg-[#e5d8bf]" />
-                          </div>
-                        )}
-                      </div>
-                    ))
-                  ) : (
-                    // Placeholder pokud formulář prázdný
-                    Array.from({ length: 6 }).map((_, i) => (
-                      <div key={i}>
-                        <div className="border-b border-[#e5d8bf] pb-2">
-                          <div className="h-3 w-32 rounded bg-[#d4c4a0]" />
-                        </div>
-                        <div className="mt-3 space-y-2">
-                          {Array.from({ length: 4 }).map((_, j) => (
-                            <div key={j} className="h-3 rounded bg-[#e8dfc8]" style={{ width: `${70 + (j * 7) % 25}%` }} />
-                          ))}
-                        </div>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </div>
+        {/* Levá strana — ukázka dokumentu na papíře */}
+        <div className="hidden w-[46%] flex-col overflow-hidden border-r border-[var(--line)] bg-navy-deep p-8 pb-0 md:flex">
+          <p className="text-lg font-semibold text-cream">{copy?.readyTitle ?? genericCopy.readyTitle}</p>
+          <p className="mt-1 text-sm leading-6 text-sand-dim">{copy?.readySubtitle ?? genericCopy.readySubtitle}</p>
+          <div className="mt-6 min-h-0 flex-1 overflow-hidden rounded-t-lg bg-cream p-8 text-navy-ink">
+            <div className="flex items-baseline justify-between gap-4 text-xs">
+              <span>SmlouvaHned.cz</span>
+              <span className="tabular-nums">{today}</span>
             </div>
-          </div>
-
-          {/* Zamčený overlay */}
-          <div className="absolute inset-0 flex flex-col items-center justify-center" style={{ background: 'linear-gradient(180deg, rgba(5,8,15,0.3) 0%, rgba(5,8,15,0.7) 60%, rgba(5,8,15,0.95) 100%)' }}>
-            <div className="flex flex-col items-center gap-4 px-8 text-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-full border border-[#c9a852]/35 bg-[#c9a852]/10">
-                <svg className="h-8 w-8 text-[#e8d092]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
-                </svg>
-              </div>
-              <div>
-                <div className="text-lg font-black text-white">{copy?.readyTitle ?? genericCopy.readyTitle}</div>
-                <div className="mt-1 text-sm text-slate-400">{copy?.readySubtitle ?? genericCopy.readySubtitle}</div>
-              </div>
+            <p className="mt-4 font-[family-name:var(--font-display-stack)] text-2xl leading-tight">{title}</p>
+            <div className="mt-6 space-y-6">
+              {hasSections ? (
+                sections.slice(0, 8).map((section, sectionIdx) => (
+                  <div key={section.title}>
+                    <p className="border-b border-navy-ink/20 pb-2 text-sm font-semibold">{section.title}</p>
+                    {sectionIdx === 0 ? (
+                      <div className="mt-3 space-y-2">
+                        {section.body.slice(0, 2).map((line, i) => {
+                          const text = String(line ?? '').trim();
+                          if (!text) return null;
+                          return <p key={i} className="break-words text-sm leading-6">{text}</p>;
+                        })}
+                      </div>
+                    ) : (
+                      <PaperLines />
+                    )}
+                  </div>
+                ))
+              ) : (
+                Array.from({ length: 6 }).map((_, i) => <PaperLines key={i} />)
+              )}
             </div>
           </div>
         </div>
 
         {/* Pravá strana — platební panel */}
-        <div className="flex w-full flex-col overflow-y-auto md:w-[45%]" style={{ background: '#0c1426', borderLeft: '1px solid rgba(255,255,255,0.06)' }}>
-          <div className="flex flex-1 flex-col p-7">
+        <div className="flex w-full flex-col overflow-y-auto overscroll-contain md:w-[54%]">
+          <div className="flex flex-1 flex-col p-5 sm:p-8">
 
             {/* Hlavička */}
-            <div className="mb-6">
-              <div className="text-[11px] font-black uppercase tracking-[0.2em] text-[#e8d092]/85">{copy?.unlockHeading ?? genericCopy.unlockHeading}</div>
-              <h2 id="checkout-modal-title" className="mt-2 text-2xl font-black leading-tight text-white">{title}</h2>
-              <p id="checkout-modal-description" className="mt-2 text-sm leading-6 text-slate-400">
+            <div className="mb-6 pr-10">
+              <h2 id="checkout-modal-title" className="text-[1.75rem] leading-tight">{title}</h2>
+              <p id="checkout-modal-description" className="mt-2 text-sm leading-6 text-sand">
                 {isFreeBasic
                   ? freeCopy.modalDescription
                   : genericCopy.paidDescription}
               </p>
-              <p className="mt-2 text-sm text-slate-400">
-                {isFreeBasic
-                  ? freeCopy.modalSubtitle
-                  : hasSections
-                  ? (copy?.unlockSubtitleReady ?? genericCopy.unlockReady)
-                  : (copy?.unlockSubtitleEmpty ?? genericCopy.unlockEmpty)}
-              </p>
+              {isFreeBasic || !hasSections ? (
+                <p className="mt-2 text-sm leading-6 text-sand-dim">
+                  {isFreeBasic
+                    ? freeCopy.modalSubtitle
+                    : (copy?.unlockSubtitleEmpty ?? genericCopy.unlockEmpty)}
+                </p>
+              ) : null}
             </div>
 
             {/* Výběr varianty — pouze pokud není package */}
             {!packageConfig && (
-              <div className="mb-5 space-y-2">
-                <div className="text-[10px] font-black uppercase tracking-widest text-slate-400">{copy?.tierHeading ?? genericCopy.tierHeading}</div>
+              <div className="mb-6">
+                <h3 className="mb-2 text-base">{copy?.tierHeading ?? genericCopy.tierHeading}</h3>
+                <div className="rows">
                 {(['basic', 'complete'] as const).map((t) => {
                   const cfg = PRICING_TIER_CONFIG[t];
                   const isSelected = tier === t;
@@ -593,61 +544,57 @@ export default function PaymentModal({
                         }
                         onTierChange(t);
                       }}
-                      className={`w-full rounded-2xl border p-4 text-left transition ${
-                        isSelected
-                          ? 'border-[#c9a852]/60 bg-[#c9a852]/[0.08] ring-1 ring-[#c9a852]/30'
-                          : 'lg-card border-white/[0.1] hover:border-[#e8d092]/35'
-                      }`}
+                      aria-pressed={isSelected}
+                      className="group flex w-full items-start gap-3 py-4 text-left"
                     >
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <div className={`h-4 w-4 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${isSelected ? 'border-[#e8d092]' : 'border-slate-500'}`}>
-                            {isSelected && <div className="h-2 w-2 rounded-full bg-[#e8d092]" />}
-                          </div>
-                          <span className="font-bold text-white text-sm">
+                      <span
+                        aria-hidden="true"
+                        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${isSelected ? 'border-gold' : 'border-sand-dim'}`}
+                      >
+                        {isSelected ? <span className="h-2.5 w-2.5 rounded-full bg-gold" /> : null}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-baseline justify-between gap-4 text-base font-semibold text-cream">
+                          <span className="transition-colors group-hover:text-gold-light">
                             {copy
                               ? t === 'basic'
                                 ? copy.tierBasicTitle
                                 : copy.tierCompleteTitle
                               : getLocalizedPricingTier(t, locale).title}
                           </span>
-                          {getLocalizedPricingTier(t, locale).badge && (
-                            <span className="rounded-full bg-[#c9a852]/15 px-2 py-0.5 text-[10px] font-bold text-[#e8d092]">
-                              {getLocalizedPricingTier(t, locale).badge}
-                            </span>
-                          )}
-                        </div>
-                        <span className={`font-black text-base ${isSelected ? 'text-[#e8d092]' : 'text-slate-400'}`}>
-                          {t === 'basic' && monetizationPolicy?.mode === 'free_experiment'
-                            ? freeCopy.priceLabel
-                            : cfg.priceLabel}
+                          <span className="shrink-0 tabular-nums">
+                            {t === 'basic' && monetizationPolicy?.mode === 'free_experiment'
+                              ? freeCopy.priceLabel
+                              : cfg.priceLabel}
+                          </span>
                         </span>
-                      </div>
-                      <p className="mt-1.5 pl-6 text-xs text-slate-400">
-                        {copy
-                          ? t === 'basic'
-                            ? copy.tierBasicDesc
-                            : copy.tierCompleteDesc
-                          : getLocalizedPricingTier(t, locale).shortDescription}
-                      </p>
+                        <span className="mt-0.5 block text-sm leading-6 text-sand-dim">
+                          {copy
+                            ? t === 'basic'
+                              ? copy.tierBasicDesc
+                              : copy.tierCompleteDesc
+                            : getLocalizedPricingTier(t, locale).shortDescription}
+                        </span>
+                      </span>
                     </button>
                   );
                 })}
+                </div>
               </div>
             )}
 
             {/* Package info */}
             {packageConfig && (
-              <div className="mb-5 rounded-2xl border border-[#c9a852]/25 bg-[#c9a852]/[0.06] p-4">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-white">{localizedPackage?.title ?? packageConfig.title}</span>
-                  <span className="font-black tabular-nums text-[#e8d092] text-xl">{packageConfig.priceLabel}</span>
+              <div className="mb-6">
+                <div className="flex items-baseline justify-between gap-4 text-base font-semibold text-cream">
+                  <span>{localizedPackage?.title ?? packageConfig.title}</span>
+                  <span className="shrink-0 tabular-nums">{packageConfig.priceLabel}</span>
                 </div>
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1 text-sm leading-6 text-sand-dim">
                   {localizedPackage?.checkoutDescription ?? packageConfig.checkoutDescription}
                 </p>
                 {packageAppendixNotice ? (
-                  <p className="mt-2 text-xs leading-5 text-slate-400">
+                  <p className="mt-2 text-sm leading-6 text-sand-dim">
                     {packageAppendixNotice}
                   </p>
                 ) : null}
@@ -655,31 +602,29 @@ export default function PaymentModal({
             )}
 
             {/* Co je součástí */}
-            <div className="mb-5 rounded-xl border border-white/[0.08] bg-white/[0.03] px-4 py-3">
-              <div className="mb-2 text-[10px] font-black uppercase tracking-widest text-slate-400">{copy?.includedHeading ?? genericCopy.includedHeading}</div>
-              <ul className="space-y-1.5">
+            <div className="mb-6">
+              <h3 className="mb-2 text-base">{copy?.includedHeading ?? genericCopy.includedHeading}</h3>
+              <ul className="list-disc space-y-1 pl-5 text-sm leading-6 text-sand marker:text-sand-dim">
                 {[...includedItems, ...selectedAddonItems].map((item) => (
-                  <li key={item} className="flex items-start gap-2 text-xs text-slate-300">
-                    <span className="mt-0.5 text-[#c9a852] flex-shrink-0">✓</span>
-                    <span>{item}</span>
-                  </li>
+                  <li key={item}>{item}</li>
                 ))}
               </ul>
             </div>
 
             {availableAddOns.length > 0 && (
-              <details className="group mb-5 lg-card rounded-2xl border border-white/[0.1] p-4">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60">
-                  <span>{genericCopy.addonsHeading} ({availableAddOns.length})</span>
-                  <span className="text-xs text-slate-400 group-open:hidden" aria-hidden="true">+</span>
-                  <span className="hidden text-xs text-slate-400 group-open:inline" aria-hidden="true">−</span>
+              <details className="fold mb-6">
+                <summary>
+                  <span>
+                    <span className="fold__title">{genericCopy.addonsHeading} ({availableAddOns.length})</span>
+                    {validSelectedAddOns.length > 0 ? (
+                      <span className="fold__hint">
+                        {genericCopy.selectedAddons}: {validSelectedAddOns.length}, +{addonsTotalCzk.toLocaleString('cs-CZ')} Kč
+                      </span>
+                    ) : null}
+                  </span>
                 </summary>
-                {validSelectedAddOns.length > 0 ? (
-                  <p className="mt-2 text-xs text-amber-200">
-                    {genericCopy.selectedAddons}: {validSelectedAddOns.length} · +{addonsTotalCzk.toLocaleString('cs-CZ')} Kč
-                  </p>
-                ) : null}
-                <div className="mt-4 space-y-2">
+                <div className="pb-6">
+                <div className="rows">
                 {availableAddOns.map((addon) => {
                   const isSelected = selectedAddOns.includes(addon.key);
                   return (
@@ -687,104 +632,85 @@ export default function PaymentModal({
                       key={addon.key}
                       type="button"
                       onClick={() => toggleAddOn(addon.key)}
-                      className={`w-full rounded-2xl border p-4 text-left transition ${
-                        isSelected
-                          ? 'border-[#c9a852]/60 bg-[#c9a852]/[0.08] ring-1 ring-[#c9a852]/30'
-                          : 'lg-card border-white/[0.1] hover:border-[#e8d092]/35'
-                      }`}
+                      aria-pressed={isSelected}
+                      className="group flex w-full items-start gap-3 py-4 text-left"
                     >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex min-w-0 items-start gap-3">
-                          <span
-                            className={`mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md border ${
-                              isSelected ? 'border-[#e8d092] bg-[#e8d092] text-[#0a0c12]' : 'border-slate-500 text-transparent'
-                            }`}
-                            aria-hidden="true"
-                          >
-                            ✓
-                          </span>
-                          <span>
-                            <span className="block text-sm font-bold text-white">
-                              {addon.title}
-                            </span>
-                            <span className="mt-1 block text-xs leading-relaxed text-slate-400">
-                              {addon.description}
-                            </span>
-                          </span>
-                        </div>
-                        <span className={`flex-shrink-0 text-sm font-black ${isSelected ? 'text-[#e8d092]' : 'text-slate-400'}`}>
-                          {CHECKOUT_ADDON_CONFIG[addon.key].priceLabel}
+                      <span
+                        aria-hidden="true"
+                        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-[4px] border ${
+                          isSelected ? 'border-gold bg-gold text-navy-ink' : 'border-sand-dim text-transparent'
+                        }`}
+                      >
+                        <Check size={14} strokeWidth={3} />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-baseline justify-between gap-4 text-base font-semibold text-cream">
+                          <span className="transition-colors group-hover:text-gold-light">{addon.title}</span>
+                          <span className="shrink-0 tabular-nums">{CHECKOUT_ADDON_CONFIG[addon.key].priceLabel}</span>
                         </span>
-                      </div>
+                        <span className="mt-0.5 block text-sm leading-6 text-sand-dim">{addon.description}</span>
+                      </span>
                     </button>
                   );
                 })}
+                </div>
                 {validSelectedAddOns.includes('bilingual_annex') ? (
-                  <label className="block rounded-2xl border border-sky-400/20 bg-sky-400/8 p-4">
-                    <span className="block text-[10px] font-black uppercase tracking-widest text-sky-200/80">
-                      {genericCopy.annexLanguage}
-                    </span>
+                  <label className="mt-4 block">
+                    <span className="site-form-label">{genericCopy.annexLanguage}</span>
                     <select
                       data-testid="checkout-annex-language"
                       value={annexLanguage}
                       onChange={(event) => setCheckoutDraft((current) => ({ ...current, annexLanguage: event.target.value as 'en' | 'ua' }))}
-                      className="mt-2 w-full rounded-xl border border-sky-300/20 lg-field px-3 py-2.5 text-sm text-white outline-none focus:border-sky-300/60"
+                      className="site-input"
                     >
                       <option value="en">{genericCopy.annexEnglish}</option>
                       <option value="ua">{genericCopy.annexUkrainian}</option>
                     </select>
-                    <span className="mt-2 block text-xs leading-relaxed text-sky-100/70">
-                      {genericCopy.annexNotice}
-                    </span>
+                    <span className="mt-1.5 block text-sm leading-6 text-sand-dim">{genericCopy.annexNotice}</span>
                   </label>
                 ) : null}
                 </div>
               </details>
             )}
 
-            <div className="mb-5 lg-card rounded-xl border border-white/[0.1] px-4 py-3">
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-slate-400">{genericCopy.document}</span>
-                <span className="font-semibold text-white">{basePriceCzk.toLocaleString('cs-CZ')} Kč</span>
-              </div>
+            <div className="mb-6 border-t border-[var(--line-strong)] pt-4">
               {addonsTotalCzk > 0 ? (
-                <div className="mt-1 flex items-center justify-between text-sm">
-                  <span className="text-slate-400">{genericCopy.selectedAddons}</span>
-                  <span className="font-semibold text-white">+{addonsTotalCzk.toLocaleString('cs-CZ')} Kč</span>
+                <div className="mb-3 space-y-1 text-sm leading-6 text-sand">
+                  <div className="flex items-baseline justify-between gap-4">
+                    <span>{genericCopy.document}</span>
+                    <span className="tabular-nums">{basePriceCzk.toLocaleString('cs-CZ')} Kč</span>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-4">
+                    <span>{genericCopy.selectedAddons}</span>
+                    <span className="tabular-nums">+{addonsTotalCzk.toLocaleString('cs-CZ')} Kč</span>
+                  </div>
                 </div>
               ) : null}
-              <div className="mt-3 flex items-center justify-between border-t border-white/8 pt-3">
-                <span className="text-xs font-black uppercase tracking-widest text-slate-400">{genericCopy.total}</span>
-                <span className="text-xl font-black tabular-nums text-[#e8d092]">{checkoutPrice}</span>
+              <div className="flex items-baseline justify-between gap-4 font-semibold text-cream">
+                <span className="text-base">{genericCopy.total}</span>
+                <span className="text-2xl tabular-nums">{checkoutPrice}</span>
               </div>
-              {!isFreeBasic ? (
-                <p data-testid="checkout-price-final" className="mt-2 text-[11px] leading-5 text-slate-400">
-                  {genericCopy.priceFinal}
-                </p>
-              ) : null}
-              <p data-testid="checkout-seller" className="mt-1 text-[11px] leading-5 text-slate-400">
-                {genericCopy.seller}: {SELLER_IDENTIFICATION}
-              </p>
+              <div className="mt-2 text-xs leading-5 text-sand-dim">
+                {!isFreeBasic ? (
+                  <p data-testid="checkout-price-final">{genericCopy.priceFinal}</p>
+                ) : null}
+                <p data-testid="checkout-seller">{genericCopy.seller}: {SELLER_IDENTIFICATION}</p>
+              </div>
             </div>
 
-            {locale !== 'cs' && (
-              <div className="mb-5 rounded-xl border border-sky-400/20 bg-sky-400/10 px-4 py-3 text-xs leading-6 text-sky-100">
-                {LEGAL_NOTICE[locale]}
-              </div>
-            )}
-
-            <div className="mb-5 rounded-xl border border-emerald-400/15 bg-emerald-400/8 px-4 py-3 text-xs leading-6 text-emerald-100">
-              {isFreeBasic
-                ? freeCopy.modalSecure
-                : (copy?.secureNote ?? genericCopy.secureNote)}
-              <span className="block text-emerald-100/80">
+            <div className="mb-6 space-y-2 text-sm leading-6 text-sand-dim">
+              <p>
+                {isFreeBasic
+                  ? freeCopy.modalSecure
+                  : (copy?.secureNote ?? genericCopy.secureNote)}{' '}
                 {isFreeBasic ? freeCopy.modalPremium : instantDownloadNote}
-              </span>
+              </p>
+              {locale !== 'cs' ? <p>{LEGAL_NOTICE[locale]}</p> : null}
             </div>
 
-            <div className="mt-auto space-y-4">
+            <div className="mt-auto space-y-5">
               {!isFreeBasic ? <div>
-                <label htmlFor="checkout-delivery-email" className="mb-2 block text-xs font-bold text-slate-300">
+                <label htmlFor="checkout-delivery-email" className="site-form-label">
                   {locale === 'en'
                     ? 'Email for document delivery'
                     : locale === 'ua'
@@ -801,10 +727,10 @@ export default function PaymentModal({
                   required
                   value={deliveryEmail}
                   onChange={(event) => setCheckoutDraft((current) => ({ ...current, deliveryEmail: event.target.value }))}
-                  className="w-full rounded-xl border border-white/10 lg-field px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-400 focus:border-[#e8d092]/70 focus:ring-2 focus:ring-[#e8d092]/20"
+                  className="site-input"
                   placeholder={locale === 'cs' ? 'vas@email.cz' : 'you@email.com'}
                 />
-                <p className="mt-1.5 text-[11px] leading-5 text-slate-400">
+                <p className="mt-1.5 text-sm leading-6 text-sand-dim">
                   {locale === 'en'
                     ? 'The download link and customer-zone access will be sent only to this address.'
                     : locale === 'ua'
@@ -814,34 +740,34 @@ export default function PaymentModal({
               </div> : null}
 
               {/* Souhlas s OP + vzdání se odstoupení */}
-              <label className="flex cursor-pointer items-start gap-3 group">
+              <label className="flex cursor-pointer items-start gap-3">
                 <input
                   type="checkbox"
                   data-testid="lease-checkout-consent"
                   checked={gdprConsent}
                   onChange={(e) => setGdprConsent(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 flex-shrink-0 accent-[#c9a852]"
+                  className={`${builderCheckboxClass} mt-0.5`}
                 />
-                <span className="text-xs leading-relaxed text-slate-400 group-hover:text-slate-300 transition">
+                <span className="text-sm leading-6 text-sand">
                   {copy?.consentLabel ? (
                     <>
                       {copy.consentLabel}{' '}
-                      <a href={termsHref(locale)} target="_blank" rel="noopener noreferrer" className="text-[#e8d092] underline hover:text-[#f4e4b8]">
+                      <a href={termsHref(locale)} target="_blank" rel="noopener noreferrer" className="link-gold-elegant">
                         {locale === 'en' ? 'Terms' : locale === 'ua' ? 'Умови' : 'Obchodní podmínky'}
                       </a>
-                      {' · '}
-                      <a href={privacyHref(locale)} target="_blank" rel="noopener noreferrer" className="text-[#e8d092] underline hover:text-[#f4e4b8]">
+                      {', '}
+                      <a href={privacyHref(locale)} target="_blank" rel="noopener noreferrer" className="link-gold-elegant">
                         {locale === 'en' ? 'Privacy Policy' : locale === 'ua' ? 'Політика конфіденційності' : 'Ochrana osobních údajů'}
                       </a>
                     </>
                   ) : (
                     <>
                       {genericCopy.consentStart}{' '}
-                      <a href={termsHref(locale)} target="_blank" rel="noopener noreferrer" className="text-[#e8d092] underline hover:text-[#f4e4b8]">{genericCopy.terms}</a>
+                      <a href={termsHref(locale)} target="_blank" rel="noopener noreferrer" className="link-gold-elegant">{genericCopy.terms}</a>
                       {' '}{genericCopy.consentMiddle}{' '}
-                      <a href={privacyHref(locale)} target="_blank" rel="noopener noreferrer" className="text-[#e8d092] underline hover:text-[#f4e4b8]">{genericCopy.privacy}</a>.{' '}
+                      <a href={privacyHref(locale)} target="_blank" rel="noopener noreferrer" className="link-gold-elegant">{genericCopy.privacy}</a>.{' '}
                       {genericCopy.consentDelivery}{' '}
-                      <strong className="text-slate-300">{genericCopy.consentLoss}</strong>{' '}
+                      <strong className="font-semibold text-cream">{genericCopy.consentLoss}</strong>{' '}
                       {genericCopy.consentLegal}
                     </>
                   )}
@@ -913,34 +839,39 @@ export default function PaymentModal({
                   );
                 }}
                 disabled={isProcessing}
-                className="w-full py-5 bg-gradient-to-r from-[#b38d44] via-[#c9a852] to-[#e8d092] text-[#0a0c12] font-black text-base rounded-full hover:brightness-[1.06] transition-all shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_14px_36px_-12px_rgba(201,168,82,0.55)] active:scale-[0.98] uppercase tracking-tight disabled:opacity-50 disabled:cursor-not-allowed"
+                aria-busy={isProcessing}
+                className="site-button-primary w-full"
               >
                 {isProcessing ? (
-                  <span className="flex items-center justify-center gap-2">
-                    <span className="w-5 h-5 border-2 border-black/40 border-t-black rounded-full animate-spin" />
+                  <>
+                    <span aria-hidden="true" className="h-5 w-5 animate-spin rounded-full border-2 border-navy-ink/30 border-t-navy-ink" />
                     {isFreeBasic ? freeCopy.processing : (copy?.processing ?? genericCopy.processing)}
-                  </span>
+                  </>
                 ) : (
                   isFreeBasic
-                    ? freeCopy.generateCta
-                    : `${copy?.payCtaWithPrice ?? genericCopy.payCta} — ${checkoutPrice} →`
+                    ? freeCopy.generateCta.replace(/\s*→$/, '')
+                    : `${copy?.payCtaWithPrice ?? genericCopy.payCta} — ${checkoutPrice}`
                 )}
               </button>
 
-              <p className="text-center text-[11px] text-slate-400">
-                {isFreeBasic
-                  ? freeCopy.footerSecure
-                  : (copy?.footerSecure ?? genericCopy.footerSecure)}
-              </p>
               {!isFreeBasic ? (
-                <p className="text-center text-[11px] leading-5 text-slate-400">
-                  {genericCopy.companyHint}
-                </p>
+                <p className="text-sm leading-6 text-sand-dim">{genericCopy.companyHint}</p>
               ) : null}
             </div>
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Zbytek textu na ukázce je jen naznačený. */
+function PaperLines() {
+  return (
+    <div className="mt-3 space-y-2.5" aria-hidden="true">
+      <div className="h-2 w-full rounded-[2px] bg-navy-ink/15" />
+      <div className="h-2 w-5/6 rounded-[2px] bg-navy-ink/15" />
+      <div className="h-2 w-4/6 rounded-[2px] bg-navy-ink/15" />
     </div>
   );
 }

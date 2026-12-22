@@ -64,46 +64,42 @@ export default function TrvalyPobytVNajmuPage() {
         { href: '/blog/predani-bytu-najemci-2026', label: 'Předání bytu nájemci' },
       ]}
     >
-      <section id="obcan-cr" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="obcan-cr">
+        <h2>
           1. Občan ČR zpravidla doloží právo byt užívat smlouvou
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Při ohlášení změny místa trvalého pobytu musí občan prokázat totožnost a oprávnění užívat
           dům, byt nebo obytnou místnost. Podle gov.cz lze oprávnění doložit například platnou
           nájemní smlouvou, podnájemní smlouvou, smlouvou o ubytování nebo obdobným dokumentem.
         </p>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Pokud nájemce právo užívání prokáže platnou smlouvou, nepotřebuje k samotnému přihlášení
           ještě samostatný souhlas pronajímatele. Oficiální průvodce MMR a gov.cz uvádějí, že zákaz
           přihlášení trvalého pobytu v nájemní smlouvě je neúčinný a ohlašovna k němu nepřihlíží.
         </p>
-        <div className="rounded-2xl border border-white/8 lg-card p-5 text-sm leading-7 text-slate-400">
-          <ul className="space-y-2">
-            <li>• Trvalý pobyt má evidenční význam.</li>
-            <li>• Nezakládá vlastnické právo ani nové právo byt užívat.</li>
-            <li>• Neprodlouží skončený nájem a sám o sobě nebrání vyklizení.</li>
+          <ul>
+            <li>Trvalý pobyt má evidenční význam.</li>
+            <li>Nezakládá vlastnické právo ani nové právo byt užívat.</li>
+            <li>Neprodlouží skončený nájem a sám o sobě nebrání vyklizení.</li>
           </ul>
-        </div>
       </section>
-
-      <section id="pronajimatel" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="pronajimatel">
+        <h2>
           2. Po skončení nájmu může pronajímatel žádat zrušení adresy
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Pronajímatel nemůže platnému nájemci zabránit v ohlášení trvalého pobytu. Jiná situace
           nastane, když nájem skončil, bývalý nájemce se odstěhoval a adresu si nezměnil. Vlastník
           může na příslušné ohlašovně podat návrh na zrušení údaje o místu trvalého pobytu.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           Podle gov.cz musí být současně splněno, že zaniklo užívací právo a dotyčný už v bytě
           fakticky nebydlí. K doložení se hodí ukončená nájemní smlouva, dohoda o skončení nebo
           výpověď a předávací protokol. Samotný zápis trvalého pobytu není nástrojem pro řešení
           sporu o vystěhování.
         </p>
       </section>
-
       <ArticleInlineCta
         title="Předání bytu zachyťte protokolem"
         body="Nájemní dokumentace má kromě smlouvy zahrnovat i stav bytu, klíče, měřidla a datum skutečného předání."
@@ -112,35 +108,33 @@ export default function TrvalyPobytVNajmuPage() {
         variant="subtle"
         articleSlug={SLUG}
       />
-
-      <section id="cizinec" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="cizinec">
+        <h2>
           3. Cizinec řeší doklad o ubytování podle typu pobytového řízení
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           U žádostí cizinců nejde automaticky o stejný institut jako u změny trvalého pobytu občana
           ČR. Informační portál pro cizince uvádí, že doklad o ubytování je až na výjimky povinnou
           náležitostí žádostí o dlouhodobé vízum a o přechodný, dlouhodobý nebo trvalý pobyt.
         </p>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Ubytování lze podle konkrétního řízení doložit potvrzením o zajištění ubytování, nájemní či
           podnájemní smlouvou nebo vlastnictvím. Platná nájemní smlouva podepsaná oběma stranami
           zpravidla nepotřebuje úředně ověřené podpisy; portál ale doporučuje ověřenou kopii, protože
           dokument zůstává ve správním spise.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           U podnájmu se dokládá také vazba mezi vlastníkem a osobou, která byt poskytuje — typicky
           hlavní nájemní smlouva nebo jiné oprávnění. Přesná forma, stáří dokumentu a způsob podání
           se mohou lišit podle řízení, státní příslušnosti a procesní situace. Generátor nemůže
           zaručit, že úřad dokument v konkrétní žádosti přijme.
         </p>
       </section>
-
-      <section id="checklist" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="checklist">
+        <h2>
           4. Praktický checklist před použitím smlouvy jako podkladu
         </h2>
-        <ul className="space-y-3 text-slate-400">
+        <ul>
           {[
             'Je ve smlouvě přesná a aktuální adresa včetně jednoznačného označení bytu?',
             'Je pronajímatel vlastníkem nebo má doložitelné oprávnění byt přenechat k užívání?',
@@ -149,14 +143,12 @@ export default function TrvalyPobytVNajmuPage() {
             'Ověřili jste na ipc.gov.cz aktuální požadavky právě pro svůj typ pobytového řízení?',
             'Máte pro skončení nájmu předávací protokol s datem, stavem bytu a předáním klíčů?',
           ].map((item) => (
-            <li key={item} className="flex items-start gap-3">
-              <span className="mt-1 text-amber-500">•</span>
-              <span>{item}</span>
+            <li key={item}>
+              {item}
             </li>
           ))}
         </ul>
       </section>
-
       <OfficialSources
         sources={[
           { label: 'gov.cz: Nájem a trvalý pobyt', href: 'https://portal.gov.cz/rozcestniky/najem-a-trvaly-pobyt-RZC-96' },

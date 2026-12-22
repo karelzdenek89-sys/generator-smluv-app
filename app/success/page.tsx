@@ -24,7 +24,6 @@ type SuccessCopy = {
   generated: string;
   purchasedVariant: string;
   paidAmount: string;
-  linkAvailability: string;
   preparing: string;
   downloadPdf: string;
   downloadDocx: string;
@@ -39,7 +38,6 @@ type SuccessCopy = {
   untilExpiry: string;
   myDocuments: string;
   home: string;
-  days: (value: number) => string;
   daysFromPayment: (value: number) => string;
 };
 
@@ -56,7 +54,6 @@ const SUCCESS_COPY: Record<AppLocale, SuccessCopy> = {
     generated: 'Generováno po ověřené platbě • Stripe',
     purchasedVariant: 'Zakoupená varianta',
     paidAmount: 'Zaplacená částka',
-    linkAvailability: 'Dostupnost odkazu',
     preparing: 'Příprava dokumentu probíhá…',
     downloadPdf: 'Stáhnout PDF',
     downloadDocx: 'Stáhnout DOCX',
@@ -65,13 +62,12 @@ const SUCCESS_COPY: Record<AppLocale, SuccessCopy> = {
     retry: 'Zkusit znovu',
     support: 'Kontaktovat podporu',
     included: 'Součást zakoupené varianty',
-    downloadLink: '✓ Odkaz ke stažení',
+    downloadLink: 'Odkaz ke stažení',
     archiveFallback: 'dle zvolené varianty',
-    redownload: '✓ Opakované stažení',
+    redownload: 'Opakované stažení',
     untilExpiry: 'do vypršení odkazu',
     myDocuments: 'Moje dokumenty',
     home: 'Zpět na hlavní stránku',
-    days: (value) => `${value} dní`,
     daysFromPayment: (value) => `${value} dní od zaplacení`,
   },
   en: {
@@ -86,7 +82,6 @@ const SUCCESS_COPY: Record<AppLocale, SuccessCopy> = {
     generated: 'Generated after verified payment • Stripe',
     purchasedVariant: 'Purchased version',
     paidAmount: 'Amount paid',
-    linkAvailability: 'Link availability',
     preparing: 'Preparing the document…',
     downloadPdf: 'Download PDF',
     downloadDocx: 'Download DOCX',
@@ -95,13 +90,12 @@ const SUCCESS_COPY: Record<AppLocale, SuccessCopy> = {
     retry: 'Try again',
     support: 'Contact support',
     included: 'Included in your purchase',
-    downloadLink: '✓ Download link',
+    downloadLink: 'Download link',
     archiveFallback: 'according to the selected version',
-    redownload: '✓ Repeat download',
+    redownload: 'Repeat download',
     untilExpiry: 'until the link expires',
     myDocuments: 'My documents',
     home: 'Back to home page',
-    days: (value) => `${value} days`,
     daysFromPayment: (value) => `${value} days after payment`,
   },
   ua: {
@@ -116,7 +110,6 @@ const SUCCESS_COPY: Record<AppLocale, SuccessCopy> = {
     generated: 'Створено після підтвердженої оплати • Stripe',
     purchasedVariant: 'Придбана версія',
     paidAmount: 'Сплачена сума',
-    linkAvailability: 'Доступність посилання',
     preparing: 'Готуємо документ…',
     downloadPdf: 'Завантажити PDF',
     downloadDocx: 'Завантажити DOCX',
@@ -125,13 +118,12 @@ const SUCCESS_COPY: Record<AppLocale, SuccessCopy> = {
     retry: 'Спробувати ще раз',
     support: 'Звернутися до підтримки',
     included: 'Входить до придбаної версії',
-    downloadLink: '✓ Посилання для завантаження',
+    downloadLink: 'Посилання для завантаження',
     archiveFallback: 'відповідно до вибраної версії',
-    redownload: '✓ Повторне завантаження',
+    redownload: 'Повторне завантаження',
     untilExpiry: 'до завершення дії посилання',
     myDocuments: 'Мої документи',
     home: 'На головну сторінку',
-    days: (value) => `${value} днів`,
     daysFromPayment: (value) => `${value} днів після оплати`,
   },
 };
@@ -155,7 +147,22 @@ type SuccessStatusResponse = {
   lang?: AppLocale;
 };
 
-const pageShell = 'relative min-h-screen bg-transparent px-5 py-14 text-slate-200 sm:px-6 sm:py-16';
+const pageShell = 'site-page pb-20 pt-8 sm:pb-24 sm:pt-12';
+
+/** Hlavička webu je na této stránce skrytá, proto vlastní cesta domů. */
+function BrandLink({ lang }: { lang: AppLocale }) {
+  return (
+    <Link
+      href={withLocale('/', lang)}
+      className="inline-flex min-h-11 items-center text-[1.375rem] text-gold transition-colors hover:text-gold-light [font-family:var(--font-display-stack)]"
+    >
+      SmlouvaHned
+    </Link>
+  );
+}
+
+const quietLink = 'link-gold-elegant inline-flex min-h-11 items-center';
+const factRow = 'flex items-baseline justify-between gap-6 py-3';
 
 function SuccessContent() {
   const searchParams = useSearchParams();
@@ -283,20 +290,20 @@ function SuccessContent() {
   if (!sessionId || (accessResolved && !token)) {
     return (
       <main lang={lang === 'ua' ? 'uk' : lang} className={pageShell}>
-        <div className="mx-auto max-w-xl pt-20 text-center">
-          <h1 className="mb-4 text-3xl font-semibold tracking-tight text-[#f4ecd6] [text-wrap:balance]">
-            {copy.missingTitle}
-          </h1>
-          <p className="mb-8 text-sm text-slate-400">
-            {copy.missingBody}
-          </p>
-          <Link
-            href={withLocale('/', lang)}
-            className="site-button-primary justify-center"
-          >
-            {copy.chooseDocument}
-          </Link>
-          <Link href={withLocale('/zakaznicka-zona', lang)} className="mt-5 block text-sm font-medium text-[#e3c57d] underline decoration-[#e3c57d]/40 underline-offset-4 transition hover:text-[#e8d092]">{copy.myDocuments}</Link>
+        <div className="site-frame">
+          <div className="max-w-xl">
+            <BrandLink lang={lang} />
+            <h1 className="site-heading-xl mt-12 sm:mt-16">{copy.missingTitle}</h1>
+            <p className="site-body-lg mt-4">{copy.missingBody}</p>
+            <div className="mt-8 flex flex-col gap-x-6 gap-y-3 sm:flex-row sm:items-center">
+              <Link href={withLocale('/', lang)} className="site-button-primary">
+                {copy.chooseDocument}
+              </Link>
+              <Link href={withLocale('/zakaznicka-zona', lang)} className={`${quietLink} justify-center`}>
+                {copy.myDocuments}
+              </Link>
+            </div>
+          </div>
         </div>
       </main>
     );
@@ -304,142 +311,102 @@ function SuccessContent() {
 
   return (
     <main lang={lang === 'ua' ? 'uk' : lang} className={pageShell}>
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_8%,rgba(52,211,153,0.07),transparent_38%)]" />
+      <div className="site-frame">
+        <div className="max-w-xl">
+          <BrandLink lang={lang} />
 
-      <div className="relative z-10 mx-auto max-w-xl">
-        <div className="mb-10 text-center">
-          <div
-            className={`mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full text-4xl transition-all duration-500 ${
-              dlState === 'ready'
-                ? 'border border-emerald-400/30 bg-emerald-400/10 text-emerald-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_0_0_8px_rgba(52,211,153,0.06)]'
-                : dlState === 'error'
-                  ? 'border border-rose-400/30 bg-rose-400/10 text-rose-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
-                  : 'border border-white/[0.12] bg-white/[0.05] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
-            }`}
-          >
-            {dlState === 'checking' ? (
-              <div className="h-9 w-9 animate-spin rounded-full border-[3px] border-[#e8d092] border-t-transparent motion-reduce:animate-none" />
-            ) : dlState === 'ready' ? (
-              '✓'
-            ) : (
-              '⚠'
-            )}
+          <div className="mt-12 sm:mt-16" aria-live="polite">
+            <h1 className="site-heading-xl">
+              {dlState === 'checking' ? copy.checkingTitle : dlState === 'ready' ? copy.paidTitle : copy.pendingTitle}
+            </h1>
+            <p className="site-body-lg mt-4">
+              {dlState === 'checking' ? copy.checkingBody : dlState === 'ready' ? copy.readyBody : copy.pendingBody}
+            </p>
           </div>
-          <h1 className="mb-3 text-4xl font-semibold tracking-tight text-[#f4ecd6] [text-wrap:balance] md:text-5xl">
-            {dlState === 'checking' ? copy.checkingTitle : dlState === 'ready' ? copy.paidTitle : copy.pendingTitle}
-          </h1>
+
           {dlState === 'checking' && (
-            <div className="mb-4 px-4">
-              <div className="mb-2 text-sm text-slate-300">
-                {copy.checkingBody}
-              </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06] shadow-[inset_0_1px_2px_rgba(0,0,0,0.35)]">
+            <div className="mt-8">
+              <div className="h-1 w-full overflow-hidden rounded-sm bg-navy-high" aria-hidden="true">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#c9a852] to-[#e8d092] transition-[width] duration-700 ease-out"
+                  className="h-full bg-gold transition-[width] duration-700 ease-out"
                   style={{ width: `${Math.max(5, progress)}%` }}
                 />
               </div>
-            </div>
-          )}
-          {dlState === 'ready' && (
-            <p className="text-sm text-slate-300">{copy.readyBody}</p>
-          )}
-        </div>
-
-        <div className="mb-6 rounded-3xl border border-white/[0.1] lg-card p-6 sm:p-8">
-          <div className="mb-6 flex items-center gap-4 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-5">
-            <div className="flex-shrink-0 text-4xl">📄</div>
-            <div>
-              <div className="text-base font-semibold text-[#f4ecd6]">{purchaseTitle}</div>
-              <div className="mt-1 text-xs font-medium uppercase tracking-[0.14em] text-slate-400">
-                {copy.generated}
-              </div>
-            </div>
-          </div>
-
-          {orderMeta?.tierLabel && orderMeta?.priceLabel && (
-            <div className="mb-6 grid grid-cols-1 gap-2 sm:grid-cols-3">
-              <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-4">
-                <div className="mb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
-                  {copy.purchasedVariant}
-                </div>
-                <div className="text-sm font-semibold tabular-nums text-slate-100">
-                  {orderMeta.packageLabel ?? orderMeta.tierLabel}
-                </div>
-              </div>
-              <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-4">
-                <div className="mb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
-                  {copy.paidAmount}
-                </div>
-                <div className="text-sm font-semibold tabular-nums text-slate-100">
-                  {orderMeta.priceLabel}
-                </div>
-              </div>
-              <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-4">
-                <div className="mb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
-                  {copy.linkAvailability}
-                </div>
-                <div className="text-sm font-semibold tabular-nums text-slate-100">
-                  {copy.days(orderMeta.archiveDays ?? 0)}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {dlState === 'checking' && (
-            <div className="flex flex-col items-center justify-center gap-3 py-5">
-              <p className="text-sm text-slate-300">
-                {copy.preparing}
-              </p>
-            </div>
-          )}
-
-          {dlState === 'ready' && (
-            <div className="space-y-3">
-              <a
-                href={downloadUrl ?? '#'}
-                className="site-button-primary w-full justify-center"
-              >
-                {copy.downloadPdf}
-              </a>
-              {orderMeta?.addOns?.includes('docx') && docxDownloadUrl ? (
-                <a
-                  href={docxDownloadUrl}
-                  className="site-button-secondary w-full justify-center"
-                >
-                  {copy.downloadDocx}
-                </a>
-              ) : null}
+              <p className="mt-3 text-sm text-sand-dim">{copy.preparing}</p>
             </div>
           )}
 
           {dlState === 'error' && (
-            <div className="rounded-2xl border border-rose-400/25 bg-rose-500/[0.08] p-5 text-center">
-              <p className="mb-1 text-sm font-semibold text-rose-200">
-                {copy.pendingTitle}
-              </p>
-              <p className="mb-4 text-xs leading-5 text-slate-300">
-                {copy.pendingBody}
-              </p>
-              <div className="flex flex-col justify-center gap-2 sm:flex-row">
-                <button
-                  onClick={() => {
-                    setDlState('checking');
-                    setProgress(0);
-                    setRetryCount((current) => current + 1);
-                  }}
-                  className="site-button-primary justify-center"
-                >
-                  {copy.retry}
-                </button>
-                <a
-                  href="mailto:info@smlouvahned.cz"
-                  className="site-button-secondary justify-center"
-                >
-                  {copy.support}
-                </a>
-              </div>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <button
+                type="button"
+                onClick={() => {
+                  setDlState('checking');
+                  setProgress(0);
+                  setRetryCount((current) => current + 1);
+                }}
+                className="site-button-primary"
+              >
+                {copy.retry}
+              </button>
+              <a href="mailto:info@smlouvahned.cz" className="site-button-secondary">
+                {copy.support}
+              </a>
             </div>
+          )}
+
+          {dlState === 'ready' && (
+            <div className="site-content-card mt-8 p-5 sm:p-8">
+              <p className="text-lg font-semibold text-cream [overflow-wrap:anywhere]">{purchaseTitle}</p>
+              <p className="mt-1 text-sm text-sand-dim">{copy.generated}</p>
+
+              <div className="mt-6 flex flex-col gap-3">
+                <a href={downloadUrl ?? '#'} className="site-button-primary w-full">
+                  {copy.downloadPdf}
+                </a>
+                {orderMeta?.addOns?.includes('docx') && docxDownloadUrl ? (
+                  <a href={docxDownloadUrl} className="site-button-secondary w-full">
+                    {copy.downloadDocx}
+                  </a>
+                ) : null}
+              </div>
+
+              <dl className="rows mt-8 text-sm">
+                {orderMeta?.tierLabel && orderMeta?.priceLabel ? (
+                  <>
+                    <div className={factRow}>
+                      <dt className="text-sand-dim">{copy.purchasedVariant}</dt>
+                      <dd className="text-right font-medium text-cream">{orderMeta.packageLabel ?? orderMeta.tierLabel}</dd>
+                    </div>
+                    <div className={factRow}>
+                      <dt className="text-sand-dim">{copy.paidAmount}</dt>
+                      <dd className="text-right font-medium tabular-nums text-cream">{orderMeta.priceLabel}</dd>
+                    </div>
+                  </>
+                ) : null}
+                <div className={factRow}>
+                  <dt className="text-sand-dim">{copy.downloadLink}</dt>
+                  <dd className="text-right font-medium tabular-nums text-cream">
+                    {orderMeta?.archiveDays ? copy.daysFromPayment(orderMeta.archiveDays) : copy.archiveFallback}
+                  </dd>
+                </div>
+                <div className={factRow}>
+                  <dt className="text-sand-dim">{copy.redownload}</dt>
+                  <dd className="text-right font-medium text-cream">{copy.untilExpiry}</dd>
+                </div>
+              </dl>
+            </div>
+          )}
+
+          {orderMeta?.includedItems && orderMeta.includedItems.length > 0 && (
+            <section className="mt-10">
+              <h2 className="text-lg">{copy.included}</h2>
+              <ul className="rows mt-4 text-base text-sand">
+                {orderMeta.includedItems.map((item) => (
+                  <li key={item} className="py-3">{item}</li>
+                ))}
+              </ul>
+            </section>
           )}
 
           {/* Volitelné pokračování případu až po jediném ověření platby.
@@ -449,13 +416,15 @@ function SuccessContent() {
             orderMeta?.contractType === 'lease' ||
             orderMeta?.contractType === 'car_sale'
           ) ? (
-            <CaseOfferCard
-              sessionId={sessionId}
-              token={token}
-              packageKey={orderMeta.packageKey}
-              tier={orderMeta.tier}
-              contractType={orderMeta.contractType}
-            />
+            <div className="mt-10">
+              <CaseOfferCard
+                sessionId={sessionId}
+                token={token}
+                packageKey={orderMeta.packageKey}
+                tier={orderMeta.tier}
+                contractType={orderMeta.contractType}
+              />
+            </div>
           ) : null}
 
           {/* Navazující nabídka až po ověřené platbě, nikdy v checkoutu. */}
@@ -469,63 +438,19 @@ function SuccessContent() {
             />
           ) : null}
 
-          {orderMeta?.includedItems && orderMeta.includedItems.length > 0 && (
-            <div className="mt-5 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4">
-              <div className="mb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#e3c57d]">
-                {copy.included}
-              </div>
-              <ul className="space-y-1.5 text-sm text-slate-300">
-                {orderMeta.includedItems.map((item) => (
-                  <li key={item} className="flex items-start gap-2">
-                    <span className="mt-0.5 text-[#e3c57d]">•</span>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          <div className="mt-5 grid grid-cols-2 gap-2 text-center">
-            <div className="rounded-xl border border-emerald-400/15 bg-emerald-400/[0.05] p-3">
-              <div className="mb-0.5 text-xs font-semibold text-emerald-300">
-                {copy.downloadLink}
-              </div>
-              <div className="text-xs tabular-nums text-slate-400">
-                {orderMeta?.archiveDays
-                  ? copy.daysFromPayment(orderMeta.archiveDays)
-                  : copy.archiveFallback}
-              </div>
-            </div>
-            <div className="rounded-xl border border-emerald-400/15 bg-emerald-400/[0.05] p-3">
-              <div className="mb-0.5 text-xs font-semibold text-emerald-300">
-                {copy.redownload}
-              </div>
-              <div className="text-xs text-slate-400">{copy.untilExpiry}</div>
-            </div>
-          </div>
-        </div>
-
-        <div className={`grid gap-3 ${lang === 'cs' ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
-          <Link
-            href={withLocale('/zakaznicka-zona', lang)}
-            className="lg-card lg-interactive rounded-2xl border border-white/[0.1] px-6 py-4 text-center text-sm font-semibold text-slate-100"
-          >
-            {copy.myDocuments}
-          </Link>
-          {lang === 'cs' ? (
-            <Link
-              href="/moje"
-              className="lg-card lg-interactive rounded-2xl border border-white/[0.1] px-6 py-4 text-center text-sm font-semibold text-slate-100"
-            >
-              Můj účet
+          <div className="mt-10 flex flex-wrap gap-x-8 gap-y-1">
+            <Link href={withLocale('/zakaznicka-zona', lang)} className={quietLink}>
+              {copy.myDocuments}
             </Link>
-          ) : null}
-          <Link
-            href={withLocale('/', lang)}
-            className="lg-card lg-interactive rounded-2xl border border-white/[0.1] px-6 py-4 text-center text-sm font-semibold text-slate-100"
-          >
-            {copy.home}
-          </Link>
+            {lang === 'cs' ? (
+              <Link href="/moje" className={quietLink}>
+                Můj účet
+              </Link>
+            ) : null}
+            <Link href={withLocale('/', lang)} className={quietLink}>
+              {copy.home}
+            </Link>
+          </div>
         </div>
       </div>
     </main>

@@ -7,14 +7,14 @@ export const metadata: Metadata = {
 
 export default function InternalReportingLoginPage() {
   return (
-    <main className="min-h-screen bg-transparent px-6 py-20 text-slate-200">
+    <main className="site-page px-5 py-16 sm:px-6 sm:py-20">
       <form
         method="post"
         action="/interni/analytics/auth"
-        className="mx-auto max-w-md rounded-3xl border border-white/[0.1] lg-card p-7 sm:p-8"
+        className="mx-auto max-w-md"
       >
-        <h1 className="font-serif text-2xl font-semibold tracking-tight text-[#f4ecd6]">Interní reporting</h1>
-        <p className="mt-3 text-sm leading-6 text-slate-300">Zadejte přístupové heslo. Heslo se nepřenáší v URL.</p>
+        <h1 className="site-heading-lg">Interní reporting</h1>
+        <p className="site-body mt-3">Zadejte přístupové heslo. Heslo se nepřenáší v URL.</p>
         <label htmlFor="reporting-secret" className="site-form-label mt-6">
           Přístupové heslo
         </label>
@@ -24,9 +24,9 @@ export default function InternalReportingLoginPage() {
           type="password"
           autoComplete="current-password"
           required
-          className="mt-2 w-full rounded-xl border lg-field px-4 py-3 text-white outline-none transition focus:border-[#e8d092]/70"
+          className="site-input"
         />
-        <button type="submit" className="site-button-primary mt-5 w-full justify-center">
+        <button type="submit" className="site-button-primary mt-6 w-full">
           Přihlásit se
         </button>
       </form>

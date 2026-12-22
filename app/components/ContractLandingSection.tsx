@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { getPriceRevealCopy, PRICE_REVEAL_VARIANT } from '@/lib/price-reveal-copy';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -18,7 +18,8 @@ import type { MonetizationMode } from '@/lib/monetization-policy';
 import { getContractLandingChromeCopy } from '@/lib/i18n/contract-landing-copy';
 
 export interface ContractLandingBenefit {
-  icon: string;
+  /** Dědictví starých překladů; nevykresluje se. */
+  icon?: string;
   text: string;
 }
 
@@ -52,6 +53,8 @@ export interface ContractLandingSectionProps {
   monetizationMode?: MonetizationMode;
   experimentId?: string | null;
   experimentVariant?: string | null;
+  /** Další rozbalovací řádky (průvodce, balíček) ve stejném seznamu jako podrobnosti. */
+  extraFolds?: ReactNode;
 }
 
 export default function ContractLandingSection({
@@ -73,8 +76,8 @@ export default function ContractLandingSection({
   monetizationMode,
   experimentId,
   experimentVariant,
+  extraFolds,
 }: ContractLandingSectionProps) {
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
   const pathname = usePathname();
   const locale = useBuilderLocale();
   const contractType = getContractTypeByPath(pathname);
@@ -157,136 +160,119 @@ export default function ContractLandingSection({
 
   return (
     <>
-      {contractType ? <BuilderLocaleNotice contractType={contractType} /> : null}
-      <section className="mx-auto max-w-7xl px-4 pb-8 pt-10 lg:px-8 lg:pt-14">
-        <div className="max-w-3xl">
-          <div className="site-kicker">{badge}</div>
-          <h1 className="site-heading-xl mt-5 max-w-4xl text-[#f2e7c8]">
-            {h1Main} {h1Accent ? <span className="site-gold">{h1Accent}</span> : null}
-            {h1Suffix ? <> {h1Suffix}</> : null}
+      <section className="site-frame grid gap-x-16 gap-y-10 pb-12 pt-12 lg:pt-16 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <div>
+          <h1 className="site-heading-xl">
+            {h1Main}
+            {h1Accent ? ` ${h1Accent}` : null}
+            {h1Suffix ? ` ${h1Suffix}` : null}
           </h1>
-          <p className="site-body-lg mt-5 max-w-3xl text-[#ddd5c7]">{subtitle}</p>
-          {monetizationMode !== 'free_experiment' ? (
-            <p data-testid="paid-document-notice" className="mt-4 text-sm leading-6 text-amber-200">{getPriceRevealCopy(locale).notice}</p>
-          ) : null}
-          <p className="mt-2 text-xs leading-5 text-slate-400">{getPriceRevealCopy(locale).draft}</p>
+          <p className="site-body-lg mt-5 max-w-[65ch]">{subtitle}</p>
 
-          <div className="mt-7 flex flex-wrap gap-3">
-            <button onClick={() => scrollTo(formId)} className="site-button-primary">
+          <div className="mt-8 flex flex-wrap gap-3">
+            <button type="button" onClick={() => scrollTo(formId)} className="site-button-primary">
               {ctaLabel}
             </button>
-            <button onClick={openDetailsAndScroll} className="site-button-secondary">
+            <button type="button" onClick={openDetailsAndScroll} className="site-button-secondary">
               {chromeCopy.whatIsIncluded}
             </button>
           </div>
 
+          <div className="mt-6 max-w-[65ch] space-y-2 text-sm leading-6 text-sand-dim">
+            {monetizationMode !== 'free_experiment' ? (
+              <p data-testid="paid-document-notice">{getPriceRevealCopy(locale).notice}</p>
+            ) : null}
+            <p>{getPriceRevealCopy(locale).draft}</p>
+          </div>
+
           {guideHref ? (
-            <div className="mt-5">
-              <Link href={guideHref} className="text-sm font-medium text-[#d6ac60] hover:text-[#e0b870]">
-                {guideLabel}
-              </Link>
-            </div>
+            <Link href={guideHref} className="link-gold-elegant mt-3 inline-flex min-h-11 items-center text-sm">
+              {guideLabel}
+            </Link>
           ) : null}
         </div>
 
-        <div className="mt-8 grid gap-3 sm:grid-cols-2">
+        <ul className="rows self-start">
           {benefits.map((item) => (
-            <div key={item.text} className="site-content-card-soft rounded-[1.25rem] px-5 py-4">
-              <div className="flex items-start gap-3">
-                <span className="text-lg leading-none">{item.icon}</span>
-                <p className="text-sm leading-6 text-[#ddd5c7]">{item.text}</p>
-              </div>
-            </div>
+            <li key={item.text} className="py-3 text-base leading-7 text-sand">{item.text}</li>
           ))}
-        </div>
+        </ul>
       </section>
 
-      <details id="obsah" className="group mx-auto max-w-7xl scroll-mt-24 px-4 pb-5 lg:px-8">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 lg-card lg-interactive rounded-2xl border border-white/[0.1] px-5 py-4 text-left [&::-webkit-details-marker]:hidden">
-          <span>
-            <span className="block text-sm font-semibold text-[#f2e7c8]">{chromeCopy.detailsTitle}</span>
-            <span className="mt-1 block text-xs leading-5 text-[#9f9584]">{chromeCopy.detailsDescription}</span>
-          </span>
-          <span className="shrink-0 text-lg text-[#d6ac60] transition-transform group-open:rotate-45">+</span>
-        </summary>
+      {contractType ? <BuilderLocaleNotice contractType={contractType} /> : null}
 
-        <div className="pt-6">
-          <WhyNotGenericBlock
-            compact
-            documentHint={differentiationHint}
-            contractType={contractType}
-            monetizationMode={monetizationMode}
-          />
+      <div className="site-frame">
+        <details id="obsah" className="fold scroll-mt-24">
+          <summary>
+            <span>
+              <span className="fold__title">{chromeCopy.detailsTitle}</span>
+              <span className="fold__hint">{chromeCopy.detailsDescription}</span>
+            </span>
+          </summary>
 
-          <section className="mt-6 border-t border-white/[0.08] pt-8">
-            <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr]">
-              <div className="site-content-card rounded-[1.75rem] p-7">
-                <div className="site-kicker">{chromeCopy.documentContents}</div>
-                <h2 className="site-heading-lg mt-4 text-[#f2e7c8]">{chromeCopy.whatDocumentIncludes}</h2>
-                <p className="site-body mt-4 text-[#d2c8b9]">{chromeCopy.structuredDescription}</p>
-                <ul className="mt-6 space-y-4">
+          <div className="fold__body space-y-16">
+            <section className="grid gap-x-16 gap-y-12 lg:grid-cols-2">
+              <div>
+                <h2 className="site-heading-lg">{chromeCopy.documentContents}</h2>
+                <p className="mt-2 text-sm text-sand-dim">{badge}</p>
+                <p className="site-body mt-4 max-w-[65ch]">{chromeCopy.structuredDescription}</p>
+                <ul className="rows mt-6">
                   {contents.map((item) => (
-                    <li key={item} className="flex items-start gap-3 text-base leading-8 text-[#e3dbcf]">
-                      <span className="mt-2 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[rgba(214,172,96,0.14)] text-xs font-bold text-[#d6ac60]">✓</span>
-                      <span>{item}</span>
-                    </li>
+                    <li key={item} className="py-3 text-base leading-7 text-sand">{item}</li>
                   ))}
                 </ul>
               </div>
 
-              <div className="space-y-6">
-                <div className="site-content-card rounded-[1.75rem] p-7">
-                  <div className="site-kicker">{chromeCopy.typicalUse}</div>
-                  <h2 className="site-heading-lg mt-4 text-[#f2e7c8]">{chromeCopy.whenSuitable}</h2>
-                  <ul className="mt-6 space-y-4">
+              <div className="space-y-12">
+                <div>
+                  <h2 className="site-heading-lg">{chromeCopy.whenSuitable}</h2>
+                  <ul className="rows mt-6">
                     {whenSuitable.map((item) => (
-                      <li key={item} className="flex items-start gap-3 text-base leading-8 text-[#ddd5c7]">
-                        <span className="mt-2 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-white/[0.12] text-xs text-[#d6ac60]">→</span>
-                        <span>{item}</span>
-                      </li>
+                      <li key={item} className="py-3 text-base leading-7 text-sand">{item}</li>
                     ))}
                   </ul>
                 </div>
 
                 {whenOther?.length ? (
-                  <div className="site-content-card rounded-[1.75rem] p-7">
-                    <div className="site-kicker">{chromeCopy.otherDocument}</div>
-                    <h3 className="mt-4 text-2xl font-semibold tracking-[-0.03em] text-[#f2e7c8]">{chromeCopy.whenOther}</h3>
-                    <div className="mt-6 space-y-3">
+                  <div>
+                    <h3 className="text-lg">{chromeCopy.whenOther}</h3>
+                    <ul className="rows mt-4">
                       {whenOther.map((item) => (
-                        <Link key={item.href} href={item.href} className="lg-card lg-interactive block rounded-2xl border border-white/[0.08] px-5 py-4">
-                          <div className="text-sm font-semibold text-[#d6ac60]">{item.label}</div>
-                          <p className="mt-1 text-sm leading-7 text-[#d2c8b9]">{item.text}</p>
-                        </Link>
+                        <li key={item.href}>
+                          <Link href={item.href} className="group block py-4">
+                            <span className="block text-base font-medium text-cream transition-colors group-hover:text-gold-light">{item.label}</span>
+                            <span className="mt-1 block text-sm leading-6 text-sand-dim">{item.text}</span>
+                          </Link>
+                        </li>
                       ))}
-                    </div>
+                    </ul>
                   </div>
                 ) : null}
               </div>
-            </div>
-          </section>
+            </section>
 
-          <section className="mt-8 border-t border-white/[0.08] pt-8">
-            <div className="max-w-3xl">
-              <div className="site-kicker">{chromeCopy.faq}</div>
-              <h2 className="site-heading-lg mt-4 text-[#f2e7c8]">{chromeCopy.commonQuestions}</h2>
-            </div>
-            <div className="mt-6 max-w-3xl space-y-3">
-              {faq.map((item, index) => (
-                <div key={item.q} className="site-content-card-soft overflow-hidden rounded-[1.5rem]">
-                  <button className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left" onClick={() => setOpenFaq(openFaq === index ? null : index)} aria-expanded={openFaq === index}>
-                    <span className="text-base font-semibold leading-7 text-[#f2e7c8]">{item.q}</span>
-                    <span className="text-xl text-[#d6ac60]">{openFaq === index ? '−' : '+'}</span>
-                  </button>
-                  {openFaq === index ? (
-                    <div className="border-t border-white/[0.08] px-6 pb-5 pt-4 text-base leading-8 text-[#d2c8b9]">{item.a}</div>
-                  ) : null}
-                </div>
-              ))}
-            </div>
-          </section>
-        </div>
-      </details>
+            <WhyNotGenericBlock
+              compact
+              documentHint={differentiationHint}
+              contractType={contractType}
+              monetizationMode={monetizationMode}
+            />
+
+            <section>
+              <h2 className="site-heading-lg">{chromeCopy.commonQuestions}</h2>
+              <div className="mt-6 max-w-3xl">
+                {faq.map((item) => (
+                  <details key={item.q} className="fold">
+                    <summary><span className="fold__title">{item.q}</span></summary>
+                    <div className="fold__body max-w-[65ch] text-base leading-7 text-sand">{item.a}</div>
+                  </details>
+                ))}
+              </div>
+            </section>
+          </div>
+        </details>
+        {extraFolds}
+      </div>
     </>
   );
 }

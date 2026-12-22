@@ -1,7 +1,6 @@
 ﻿'use client';
 
 import React, { use, useEffect, useId, useMemo, useState } from 'react';
-import Link from 'next/link';
 import type { CheckoutAuthorization } from '@/lib/checkout-authorization';
 import { useBuilderDraft } from '@/lib/use-builder-draft';
 import ContractPreview from '@/app/components/ContractPreview';
@@ -30,6 +29,20 @@ import { getPackageBuilderFlowCopy, getPackageUpsellCopy } from '@/lib/i18n/pack
 import BuilderUserRoleField from '@/app/components/partners/BuilderUserRoleField';
 import type { PartnerUserRole } from '@/lib/partners/types';
 import BuilderHeader from '@/app/components/BuilderHeader';
+import {
+  BuilderCheckoutPanel,
+  BuilderFormHeading,
+  BuilderMissing,
+  BuilderPackageActive,
+  BuilderPackageFold,
+  BuilderReview,
+  CheckRow,
+  Field,
+  SectionTitle,
+  builderAsideClass,
+  builderLayoutClass,
+  builderSectionClass,
+} from '@/app/components/BuilderFormParts';
 
 type FormData = {
   partnerUserRole: PartnerUserRole;
@@ -52,31 +65,8 @@ type FormData = {
   tier: 'basic' | 'complete';
 };
 
-const inputClass = 'w-full lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-[#e8d092]/70 focus:ring-2 focus:ring-[#e8d092]/15 transition';
-const cardClass = 'lg-card border border-white/[0.1] rounded-3xl p-6';
-
-function SectionTitle({ index, title, subtitle }: { index: string; title: string; subtitle?: string }) {
-  return (
-    <div className="mb-6">
-      <div className="text-[11px] font-black uppercase tracking-[0.22em] text-[#e8d092]/90">{index}. {title}</div>
-      {subtitle && <p className="mt-2 text-sm text-slate-400">{subtitle}</p>}
-    </div>
-  );
-}
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  const autoId = useId();
-  const child = React.isValidElement<{ id?: string }>(children)
-    ? React.cloneElement(children, { id: children.props.id ?? autoId })
-    : children;
-  const targetId = React.isValidElement<{ id?: string }>(child) ? child.props.id : autoId;
-  return (
-    <label htmlFor={targetId} className="block">
-      <span className="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wide">{label}</span>
-      {child}
-    </label>
-  );
-}
+const inputClass = 'site-input';
+const cardClass = builderSectionClass;
 
 function PracovniPageContent() {
   const [packageKeyFromUrl, setPackageKeyFromUrl] = useState<string | null>(null);
@@ -242,83 +232,54 @@ function PracovniPageContent() {
     setShowPreviewModal(true);
   };
 
-  const scoreColor = risk.score >= 85 ? 'text-emerald-400' : risk.score >= 65 ? 'text-amber-400' : 'text-red-400';
-
   return (
     <>
-    <main className="min-h-screen bg-transparent text-slate-200 font-sans pb-24">
-      <BuilderHeader docType={ui.header.docType} brand={ui.header.brand} locale={builderLocale} />
+      <main className="site-page contract-builder pb-24">
+        <BuilderHeader docType={ui.header.docType} brand={ui.header.brand} locale={builderLocale} />
 
-      <ContractLandingSection
-        badge={ui.landing.badge}
-        h1Main={ui.landing.h1Main}
-        h1Accent={ui.landing.h1Accent}
-        subtitle={ui.landing.subtitle}
-        benefits={ui.landing.benefits}
-        contents={ui.landing.contents}
-        whenSuitable={ui.landing.whenSuitable}
-        whenOther={ui.landing.whenOther}
-        faq={ui.landing.faq}
-        ctaLabel={ui.landing.ctaLabel}
-        formId="formular"
-        guideHref={ui.landing.guideHref}
-        guideLabel={ui.landing.guideLabel}
-      />
+        <ContractLandingSection
+          badge={ui.landing.badge}
+          h1Main={ui.landing.h1Main}
+          h1Accent={ui.landing.h1Accent}
+          subtitle={ui.landing.subtitle}
+          benefits={ui.landing.benefits}
+          contents={ui.landing.contents}
+          whenSuitable={ui.landing.whenSuitable}
+          whenOther={ui.landing.whenOther}
+          faq={ui.landing.faq}
+          ctaLabel={ui.landing.ctaLabel}
+          formId="formular"
+          guideHref={ui.landing.guideHref}
+          guideLabel={ui.landing.guideLabel}
+          extraFolds={!isEmployerStart && packageUpsell ? (
+            <BuilderPackageFold
+              title={packageUpsell.title}
+              description={packageUpsell.body}
+              notice={packageUpsell.appendixNotice}
+              href="/balicek-zamestnavatel"
+              linkLabel={packageUpsell.cta}
+            />
+          ) : undefined}
+        />
 
-      {isEmployerStart ? (
-        <div className="max-w-7xl mx-auto px-4 pt-8 lg:px-8">
-          <div className="rounded-[1.75rem] border border-amber-500/25 bg-[rgba(255,255,255,0.04)] p-6">
-            <div className="text-[10px] font-black uppercase tracking-[0.18em] text-[#e8d092]">
-              {packageUpsell?.badge ?? packageConfig.badge}
-            </div>
-            <div className="mt-3 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-              <div className="max-w-3xl">
-                <h2 className="text-2xl font-semibold tracking-tight text-white">
-                  {packageUpsell?.title ?? packageConfig.builderTitle}
-                </h2>
-                <p className="mt-3 text-sm leading-relaxed text-slate-300">
-                  {packageUpsell?.body ?? packageConfig.builderDescription}
-                </p>
-              </div>
-              <div className="rounded-2xl border border-white/10 bg-white/4 px-5 py-4">
-                <div className="text-xs uppercase tracking-[0.18em] text-slate-400">{packageFlowCopy?.priceHeading}</div>
-                <div className="mt-2 text-lg font-semibold text-white">{packageConfig.priceLabel}</div>
-                <Link href="/pracovni" className="mt-3 inline-block text-xs leading-relaxed text-[#cbbba0] transition hover:text-white">
-                  {packageFlowCopy?.backToStandalone}
-                </Link>
-              </div>
-            </div>
+        {isEmployerStart ? (
+          <div className="site-frame">
+            <BuilderPackageActive
+              title={packageUpsell?.title ?? packageConfig.builderTitle}
+              description={packageUpsell?.body ?? packageConfig.builderDescription}
+              priceHeading={packageFlowCopy?.priceHeading}
+              priceLabel={packageConfig.priceLabel}
+              backHref="/pracovni"
+              backLabel={packageFlowCopy?.backToStandalone}
+            />
           </div>
-        </div>
-      ) : packageUpsell ? (
-        <div className="max-w-7xl mx-auto px-4 pt-8 lg:px-8">
-          <Link href="/balicek-zamestnavatel" className="interactive-card lg-card block rounded-[1.75rem] border border-[rgba(197,160,89,0.18)] p-6">
-            <div className="text-[10px] font-black uppercase tracking-[0.18em] text-[#e8d092]">{packageUpsell.badge}</div>
-            <div className="mt-3 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-              <div className="max-w-3xl">
-                <h2 className="text-2xl font-semibold tracking-tight text-white">{packageUpsell.title}</h2>
-                <p className="mt-3 text-sm leading-relaxed text-slate-300">
-                  {packageUpsell.body}
-                </p>
-                {packageUpsell.appendixNotice ? (
-                  <p className="mt-3 text-xs leading-6 text-[#bba98c]">{packageUpsell.appendixNotice}</p>
-                ) : null}
-              </div>
-              <span className="text-sm font-semibold text-amber-300">{packageUpsell.cta}</span>
-            </div>
-          </Link>
-        </div>
-      ) : null}
+        ) : null}
 
-      <div className="max-w-7xl mx-auto px-4 py-8 lg:px-8">
-        <div className="grid lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-7 space-y-6">
+        <div className={builderLayoutClass}>
+          <div className="min-w-0">
 
-            <div id="formular" className="space-y-6">
-              <div className="mb-6 border-t border-white/[0.08] pt-8">
-                <h2 className="text-lg font-black text-white uppercase tracking-wide">{ui.form.title}</h2>
-                <p className="text-sm text-slate-400 mt-1">{ui.form.requiredHint}</p>
-              </div>
+            <div id="formular">
+              <BuilderFormHeading title={ui.form.title} hint={ui.form.requiredHint} />
               <BuilderUserRoleField
                 contractType="employment"
                 locale={builderLocale}
@@ -327,8 +288,8 @@ function PracovniPageContent() {
               />
 
               <section className={cardClass}>
-                <SectionTitle index="01" title={ui.sections.employer.title} subtitle={ui.sections.employer.subtitle} />
-                <div className="grid sm:grid-cols-2 gap-4">
+                <SectionTitle title={ui.sections.employer.title} subtitle={ui.sections.employer.subtitle} />
+                <div className="grid sm:grid-cols-2 gap-5">
                   <Field label={ui.fields.employerName}><input className={inputClass} name="employerName" value={form.employerName} onChange={set} placeholder={ui.page.placeholders.employerName} required /></Field>
                   <Field label={ui.fields.employerIco}><input className={inputClass} name="employerIco" value={form.employerIco} onChange={set} placeholder={ui.page.placeholders.employerIco} /></Field>
                   <Field label={ui.fields.employerAddress}><input className={inputClass} name="employerAddress" value={form.employerAddress} onChange={set} placeholder={ui.page.placeholders.employerAddress} /></Field>
@@ -337,8 +298,8 @@ function PracovniPageContent() {
               </section>
 
               <section className={cardClass}>
-                <SectionTitle index="02" title={ui.sections.employee.title} />
-                <div className="grid sm:grid-cols-2 gap-4">
+                <SectionTitle title={ui.sections.employee.title} />
+                <div className="grid sm:grid-cols-2 gap-5">
                   <Field label={ui.fields.employeeName}><input className={inputClass} name="employeeName" value={form.employeeName} onChange={set} placeholder={ui.page.placeholders.employeeName} required /></Field>
                   <Field label={ui.fields.employeeBirth}><input className={inputClass} name="employeeBirth" value={form.employeeBirth} onChange={set} placeholder={ui.page.placeholders.employeeBirth} /></Field>
                   <Field label={ui.fields.employeeAddress}><input className={inputClass} name="employeeAddress" value={form.employeeAddress} onChange={set} placeholder={ui.page.placeholders.employeeAddress} /></Field>
@@ -347,13 +308,13 @@ function PracovniPageContent() {
               </section>
 
               <section className={cardClass}>
-                <SectionTitle index="03" title={ui.sections.job.title} subtitle={ui.sections.job.subtitle} />
-                <div className="grid sm:grid-cols-2 gap-4">
+                <SectionTitle title={ui.sections.job.title} subtitle={ui.sections.job.subtitle} />
+                <div className="grid sm:grid-cols-2 gap-5">
                   <Field label={ui.fields.jobTitle}><input className={inputClass} name="jobTitle" value={form.jobTitle} onChange={set} placeholder={ui.page.placeholders.jobTitle} required /></Field>
                   <Field label={ui.fields.workPlace}><input className={inputClass} name="workPlace" value={form.workPlace} onChange={set} placeholder={ui.page.placeholders.workPlace} required /></Field>
                   <div className="sm:col-span-2">
                     <Field label={ui.fields.jobDescription}>
-                      <textarea className="w-full min-h-[80px] resize-y lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-[#e8d092]/70 transition" name="jobDescription" value={form.jobDescription} onChange={set} placeholder={ui.page.placeholders.jobDescription} />
+                      <textarea className="site-textarea" name="jobDescription" value={form.jobDescription} onChange={set} placeholder={ui.page.placeholders.jobDescription} />
                     </Field>
                   </div>
                   <Field label={ui.fields.remoteWork}>
@@ -368,8 +329,8 @@ function PracovniPageContent() {
               </section>
 
               <section className={cardClass}>
-                <SectionTitle index="04" title={ui.sections.term.title} />
-                <div className="grid sm:grid-cols-2 gap-4">
+                <SectionTitle title={ui.sections.term.title} />
+                <div className="grid sm:grid-cols-2 gap-5">
                   <Field label={ui.fields.employmentType}>
                     <select aria-label={ui.options.indefinite} className={inputClass} name="employmentType" value={form.employmentType} onChange={set}>
                       <option value="indefinite">{ui.options.indefinite}</option>
@@ -383,23 +344,19 @@ function PracovniPageContent() {
                       <input className={inputClass} name="trialPeriodMonths" value={form.trialPeriodMonths} onChange={set} type="number" min="0" max={trialLimit} step="1" aria-describedby={trialLimitExceeded ? trialWarningId : undefined} />
                     </Field>
                     {trialLimitExceeded && (
-                      <p id={trialWarningId} className="mt-1.5 text-xs text-red-400 font-medium">⚠ {ui.page.hints.trialMaxWarning(trialLimit)}</p>
+                      <p id={trialWarningId} className="mt-1.5 text-sm leading-6 text-red-400">{ui.page.hints.trialMaxWarning(trialLimit)}</p>
                     )}
                   </div>
                   <Field label={ui.fields.noticePeriod}><input className={inputClass} name="noticePeriod" value={form.noticePeriod} onChange={set} type="number" min="2" max="6" /></Field>
-                  <label className={`col-span-2 flex items-start gap-3 rounded-2xl border p-4 cursor-pointer transition ${form.isManager ? 'border-[#c9a852]/70 bg-[#c9a852]/[0.08] ring-1 ring-[#c9a852]/25' : 'lg-card border-white/[0.1] hover:border-[#e8d092]/35'}`}>
-                    <input type="checkbox" name="isManager" checked={form.isManager} onChange={set} className="mt-1 h-5 w-5 accent-amber-500" />
-                    <div>
-                      <div className="text-sm font-semibold text-white">{ui.fields.isManager}</div>
-                      <div className="mt-1 text-xs leading-relaxed text-slate-400">{ui.page.hints.managerRole}</div>
-                    </div>
-                  </label>
+                  <div className="sm:col-span-2">
+                    <CheckRow name="isManager" checked={form.isManager} onChange={set} label={ui.fields.isManager} hint={ui.page.hints.managerRole} />
+                  </div>
                 </div>
               </section>
 
               <section className={cardClass}>
-                <SectionTitle index="05" title={ui.sections.hours.title} />
-                <div className="grid sm:grid-cols-2 gap-4">
+                <SectionTitle title={ui.sections.hours.title} />
+                <div className="grid sm:grid-cols-2 gap-5">
                   <Field label={ui.fields.workHours}><input className={inputClass} name="workHours" value={form.workHours} onChange={set} type="number" min="0.01" step="0.01" /></Field>
                   <Field label={ui.fields.workSchedule}><input className={inputClass} name="workSchedule" value={form.workSchedule} onChange={set} placeholder={ui.page.placeholders.workSchedule} /></Field>
                   <Field label={ui.fields.breakMinutes}><input className={inputClass} name="breakMinutes" value={form.breakMinutes} onChange={set} type="number" /></Field>
@@ -408,8 +365,8 @@ function PracovniPageContent() {
               </section>
 
               <section className={cardClass}>
-                <SectionTitle index="06" title={ui.sections.pay.title} />
-                <div className="grid sm:grid-cols-2 gap-4">
+                <SectionTitle title={ui.sections.pay.title} />
+                <div className="grid sm:grid-cols-2 gap-5">
                   <Field label={ui.fields.salaryType}>
                     <select aria-label={ui.options.monthly} className={inputClass} name="salaryType" value={form.salaryType} onChange={set}>
                       <option value="monthly">{ui.options.monthly}</option>
@@ -432,11 +389,10 @@ function PracovniPageContent() {
               {isEmployerStart ? (
                 <section className={cardClass}>
                   <SectionTitle
-                    index="07"
                     title={ui.sections.packageFollowup.title}
                     subtitle={ui.sections.packageFollowup.subtitle}
                   />
-                  <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="grid gap-5 sm:grid-cols-2">
                     <Field label={ui.fields.socialSecurityAuthority}>
                       <input className={inputClass} name="socialSecurityAuthority" value={form.socialSecurityAuthority} onChange={set} placeholder="např. PSSZ Praha / OSSZ Brno-město" required />
                     </Field>
@@ -445,12 +401,12 @@ function PracovniPageContent() {
                     </Field>
                     <div className="sm:col-span-2">
                       <Field label={ui.fields.professionalDevelopment}>
-                        <textarea className="w-full min-h-[76px] resize-y lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none focus:border-[#e8d092]/70" name="professionalDevelopment" value={form.professionalDevelopment} onChange={set} required />
+                        <textarea className="site-textarea" name="professionalDevelopment" value={form.professionalDevelopment} onChange={set} required />
                       </Field>
                     </div>
                     <div className="sm:col-span-2">
                       <Field label={ui.fields.overtimeRules}>
-                        <textarea className="w-full min-h-[76px] resize-y lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none focus:border-[#e8d092]/70" name="overtimeRules" value={form.overtimeRules} onChange={set} required />
+                        <textarea className="site-textarea" name="overtimeRules" value={form.overtimeRules} onChange={set} required />
                       </Field>
                     </div>
                     <div className="sm:col-span-2">
@@ -460,7 +416,7 @@ function PracovniPageContent() {
                     </div>
                     <div className="sm:col-span-2">
                       <Field label={ui.fields.workEquipment}>
-                        <textarea className="w-full min-h-[90px] resize-y lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none focus:border-[#e8d092]/70" name="workEquipment" value={form.workEquipment} onChange={set} placeholder="Uveďte vybavení, nebo napište „Bez předávaného vybavení“" required />
+                        <textarea className="site-textarea" name="workEquipment" value={form.workEquipment} onChange={set} placeholder="Uveďte vybavení, nebo napište „Bez předávaného vybavení“" required />
                       </Field>
                     </div>
                     <div className="sm:col-span-2">
@@ -493,7 +449,7 @@ function PracovniPageContent() {
 
               {/* Doplňující ustanovení */}
               <section className={cardClass}>
-                <SectionTitle index={isEmployerStart ? '08' : '07'} title={ui.sections.extra.title} subtitle={ui.sections.extra.subtitle} />
+                <SectionTitle title={ui.sections.extra.title} subtitle={ui.sections.extra.subtitle} />
 
                 {/* === VÝBĚR BALÍČKU === */}
                 {!packageConfig ? <div className="mt-6">
@@ -505,13 +461,10 @@ function PracovniPageContent() {
                       setForm((prev) => ({ ...prev, tier, notaryUpsell: tier !== 'basic' }))
                     }
                   />
-                </div> : null}
+                  </div> : null}
                 {form.notaryUpsell && (
-                  <div className="mt-4 grid sm:grid-cols-2 gap-4">
-                    <label htmlFor="nonCompete" className={`flex items-start gap-3 cursor-pointer rounded-xl border p-4 transition ${form.nonCompete ? 'border-[#c9a852]/70 bg-[#c9a852]/[0.08] ring-1 ring-[#c9a852]/25' : 'lg-card border-white/[0.1] hover:border-[#e8d092]/35'}`}>
-                      <input id="nonCompete" type="checkbox" name="nonCompete" checked={form.nonCompete} onChange={set} className="mt-0.5 h-4 w-4 accent-amber-500" />
-                      <div className="text-sm text-white">{ui.fields.nonCompete}</div>
-                    </label>
+                  <div className="mt-6 space-y-4">
+                    <CheckRow id="nonCompete" name="nonCompete" checked={form.nonCompete} onChange={set} label={ui.fields.nonCompete} />
                     {form.nonCompete && (
                       <Field label={ui.fields.nonCompetePeriod}>
                         <input
@@ -532,9 +485,16 @@ function PracovniPageContent() {
             </div>
           </div>
 
-          {/* Sidebar */}
-          <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-24">
-            {/* Watermarked document preview */}
+          <aside className={builderAsideClass}>
+            <BuilderReview
+              title={ui.form.analysisTitle}
+              locale={builderLocale}
+              verdict={risk.label}
+              score={risk.score}
+              warnings={risk.warnings}
+              okText={ui.page.hints.contractCompliant}
+            />
+
             {previewSections.length > 0 && (
               <ContractPreview
                 sections={previewSections}
@@ -543,23 +503,7 @@ function PracovniPageContent() {
                 dateLocale={getExpatPreviewDateLocale(builderLocale)}
               />
             )}
-            <div className={cardClass}>
-              <div className="text-[11px] font-black uppercase tracking-[0.22em] text-[#e8d092]/90 mb-4">{ui.form.analysisTitle}</div>
-              <div className="flex items-center gap-4 mb-4">
-                <div className={`text-5xl font-black ${scoreColor}`}>{risk.score}</div>
-                <div><div className={`font-bold ${scoreColor}`}>{risk.label}</div><div className="text-xs text-slate-400">{ui.form.scoreOf}</div></div>
-              </div>
-              {risk.warnings.length === 0
-                ? <p className="text-sm text-emerald-400">{ui.page.hints.contractCompliant}</p>
-                : <ul className="space-y-2">{risk.warnings.map((w, i) => (
-                    <li key={i} className={`text-xs rounded-lg px-3 py-2 ${w.level === 'high' ? 'bg-red-500/10 text-red-300' : w.level === 'medium' ? 'bg-amber-500/10 text-amber-300' : 'bg-white/[0.05] text-slate-300'}`}>
-                      {w.level === 'high' ? '⚠ ' : '▲ '}{w.text}
-                    </li>
-                  ))}</ul>
-              }
-            </div>
-
-            <div className={cardClass}>
+            <BuilderCheckoutPanel>
               <BuilderCheckoutSummary
                 contractType="employment"
                 tier={form.tier}
@@ -568,48 +512,48 @@ function PracovniPageContent() {
                 locale={builderLocale}
                 onUpgrade={() => setForm((prev) => ({ ...prev, tier: 'complete', notaryUpsell: true }))}
               />
-              {(!form.employerName || !form.employeeName || !form.jobTitle) && !isProcessing && (
-                <div className="mt-4 rounded-xl bg-white/[0.03] border border-white/[0.08] px-4 py-3 text-xs text-slate-400 space-y-1">
-                  <div className="font-semibold mb-1">{ui.form.fillToContinue}</div>
-                  {!form.employerName && <div>• {ui.page.sidebarMissing.employerName}</div>}
-                  {!form.employeeName && <div>• {ui.page.sidebarMissing.employeeName}</div>}
-                  {!form.jobTitle && <div>• {ui.page.sidebarMissing.jobTitle}</div>}
-                </div>
+              {!isProcessing && (
+                <BuilderMissing
+                  title={ui.form.fillToContinue}
+                  items={[
+                    !form.employerName && ui.page.sidebarMissing.employerName,
+                    !form.employeeName && ui.page.sidebarMissing.employeeName,
+                    !form.jobTitle && ui.page.sidebarMissing.jobTitle,
+                  ]}
+                />
               )}
-                              {/* Tlačítko generování */}
-                {generateAttempted && (
-                  <BuilderBlockingNotice locale={builderLocale} messages={blockingMessages} />
-                )}
-                <button
-                  data-builder-generate=""
-                  onClick={openPreview}
-                  className="w-full py-5 bg-gradient-to-r from-[#b38d44] via-[#c9a852] to-[#e8d092] text-[#0a0c12] font-black text-base rounded-full hover:brightness-[1.06] transition-all shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_14px_36px_-12px_rgba(201,168,82,0.55)] active:scale-[0.98] uppercase tracking-tight"
-                >
-                  {ui.form.generate}
-                </button>
-
-                <p className="mt-3 text-center text-[11px] text-slate-400">
-                  {ui.form.previewHint}
-                </p>
-            </div>
-          </div>
+              {generateAttempted && (
+                <BuilderBlockingNotice locale={builderLocale} messages={blockingMessages} />
+              )}
+              <button
+                type="button"
+                data-builder-generate=""
+                onClick={openPreview}
+                className="site-button-primary w-full"
+              >
+                {ui.form.generate.replace(/\s*→$/, '')}
+              </button>
+              <p className="mt-3 text-center text-sm leading-6 text-sand-dim">
+                {ui.form.previewHint}
+              </p>
+            </BuilderCheckoutPanel>
+          </aside>
         </div>
-      </div>
-    </main>
-    {showPreviewModal && (
-      <PaymentModal
-        sections={previewSections}
-        title={ui.form.documentLabel}
-        tier={form.tier}
-        onTierChange={(t) => setForm((prev) => ({ ...prev, tier: t }))}
-        packageKey={packageConfig?.key ?? null}
-        contractType="employment"
-        lang={builderLocale}
-        onPay={handlePayment}
-        isProcessing={isProcessing}
-        onClose={() => setShowPreviewModal(false)}
-      />
-    )}
+      </main>
+      {showPreviewModal && (
+        <PaymentModal
+          sections={previewSections}
+          title={ui.form.documentLabel}
+          tier={form.tier}
+          onTierChange={(t) => setForm((prev) => ({ ...prev, tier: t }))}
+          packageKey={packageConfig?.key ?? null}
+          contractType="employment"
+          lang={builderLocale}
+          onPay={handlePayment}
+          isProcessing={isProcessing}
+          onClose={() => setShowPreviewModal(false)}
+        />
+      )}
     </>
   );
 }
@@ -626,5 +570,4 @@ export default function PracovniPage({
     </LocalizedBuilderShell>
   );
 }
-
 

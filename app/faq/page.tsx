@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { breadcrumbSchema, faqPageSchema, jsonLdScript, type FaqItem } from '@/lib/schemas';
+import PortalShell, { FaqFolds, PortalStack } from '@/app/components/portal/PortalShell';
+import { faqPageSchema, jsonLdScript, type FaqItem } from '@/lib/schemas';
 import { getMonetizationPolicy } from '@/lib/monetization-policy';
 import { SITE_URL } from '@/lib/seo/site';
 import { isThematicPackageAvailable, THEMATIC_PACKAGE_CONFIG } from '@/lib/packages';
@@ -151,100 +152,47 @@ const allFaqItems = FAQ_GROUPS.flatMap((g) => g.items);
 
 export default function FaqPage() {
   const faq = faqPageSchema(allFaqItems);
-  const breadcrumb = breadcrumbSchema([
-    { label: 'SmlouvaHned', href: '/' },
-    { label: 'Časté dotazy', href: '/faq' },
-  ]);
 
   return (
-    <main className="min-h-screen bg-transparent text-slate-200 px-6 py-16">
+    <PortalShell
+      crumbs={[{ label: 'SmlouvaHned', href: '/' }, { label: 'Časté dotazy', href: '/faq' }]}
+      title="Časté dotazy 2026"
+      lead={
+        <p>
+          Ceny, platnost dokumentů, technika a ochrana údajů. Všechny ceny přehledně najdete v{' '}
+          <Link href="/cenik" className="link-gold-elegant">ceníku</Link>.
+        </p>
+      }
+      width="narrow"
+    >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdScript(faq) }}
       />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumb) }}
-      />
 
-      <div className="mx-auto max-w-3xl">
-        <nav className="mb-8 text-xs text-slate-400" aria-label="Breadcrumb">
-          <Link href="/" className="transition hover:text-[#e8d092]">
-            SmlouvaHned
-          </Link>
-          <span className="mx-2 text-slate-500">›</span>
-          <span className="text-slate-400">Časté dotazy</span>
-        </nav>
-
-        <header className="mb-12">
-          <div className="site-kicker mb-3">
-            FAQ
-          </div>
-          <h1 className="mb-4 font-serif text-4xl font-semibold tracking-tight text-[#f4ecd6] [text-wrap:balance] md:text-5xl">
-            Časté dotazy 2026
-          </h1>
-          <p className="max-w-2xl text-base leading-7 text-slate-300 [text-wrap:pretty]">
-            Odpovědi na nejčastější otázky o SmlouvaHned — ceny, právní platnost, technika i GDPR.
-            Obsah je aktuální pro rok 2026. Všechny ceny přehledně najdete v{' '}
-            <Link href="/cenik" className="text-[#e3c57d] underline decoration-[#e3c57d]/40 underline-offset-4 transition hover:text-[#e8d092]">
-              ceníku
-            </Link>.
-            Pokud nenajdete odpověď, napište na{' '}
-            <a href="mailto:info@smlouvahned.cz" className="text-[#e3c57d] underline decoration-[#e3c57d]/40 underline-offset-4 transition hover:text-[#e8d092]">
-              info@smlouvahned.cz
-            </a>.
-          </p>
-        </header>
-
-        <div className="space-y-10">
+      <PortalStack>
+        <div className="space-y-16">
           {FAQ_GROUPS.map((group) => (
             <section key={group.title}>
-              <h2 className="mb-5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#e3c57d]">
-                {group.title}
-              </h2>
-              <div className="space-y-2">
-                {group.items.map((item) => (
-                  <details
-                    key={item.question}
-                    className="group lg-card lg-interactive rounded-2xl border border-white/[0.1] p-5 open:border-white/[0.16]"
-                  >
-                    <summary className="flex cursor-pointer items-start justify-between gap-4 list-none">
-                      <span className="text-base font-semibold text-[#f4ecd6]">{item.question}</span>
-                      <span className="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full border border-[#c9a852]/30 text-[#e3c57d] transition-transform duration-300 group-open:rotate-45">
-                        +
-                      </span>
-                    </summary>
-                    <p className="mt-4 text-sm leading-7 text-slate-300 [text-wrap:pretty]">{item.answer}</p>
-                  </details>
-                ))}
-              </div>
+              <h2 className="site-heading-lg mb-5">{group.title}</h2>
+              <FaqFolds items={group.items} />
             </section>
           ))}
         </div>
 
-        <div className="mt-14 rounded-3xl border border-[#c9a852]/20 bg-[linear-gradient(160deg,rgba(232,208,146,0.08),rgba(255,255,255,0.02))] p-8 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_18px_44px_-20px_rgba(0,0,0,0.65)]">
-          <h2 className="mb-3 font-serif text-2xl font-semibold tracking-tight text-[#f4ecd6]">
-            Nenašli jste odpověď?
-          </h2>
-          <p className="mx-auto mb-6 max-w-sm text-sm leading-7 text-slate-300">
-            Napište nám — odpovídáme zpravidla do 2 pracovních dnů.
+        <section aria-labelledby="faq-contact-title">
+          <h2 id="faq-contact-title" className="site-heading-lg">Nenašli jste odpověď?</h2>
+          <p className="mt-3 max-w-[60ch] text-base leading-relaxed text-sand">
+            Napište na{' '}
+            <a href="mailto:info@smlouvahned.cz" className="link-gold-elegant">info@smlouvahned.cz</a>
+            {' '}nebo použijte formulář. Odpovídáme zpravidla do 2 pracovních dnů.
           </p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Link
-              href="/kontakt"
-              className="site-button-primary justify-center"
-            >
-              Kontakt →
-            </Link>
-            <Link
-              href="/"
-              className="site-button-secondary justify-center"
-            >
-              Vybrat dokument
-            </Link>
+          <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-3">
+            <Link href="/kontakt" className="site-button-secondary">Napsat nám</Link>
+            <Link href="/" className="link-gold-elegant inline-flex min-h-11 items-center">Vybrat dokument</Link>
           </div>
-        </div>
-      </div>
-    </main>
+        </section>
+      </PortalStack>
+    </PortalShell>
   );
 }

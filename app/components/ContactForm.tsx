@@ -28,49 +28,48 @@ export default function ContactForm() {
 
   if (state === 'sent') {
     return (
-      <div className="rounded-3xl border border-emerald-400/25 bg-emerald-400/[0.07] p-8 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
-        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-emerald-400/30 bg-emerald-400/10 text-xl text-emerald-300">✓</div>
-        <div className="text-base font-semibold text-[#f4ecd6]">Zpráva odeslána</div>
-        <p className="mt-2 text-sm text-slate-300">Odpovíme zpravidla do 2 pracovních dnů na <span className="text-white">{form.email}</span>.</p>
+      <div className="site-content-card self-start p-6 sm:p-8" role="status">
+        <h2 className="text-xl">Zpráva odeslána</h2>
+        <p className="mt-2 text-base leading-relaxed text-sand">Odpovíme zpravidla do 2 pracovních dnů na <span className="break-all text-cream">{form.email}</span>.</p>
       </div>
     );
   }
 
   return (
-    <form onSubmit={submit} className="space-y-4 rounded-3xl border border-white/[0.1] lg-card p-6 sm:p-7">
-      <h2 className="mb-5 font-serif text-xl font-semibold tracking-tight text-[#f4ecd6]">Napište nám</h2>
+    <form onSubmit={submit} className="site-content-card space-y-5 p-5 sm:p-8">
+      <h2 className="text-xl">Napište nám</h2>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">Jméno *</label>
+          <label htmlFor="contact-name" className="site-form-label">Jméno *</label>
           <input
+            id="contact-name"
             required
+            autoComplete="name"
             value={form.name}
             onChange={set('name')}
             placeholder="Jan Novák"
-            className="lg-field w-full rounded-xl border px-4 py-3 text-sm text-white transition placeholder:text-slate-400 focus:border-[#e8d092]/60 focus:outline-none"
+            className="site-input"
           />
         </div>
         <div>
-          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">E-mail *</label>
+          <label htmlFor="contact-email" className="site-form-label">E-mail *</label>
           <input
+            id="contact-email"
             required
             type="email"
+            autoComplete="email"
             value={form.email}
             onChange={set('email')}
             placeholder="vas@email.cz"
-            className="lg-field w-full rounded-xl border px-4 py-3 text-sm text-white transition placeholder:text-slate-400 focus:border-[#e8d092]/60 focus:outline-none"
+            className="site-input"
           />
         </div>
       </div>
 
       <div>
-        <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">Předmět</label>
-        <select
-          value={form.subject}
-          onChange={set('subject')}
-          className="lg-field w-full rounded-xl border px-4 py-3 text-sm text-white transition focus:border-[#e8d092]/60 focus:outline-none [&>option]:bg-[#0b1120]"
-        >
+        <label htmlFor="contact-subject" className="site-form-label">Předmět</label>
+        <select id="contact-subject" value={form.subject} onChange={set('subject')} className="site-input min-h-12">
           <option value="">Vyberte téma…</option>
           <option>Objednávka a platba</option>
           <option>Reklamace dokumentu</option>
@@ -80,34 +79,27 @@ export default function ContactForm() {
       </div>
 
       <div>
-        <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">Zpráva *</label>
+        <label htmlFor="contact-message" className="site-form-label">Zpráva *</label>
         <textarea
+          id="contact-message"
           required
-          rows={5}
+          rows={6}
           value={form.message}
           onChange={set('message')}
           placeholder="Popište svůj dotaz nebo problém…"
-          className="lg-field w-full resize-none rounded-xl border px-4 py-3 text-sm text-white transition placeholder:text-slate-400 focus:border-[#e8d092]/60 focus:outline-none"
+          className="site-textarea"
         />
       </div>
 
       {state === 'error' && (
-        <p className="rounded-xl border border-rose-400/20 bg-rose-500/[0.07] px-4 py-3 text-xs text-rose-200">
+        <p role="alert" className="text-base leading-relaxed text-red-400">
           Odeslání se nezdařilo. Zkuste to prosím znovu nebo napište přímo na info@smlouvahned.cz.
         </p>
       )}
 
-      <button
-        type="submit"
-        disabled={state === 'sending'}
-        className="site-button-primary w-full justify-center disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        {state === 'sending' ? 'Odesílám…' : 'Odeslat zprávu →'}
+      <button type="submit" disabled={state === 'sending'} className="site-button-primary w-full sm:w-auto">
+        {state === 'sending' ? 'Odesílám…' : 'Odeslat zprávu'}
       </button>
-
-      <p className="text-center text-[11px] text-slate-400">
-        Odpovídáme zpravidla do 2 pracovních dnů · Po–Pá
-      </p>
     </form>
   );
 }

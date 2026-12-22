@@ -77,7 +77,6 @@ export default function WorkOrderPackagePage() {
       />
       <GuideLandingPage
         breadcrumbLabel="Zakázka Plus"
-        kicker={`${WORK_ORDER.badge} · ${WORK_ORDER.priceLabel}`}
         title="Zakázka Plus"
         accent="dokumentace k zakázce z jednoho formuláře"
         description="Pro standardní zakázku mezi objednatelem a zhotovitelem, kde nechcete skončit jen u smlouvy. Jednou vyplníte údaje a získáte smlouvu o dílo i podklady, které se používají v průběhu zakázky — od odsouhlasení víceprací po předání díla."
@@ -90,7 +89,6 @@ export default function WorkOrderPackagePage() {
           'Přehled platebního harmonogramu navázaný na sjednanou cenu.',
         ]}
         decisionGuide={{
-          label: 'Vyberte rozsah',
           title: 'Samostatný dokument, nebo dokumentace k celé zakázce',
           intro:
             'Pro samotné sjednání díla stačí smlouva o dílo. Balíček dává smysl, pokud počítáte se změnami rozsahu, průběžnými platbami a formálním předáním.',
@@ -101,7 +99,7 @@ export default function WorkOrderPackagePage() {
               priceLabel: PRICING_TIER_CONFIG.basic.priceLabel,
               description: 'Samostatná smlouva o dílo se základním rozsahem ustanovení.',
               href: '/smlouva-o-dilo',
-              cta: 'Vytvořit smlouvu o dílo →',
+              cta: 'Vytvořit smlouvu o dílo',
             },
             {
               key: 'work-complete',
@@ -109,8 +107,7 @@ export default function WorkOrderPackagePage() {
               priceLabel: PRICING_TIER_CONFIG.complete.priceLabel,
               description: 'Smlouva o dílo s ustanoveními k duševnímu vlastnictví, vícepracím a pojištění.',
               href: '/smlouva-o-dilo',
-              cta: 'Zvolit rozšířenou variantu →',
-              badge: 'Širší smlouva',
+              cta: 'Zvolit rozšířenou variantu',
             },
             {
               key: 'work-package',
@@ -119,13 +116,10 @@ export default function WorkOrderPackagePage() {
               priceLabel: WORK_ORDER.priceLabel,
               description: 'Smlouva, předání díla, vícepráce, změnový list a platební harmonogram v jednom toku.',
               href: '/smlouva-o-dilo?package=work_order',
-              cta: 'Otevřít balíček →',
-              badge: 'Celá zakázka',
-              highlight: true,
+              cta: 'Otevřít balíček',
             },
           ],
         }}
-        suitableSectionLabel="Pro koho"
         suitableSectionTitle="Kdy se balíček hodí"
         suitableFor={[
           {
@@ -141,7 +135,6 @@ export default function WorkOrderPackagePage() {
             text: 'Předávací a akceptační protokol zachytí rozsah provedených prací, vady, nedodělky a začátek běhu záruční doby.',
           },
         ]}
-        contentsSectionLabel="Obsah balíčku"
         contentsSectionTitle="Dokumenty ke standardní zakázce"
         contents={[
           {

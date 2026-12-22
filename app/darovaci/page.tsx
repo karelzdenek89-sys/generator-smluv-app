@@ -12,6 +12,18 @@ import { buildContractSections } from '@/lib/contracts';
 import type { StoredContractData } from '@/lib/contracts';
 import PaymentModal from '@/app/components/LazyPaymentModal';
 import BuilderHeader from '@/app/components/BuilderHeader';
+import {
+  BuilderCheckoutPanel,
+  BuilderFormHeading,
+  BuilderReview,
+  CheckRow,
+  ChoiceButtons,
+  Field,
+  SectionTitle,
+  builderAsideClass,
+  builderLayoutClass,
+  builderSectionClass,
+} from '@/app/components/BuilderFormParts';
 
 type GiftType = 'money' | 'car' | 'property' | 'thing';
 type TransferMethod = 'cash' | 'transfer';
@@ -87,9 +99,9 @@ export default function GiftContractPage() {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
-  const inputClass = 'w-full lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-[#e8d092]/70 focus:ring-2 focus:ring-[#e8d092]/15 transition text-sm';
-  const textareaClass = 'w-full min-h-[90px] resize-y lg-field border border-white/[0.12] text-white rounded-xl px-4 py-3 outline-none placeholder:text-slate-400 focus:border-[#e8d092]/70 focus:ring-2 focus:ring-[#e8d092]/15 transition text-sm';
-  const cardClass = 'lg-card border border-white/[0.1] rounded-3xl p-6';
+  const inputClass = 'site-input';
+  const textareaClass = 'site-textarea';
+  const cardClass = builderSectionClass;
 
   const riskAnalysis = useMemo(() => {
     let score = 100;
@@ -150,7 +162,6 @@ export default function GiftContractPage() {
       return;
     }
 
-
     try {
       setIsProcessing(true);
 
@@ -191,309 +202,297 @@ export default function GiftContractPage() {
 
   return (
     <>
-    <main className="min-h-screen bg-transparent text-slate-200 pb-24">
-      <BuilderHeader docType="Darovací smlouva — § 2055 OZ" />
+      <main className="site-page contract-builder pb-24">
+        <BuilderHeader docType="Darovací smlouva — § 2055 OZ" />
 
-      <ContractLandingSection
-        badge="§ 2055 a násl. občanského zákoníku"
-        h1Main="Darovací smlouva"
-        h1Accent="online"
-        subtitle="Vytvořte darovací smlouvu pro darování peněz, vozidla nebo jiné movité věci. Dokument jasně vymezuje předmět daru, darování bez odměny a podmínky převodu."
-        benefits={[
-          { icon: '🎁', text: 'Pokrývá darování peněz, vozidla i jiné movité věci' },
-          { icon: '⚖️', text: 'Sestaveno dle § 2055 OZ — bezplatný převod vlastnického práva' },
-          { icon: '📄', text: 'PDF ke stažení ihned po ověřené platbě' },
-          { icon: '🔒', text: 'Volitelná podmínka vrácení daru (odvolání daru)' },
-        ]}
-        contents={[
-          'Identifikaci dárce a obdarovaného',
-          'Přesný popis předmětu daru (peníze, věc, vozidlo)',
-          'Potvrzení bezplatnosti převodu vlastnického práva',
-          'Datum darování a podmínky předání',
-          'Volitelnou podmínku vrácení daru (§ 2068–2075 OZ)',
-          'Závěrečná ustanovení, GDPR a vyšší moc',
-        ]}
-        whenSuitable={[
-          'Darování peněz (finanční dar v rodině nebo blízkým)',
-          'Darování vozidla (auto, motocykl)',
-          'Darování movité věci (nábytek, elektronika, starožitnosti)',
-          'Situace, kde je třeba písemně doložit bezplatný převod movitého majetku',
-        ]}
-        whenOther={[
-          { label: 'Kupní smlouva na movitou věc', href: '/kupni', text: 'Pokud za věc obdržíte úplatu — darování je vždy bezplatné.' },
-          { label: 'Kupní smlouva na vozidlo', href: '/auto', text: 'Pokud vozidlo prodáváte za kupní cenu, nikoli darujete.' },
-        ]}
-        faq={[
-          { q: 'Lze vytvořit smlouvu pro darování nemovitosti?', a: 'Generátor je určený pro peníze, vozidla a jiné movité věci. Smlouvu pro darování nemovitosti a zápis do katastru doporučujeme připravit s advokátem.' },
-          { q: 'Musí být darovací smlouva písemná?', a: 'U movitých věcí předaných ihned písemná forma nutná není. Doporučujeme ji vždy — zejména u vyšší hodnoty daru (peníze, vozidlo), kde je dobré mít doložitelný právní základ.' },
-          { q: 'Platí se daň z darování?', a: 'Darování mezi osobami blízkými (§ 22 zákona o daních z příjmů) je zpravidla osvobozeno od daně. U darování jiným osobám záleží na hodnotě daru a vztahu stran — doporučujeme konzultaci s daňovým poradcem.' },
-          { q: 'Lze dar odvolat?', a: 'Ano, § 2068–2075 OZ umožňuje odvolání daru, pokud se obdarovaný zachová vůči dárci způsobem, který hrubě porušuje dobré mravy. Tento mechanismus lze do smlouvy výslovně zahrnout.' },
-          { q: 'Dostanu dokument ihned po zaplacení?', a: 'Ano, PDF je k dispozici ke stažení okamžitě po dokončení platby.' },
-        ]}
-        ctaLabel="Vytvořit darovací smlouvu"
-        formId="formular"
-        guideHref="/darovaci-smlouva"
-        guideLabel="Průvodce darovací smlouvou — peníze, auto, nemovitost a odvolání daru"
-      />
+        <ContractLandingSection
+          badge="§ 2055 a násl. občanského zákoníku"
+          h1Main="Darovací smlouva"
+          h1Accent="online"
+          subtitle="Vytvořte darovací smlouvu pro darování peněz, vozidla nebo jiné movité věci. Dokument jasně vymezuje předmět daru, darování bez odměny a podmínky převodu."
+          benefits={[
+            { text: 'Pokrývá darování peněz, vozidla i jiné movité věci' },
+            { text: 'Sestaveno dle § 2055 OZ — bezplatný převod vlastnického práva' },
+            { text: 'PDF ke stažení ihned po ověřené platbě' },
+            { text: 'Volitelná podmínka vrácení daru (odvolání daru)' },
+          ]}
+          contents={[
+            'Identifikaci dárce a obdarovaného',
+            'Přesný popis předmětu daru (peníze, věc, vozidlo)',
+            'Potvrzení bezplatnosti převodu vlastnického práva',
+            'Datum darování a podmínky předání',
+            'Volitelnou podmínku vrácení daru (§ 2068–2075 OZ)',
+            'Závěrečná ustanovení, GDPR a vyšší moc',
+          ]}
+          whenSuitable={[
+            'Darování peněz (finanční dar v rodině nebo blízkým)',
+            'Darování vozidla (auto, motocykl)',
+            'Darování movité věci (nábytek, elektronika, starožitnosti)',
+            'Situace, kde je třeba písemně doložit bezplatný převod movitého majetku',
+          ]}
+          whenOther={[
+            { label: 'Kupní smlouva na movitou věc', href: '/kupni', text: 'Pokud za věc obdržíte úplatu — darování je vždy bezplatné.' },
+            { label: 'Kupní smlouva na vozidlo', href: '/auto', text: 'Pokud vozidlo prodáváte za kupní cenu, nikoli darujete.' },
+          ]}
+          faq={[
+            { q: 'Lze vytvořit smlouvu pro darování nemovitosti?', a: 'Generátor je určený pro peníze, vozidla a jiné movité věci. Smlouvu pro darování nemovitosti a zápis do katastru doporučujeme připravit s advokátem.' },
+            { q: 'Musí být darovací smlouva písemná?', a: 'U movitých věcí předaných ihned písemná forma nutná není. Doporučujeme ji vždy — zejména u vyšší hodnoty daru (peníze, vozidlo), kde je dobré mít doložitelný právní základ.' },
+            { q: 'Platí se daň z darování?', a: 'Darování mezi osobami blízkými (§ 22 zákona o daních z příjmů) je zpravidla osvobozeno od daně. U darování jiným osobám záleží na hodnotě daru a vztahu stran — doporučujeme konzultaci s daňovým poradcem.' },
+            { q: 'Lze dar odvolat?', a: 'Ano, § 2068–2075 OZ umožňuje odvolání daru, pokud se obdarovaný zachová vůči dárci způsobem, který hrubě porušuje dobré mravy. Tento mechanismus lze do smlouvy výslovně zahrnout.' },
+            { q: 'Dostanu dokument ihned po zaplacení?', a: 'Ano, PDF je k dispozici ke stažení okamžitě po dokončení platby.' },
+          ]}
+          ctaLabel="Vytvořit darovací smlouvu"
+          formId="formular"
+          guideHref="/darovaci-smlouva"
+          guideLabel="Průvodce darovací smlouvou — peníze, auto, nemovitost a odvolání daru"
+        />
 
-      <div className="max-w-7xl mx-auto px-4 py-8 lg:px-8" id="formular">
-        <div className="mb-6 border-t border-white/[0.08] pt-8">
-          <h2 className="text-lg font-black text-white uppercase tracking-wide">Vyplňte údaje dokumentu</h2>
-          <p className="text-sm text-slate-400 mt-1">Všechna povinná pole jsou označena *</p>
-        </div>
-
-        <div className="grid lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-7 space-y-6">
+        <div className={builderLayoutClass}>
+          <div id="formular" className="min-w-0">
+            <BuilderFormHeading title="Vyplňte údaje dokumentu" hint="Všechna povinná pole jsou označena *" />
             <section className={cardClass}>
-              <h3 className="uppercase text-xs tracking-widest font-bold text-[#e8d092] mb-6">
-                1. Co darujete?
-              </h3>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                {(['money', 'car', 'thing'] as const).map((type) => (
-                  <button
-                    key={type}
-                    type="button"
-                    data-field-name="giftType"
-                    data-field-value={type}
-                    onClick={() => updateField('giftType', type)}
-                    className={`py-5 px-4 rounded-2xl border-2 transition-all font-medium ${
-                      formData.giftType === type
-                        ? 'border-[#c9a852] bg-[#c9a852]/[0.08] text-white'
-                        : 'lg-card border-white/[0.1] hover:border-[#e8d092]/35 text-slate-300'
-                    }`}
-                  >
-                    {type === 'money' && '💰 Peníze'}
-                    {type === 'car' && '🚗 Auto'}
-                    {type === 'thing' && '📦 Movitá věc'}
-                  </button>
-                ))}
-              </div>
-              <p className="mt-4 text-sm leading-relaxed text-slate-300">
+              <SectionTitle title="Co darujete?" />
+              <ChoiceButtons
+                label="Co darujete?"
+                hideLabel
+                fieldName="giftType"
+                value={formData.giftType}
+                onChange={(type) => updateField('giftType', type)}
+                options={[
+                  { value: 'money', label: 'Peníze' },
+                  { value: 'car', label: 'Auto' },
+                  { value: 'thing', label: 'Movitá věc' },
+                ]}
+              />
+              <p className="mt-4 max-w-[65ch] text-sm leading-6 text-sand-dim">
                 Darování domu, bytu nebo pozemku vyžaduje samostatnou smlouvu pro zápis do katastru.
-                Přečtěte si <Link href="/darovaci-smlouva" className="text-amber-300 underline">průvodce darováním</Link>.
+                Přečtěte si <Link href="/darovaci-smlouva" className="link-gold-elegant">průvodce darováním</Link>.
               </p>
               {isPropertyGift && (
-                <p role="status" className="mt-3 text-sm text-amber-300">
+                <p role="status" className="mt-3 max-w-[65ch] text-sm leading-6 text-cream">
                   Rozpracovanou smlouvu pro nemovitost už v generátoru nelze objednat. Pokud darujete něco jiného, zvolte druh daru výše.
                 </p>
               )}
-            </section>
-
-            <div className="grid md:grid-cols-2 gap-8">
+            </section><div className="grid md:grid-cols-2 gap-8">
               <section className={cardClass}>
-                <h3 className="uppercase text-xs tracking-widest font-bold mb-6">2. Dárce</h3>
+                <SectionTitle title="Dárce" />
                 <div className="space-y-4">
-                  <input
-                    name="donorName"
-                    type="text"
-                    placeholder="Celé jméno"
-                    aria-label="Celé jméno"
-                    className={inputClass}
-                    value={formData.donorName}
-                    onChange={(e) => updateField('donorName', e.target.value)}
-                  />
-                  <input
-                    type="text"
-                    placeholder="Rodné číslo / Datum narození"
-                    aria-label="Rodné číslo / Datum narození"
-                    className={inputClass}
-                    value={formData.donorId}
-                    onChange={(e) => updateField('donorId', e.target.value)}
-                  />
-                  <input
-                    type="text"
-                    placeholder="Trvalé bydliště"
-                    aria-label="Trvalé bydliště"
-                    className={inputClass}
-                    value={formData.donorAddress}
-                    onChange={(e) => updateField('donorAddress', e.target.value)}
-                  />
-                  <input
-                    type="email"
-                    placeholder="E-mail dárce (volitelné)"
-                    aria-label="E-mail dárce"
-                    className={inputClass}
-                    value={formData.donorEmail}
-                    onChange={(e) => updateField('donorEmail', e.target.value)}
-                  />
+                  <Field label="Celé jméno">
+                    <input
+                      name="donorName"
+                      type="text"
+                      aria-label="Celé jméno"
+                      className={inputClass}
+                      value={formData.donorName}
+                      onChange={(e) => updateField('donorName', e.target.value)}
+                    />
+                  </Field>
+                  <Field label="Rodné číslo / Datum narození">
+                    <input
+                      type="text"
+                      aria-label="Rodné číslo / Datum narození"
+                      className={inputClass}
+                      value={formData.donorId}
+                      onChange={(e) => updateField('donorId', e.target.value)}
+                    />
+                  </Field>
+                  <Field label="Trvalé bydliště">
+                    <input
+                      type="text"
+                      aria-label="Trvalé bydliště"
+                      className={inputClass}
+                      value={formData.donorAddress}
+                      onChange={(e) => updateField('donorAddress', e.target.value)}
+                    />
+                  </Field>
+                  <Field label="E-mail (nepovinné)">
+                    <input
+                      type="email"
+                      aria-label="E-mail dárce"
+                      className={inputClass}
+                      value={formData.donorEmail}
+                      onChange={(e) => updateField('donorEmail', e.target.value)}
+                    />
+                  </Field>
                 </div>
               </section>
 
               <section className={cardClass}>
-                <h3 className="uppercase text-xs tracking-widest font-bold mb-6">3. Obdarovaný</h3>
+                <SectionTitle title="Obdarovaný" />
                 <div className="space-y-4">
-                  <input
-                    name="doneeName"
-                    type="text"
-                    placeholder="Celé jméno"
-                    aria-label="Celé jméno"
-                    className={inputClass}
-                    value={formData.doneeName}
-                    onChange={(e) => updateField('doneeName', e.target.value)}
-                  />
-                  <input
-                    type="text"
-                    placeholder="Rodné číslo / Datum narození"
-                    aria-label="Rodné číslo / Datum narození"
-                    className={inputClass}
-                    value={formData.doneeId}
-                    onChange={(e) => updateField('doneeId', e.target.value)}
-                  />
-                  <input
-                    type="text"
-                    placeholder="Trvalé bydliště"
-                    aria-label="Trvalé bydliště"
-                    className={inputClass}
-                    value={formData.doneeAddress}
-                    onChange={(e) => updateField('doneeAddress', e.target.value)}
-                  />
-                  <input
-                    type="email"
-                    placeholder="E-mail obdarovaného (volitelné)"
-                    aria-label="E-mail obdarovaného"
-                    className={inputClass}
-                    value={formData.doneeEmail}
-                    onChange={(e) => updateField('doneeEmail', e.target.value)}
-                  />
+                  <Field label="Celé jméno">
+                    <input
+                      name="doneeName"
+                      type="text"
+                      aria-label="Celé jméno"
+                      className={inputClass}
+                      value={formData.doneeName}
+                      onChange={(e) => updateField('doneeName', e.target.value)}
+                    />
+                  </Field>
+                  <Field label="Rodné číslo / Datum narození">
+                    <input
+                      type="text"
+                      aria-label="Rodné číslo / Datum narození"
+                      className={inputClass}
+                      value={formData.doneeId}
+                      onChange={(e) => updateField('doneeId', e.target.value)}
+                    />
+                  </Field>
+                  <Field label="Trvalé bydliště">
+                    <input
+                      type="text"
+                      aria-label="Trvalé bydliště"
+                      className={inputClass}
+                      value={formData.doneeAddress}
+                      onChange={(e) => updateField('doneeAddress', e.target.value)}
+                    />
+                  </Field>
+                  <Field label="E-mail (nepovinné)">
+                    <input
+                      type="email"
+                      aria-label="E-mail obdarovaného"
+                      className={inputClass}
+                      value={formData.doneeEmail}
+                      onChange={(e) => updateField('doneeEmail', e.target.value)}
+                    />
+                  </Field>
                 </div>
               </section>
-            </div>
-
-            <section className={cardClass}>
-              <h3 className="uppercase text-xs tracking-widest font-bold mb-6">4. Specifikace daru</h3>
+            </div><section className={cardClass}>
+              <SectionTitle title="Specifikace daru" />
 
               {formData.giftType === 'money' && (
-                <>
-                  <div className="grid md:grid-cols-2 gap-4">
-                    <input
-                    name="amount"
-                      type="number"
-                      placeholder="Darovaná částka"
-                      aria-label="Darovaná částka"
-                      className={inputClass}
-                      value={formData.amount}
-                      onChange={(e) => updateField('amount', e.target.value)}
-                    />
+                <div className="space-y-5">
+                  <div className="grid md:grid-cols-2 gap-5">
+                    <Field label="Darovaná částka">
+                      <input
+                        name="amount"
+                        type="number"
+                        aria-label="Darovaná částka"
+                        className={inputClass}
+                        value={formData.amount}
+                        onChange={(e) => updateField('amount', e.target.value)}
+                      />
+                    </Field>
+                    <Field label="Měna">
+                      <input
+                        type="text"
+                        aria-label="Měna"
+                        className={inputClass}
+                        value={formData.currency}
+                        onChange={(e) => updateField('currency', e.target.value)}
+                      />
+                    </Field>
+                  </div>
+                  <Field label="Částka slovy (nepovinné)">
                     <input
                       type="text"
-                      placeholder="Měna"
-                      aria-label="Měna"
+                      placeholder="např. padesát tisíc korun českých"
+                      aria-label="Částka slovy"
                       className={inputClass}
-                      value={formData.currency}
-                      onChange={(e) => updateField('currency', e.target.value)}
+                      value={formData.amountWords}
+                      onChange={(e) => updateField('amountWords', e.target.value)}
                     />
-                  </div>
-                  <input
-                    type="text"
-                    placeholder='Částka slovy (volitelné, např. „padesát tisíc korun českých")'
-                    aria-label="Částka slovy"
-                    className={inputClass}
-                    value={formData.amountWords}
-                    onChange={(e) => updateField('amountWords', e.target.value)}
+                  </Field>
+                  <ChoiceButtons
+                    label="Způsob předání peněz"
+                    value={formData.transferMethod}
+                    onChange={(method) => updateField('transferMethod', method)}
+                    options={[
+                      { value: 'cash', label: 'V hotovosti při podpisu' },
+                      { value: 'transfer', label: 'Bankovním převodem' },
+                    ]}
                   />
-                  <div>
-                    <div className="text-xs text-slate-400 mb-2">Způsob předání peněz</div>
-                    <div className="grid md:grid-cols-2 gap-3">
-                      {(['cash', 'transfer'] as const).map((m) => (
-                        <button
-                          key={m}
-                          type="button"
-                          onClick={() => updateField('transferMethod', m)}
-                          className={`rounded-xl border px-4 py-3 text-sm text-left transition ${
-                            formData.transferMethod === m
-                              ? 'border-[#c9a852]/70 bg-[#c9a852]/[0.08] text-white'
-                              : 'lg-card border-white/[0.1] text-slate-300 hover:border-[#e8d092]/35'
-                          }`}
-                        >
-                          {m === 'cash' ? 'V hotovosti při podpisu' : 'Bankovním převodem'}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
                   {formData.transferMethod === 'transfer' && (
-                    <input
-                      type="text"
-                      placeholder="Číslo účtu obdarovaného (volitelné — lze doplnit při podpisu)"
-                      aria-label="Číslo účtu obdarovaného"
-                      className={inputClass}
-                      value={formData.bankAccount}
-                      onChange={(e) => updateField('bankAccount', e.target.value)}
-                    />
+                    <Field label="Číslo účtu obdarovaného" hint="Nepovinné, lze doplnit při podpisu.">
+                      <input
+                        type="text"
+                        aria-label="Číslo účtu obdarovaného"
+                        className={inputClass}
+                        value={formData.bankAccount}
+                        onChange={(e) => updateField('bankAccount', e.target.value)}
+                      />
+                    </Field>
                   )}
-                </>
+                </div>
               )}
 
               {formData.giftType === 'car' && (
-                <div className="grid md:grid-cols-2 gap-4">
-                  <input
-                    type="text"
-                    placeholder="Značka"
-                    aria-label="Značka"
-                    className={inputClass}
-                    value={formData.carMake}
-                    onChange={(e) => updateField('carMake', e.target.value)}
-                  />
-                  <input
-                    type="text"
-                    placeholder="Model"
-                    aria-label="Model"
-                    className={inputClass}
-                    value={formData.carModel}
-                    onChange={(e) => updateField('carModel', e.target.value)}
-                  />
-                  <input
-                    name="carVIN"
-                    type="text"
-                    placeholder="VIN kód"
-                    aria-label="VIN kód"
-                    className={inputClass}
-                    value={formData.carVIN}
-                    onChange={(e) => updateField('carVIN', e.target.value)}
-                  />
-                  <input
-                    type="text"
-                    placeholder="SPZ"
-                    aria-label="SPZ"
-                    className={inputClass}
-                    value={formData.carPlate}
-                    onChange={(e) => updateField('carPlate', e.target.value)}
-                  />
-                  <input
-                    type="text"
-                    placeholder="Rok výroby"
-                    aria-label="Rok výroby"
-                    className={inputClass}
-                    value={formData.carYear}
-                    onChange={(e) => updateField('carYear', e.target.value)}
-                  />
-                  <input
-                    type="number"
-                    placeholder="Stav tachometru (km)"
-                    aria-label="Stav tachometru"
-                    className={inputClass}
-                    value={formData.carMileage}
-                    onChange={(e) => updateField('carMileage', e.target.value)}
-                  />
+                <div className="grid md:grid-cols-2 gap-5">
+                  <Field label="Značka">
+                    <input
+                      type="text"
+                      aria-label="Značka"
+                      className={inputClass}
+                      value={formData.carMake}
+                      onChange={(e) => updateField('carMake', e.target.value)}
+                    />
+                  </Field>
+                  <Field label="Model">
+                    <input
+                      type="text"
+                      aria-label="Model"
+                      className={inputClass}
+                      value={formData.carModel}
+                      onChange={(e) => updateField('carModel', e.target.value)}
+                    />
+                  </Field>
+                  <Field label="VIN kód">
+                    <input
+                      name="carVIN"
+                      type="text"
+                      aria-label="VIN kód"
+                      className={inputClass}
+                      value={formData.carVIN}
+                      onChange={(e) => updateField('carVIN', e.target.value)}
+                    />
+                  </Field>
+                  <Field label="SPZ">
+                    <input
+                      type="text"
+                      aria-label="SPZ"
+                      className={inputClass}
+                      value={formData.carPlate}
+                      onChange={(e) => updateField('carPlate', e.target.value)}
+                    />
+                  </Field>
+                  <Field label="Rok výroby">
+                    <input
+                      type="text"
+                      aria-label="Rok výroby"
+                      className={inputClass}
+                      value={formData.carYear}
+                      onChange={(e) => updateField('carYear', e.target.value)}
+                    />
+                  </Field>
+                  <Field label="Stav tachometru (km)">
+                    <input
+                      type="number"
+                      aria-label="Stav tachometru"
+                      className={inputClass}
+                      value={formData.carMileage}
+                      onChange={(e) => updateField('carMileage', e.target.value)}
+                    />
+                  </Field>
                 </div>
               )}
 
               {formData.giftType === 'thing' && (
-                <textarea
+                <Field label="Podrobný popis darované věci...">
+                  <textarea
                     name="thingDescription"
-                  placeholder="Podrobný popis darované věci..."
-                  aria-label="Podrobný popis darované věci..."
-                  className={textareaClass}
-                  value={formData.thingDescription}
-                  onChange={(e) => updateField('thingDescription', e.target.value)}
-                />
+                    aria-label="Podrobný popis darované věci..."
+                    className={textareaClass}
+                    value={formData.thingDescription}
+                    onChange={(e) => updateField('thingDescription', e.target.value)}
+                  />
+                </Field>
               )}
             </section>
 
             <section className={`${cardClass} space-y-6`}>
-              <div>
-                <label className="block text-xs uppercase tracking-widest text-slate-400 mb-2">
-                  Datum darování
-                </label>
+              <Field label="Datum darování">
                 <input
                   type="date"
                   aria-label="Datum darování"
@@ -501,35 +500,33 @@ export default function GiftContractPage() {
                   value={formData.giftDate}
                   onChange={(e) => updateField('giftDate', e.target.value)}
                 />
-              </div>
+              </Field>
 
-              <label className="flex items-center gap-3 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={formData.withReservation}
-                  onChange={(e) => updateField('withReservation', e.target.checked)}
-                  className="w-5 h-5 accent-amber-500"
-                />
-                <span>Daruji s výminkem (doživotní užívání, renta apod.)</span>
-              </label>
+              <CheckRow
+                checked={formData.withReservation}
+                onChange={(e) => updateField('withReservation', e.target.checked)}
+                label="Daruji s výminkem (doživotní užívání, renta apod.)"
+              />
 
               {formData.withReservation && (
                 <div className="space-y-3">
-                  <textarea
-                    placeholder="Popis výminku..."
-                    aria-label="Popis výminku..."
-                    className={textareaClass}
-                    value={formData.reservationDescription}
-                    onChange={(e) => updateField('reservationDescription', e.target.value)}
-                  />
-                  <input
-                    type="date"
-                    placeholder="Lhůta pro splnění podmínky"
-                    aria-label="Lhůta pro splnění podmínky"
-                    className={inputClass}
-                    value={formData.conditionDeadline}
-                    onChange={(e) => updateField('conditionDeadline', e.target.value)}
-                  />
+                  <Field label="Popis výminku...">
+                    <textarea
+                      aria-label="Popis výminku..."
+                      className={textareaClass}
+                      value={formData.reservationDescription}
+                      onChange={(e) => updateField('reservationDescription', e.target.value)}
+                    />
+                  </Field>
+                  <Field label="Lhůta pro splnění podmínky">
+                    <input
+                      type="date"
+                      aria-label="Lhůta pro splnění podmínky"
+                      className={inputClass}
+                      value={formData.conditionDeadline}
+                      onChange={(e) => updateField('conditionDeadline', e.target.value)}
+                    />
+                  </Field>
                 </div>
               )}
 
@@ -537,19 +534,16 @@ export default function GiftContractPage() {
 
             {/* Řešení sporů */}
             <section className={cardClass}>
-              <div className="text-xs font-black uppercase tracking-widest text-slate-400 mb-3">Řešení sporů</div>
-              <select aria-label="Obecný soud (výchozí)" className={inputClass} name="disputeResolution" value={formData.disputeResolution} onChange={(e) => setFormData(p => ({ ...p, disputeResolution: e.target.value as 'court' | 'mediation' }))}>
-                <option value="court">Obecný soud (výchozí)</option>
-                <option value="mediation">Mediace (zákon č. 202/2012 Sb.)</option>
-              </select>
+              <Field label="Řešení sporů">
+                <select aria-label="Řešení sporů" className={inputClass} name="disputeResolution" value={formData.disputeResolution} onChange={(e) => setFormData(p => ({ ...p, disputeResolution: e.target.value as 'court' | 'mediation' }))}>
+                  <option value="court">Obecný soud (výchozí)</option>
+                  <option value="mediation">Mediace (zákon č. 202/2012 Sb.)</option>
+                </select>
+              </Field>
             </section>
 
             {/* Vyberte úroveň zpracování dokumentu */}
             <section className={cardClass}>
-              <div className="mb-5">
-                <div className="text-[11px] font-black uppercase tracking-[0.22em] text-[#e8d092]/90">Výběr úrovně ochrany</div>
-                <p className="mt-2 text-sm text-slate-400">Čím vyšší balíček, tím silnější smlouva a více příloh.</p>
-              </div>
               <BuilderTierSelector
                 contractType="gift"
                 tier={formData.tier}
@@ -558,85 +552,54 @@ export default function GiftContractPage() {
             </section>
           </div>
 
-          {/* === PRAVÝ SIDEBAR === */}
-          <div className="lg:col-span-5 relative">
-            <div className="sticky top-24 space-y-6">
-              {/* Watermarked document preview */}
-              {previewSections.length > 0 && (
-                <ContractPreview sections={previewSections} title="Darovací smlouva" />
-              )}
+          <aside className={builderAsideClass}>
+            <BuilderReview
+              title="Kontrola údajů"
+              verdict={riskAnalysis.score >= 85 ? 'Silná smlouva' : riskAnalysis.score >= 65 ? 'Průměrná ochrana' : 'Doplňte údaje'}
+              score={riskAnalysis.score}
+              warnings={riskAnalysis.warnings.map((text) => ({ text }))}
+              okText="Hlavní údaje jsou vyplněné."
+            />
 
-              {/* Risk score */}
-              <div className="lg-card border border-white/[0.1] rounded-3xl p-6">
-                <div className="flex justify-between items-start gap-4 mb-4">
-                  <div>
-                    <h3 className="font-black text-white text-sm uppercase tracking-[0.18em]">Kontrola rizik</h3>
-                    <p className="text-sm text-slate-400 mt-1">{riskAnalysis.score >= 85 ? 'Silná smlouva' : riskAnalysis.score >= 65 ? 'Průměrná ochrana' : 'Doplňte údaje'}</p>
-                  </div>
-                  <div className={`text-3xl font-black ${riskAnalysis.score >= 85 ? 'text-emerald-400' : riskAnalysis.score >= 65 ? 'text-amber-400' : 'text-red-400'}`}>
-                    {riskAnalysis.score}/100
-                  </div>
-                </div>
-                <div className="h-2 rounded-full bg-white/[0.08] overflow-hidden mb-4">
-                  <div
-                    className={`h-full rounded-full transition-all ${riskAnalysis.score >= 85 ? 'bg-emerald-400' : riskAnalysis.score >= 65 ? 'bg-amber-400' : 'bg-red-400'}`}
-                    style={{ width: `${riskAnalysis.score}%` }}
-                  />
-                </div>
-                {riskAnalysis.warnings.length > 0 ? (
-                  <div className="space-y-2">
-                    {riskAnalysis.warnings.map((w, i) => (
-                      <div key={i} className="rounded-xl border border-amber-500/20 bg-amber-500/10 p-3 text-xs leading-relaxed text-amber-100">{w}</div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3 text-sm text-emerald-200">Smlouva je nastavena správně.</div>
-                )}
-              </div>
-
-              {/* Platba */}
-              <div className="lg-card border border-white/[0.1] rounded-3xl p-6">
+            {previewSections.length > 0 && (
+              <ContractPreview sections={previewSections} title="Darovací smlouva" />
+            )}
+            <BuilderCheckoutPanel>
               <BuilderCheckoutSummary
                 contractType="gift"
                 tier={formData.tier}
                 documentLabel="Darovací smlouva"
                 onUpgrade={() => updateField('tier', 'complete')}
               />
-
-                                {/* Tlačítko generování */}
-                <button
-                  data-builder-generate=""
-                  disabled={isPropertyGift}
-                  onClick={() => setShowPreviewModal(true)}
-                  className="w-full py-5 bg-gradient-to-r from-[#b38d44] via-[#c9a852] to-[#e8d092] text-[#0a0c12] font-black text-base rounded-full hover:brightness-[1.06] transition-all shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_14px_36px_-12px_rgba(201,168,82,0.55)] active:scale-[0.98] uppercase tracking-tight disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  Vygenerovat smlouvu →
-                </button>
-
-                <p className="mt-3 text-center text-[11px] text-slate-400">
-                  Zobrazí se náhled dokumentu připraveného k odemčení
-                </p>
-              </div>
-            </div>
-          </div>
+              <button
+                type="button"
+                data-builder-generate=""
+                disabled={isPropertyGift}
+                onClick={() => setShowPreviewModal(true)}
+                className="site-button-primary w-full"
+              >
+                Vygenerovat smlouvu
+              </button>
+              <p className="mt-3 text-center text-sm leading-6 text-sand-dim">
+                Zobrazí se náhled dokumentu připraveného k odemčení
+              </p>
+            </BuilderCheckoutPanel>
+          </aside>
         </div>
-      </div>
-    </main>
-    {showPreviewModal && !isPropertyGift && (
-      <PaymentModal
-        sections={previewSections}
-        title="Darovací smlouva"
-        tier={formData.tier}
-        onTierChange={(t) => setFormData((prev) => ({ ...prev, tier: t }))}
-        contractType="gift"
-        onPay={handlePayment}
-        isProcessing={isProcessing}
-        onClose={() => setShowPreviewModal(false)}
-      />
-    )}
+      </main>
+      {showPreviewModal && !isPropertyGift && (
+        <PaymentModal
+          sections={previewSections}
+          title="Darovací smlouva"
+          tier={formData.tier}
+          onTierChange={(t) => setFormData((prev) => ({ ...prev, tier: t }))}
+          contractType="gift"
+          onPay={handlePayment}
+          isProcessing={isProcessing}
+          onClose={() => setShowPreviewModal(false)}
+        />
+      )}
     </>
   );
 }
-
-
 

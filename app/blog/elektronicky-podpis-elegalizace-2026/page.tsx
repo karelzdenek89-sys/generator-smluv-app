@@ -47,11 +47,11 @@ export default function ElektronickyPodpisElegalizace2026Page() {
         { href: '/auto', label: 'Kupní smlouva na auto' },
       ]}
     >
-      <section id="tri-urovne" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="tri-urovne">
+        <h2>
           1. Tři praktické úrovně podpisu
         </h2>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="rows">
           {[
             [
               'Obvyklý (vlastnoruční) podpis',
@@ -66,73 +66,67 @@ export default function ElektronickyPodpisElegalizace2026Page() {
               'Má účinky obdobné vlastnoručnímu podpisu dle nařízení eIDAS. Používá se tam, kde zákon nebo protistrana vyžaduje nejvyšší úroveň.',
             ],
           ].map(([title, text]) => (
-            <div key={title} className="rounded-xl border border-white/8 lg-card p-4">
-              <div className="mb-1 text-sm font-black text-white">{title}</div>
-              <p className="text-sm leading-7 text-slate-400">{text}</p>
+            <div key={title}>
+              <p><strong>{title}</strong></p>
+              <p>{text}</p>
             </div>
           ))}
         </div>
       </section>
-
-      <section id="elegalizace" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="elegalizace">
+        <h2>
           2. Co je eLegalizace a kdy pomůže
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           eLegalizace je digitální služba pro ověření elektronického podpisu nebo elektronické
           kopie dokumentu. Hodí se, když potřebujete prokázat platnost podpisu v online
           prostředí — například u smluv uzavíraných na dálku mezi podnikateli nebo u zahraniční
           protistrany.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           eLegalizace nenahrazuje ověření podpisu na Czech POINTu tam, kde úřad výslovně vyžaduje
           úřední ověření identity podpisující osoby — typicky u některých plných mocí nebo
           listin pro cizineckou policii.
         </p>
       </section>
-
-      <section id="kdy-overit" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="kdy-overit">
+        <h2>
           3. Kdy podpis raději ověřit
         </h2>
-        <ul className="space-y-3 text-slate-400">
+        <ul>
           {[
             'Plná moc pro zastoupení u registru vozidel, cizinecké policie nebo katastru.',
             'Smlouvy s vysokou hodnotou, kde protistrana trvá na ověřeném podpisu.',
             'Zastupování právnické osoby nebo cizince bez trvalého pobytu v ČR.',
             'Situace, kdy hrozí spor o to, zda dokument skutečně podepsala správná osoba.',
           ].map((item) => (
-            <li key={item} className="flex items-start gap-3">
-              <span className="mt-1 text-amber-500">•</span>
-              <span>{item}</span>
+            <li key={item}>
+              {item}
             </li>
           ))}
         </ul>
       </section>
-
-      <section id="priprava" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="priprava">
+        <h2>
           4. Jak připravit smlouvu nebo plnou moc
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Nejdříve připravte obsah dokumentu — identifikace stran, předmět, rozsah oprávnění nebo
           povinností. Teprve potom zvolte formu podpisu. U plné moci vymezte co nejpřesněji, co
           zmocněnec smí a nesmí. U smlouvy dbejte na povinné náležitosti daného typu smlouvy.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           Pokud plánujete elektronický podpis, ověřte předem, zda protistrana a případný úřad
           akceptují konkrétní typ podpisu. U běžných smluv mezi fyzickými osobami stačí
           obvykle vlastnoruční podpis na vytištěném PDF.
         </p>
       </section>
-
-      <section id="oficialni-zdroje" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">5. Oficiální zdroje</h2>
-        <ul className="space-y-3 text-slate-400">
+      <section id="oficialni-zdroje">
+        <h2>5. Oficiální zdroje</h2>
+        <ul>
           <li>
             <a
               href="https://www.elegalizace.cz"
-              className="text-amber-400 hover:underline"
               rel="noopener noreferrer"
               target="_blank"
             >
@@ -142,7 +136,6 @@ export default function ElektronickyPodpisElegalizace2026Page() {
           <li>
             <a
               href="https://www.czechpoint.cz"
-              className="text-amber-400 hover:underline"
               rel="noopener noreferrer"
               target="_blank"
             >
@@ -152,7 +145,6 @@ export default function ElektronickyPodpisElegalizace2026Page() {
           <li>
             <a
               href="https://eur-lex.europa.eu/legal-content/CS/TXT/?uri=CELEX:32014R0910"
-              className="text-amber-400 hover:underline"
               rel="noopener noreferrer"
               target="_blank"
             >

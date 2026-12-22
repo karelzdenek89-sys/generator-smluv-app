@@ -68,22 +68,22 @@ export default function BuilderUserRoleField({
   const copy = COPY[locale];
 
   return (
-    <section className="rounded-2xl border border-white/[0.1] lg-card p-4 sm:p-5">
+    <div className="max-w-md pb-10">
       <label className="block">
-        <span className="block text-sm font-semibold text-white">{copy.title}</span>
-        <span className="mt-1 block text-xs leading-5 text-slate-400">{copy.hint}</span>
+        <span className="site-form-label">{copy.title}</span>
         <select
           name="partnerUserRole"
           value={value}
           onChange={(event) => onChange(event.target.value as PartnerUserRole)}
-          className="site-input mt-3"
+          className="site-input"
         >
           <option value="unknown">{copy.unknown}</option>
           {options.map((option) => (
             <option key={option.value} value={option.value}>{option[locale]}</option>
           ))}
         </select>
+        <span className="mt-1.5 block text-sm leading-6 text-sand-dim">{copy.hint}</span>
       </label>
-    </section>
+    </div>
   );
 }

@@ -81,7 +81,6 @@ export default function NdaSmlouvaGuidePage() {
       />
       <GuideLandingPage
         breadcrumbLabel="NDA smlouva"
-        kicker="Průvodce dokumentem"
         title="NDA smlouva"
         accent="pro ochranu důvěrných informací"
         description="Průvodcová stránka k NDA smlouvě pro typické situace, kdy potřebujete zachytit mlčenlivost a ochranu důvěrných informací mezi dvěma stranami. Pomůže vám zorientovat se v tom, co dokument obvykle obsahuje a kdy už je vhodné řešit věc individuálně."

@@ -4,10 +4,10 @@ import { CEBIA_AFFILIATE_URL } from '@/lib/partners/cebia';
 
 export default function CebiaBanner({ sourcePage }: { sourcePage: 'auto' | 'prodej-vozidla' }) {
   return (
-    <aside aria-label="Prověření vozidla u Cebia" className="my-8 lg-card rounded-2xl border border-white/[0.1] p-4 sm:p-6">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold text-[#f2e7c8]">Před koupí si prověřte historii auta</h2>
-        <span className="text-xs text-slate-400">Partnerská reklama · Cebia</span>
+    <aside aria-label="Prověření vozidla u Cebia" className="my-8 border-y border-[var(--line)] py-8">
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 className="text-lg">Před koupí si prověřte historii auta</h2>
+        <span className="text-sm text-sand-dim">Partnerská reklama · Cebia</span>
       </div>
       <TrackedLink
         href={CEBIA_AFFILIATE_URL}
@@ -16,7 +16,7 @@ export default function CebiaBanner({ sourcePage }: { sourcePage: 'auto' | 'prod
         prefetch={false}
         eventName="partner_offer_clicked"
         eventParams={{ source: sourcePage, source_page: sourcePage, surface: 'vehicle_banner', offer_type: 'partner', product_id: 'cebia_vehicle_history', partner_id: 'cebia', provider: 'Cebia', offer_category: 'vehicle_history', contract_type: 'car_sale', locale: 'cs' }}
-        className="mx-auto block max-w-[728px] overflow-hidden rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e8d092]"
+        className="block max-w-[728px] overflow-hidden rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-light"
       >
         <Image
           src="/images/partners/cebia-728x100.png"
@@ -27,7 +27,7 @@ export default function CebiaBanner({ sourcePage }: { sourcePage: 'auto' | 'prod
           className="h-auto w-full"
         />
       </TrackedLink>
-      <p className="mt-3 text-xs leading-relaxed text-slate-400">
+      <p className="mt-4 max-w-[65ch] text-sm leading-6 text-sand-dim">
         Při nákupu přes tento odkaz můžeme získat provizi. Rozsah prověření závisí na dostupných záznamech.
         VIN zadáte až na webu Cebia; údaje ze smlouvy se automaticky nepřenášejí.
       </p>

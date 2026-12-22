@@ -42,28 +42,30 @@ export default function NewsletterConfirmationPage() {
   }
 
   return (
-    <main className="min-h-screen bg-transparent px-5 py-16 text-slate-200 sm:px-6 sm:py-20">
-      <div className="mx-auto max-w-lg rounded-3xl border border-white/[0.1] lg-card p-7 text-center sm:p-9">
-        <h1 className="font-serif text-3xl font-semibold tracking-tight text-[#f4ecd6] [text-wrap:balance]">Potvrzení odběru</h1>
-        {state === 'success' ? (
-          <p className="mt-4 rounded-xl border border-emerald-400/25 bg-emerald-400/[0.08] px-4 py-3 text-sm font-medium text-emerald-200">Odběr praktických tipů SmlouvaHned je potvrzený.</p>
-        ) : (
-          <p className="mt-4 text-[15px] leading-7 text-slate-300">Odběr aktivujeme až po vašem výslovném potvrzení tlačítkem.</p>
-        )}
-        {state === 'error' ? <p role="alert" className="mt-4 rounded-xl border border-rose-400/20 bg-rose-500/[0.07] px-4 py-3 text-sm text-rose-200">{error}</p> : null}
-        {token && state !== 'success' ? (
-          <button
-            type="button"
-            onClick={() => void confirmSubscription()}
-            disabled={state === 'confirming'}
-            className="site-button-primary mt-6 w-full justify-center disabled:cursor-wait disabled:opacity-60"
-          >
-            {state === 'confirming' ? 'Potvrzuji…' : 'Potvrdit odběr'}
-          </button>
-        ) : null}
-        <Link href="/" className="mt-5 inline-block text-sm font-medium text-[#e3c57d] underline decoration-[#e3c57d]/40 underline-offset-4 transition hover:text-[#e8d092]">
-          Zpět na SmlouvaHned
-        </Link>
+    <main className="site-page py-16 sm:py-20">
+      <div className="site-frame">
+        <div className="max-w-xl">
+          <h1 className="site-heading-lg">Potvrzení odběru</h1>
+          {state === 'success' ? (
+            <p role="status" className="site-body-lg mt-4">Odběr praktických tipů SmlouvaHned je potvrzený.</p>
+          ) : (
+            <p className="site-body-lg mt-4">Odběr aktivujeme až po vašem výslovném potvrzení tlačítkem.</p>
+          )}
+          {state === 'error' ? <p role="alert" className="mt-4 text-base text-red-400">{error}</p> : null}
+          {token && state !== 'success' ? (
+            <button
+              type="button"
+              onClick={() => void confirmSubscription()}
+              disabled={state === 'confirming'}
+              className="site-button-primary mt-8 w-full sm:w-auto"
+            >
+              {state === 'confirming' ? 'Potvrzuji…' : 'Potvrdit odběr'}
+            </button>
+          ) : null}
+          <div className="mt-6">
+            <Link href="/" className="link-gold-elegant inline-flex min-h-11 items-center">Zpět na SmlouvaHned</Link>
+          </div>
+        </div>
       </div>
     </main>
   );

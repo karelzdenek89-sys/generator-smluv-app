@@ -1,18 +1,13 @@
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 import TrackedLink from '@/app/components/analytics/TrackedLink';
 import ArticleInlineCta from './ArticleInlineCta';
+import { ArticleBreadcrumb, ArticleMeta, ArticleToc, type ArticleTocItem } from './ArticleParts';
 import ArticleTrustBox from './ArticleTrustBox';
 import RelatedArticles from './RelatedArticles';
-import WhyUsArticleCallout from '@/app/components/marketing/WhyUsArticleCallout';
 import InformativeDisclaimer from './InformativeDisclaimer';
 import { articleSchema, breadcrumbSchema, jsonLdScript } from '@/lib/schemas';
 import { CONTENT_AUTHOR } from '@/lib/author';
-
-type TocItem = {
-  href: string;
-  label: string;
-};
+import { WHY_US_CZ_HREF, WHY_US_CZ_TITLE } from '@/lib/marketing/why-us-article';
 
 type RelatedLink = {
   href: string;
@@ -36,7 +31,6 @@ type ArticlePageLabels = {
   tocAria: string;
   relatedPages: string;
   primaryCtaEyebrow: string;
-  secondaryCtaEyebrow: string;
   trustEyebrow: string;
   trustGeneratorTitle: string;
   trustLawyerTitle: string;
@@ -55,7 +49,7 @@ type ArticlePageLayoutProps = {
   breadcrumbLabel: string;
   title: string;
   intro: string;
-  toc: readonly TocItem[];
+  toc: readonly ArticleTocItem[];
   primaryAction?: ArticleAction;
   finalAction?: ArticleAction;
   trustBox: {
@@ -78,7 +72,6 @@ const DEFAULT_LABELS: ArticlePageLabels = {
   tocAria: 'Obsah článku',
   relatedPages: 'Související stránky',
   primaryCtaEyebrow: 'Potřebujete tento dokument připravit?',
-  secondaryCtaEyebrow: 'Další krok',
   trustEyebrow: 'Kdy služba dává smysl',
   trustGeneratorTitle: 'Vhodné pro standardní situaci',
   trustLawyerTitle: 'Kdy už zvolit advokáta',
@@ -122,8 +115,13 @@ export default function ArticlePageLayout({
     { label: ui.blog, href: '/blog' },
     { label: breadcrumbLabel, href: articleUrl },
   ]);
+  // Srovnání se staženým vzorem je jen další řádek v seznamu, ne samostatný box.
+  const links = relatedLinks.some((link) => link.href === WHY_US_CZ_HREF)
+    ? relatedLinks
+    : [...relatedLinks, { href: WHY_US_CZ_HREF, label: WHY_US_CZ_TITLE }];
+
   return (
-    <article className="blog-shell mx-auto max-w-3xl px-6 py-12">
+    <article className="site-frame post">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdScript(article) }}
@@ -132,110 +130,50 @@ export default function ArticlePageLayout({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdScript(crumbs) }}
       />
-      <nav className="mb-8 text-xs text-slate-400" aria-label="Breadcrumb">
-        <Link href="/" className="transition hover:text-slate-300">
-          {ui.home}
-        </Link>
-        <span className="mx-2 text-slate-700">›</span>
-        <Link href="/blog" className="transition hover:text-slate-300">
-          {ui.blog}
-        </Link>
-        <span className="mx-2 text-slate-700">›</span>
-        <span className="text-slate-400">{breadcrumbLabel}</span>
-      </nav>
+      <ArticleBreadcrumb current={breadcrumbLabel} home={ui.home} blog={ui.blog} />
 
-      <header className="mb-10">
-        <div className="mb-4 flex flex-wrap items-center gap-3">
-          <span className="lg-chip text-[11px] uppercase tracking-wider text-slate-200">
-            {category}
-          </span>
-          <span className="text-xs text-slate-400">{readTime}</span>
-          <time className="text-xs text-slate-400" dateTime={dateTime}>
-            {dateLabel}
-          </time>
-          {dateModified && dateModifiedLabel ? (
-            <time
-              className="text-xs text-slate-400"
-              dateTime={dateModified}
-              title={ui.updatedTitle}
-            >
-              · {ui.updatedPrefix} {dateModifiedLabel}
-            </time>
-          ) : null}
-        </div>
-        <h1 className="text-3xl font-black leading-tight tracking-tight text-white md:text-4xl">
-          {title}
-        </h1>
-        <p className="mt-5 text-lg leading-relaxed text-slate-400">{intro}</p>
-
-        <div
-          className="mt-5 flex items-center gap-3 text-xs text-slate-400"
-          itemScope
-          itemType="https://schema.org/Person"
-        >
-          <span
-            aria-hidden="true"
-            className="flex h-7 w-7 items-center justify-center rounded-full border border-amber-500/30 bg-amber-500/10 text-[11px] font-bold text-amber-400"
-          >
-            KZ
-          </span>
-          <div>
-            <span className="text-slate-400">{ui.author} </span>
-            <span itemProp="name" className="font-semibold text-slate-300">
-              {CONTENT_AUTHOR.name}
-            </span>
-            <span className="mx-2 text-slate-700">·</span>
-            <span itemProp="jobTitle" className="text-slate-400">
-              {CONTENT_AUTHOR.jobTitle}
-            </span>
-          </div>
-        </div>
-
+      <header>
+        <h1>{title}</h1>
+        <p className="post-lead">{intro}</p>
+        <ArticleMeta
+          category={category}
+          readTime={readTime}
+          dateTime={dateTime}
+          dateLabel={dateLabel}
+          dateModified={dateModified}
+          dateModifiedLabel={dateModifiedLabel}
+          updatedPrefix={ui.updatedPrefix}
+          updatedTitle={ui.updatedTitle}
+          authorLabel={ui.author}
+        />
         {primaryAction ? (
-          <div className="mt-7">
-            <ArticleInlineCta
-              title={primaryAction.title}
-              body={primaryAction.body}
-              buttonLabel={primaryAction.buttonLabel}
-              href={primaryAction.href}
-              eyebrow={ui.primaryCtaEyebrow}
-              articleSlug={slug}
-            />
-          </div>
+          <ArticleInlineCta
+            title={primaryAction.title}
+            body={primaryAction.body}
+            buttonLabel={primaryAction.buttonLabel}
+            href={primaryAction.href}
+            eyebrow={ui.primaryCtaEyebrow}
+            articleSlug={slug}
+          />
         ) : null}
       </header>
 
-      <nav className="mb-10 rounded-2xl border border-white/8 lg-card p-6" aria-label={ui.tocAria}>
-        <div className="mb-3 text-xs font-black uppercase tracking-widest text-slate-400">
-          {ui.toc}
-        </div>
-        <ol className="space-y-1.5 text-sm text-slate-400">
-          {toc.map((item, index) => (
-            <li key={item.href}>
-              <a href={item.href} className="transition hover:text-amber-400">
-                {index + 1}. {item.label}
-              </a>
-            </li>
-          ))}
-        </ol>
-      </nav>
-
-      <InformativeDisclaimer className="mb-10" locale={ui.disclaimerLocale} />
+      <div className="post-folds">
+        <ArticleToc items={toc} title={ui.toc} ariaLabel={ui.tocAria} />
+        <InformativeDisclaimer locale={ui.disclaimerLocale} />
+      </div>
 
       {children}
 
       {primaryAction ? (
-        <div className="my-10">
-          <ArticleInlineCta
-            title={primaryAction.title}
-            body="Pokračujte do online průvodce. Vyplníte potřebné údaje a před dokončením si zkontrolujete náhled výsledného dokumentu."
-            buttonLabel={primaryAction.buttonLabel}
-            href={primaryAction.href}
-            variant="subtle"
-            eyebrow="Pokračovat k dokumentu"
-            articleSlug={slug}
-          />
-        </div>
+        <ArticleInlineCta
+          title={primaryAction.title}
+          body="Pokračujte do online průvodce. Vyplníte potřebné údaje a před dokončením si zkontrolujete náhled výsledného dokumentu."
+          buttonLabel={primaryAction.buttonLabel}
+          href={primaryAction.href}
+          variant="subtle"
+          articleSlug={slug}
+        />
       ) : null}
 
       <ArticleTrustBox
@@ -255,36 +193,31 @@ export default function ArticlePageLayout({
           buttonLabel={finalAction.buttonLabel}
           href={finalAction.href}
           variant="subtle"
-          eyebrow={ui.secondaryCtaEyebrow}
           articleSlug={slug}
         />
       ) : null}
 
-      <WhyUsArticleCallout className="mt-10" currentSlug={slug} compact />
-
-      <div className="mt-12 border-t border-white/8 pt-10">
-        <div className="mb-5 text-xs font-black uppercase tracking-widest text-slate-400">
-          {ui.relatedPages}
-        </div>
-        <div className="flex flex-wrap gap-3">
-          {relatedLinks.map((link) => (
-            <TrackedLink
-              key={link.href}
-              href={link.href}
-              eventName="blog_cta_click"
-              eventParams={{
-                source: 'blog_article',
-                surface: 'blog_article',
-                article_slug: slug,
-                cta_type: 'related_link',
-              }}
-              className="rounded-full border border-white/[0.1] bg-white/[0.04] px-4 py-2 text-sm text-slate-300 transition hover:border-[#c9a852]/40 hover:text-white"
-            >
-              {link.label}
-            </TrackedLink>
+      <section className="post-end">
+        <h2>{ui.relatedPages}</h2>
+        <ul className="rows post-links">
+          {links.map((link) => (
+            <li key={link.href}>
+              <TrackedLink
+                href={link.href}
+                eventName="blog_cta_click"
+                eventParams={{
+                  source: 'blog_article',
+                  surface: 'blog_article',
+                  article_slug: slug,
+                  cta_type: 'related_link',
+                }}
+              >
+                {link.label}
+              </TrackedLink>
+            </li>
           ))}
-        </div>
-      </div>
+        </ul>
+      </section>
 
       {slug && ui.showRelatedArticles ? <RelatedArticles currentSlug={slug} /> : null}
     </article>

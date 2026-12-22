@@ -47,74 +47,69 @@ export default function SmlouvaODiloFreelancer2026Page() {
         { href: '/blog/svarcsystem-osvc-2026', label: 'Švarcsystém' },
       ]}
     >
-      <section id="proc-smlouva" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="proc-smlouva">
+        <h2>
           1. Proč freelancer potřebuje smlouvu o dílo
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Smlouva o dílo (§ 2586 a násl. OZ) se hodí tam, kde zhotovitel dodává konkrétní
           výsledek — ne průběžnou činnost. Freelancer tak má písemně zachyceno, co přesně
           dodá, za kolik a do kdy. Objednatel zase ví, kdy a za jakých podmínek přebírá dílo.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           Bez smlouvy hrozí nejasnosti u rozsahu práce, termínu platby i vlastnictví výsledku.
           U opakované spolupráce může inspekce práce posuzovat vztah jako závislou práci —
           proto je důležité správně zvolit typ smlouvy.
         </p>
       </section>
-
-      <section id="predmet-cena" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">2. Předmět díla a cena</h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+      <section id="predmet-cena">
+        <h2>2. Předmět díla a cena</h2>
+        <p>
           Předmět díla musí být popsán tak, aby bylo možné posoudit, zda byl výsledek dodán.
           U webu jde o konkrétní funkcionalitu, u designu o počet návrhů a formáty, u textu o
           rozsah a účel. Cena může být pevná, položková nebo s milníky — důležité je, aby
           odpovídala dohodnutému rozsahu.
         </p>
-        <ul className="space-y-3 text-slate-400">
+        <ul>
           {[
             'Záloha a doplatek — kdy se platí a co spouští fakturaci.',
             'Splatnost faktury — typicky 14–30 dnů od předání díla.',
             'Akceptace díla — jak objednatel potvrdí, že výsledek odpovídá smlouvě.',
             'Sankce za prodlení — smluvní pokuta nebo úrok z prodlení.',
           ].map((item) => (
-            <li key={item} className="flex items-start gap-3">
-              <span className="mt-1 text-amber-500">•</span>
-              <span>{item}</span>
+            <li key={item}>
+              {item}
             </li>
           ))}
         </ul>
       </section>
-
-      <section id="autorska-prava" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">
+      <section id="autorska-prava">
+        <h2>
           3. Autorská práva a licence
         </h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+        <p>
           Autor díla je zpravidla zhotovitel — freelancer. Objednatel získá práva až smlouvou:
           buď licencí (oprávnění užívat dílo) nebo převodem autorských práv. U běžných
           zakázek stačí nevýhradní licence pro daný účel; u exkluzivního užití je třeba
           výslovně sjednat výhradní licenci nebo převod.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           Bez ustanovení o autorských právech zůstává výsledek ve prospěch autora a objednatel
           může mít problém s legálním užitím — například publikovat web, tisknout materiály
           nebo upravovat kód.
         </p>
       </section>
-
-      <section id="viceprace" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">4. Vícepráce a změny</h2>
-        <p className="leading-relaxed text-slate-400">
+      <section id="viceprace">
+        <h2>4. Vícepráce a změny</h2>
+        <p>
           Změny rozsahu jsou běžné — klient chce navíc stránku, další kolo úprav nebo
           rozšíření funkcionality. Ve smlouvě by mělo být, jak se vícepráce oceňují a kdo je
           musí písemně schválit. Bez toho hrozí spor o cenu i termín dokončení.
         </p>
       </section>
-
-      <section id="chyby" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">5. Nejčastější chyby</h2>
-        <ul className="space-y-3 text-slate-400">
+      <section id="chyby">
+        <h2>5. Nejčastější chyby</h2>
+        <ul>
           {[
             'Neurčitý popis díla — „vytvoření webu" bez specifikace rozsahu.',
             'Chybějící ustanovení o autorských právech.',
@@ -122,9 +117,8 @@ export default function SmlouvaODiloFreelancer2026Page() {
             'Použití DPP místo smlouvy o dílo u projektového výstupu.',
             'Absence pravidel pro vícepráce a změny zadání.',
           ].map((item) => (
-            <li key={item} className="flex items-start gap-3">
-              <span className="mt-1 text-amber-500">•</span>
-              <span>{item}</span>
+            <li key={item}>
+              {item}
             </li>
           ))}
         </ul>

@@ -47,33 +47,31 @@ export default function NajemNaDobuUrcitouNeurcitou2026Page() {
         { href: '/blog/kauce-pronajem-bytu-2026', label: 'Kauce při pronájmu bytu' },
       ]}
     >
-      <section id="zakladni-rozdil" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">1. Základní rozdíl je v konci nájmu</h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+      <section id="zakladni-rozdil">
+        <h2>1. Základní rozdíl je v konci nájmu</h2>
+        <p>
           U nájmu na dobu určitou smlouva obsahuje konkrétní datum nebo jinak jednoznačně určený okamžik skončení. U
           nájmu na dobu neurčitou konečné datum sjednáno není. Pokud dobu nájmu ve smlouvě vůbec neurčíte, občanský
           zákoník vychází z toho, že nájem byl sjednán na dobu neurčitou.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           Volba sama o sobě neřeší všechny budoucí situace. Je proto vhodné vedle doby nájmu zapsat i předávací
           postup, způsob komunikace a termín vyúčtování služeb nebo vrácení jistoty po skončení nájmu.
         </p>
       </section>
-
-      <section id="doba-urcita" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">2. Kdy dává smysl doba určitá</h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+      <section id="doba-urcita">
+        <h2>2. Kdy dává smysl doba určitá</h2>
+        <p>
           Doba určitá se hodí, když obě strany vědí, že byt bude potřeba jen do určitého období: například po dobu
           studia, projektu, plánované rekonstrukce nebo do konkrétního data. Výhodou je předem známý horizont, který
           usnadňuje plánování.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           Do smlouvy napište začátek i konec přesně. Věta „na rok“ bez návaznosti na datum podpisu může při sporu
           vyvolat zbytečné otázky. Pokud chcete nájem opakovaně prodlužovat, stanovte si praktický postup, kdy se
           strany ozvou a jak prodloužení písemně potvrdí.
         </p>
       </section>
-
       <ArticleInlineCta
         title="Nastavte dobu nájmu rovnou ve smlouvě"
         body="Vyplňte datum začátku, zvolený režim nájmu a další podmínky v jednom přehledném dokumentu."
@@ -82,47 +80,44 @@ export default function NajemNaDobuUrcitouNeurcitou2026Page() {
         variant="subtle"
         articleSlug="najem-na-dobu-urcitou-neurcitou-2026"
       />
-
-      <section id="doba-neurcita" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">3. Kdy dává smysl doba neurčitá</h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+      <section id="doba-neurcita">
+        <h2>3. Kdy dává smysl doba neurčitá</h2>
+        <p>
           Doba neurčitá bývá vhodná, když strany plánují dlouhodobý nájem bez pevně známého konce. Neznamená to ale,
           že vztah nejde ukončit. Pravidla výpovědi se u nájmu bytu řídí zákonem a liší se podle toho, kdo výpověď
           dává a z jaké situace vychází.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           Proto má smysl vyhnout se nejasným formulacím typu „nájem podle potřeby“. Pro nájem na dobu neurčitou je
           čitelnější výslovně napsat, že se sjednává bez určení konce, a navázat na zákonná pravidla ukončení.
         </p>
       </section>
-
-      <section id="prodlouzeni" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">4. Prodloužení a pokračování nájmu</h2>
-        <p className="mb-4 leading-relaxed text-slate-400">
+      <section id="prodlouzeni">
+        <h2>4. Prodloužení a pokračování nájmu</h2>
+        <p>
           U doby určité je nejčistší sepsat dodatek ještě před koncem nájmu. Občanský zákoník zároveň obsahuje pravidlo
           pro situaci, kdy nájemce po skončení dál byt užívá alespoň tři měsíce a pronajímatel jej v té době písemně
           nevyzve k opuštění bytu: nájem se za zákonných podmínek obnoví na stejnou dobu, nejvýše na dva roky.
         </p>
-        <p className="leading-relaxed text-slate-400">
+        <p>
           Proto nenechávejte konec doby určité „vyšumět“. Pro pronajímatele i nájemce je bezpečnější mít jasnou
           písemnou stopu, zda nájem pokračuje, končí, nebo se mění jeho podmínky.
         </p>
       </section>
-
-      <section id="co-zapsat" className="mb-12 scroll-mt-6">
-        <h2 className="mb-4 text-2xl font-black tracking-tight text-white">5. Co ve smlouvě zkontrolovat</h2>
-        <ul className="space-y-3 text-slate-400">
+      <section id="co-zapsat">
+        <h2>5. Co ve smlouvě zkontrolovat</h2>
+        <ul>
           {[
             'Je doba nájmu určena jako určitá nebo neurčitá bez pochybností?',
             'Obsahuje doba určitá konkrétní datum začátku a konce?',
             'Je popsán postup pro případné prodloužení nebo předání bytu?',
             'Jsou vedle doby nájmu srozumitelně nastaveny kauce, služby a předávací protokol?',
           ].map((item) => (
-            <li key={item} className="flex items-start gap-3"><span className="mt-1 text-amber-500">•</span><span>{item}</span></li>
+            <li key={item}>{item}</li>
           ))}
         </ul>
-        <p className="mt-6 text-sm leading-relaxed text-slate-400">
-          Zdroj: <a className="text-amber-400 hover:text-amber-300" href="https://e-sbirka.gov.cz/sb/2012/89" target="_blank" rel="noreferrer">občanský zákoník, zejména § 2237 a § 2285</a>.
+        <p className="post-small">
+          Zdroj: <a href="https://e-sbirka.gov.cz/sb/2012/89" target="_blank" rel="noreferrer">občanský zákoník, zejména § 2237 a § 2285</a>.
         </p>
       </section>
     </ArticlePageLayout>

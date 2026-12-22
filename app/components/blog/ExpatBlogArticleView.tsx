@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import ArticleInlineCta from '@/app/components/blog/ArticleInlineCta';
+import { ArticleBreadcrumb, ArticleMeta, ArticleToc } from '@/app/components/blog/ArticleParts';
 import ArticleTrustBox from '@/app/components/blog/ArticleTrustBox';
 import InformativeDisclaimer from '@/app/components/blog/InformativeDisclaimer';
 import TrackedLink from '@/app/components/analytics/TrackedLink';
@@ -24,6 +25,9 @@ function seoLandingLinkLabel(article: ExpatBlogArticle): string | null {
     : `Сторінка: ${seo.h1}`;
 }
 
+/** Popisky z lokalizačních dat končí šipkou, kterou design nepoužívá. */
+const withoutArrow = (label: string) => label.replace(/\s*→\s*$/, '');
+
 export default function ExpatBlogArticleView({ article }: Props) {
   const locale: AppLocale = article.audience;
   const contractLinks = EXPAT_BLOG_CONTRACT_LINKS[locale];
@@ -38,90 +42,69 @@ export default function ExpatBlogArticleView({ article }: Props) {
       : article.builderHref);
 
   return (
-    <article lang={locale === 'ua' ? 'uk' : locale} className="blog-listing mx-auto max-w-3xl px-6 py-12">
-      <nav className="mb-8 text-xs text-[#bba98c]" aria-label="Breadcrumb">
-        <Link href="/" className="transition hover:text-[#d6ac60]">
-          SmlouvaHned
-        </Link>
-        <span className="mx-2 text-[#7a6f5f]">›</span>
-        <Link href="/blog" className="transition hover:text-[#d6ac60]">
-          {article.ui.breadcrumbBlog}
-        </Link>
-        <span className="mx-2 text-[#7a6f5f]">›</span>
-        <span className="text-[#d2c8b9]">{article.title}</span>
-      </nav>
+    <article lang={locale === 'ua' ? 'uk' : locale} className="site-frame post">
+      <ArticleBreadcrumb current={article.title} blog={article.ui.breadcrumbBlog} />
 
-      <header className="mb-10">
-        <div className="mb-4 flex flex-wrap items-center gap-3">
-          <span className="lg-chip uppercase tracking-[0.14em] text-slate-200">
-            {article.category}
-          </span>
-          <span className="text-xs text-[#bba98c]">
-            {article.readTime} {article.ui.readTime}
-          </span>
-          <time className="text-xs text-[#bba98c]" dateTime={article.dateTime}>
-            {article.dateLabel}
-          </time>
-        </div>
-        <h1 className="site-heading-lg text-[#f2e7c8]">{article.title}</h1>
-        <p className="site-body-lg mt-5 text-[#d2c8b9]">{article.intro}</p>
-
-        <InformativeDisclaimer locale={locale} className="mt-6" />
-
-        <div className="mt-6 flex flex-wrap gap-3 text-sm">
-          <Link href={article.expatHubHref} className="link-gold-elegant">
+      <header>
+        <h1>{article.title}</h1>
+        <p className="post-lead">{article.intro}</p>
+        <ArticleMeta
+          category={article.category}
+          readTime={`${article.readTime} ${article.ui.readTime}`}
+          dateTime={article.dateTime}
+          dateLabel={article.dateLabel}
+          withAuthor={false}
+        />
+        <div className="mt-3 flex flex-wrap gap-x-7 text-base">
+          <Link href={article.expatHubHref} className="link-gold-elegant post-cta__link">
             {article.ui.backToExpats}
           </Link>
           {article.seoLandingHref && seoLinkLabel ? (
-            <Link href={article.seoLandingHref} className="link-gold-elegant">
-              {seoLinkLabel} →
+            <Link href={article.seoLandingHref} className="link-gold-elegant post-cta__link">
+              {seoLinkLabel}
             </Link>
           ) : null}
         </div>
+        <ArticleInlineCta
+          title={article.primaryCta.title}
+          body={article.primaryCta.body}
+          buttonLabel={article.primaryCta.buttonLabel}
+          href={article.builderHref}
+          eyebrow=""
+        />
       </header>
 
-      <ArticleInlineCta
-        title={article.primaryCta.title}
-        body={article.primaryCta.body}
-        buttonLabel={article.primaryCta.buttonLabel}
-        href={article.builderHref}
-      />
-
-      {article.seoLandingHref && seoLinkLabel && article.contractKey !== 'hub' ? (
-        <p className="mb-10 text-center text-sm text-[#bba98c]">
-          <Link href={article.seoLandingHref} className="font-semibold text-[#d6ac60] hover:underline">
-            {seoLinkLabel} →
-          </Link>
-        </p>
-      ) : null}
+      <div className="post-folds">
+        <ArticleToc items={article.toc} title={article.ui.tocTitle} />
+        <InformativeDisclaimer locale={locale} />
+      </div>
 
       {article.contractKey === 'hub' && isExpatHubArticle ? (
-        <section className="site-content-card mb-10 rounded-[1.75rem] p-6">
-          <h2 className="text-xl font-semibold text-[#f2e7c8]">{article.ui.contractLinksTitle}</h2>
-          <ul className="mt-5 space-y-4">
+        <section className="post-end">
+          <h2>{article.ui.contractLinksTitle}</h2>
+          <ul className="rows">
             {contractLinks.map((item) => {
               const seo = getExpatSeoLanding(item.contract, locale);
               return (
               <li
                 key={item.contract}
-                className="flex flex-col gap-2 border-b border-white/[0.08] pb-4 last:border-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-x-6 py-4 text-base sm:flex-row sm:items-center sm:justify-between"
               >
                 <div>
-                  <div className="font-semibold text-[#f2e7c8]">
+                  <div className="font-semibold text-cream">
                     {locale === 'en' ? item.labelEn : item.labelUa}
                   </div>
-                  <div className="mt-2 flex flex-col gap-1 text-sm">
+                  <div className="flex flex-col">
                     <Link
                       href={`/blog/expat/${item.guideSlug}`}
-                      className="text-[#d6ac60] hover:underline"
+                      className="link-gold-elegant post-cta__link"
                     >
-                      {locale === 'en' ? 'Read guide →' : 'Читати гід →'}
+                      {locale === 'en' ? 'Read guide' : 'Читати гід'}
                     </Link>
-                    <Link href={item.seoHref} className="text-[#bba98c] hover:text-[#d6ac60] hover:underline">
+                    <Link href={item.seoHref} className="link-gold-elegant post-cta__link">
                       {locale === 'en'
                         ? `Contract overview: ${seo?.h1 ?? item.labelEn}`
-                        : `Огляд: ${seo?.h1 ?? item.labelUa}`}{' '}
-                      →
+                        : `Огляд: ${seo?.h1 ?? item.labelUa}`}
                     </Link>
                   </div>
                 </div>
@@ -134,7 +117,7 @@ export default function ExpatBlogArticleView({ article }: Props) {
                     article_slug: item.guideSlug,
                     destination: withLocale(EXPAT_CONTRACT_ROUTES[item.contract], locale),
                   }}
-                  className="site-button-secondary shrink-0 text-center text-sm"
+                  className="site-button-secondary mt-2 shrink-0 sm:mt-0"
                 >
                   {locale === 'en' ? 'Open form' : 'Відкрити форму'}
                 </TrackedLink>
@@ -145,32 +128,14 @@ export default function ExpatBlogArticleView({ article }: Props) {
         </section>
       ) : null}
 
-      <nav
-        className="site-content-card mb-10 rounded-[1.75rem] p-6"
-        aria-label={article.ui.tocTitle}
-      >
-        <div className="site-kicker">{article.ui.tocTitle}</div>
-        <ol className="mt-4 space-y-2 text-sm text-[#d2c8b9]">
-          {article.toc.map((item) => (
-            <li key={item.href}>
-              <a href={item.href} className="transition hover:text-[#d6ac60]">
-                {item.label}
-              </a>
-            </li>
-          ))}
-        </ol>
-      </nav>
-
       {article.sections.map((section) => (
-        <section key={section.id} id={section.id} className="mb-10 scroll-mt-6">
-          <h2 className="site-heading-md mb-4 text-[#f2e7c8]">{section.title}</h2>
+        <section key={section.id} id={section.id}>
+          <h2>{section.title}</h2>
           {section.paragraphs.map((p) => (
-            <p key={p} className="mb-4 text-base leading-8 text-[#d2c8b9]">
-              {p}
-            </p>
+            <p key={p}>{p}</p>
           ))}
           {section.bullets?.length ? (
-            <ul className="list-disc space-y-2 pl-5 text-base leading-8 text-[#d2c8b9]">
+            <ul>
               {section.bullets.map((b) => (
                 <li key={b}>{b}</li>
               ))}
@@ -180,23 +145,22 @@ export default function ExpatBlogArticleView({ article }: Props) {
       ))}
 
       {article.officialSources?.length ? (
-        <section className="site-content-card mb-10 rounded-[1.75rem] p-6" aria-labelledby="official-sources-heading">
-          <h2 id="official-sources-heading" className="site-heading-md text-[#f2e7c8]">
+        <section className="post-end post-text" aria-labelledby="official-sources-heading">
+          <h2 id="official-sources-heading">
             {locale === 'en' ? 'Official sources' : 'Офіційні джерела'}
           </h2>
-          <p className="mt-3 text-sm leading-7 text-[#bba98c]">
+          <p className="post-small">
             {locale === 'en'
               ? 'Rules can change. Check the current wording before acting.'
               : 'Правила можуть змінюватися. Перед дією перевірте актуальну редакцію.'}
           </p>
-          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-7 text-[#d2c8b9]">
+          <ul className="mt-4 text-base">
             {article.officialSources.map((source) => (
               <li key={source.href}>
                 <a
                   href={source.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[#d6ac60] hover:underline"
                 >
                   {source.label}
                 </a>
@@ -232,12 +196,10 @@ export default function ExpatBlogArticleView({ article }: Props) {
         variant="subtle"
       />
 
-      <InformativeDisclaimer locale={locale} className="mt-10" />
-
       {article.relatedSlugs.length > 0 ? (
-        <section className="mt-12 border-t border-white/[0.08] pt-10">
-          <h2 className="site-kicker">{article.ui.relatedHub}</h2>
-          <ul className="mt-4 space-y-3">
+        <section className="post-end">
+          <h2>{article.ui.relatedHub}</h2>
+          <ul className="rows post-links">
             <li>
               <TrackedLink
                 href={article.builderHref}
@@ -248,9 +210,8 @@ export default function ExpatBlogArticleView({ article }: Props) {
                   article_slug: article.slug,
                   destination: article.builderHref,
                 }}
-                className="font-semibold text-[#d6ac60] hover:underline"
               >
-                {article.primaryCta.buttonLabel}
+                {withoutArrow(article.primaryCta.buttonLabel)}
               </TrackedLink>
             </li>
             {finalCtaHref !== article.builderHref ? (
@@ -264,9 +225,8 @@ export default function ExpatBlogArticleView({ article }: Props) {
                     article_slug: article.slug,
                     destination: finalCtaHref,
                   }}
-                  className="font-semibold text-[#d6ac60] hover:underline"
                 >
-                  {article.finalCta.buttonLabel}
+                  {withoutArrow(article.finalCta.buttonLabel)}
                 </TrackedLink>
               </li>
             ) : null}
@@ -275,15 +235,15 @@ export default function ExpatBlogArticleView({ article }: Props) {
               if (!related) return null;
               return (
                 <li key={slug}>
-                  <Link href={`/blog/expat/${slug}`} className="text-[#d6ac60] hover:underline">
+                  <Link href={`/blog/expat/${slug}`}>
                     {related.title}
                   </Link>
                 </li>
               );
             })}
-            {article.contractKey !== 'hub' ? (
+            {article.contractKey !== 'hub' && !article.relatedSlugs.includes(hubSlug) ? (
               <li>
-                <Link href={`/blog/expat/${hubSlug}`} className="text-[#d6ac60] hover:underline">
+                <Link href={`/blog/expat/${hubSlug}`}>
                   {getExpatBlogArticle(hubSlug)?.title}
                 </Link>
               </li>
@@ -292,11 +252,7 @@ export default function ExpatBlogArticleView({ article }: Props) {
         </section>
       ) : null}
 
-      <p className="mt-8 text-center text-xs text-[#8a7d6c]">
-        <Link href="/blog" className="hover:text-[#d6ac60]">
-          ← {article.ui.breadcrumbBlog}
-        </Link>
-      </p>
+      <InformativeDisclaimer locale={locale} variant="plain" className="mt-16" />
     </article>
   );
 }
