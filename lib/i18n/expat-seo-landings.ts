@@ -1,3 +1,4 @@
+import { SLUG_BY_CONTRACT } from '@/lib/i18n/expat-routes';
 import type { AppLocale, ExpatContractType } from '@/lib/locale';
 import { EXPAT_CONTRACT_ROUTES } from '@/lib/locale';
 import { SITE_URL } from '@/lib/seo/site';
@@ -467,14 +468,6 @@ const CAR_UA: LocalePack = {
   legalBullets: ['Не юридична консультація.', 'Перевірте заставу та STK.'],
 };
 
-const SLUG_BY_CONTRACT: Record<ExpatContractType, string> = {
-  lease: 'rental-agreement-czech-republic',
-  employment: 'employment-contract-czech-republic',
-  dpp: 'dpp-agreement-czech-republic',
-  sublease: 'sublease-agreement-czech-republic',
-  power_of_attorney: 'power-of-attorney-czech-republic',
-  car_sale: 'car-sale-agreement-czech-republic',
-};
 
 const CONTENT: Record<ExpatContractType, { en: LocalePack; ua: LocalePack }> = {
   lease: { en: LEASE_EN, ua: LEASE_UA },

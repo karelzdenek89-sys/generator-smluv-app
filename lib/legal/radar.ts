@@ -200,7 +200,7 @@ export const LEGAL_CHANGES: readonly LegalChange[] = [
       { label: 'Sdělení MPSV č. 171/2026 Sb.', href: MINIMUM_WAGE_2027_SOURCE, publisher: 'e-Sbírka' },
       { label: 'MPSV — oznámení minimální mzdy 2027 (7. 9. 2026)', href: 'https://mpsv.gov.cz/minimalni-mzda-v-roce-2027-vzroste-na-24-900-korun', publisher: 'MPSV' },
       { label: 'MPSV — Minimální mzda a vyhlášené předpisy', href: 'https://mpsv.gov.cz/minimalni-mzda', publisher: 'MPSV' },
-      { label: 'Zákoník práce, § 111 (e-Sbírka)', href: 'https://www.e-sbirka.cz/sb/2006/262', publisher: 'e-Sbírka' },
+      { label: 'Zákoník práce, § 111 (e-Sbírka)', href: 'https://e-sbirka.gov.cz/sb/2006/262', publisher: 'e-Sbírka' },
     ],
     verifiedAt: VERIFIED_LABOR_RATES,
   },
@@ -256,7 +256,7 @@ export const LEGAL_CHANGES: readonly LegalChange[] = [
     sources: [
       { label: 'Sdělení MPSV č. 184/2026 Sb.', href: DPP_THRESHOLD_2027_SOURCE, publisher: 'e-Sbírka' },
       { label: 'MPSV — Legislativní změny účinné od 1. 1. 2026 (sdělení o rozhodné částce)', href: 'https://mpsv.gov.cz/prehledne-legislativni-zmeny-z-gesce-mpsv-ucinne-od-1-ledna-2026', publisher: 'MPSV' },
-      { label: 'Zákoník práce, § 75 a násl. (e-Sbírka)', href: 'https://www.e-sbirka.cz/sb/2006/262', publisher: 'e-Sbírka' },
+      { label: 'Zákoník práce, § 75 a násl. (e-Sbírka)', href: 'https://e-sbirka.gov.cz/sb/2006/262', publisher: 'e-Sbírka' },
     ],
     verifiedAt: VERIFIED_LABOR_RATES,
   },
@@ -284,8 +284,8 @@ export const LEGAL_CHANGES: readonly LegalChange[] = [
       { href: '/blog/vypovedni-doba-pracovni-pomer-2026', label: 'Výpovědní doba 2026' },
     ],
     sources: [
-      { label: 'Zákon č. 120/2025 Sb. (e-Sbírka)', href: 'https://www.e-sbirka.cz/sb/2025/120', publisher: 'e-Sbírka' },
-      { label: 'Zákoník práce (e-Sbírka)', href: 'https://www.e-sbirka.cz/sb/2006/262', publisher: 'e-Sbírka' },
+      { label: 'Zákon č. 120/2025 Sb. (e-Sbírka)', href: 'https://e-sbirka.gov.cz/sb/2025/120', publisher: 'e-Sbírka' },
+      { label: 'Zákoník práce (e-Sbírka)', href: 'https://e-sbirka.gov.cz/sb/2006/262', publisher: 'e-Sbírka' },
     ],
     verifiedAt: VERIFIED,
   },

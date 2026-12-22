@@ -74,11 +74,11 @@ export type WizardTool = ToolBase & {
 export type PortalTool = ChecklistTool | WizardTool;
 
 const UPDATED = '2026-09-17';
-const OZ = { label: 'Občanský zákoník (zákon č. 89/2012 Sb.) — e-Sbírka', href: 'https://www.e-sbirka.cz/sb/2012/89' };
-const ZP = { label: 'Zákoník práce (zákon č. 262/2006 Sb.) — e-Sbírka', href: 'https://www.e-sbirka.cz/sb/2006/262' };
-const STAVEBNI_ZAKON = { label: 'Stavební zákon (zákon č. 283/2021 Sb., § 166 stavební deník) — e-Sbírka', href: 'https://www.e-sbirka.cz/sb/2021/283' };
-const VYHLASKA_DOKUMENTACE = { label: 'Vyhláška č. 131/2024 Sb., o dokumentaci staveb — e-Sbírka', href: 'https://www.e-sbirka.cz/sb/2024/131' };
-const ZDPH = { label: 'Zákon o dani z přidané hodnoty (zákon č. 235/2004 Sb., § 48, § 48a, § 92e) — e-Sbírka', href: 'https://www.e-sbirka.cz/sb/2004/235' };
+const OZ = { label: 'Občanský zákoník (zákon č. 89/2012 Sb.) — e-Sbírka', href: 'https://e-sbirka.gov.cz/sb/2012/89' };
+const ZP = { label: 'Zákoník práce (zákon č. 262/2006 Sb.) — e-Sbírka', href: 'https://e-sbirka.gov.cz/sb/2006/262' };
+const STAVEBNI_ZAKON = { label: 'Stavební zákon (zákon č. 283/2021 Sb., § 166 stavební deník) — e-Sbírka', href: 'https://e-sbirka.gov.cz/sb/2021/283' };
+const VYHLASKA_DOKUMENTACE = { label: 'Vyhláška č. 131/2024 Sb., o dokumentaci staveb — e-Sbírka', href: 'https://e-sbirka.gov.cz/sb/2024/131' };
+const ZDPH = { label: 'Zákon o dani z přidané hodnoty (zákon č. 235/2004 Sb., § 48, § 48a, § 92e) — e-Sbírka', href: 'https://e-sbirka.gov.cz/sb/2004/235' };
 
 export const PORTAL_TOOLS: readonly PortalTool[] = [
   // ── Zakázka ─────────────────────────────────────────────────────────────
@@ -312,7 +312,7 @@ export const PORTAL_TOOLS: readonly PortalTool[] = [
     answer:
       'Dlouhodobá práce, kterou řídíte a určujete její dobu i místo, je závislá práce — patří do pracovní smlouvy (nebo DPČ/DPP v omezeném rozsahu). Samostatný podnikatel s vlastními prostředky, riziky a více klienty může spolupracovat na obchodní smlouvě. Rozhoduje skutečný průběh vztahu, ne název smlouvy.',
     legalNote: 'Závislou práci definuje § 2 zákoníku práce a smí být vykonávána jen v pracovněprávním vztahu (§ 3 ZP). Skrytý pracovní poměr („švarcsystém“) je nelegální prací podle zákona o zaměstnanosti.',
-    sources: [ZP, { label: 'Zákon o zaměstnanosti (zákon č. 435/2004 Sb.) — e-Sbírka', href: 'https://www.e-sbirka.cz/sb/2004/435' }],
+    sources: [ZP, { label: 'Zákon o zaměstnanosti (zákon č. 435/2004 Sb.) — e-Sbírka', href: 'https://e-sbirka.gov.cz/sb/2004/435' }],
     primaryDocument: { href: '/zamestnavam', label: 'Zaměstnávám — přehled řešení' },
     related: [
       { href: '/nastroje/dpp-vs-pracovni-smlouva', label: 'DPP vs. pracovní smlouva' },
@@ -631,7 +631,7 @@ export const PORTAL_TOOLS: readonly PortalTool[] = [
     answer:
       'Prodávající potřebuje technický průkaz, doklad totožnosti a poctivý popis stavu vozidla. Kupní smlouva má obsahovat VIN, stav tachometru, cenu a známé vady. Po předání je nutné do 10 pracovních dnů zapsat změnu vlastníka v registru vozidel.',
     legalNote: 'Kupní smlouva: § 2079 a násl. OZ. Zápis změny vlastníka do 10 pracovních dnů: zákon č. 56/2001 Sb., o podmínkách provozu vozidel na pozemních komunikacích.',
-    sources: [OZ, { label: 'Zákon č. 56/2001 Sb. — e-Sbírka', href: 'https://www.e-sbirka.cz/sb/2001/56' }],
+    sources: [OZ, { label: 'Zákon č. 56/2001 Sb. — e-Sbírka', href: 'https://e-sbirka.gov.cz/sb/2001/56' }],
     primaryDocument: { href: '/auto', label: 'Vytvořit kupní smlouvu na vozidlo' },
     related: [
       { href: '/blog/prodej-auta-prodavajici-2026', label: 'Prodej auta z pohledu prodávajícího' },
@@ -729,7 +729,7 @@ export const PORTAL_TOOLS: readonly PortalTool[] = [
       'Změnu vlastníka zapisuje kterýkoli obecní úřad obce s rozšířenou působností (nebo online Portál dopravy) na společnou žádost prodávajícího a kupujícího do 10 pracovních dnů od převodu. Předkládáte doklady totožnosti, osvědčení o registraci a technický průkaz (byl-li vydán). Povinné ručení kupujícího i platnou evidenční kontrolu ověří úřad sám — zelená karta se nepředkládá. Evidenční kontrola platí od 1. 7. 2025 dva roky a u osobního auta s platnou pravidelnou STK ji nahrazuje protokol z STK; samostatně ji řešíte u ojetiny mladší čtyř let. Za nepřítomnou stranu jedná zmocněnec s plnou mocí.',
     legalNote: 'Zákon č. 56/2001 Sb., § 8 a násl. (zápis změny vlastníka). Plná moc pro zápis vyžaduje úředně ověřený podpis, není-li podána elektronicky s uznávaným podpisem. Postup a doklady podle Ministerstva dopravy (ověřeno 2026-09-17).',
     sources: [
-      { label: 'Zákon č. 56/2001 Sb. — e-Sbírka', href: 'https://www.e-sbirka.cz/sb/2001/56' },
+      { label: 'Zákon č. 56/2001 Sb. — e-Sbírka', href: 'https://e-sbirka.gov.cz/sb/2001/56' },
       { label: 'Ministerstvo dopravy — Změna vlastníka vozidla (životní situace)', href: 'https://md.gov.cz/Zivotni-situace/Registr-vozidel/zmena-vlastnika' },
       { label: 'Ministerstvo dopravy — Prodloužená platnost evidenční kontroly (od 1. 7. 2025)', href: 'https://md.gov.cz/Media/Media-a-tiskove-zpravy/Prodlouzena-platnost-evidencni-kontroly-osobnich-a' },
     ],

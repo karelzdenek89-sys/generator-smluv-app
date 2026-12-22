@@ -7,6 +7,7 @@ import NewsletterSignup from '@/app/components/NewsletterSignup';
 import { SEO_LANDINGS, FOOTER_GROUPS } from '@/lib/internal-links';
 import { getLocaleFromPathname, normalizeLocale, withLocale, type AppLocale } from '@/lib/locale';
 import { privacyHref, termsHref } from '@/lib/legal/links';
+import { getLanguageAlternates } from '@/lib/i18n/language-alternates';
 import { SELLER } from '@/lib/legal/seller';
 import { openCookieSettings } from '@/lib/analytics-attribution';
 
@@ -26,6 +27,8 @@ type FooterCopy = {
   cookieSettings: string;
   privacy: string;
   expatGuides: string;
+  /** Upozornění u odkazů na stránky, které existují jen česky. */
+  czechOnly: string;
 };
 
 const FOOTER_COPY: Record<AppLocale, FooterCopy> = {
@@ -46,6 +49,7 @@ const FOOTER_COPY: Record<AppLocale, FooterCopy> = {
     cookieSettings: 'Nastavení cookies',
     privacy: 'Ochrana údajů',
     expatGuides: 'Průvodci pro cizince',
+    czechOnly: '',
   },
   en: {
     softwareTool: 'Software tool',
@@ -64,6 +68,7 @@ const FOOTER_COPY: Record<AppLocale, FooterCopy> = {
     cookieSettings: 'Cookie settings',
     privacy: 'Privacy',
     expatGuides: 'Guides for foreigners',
+    czechOnly: ' (in Czech)',
   },
   ua: {
     softwareTool: 'Програмний інструмент',
@@ -82,6 +87,7 @@ const FOOTER_COPY: Record<AppLocale, FooterCopy> = {
     cookieSettings: 'Налаштування cookie',
     privacy: 'Конфіденційність',
     expatGuides: 'Посібники для іноземців',
+    czechOnly: ' (чеською)',
   },
 };
 
@@ -155,22 +161,24 @@ function FooterContent({
 }) {
   const t = FOOTER_COPY[locale];
   const isCzech = locale === 'cs';
+  const alternates = getLanguageAlternates(usePathname());
 
   return (
     <footer data-site-footer={placement} className="site-footer">
       <div className="site-footer__inner">
         <div className="site-footer__links">
           {isCzech ? <Link href="/cenik">{t.navPricing}</Link> : null}
-          <Link href="/faq">{t.navFaq}</Link>
-          <Link href="/slovnik">{t.navGlossary}</Link>
-          <Link href="/o-projektu">{t.navAbout}</Link>
-          <Link href="/kontakt">{t.navContact}</Link>
+          <Link href="/faq" hrefLang="cs">{t.navFaq}{t.czechOnly}</Link>
+          <Link href="/slovnik" hrefLang="cs">{t.navGlossary}{t.czechOnly}</Link>
+          <Link href="/o-projektu" hrefLang="cs">{t.navAbout}{t.czechOnly}</Link>
+          <Link href="/kontakt" hrefLang="cs">{t.navContact}{t.czechOnly}</Link>
           {isCzech ? null : <Link href={withLocale('/zakaznicka-zona', locale)}>{t.navMyDocuments}</Link>}
           {isCzech ? null : <Link href="/blog#expat-guides-heading">{t.expatGuides}</Link>}
           <Link href={termsHref(locale)}>{t.terms}</Link>
           <Link href={privacyHref(locale)} prefetch={false}>{t.privacy}</Link>
-          {locale === 'en' ? <Link href="/ua" hrefLang="uk" lang="uk">Українська</Link> : null}
-          {locale === 'ua' ? <Link href="/en" hrefLang="en" lang="en">English</Link> : null}
+          {isCzech ? null : <a href={alternates.cs} hrefLang="cs" lang="cs">Česky</a>}
+          {locale === 'en' ? <a href={alternates.ua} hrefLang="uk" lang="uk">Українська</a> : null}
+          {locale === 'ua' ? <a href={alternates.en} hrefLang="en" lang="en">English</a> : null}
           <button type="button" onClick={openCookieSettings}>{t.cookieSettings}</button>
         </div>
 

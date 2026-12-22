@@ -111,7 +111,7 @@ async function run() {
       const ok = new RegExp(`hreflang="${m.htmlLang}"[^>]*href="${expectedHref.replace(/[/.]/g, x => `\\${x}`)}"`, 'i').test(r.html);
       check(`CZ homepage advertises hreflang="${m.htmlLang}" → ${expectedHref}`, ok);
     }
-    check('CZ homepage <button> for language switcher present', /aria-haspopup="listbox"/.test(r.html));
+    check('CZ homepage <button> for language switcher present', /<span class="sr-only">Jazyk: <\/span>/.test(r.html));
   }
 
   // ─── 7. Prevailing-language disclaimer copy is present on each landing ──

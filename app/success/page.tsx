@@ -5,6 +5,7 @@ import { resolveDocumentAccess } from '@/lib/document-access';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { normalizeLocale, withLocale, type AppLocale } from '@/lib/locale';
+import { useBuilderDocumentTitle } from '@/app/components/BuilderLocaleNotice';
 import PartnerNextSteps from '@/app/components/partners/PartnerNextSteps';
 import CaseOfferCard from '@/app/components/cases/CaseOfferCard';
 import type { PartnerContext, PublicPartnerOffer } from '@/lib/partners/types';
@@ -147,6 +148,11 @@ type SuccessStatusResponse = {
   lang?: AppLocale;
 };
 
+const TAB_TITLE = {
+  en: 'Payment received: download your document | SmlouvaHned',
+  ua: 'Оплату отримано: завантаження документа | SmlouvaHned',
+};
+
 const pageShell = 'site-page pb-20 pt-8 sm:pb-24 sm:pt-12';
 
 /** Hlavička webu je na této stránce skrytá, proto vlastní cesta domů. */
@@ -177,6 +183,7 @@ function SuccessContent() {
   const [orderMeta, setOrderMeta] = useState<SuccessStatusResponse | null>(null);
   const lang = normalizeLocale(orderMeta?.lang ?? queryLang);
   const copy = SUCCESS_COPY[lang];
+  useBuilderDocumentTitle(lang, TAB_TITLE);
   const encodedSessionId = sessionId ? encodeURIComponent(sessionId) : null;
 
   useEffect(() => {

@@ -2,6 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
+import LanguageBar from '@/app/components/LanguageBar';
 import SiteHeader from '@/app/components/SiteHeader';
 import type { SearchItem } from '@/lib/search-index';
 import {
@@ -42,6 +43,10 @@ export default function RouteChrome({ searchItems = [] }: { searchItems?: readon
   const privateSurface = pathname === '/zakaznicka-zona' || pathname.startsWith('/success');
   // Od redesignu 2026-12 nese i homepage sdílený levý panel — jediná navigace webu.
   const showSiteHeader = locale === 'cs' && !privateSurface;
+
+  // Cizojazyčné stránky s jazykem v adrese; formuláře (?lang=) mají přepínač ve svém obalu.
+  const pathLocale = getLocaleFromPathname(pathname);
+  if (pathLocale !== 'cs') return <LanguageBar locale={pathLocale} />;
 
   return showSiteHeader ? (
     <>

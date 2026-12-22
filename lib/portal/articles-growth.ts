@@ -10,13 +10,13 @@ import type { AnswerFirstArticle } from './articles';
  */
 
 const UPDATED = '2026-09-17';
-const OZ = { label: 'Občanský zákoník (zákon č. 89/2012 Sb.) — e-Sbírka', href: 'https://www.e-sbirka.cz/sb/2012/89' };
-const ZP = { label: 'Zákoník práce (zákon č. 262/2006 Sb.) — e-Sbírka', href: 'https://www.e-sbirka.cz/sb/2006/262' };
-const ZOZ = { label: 'Zákon o zaměstnanosti (zákon č. 435/2004 Sb.) — e-Sbírka', href: 'https://www.e-sbirka.cz/sb/2004/435' };
+const OZ = { label: 'Občanský zákoník (zákon č. 89/2012 Sb.) — e-Sbírka', href: 'https://e-sbirka.gov.cz/sb/2012/89' };
+const ZP = { label: 'Zákoník práce (zákon č. 262/2006 Sb.) — e-Sbírka', href: 'https://e-sbirka.gov.cz/sb/2006/262' };
+const ZOZ = { label: 'Zákon o zaměstnanosti (zákon č. 435/2004 Sb.) — e-Sbírka', href: 'https://e-sbirka.gov.cz/sb/2004/435' };
 const MPSV_MZDA = { label: 'MPSV — Minimální mzda', href: 'https://mpsv.gov.cz/minimalni-mzda' };
 const CSSZ_JMHZ = { label: 'ČSSZ — Co je JMHZ', href: 'https://www.cssz.gov.cz/co-je-jmhz-' };
-const VOZIDLA = { label: 'Zákon č. 56/2001 Sb., o podmínkách provozu vozidel — e-Sbírka', href: 'https://www.e-sbirka.cz/sb/2001/56' };
-const HOTOVOST = { label: 'Zákon č. 254/2004 Sb., o omezení plateb v hotovosti — e-Sbírka', href: 'https://www.e-sbirka.cz/sb/2004/254' };
+const VOZIDLA = { label: 'Zákon č. 56/2001 Sb., o podmínkách provozu vozidel — e-Sbírka', href: 'https://e-sbirka.gov.cz/sb/2001/56' };
+const HOTOVOST = { label: 'Zákon č. 254/2004 Sb., o omezení plateb v hotovosti — e-Sbírka', href: 'https://e-sbirka.gov.cz/sb/2004/254' };
 const MD_ZMENA_VLASTNIKA = { label: 'Ministerstvo dopravy — Změna vlastníka vozidla (životní situace)', href: 'https://md.gov.cz/Zivotni-situace/Registr-vozidel/zmena-vlastnika' };
 const MD_EVIDENCNI_KONTROLA = { label: 'Ministerstvo dopravy — Prodloužená platnost evidenční kontroly (od 1. 7. 2025)', href: 'https://md.gov.cz/Media/Media-a-tiskove-zpravy/Prodlouzena-platnost-evidencni-kontroly-osobnich-a' };
 

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { normalizeLocale, withLocale, type AppLocale } from '@/lib/locale';
+import { useBuilderDocumentTitle } from '@/app/components/BuilderLocaleNotice';
 
 type Order = {
   sessionId: string;
@@ -193,9 +194,12 @@ function formatDate(iso: string | null, locale: AppLocale) {
   return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString(lang, { dateStyle: 'medium', timeStyle: 'short' });
 }
 
+const TAB_TITLE = { en: 'My documents | SmlouvaHned', ua: 'Мої документи | SmlouvaHned' };
+
 export default function CustomerZone() {
   const [locale, setLocale] = useState<AppLocale>('cs');
   const copy = COPY[locale];
+  useBuilderDocumentTitle(locale, TAB_TITLE);
   const [portalAccess, setPortalAccess] = useState('');
   const [email, setEmail] = useState('');
   const [sessionId, setSessionId] = useState('');
