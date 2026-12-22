@@ -105,7 +105,7 @@ export default function PodnajemVsNajemCizinciPage() {
           <strong>zamítnuta</strong>.
         </p>
         <p className="post-note">
-          <strong>Pozor:</strong> Podnájem bez písemného souhlasu vlastníka (pokud nájemce v bytě nebydlí) je hrubým porušením nájemní smlouvy. Vlastník může nájemci okamžitě vypovědět nájem, což automaticky ukončí i váš podnájem a budete se muset vystěhovat.
+          <strong>Pozor:</strong> Podnájem bez písemného souhlasu vlastníka (pokud nájemce v bytě nebydlí) je hrubým porušením povinností nájemce (§ 2276 OZ). Vlastník může nájemci vypovědět nájem v tříměsíční výpovědní době (§ 2288 OZ). S nájmem skončí i váš podnájem a budete se muset vystěhovat.
         </p>
       </section>
       <section id="rozdil-v-pravech">

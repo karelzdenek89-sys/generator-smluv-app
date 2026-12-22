@@ -1,10 +1,7 @@
 import type { ExpatContractType } from '@/lib/locale';
 import type { StoredContractData } from '@/lib/contracts';
 import { normalizeLocale } from '@/lib/locale';
-import {
-  EMPLOYMENT_WORK_ELIGIBILITY_NOTICE_CS,
-  EMPLOYMENT_WORK_ELIGIBILITY_NOTICE_UK,
-} from '@/lib/i18n/safety-copy';
+import { EMPLOYMENT_WORK_ELIGIBILITY_NOTICE_UK } from '@/lib/i18n/safety-copy';
 import { hasExpatTranslationAnnex } from '@/lib/i18n/expat-translation-registry';
 import { includesTranslationAnnex } from '@/lib/checkout-addons';
 
@@ -20,10 +17,10 @@ export type ExpatAnnexMeta = {
 const CONTRACT_LABELS: Record<ExpatContractType, { en: string; ua: string }> = {
   lease: { en: 'rental agreement', ua: 'договір оренди' },
   employment: { en: 'employment contract', ua: 'трудовий договір' },
-  dpp: { en: 'agreement to perform work (DPP)', ua: 'договір DPP' },
+  dpp: { en: 'agreement to perform work (DPP)', ua: 'угода про виконання роботи (DPP)' },
   sublease: { en: 'sublease agreement', ua: 'договір піднайму' },
   power_of_attorney: { en: 'power of attorney', ua: 'довіреність' },
-  car_sale: { en: 'vehicle purchase agreement', ua: 'купівельна угода на авто' },
+  car_sale: { en: 'vehicle purchase agreement', ua: 'договір купівлі-продажу автомобіля' },
 };
 
 const LABOR_EXPAT_TYPES = new Set<ExpatContractType>(['employment', 'dpp']);
@@ -79,15 +76,14 @@ export function getExpatAnnexMeta(
   if (locale === 'ua') {
     const laborIntro = LABOR_EXPAT_TYPES.has(contractType)
       ? [
-          `На попередніх сторінках — чеський ${label}.`,
+          `На попередніх сторінках — чеський текст документа «${label}».`,
           'Цей додаток — повний пояснювальний український переклад усіх статей із тією самою нумерацією, наданий для зручності; він не офіційний і не засвідчений.',
           'У разі розбіжностей перевага має чеське формулювання.',
-          EMPLOYMENT_WORK_ELIGIBILITY_NOTICE_CS,
           EMPLOYMENT_WORK_ELIGIBILITY_NOTICE_UK,
           'SmlouvaHned не є юридичною фірмою і не надає юридичних чи імміграційних консультацій.',
         ].join(' ')
       : [
-          `На попередніх сторінках — чеський ${label}.`,
+          `На попередніх сторінках — чеський текст документа «${label}».`,
           'Цей додаток — повний пояснювальний український переклад усіх статей із тією самою нумерацією, наданий для зручності; він не офіційний і не засвідчений.',
           'У разі розбіжностей перевага має чеське формулювання.',
           'SmlouvaHned не є юридичною фірмою і не надає юридичних чи імміграційних консультацій.',
@@ -135,6 +131,7 @@ const SIGNATURE_ROLES: Record<ExpatContractType, { en: [string, string]; ua: [st
 /** Localised signature block for the translation annex (the Czech one is printed in Czech). */
 export function getAnnexSignatureCopy(contractType: ExpatContractType, locale: ExpatAnnexLocale): AnnexSignatureCopy {
   const [left, right] = SIGNATURE_ROLES[contractType][locale];
+  const isPoa = contractType === 'power_of_attorney';
   if (locale === 'ua') {
     return {
       left,
@@ -143,7 +140,7 @@ export function getAnnexSignatureCopy(contractType: ExpatContractType, locale: E
       date: 'дата',
       name: 'Ім’я та прізвище (друкованими літерами):',
       signature: '(власноручний підпис)',
-      note: `Договір набуває чинності з моменту його підписання сторонами — ${left.toLowerCase()} і ${right.toLowerCase()}. Якщо він підписується в електронній формі, відповідно застосовується Регламент (ЄС) № 910/2014 (eIDAS).`,
+      note: `${isPoa ? 'Довіреність набуває чинності з моменту її підписання довірителем. Підписом повірений підтверджує прийняття повноважень.' : `Договір набуває чинності з моменту його підписання сторонами — ${left.toLowerCase()} і ${right.toLowerCase()}.`} У разі підписання в електронній формі відповідно застосовується Регламент (ЄС) № 910/2014 (eIDAS).`,
     };
   }
   return {
@@ -153,6 +150,6 @@ export function getAnnexSignatureCopy(contractType: ExpatContractType, locale: E
     date: 'on',
     name: 'Name and surname (in block capitals):',
     signature: '(handwritten signature)',
-    note: `The Agreement takes effect upon signature by the ${left} and the ${right}. If it is signed electronically, Regulation (EU) No 910/2014 (eIDAS) applies accordingly.`,
+    note: `${isPoa ? 'The power of attorney takes effect upon signature by the principal. By signing, the agent confirms acceptance of the authorisation.' : `The Agreement takes effect upon signature by the ${left} and the ${right}.`} If it is signed electronically, Regulation (EU) No 910/2014 (eIDAS) applies accordingly.`,
   };
 }

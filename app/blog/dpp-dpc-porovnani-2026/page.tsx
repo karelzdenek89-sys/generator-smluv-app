@@ -66,13 +66,13 @@ export default function DppDpcPorovnani2026Page() {
             kalendářním roce.
           </p>
           <p>
-            DPP musí mít písemnou formu a musí v ní být vymezena práce (pracovní úkol), rozsah
-            a doba, na kterou se dohoda uzavírá. Odměna není zákonem jako povinná náležitost
-            stanovena, ale v praxi se vždy uvádí.
+            DPP musí mít písemnou formu a musí v ní být uvedena sjednaná práce (pracovní úkol)
+            a doba, na kterou se dohoda uzavírá (§ 75 ZP). V dohodě se sjednává i výše odměny
+            a podmínky pro její poskytování (§ 138 ZP).
           </p>
           <p>
-            Z hlediska odvodů platí, že pokud odměna z DPP u jednoho zaměstnavatele nepřesáhne
-            rozhodný příjem 12 000 Kč hrubého měsíčně (pro rok 2026), nevzniká účast
+            Z hlediska odvodů platí, že pokud odměna z DPP u jednoho zaměstnavatele nedosáhne
+            rozhodného příjmu 12 000 Kč hrubého měsíčně (od 1. 1. 2027: 12 500 Kč), nevzniká účast
             na nemocenském a důchodovém pojištění a z odměny se neodvádí sociální a zdravotní
             pojistné. Při dosažení nebo překročení této částky vzniká účast na pojištění
             a související odvodové povinnosti zaměstnavatele. Limit se každoročně mění
@@ -140,6 +140,11 @@ export default function DppDpcPorovnani2026Page() {
                   <td>Limit bez odvodů SP/ZP (2026)</td>
                   <td>Do 11 999 Kč/měs.; účast od 12 000 Kč</td>
                   <td>Do 4 499 Kč/měs.; účast od 4 500 Kč</td>
+                </tr>
+                <tr>
+                  <td>Limit bez odvodů SP/ZP (od 1. 1. 2027)</td>
+                  <td>Do 12 499 Kč/měs.; účast od 12 500 Kč</td>
+                  <td>Do 4 999 Kč/měs.; účast od 5 000 Kč</td>
                 </tr>
                 <tr>
                   <td>Typické použití</td>

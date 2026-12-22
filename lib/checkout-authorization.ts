@@ -4,8 +4,12 @@ import {
   type CheckoutAnalyticsAttribution,
 } from './analytics-attribution';
 
-export const CHECKOUT_TERMS_VERSION = '2026-09-17';
-export const CHECKOUT_PRIVACY_VERSION = '2026-09-17';
+/**
+ * Datum znění podmínek a zásad soukromí. Stránky (cs/en/ua) ho odsud zobrazují
+ * a objednávka ho odsud ukládá — při změně textu se mění jen tady.
+ */
+export const CHECKOUT_TERMS_VERSION = '2026-12-22';
+export const CHECKOUT_PRIVACY_VERSION = '2026-12-20';
 export const CHECKOUT_CONSENT_TEXT_VERSION = 'digital-content-v1';
 
 export type CheckoutConsent = {

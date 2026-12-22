@@ -23,7 +23,7 @@ export const metadata = landingPageMetadata({
 const faq = [
   {
     q: 'Je souhlas pronajímatele s podnájmem povinný?',
-    a: 'Ano. Nájemce může dát byt do podnájmu jen s předchozím písemným souhlasem pronajímatele. Bez souhlasu by šlo o podstatné porušení smlouvy a pronajímatel by mohl nájem vypovědět. Výjimkou je případ, kdy nájemce v bytě sám trvale bydlí — pak může ubytovat další osoby bez souhlasu, ale stále musí pronajímatele informovat.',
+    a: 'Ano, pokud nájemce v bytě sám trvale nebydlí (§ 2275 OZ). Žádost i souhlas musí být písemné; nevyjádří-li se pronajímatel do jednoho měsíce, považuje se souhlas za daný, ledaže byl ujednán zákaz podnájmu. Podnájem v rozporu s těmito pravidly je hrubým porušením povinnosti (§ 2276 OZ) a může vést k výpovědi. Bydlí-li nájemce v bytě sám trvale, může část bytu podnajmout i bez souhlasu (§ 2274 OZ); zvýšení počtu osob v bytě ale pronajímateli oznámí.',
   },
   {
     q: 'Jak vysoká může být kauce u podnájmu?',
@@ -59,7 +59,7 @@ export default function PodnajemniSmlouvaPage() {
         breadcrumbLabel="Podnájemní smlouva"
         title="Podnájemní smlouva"
         accent="vzor 2026"
-        lead="Podnajímáte část nebo celý byt? Podnájemní smlouva vyžaduje souhlas pronajímatele a musí mít jasná pravidla pro kauce, pravidla bydlení a ukončení."
+        lead="Podnajímáte část nebo celý byt? Podnájem zpravidla vyžaduje písemný souhlas pronajímatele. Smlouva má jasně upravit kauci, pravidla bydlení a ukončení."
         price="Od 99 Kč · PDF ihned · § 2274 a násl. občanského zákoníku"
         cta={{ href: '/podnajem', label: 'Vytvořit podnájemní smlouvu' }}
         uses={{

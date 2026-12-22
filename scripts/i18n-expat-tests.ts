@@ -1196,7 +1196,7 @@ async function testDppUaPdfTextContent() {
   assert.match(text, /IV\. ВИНАГОРОДА ТА СПОСІБ ВИПЛАТИ/);
   assert.match(text, /переваг[ау]\s+має\s+чеське\s+формулювання/i);
   assert.match(text, /не\s+перевіряє,\s+чи\s+має\s+іноземець\s+право\s+працювати в чеській республіці/i);
-  assert.match(lower, /neověřuje, zda má cizinec oprávnění pracovat/i);
+  assert.doesNotMatch(lower, /neověřuje, zda má cizinec/i, 'the Ukrainian annex intro carries the notice in Ukrainian only');
 
   assert.ok(!/юридично обов.?язков/i.test(text), 'must not claim legally binding UA version');
   assert.ok(!/legally binding version/i.test(lower));

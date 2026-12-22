@@ -75,7 +75,7 @@ export default function NdaSmlouvaPage() {
         <p>
           NDA (Non-Disclosure Agreement, česky smlouva o mlčenlivosti) je smluvní nástroj pro ochranu
           informací, které nechcete, aby se dostaly ke konkurenci nebo na veřejnost. V českém prostředí
-          se řídí obecnými pravidly smluvního práva (§ 1746 OZ) a zákonem o ochraně obchodního tajemství.
+          se řídí obecnými pravidly smluvního práva (§ 1746 OZ) a ustanoveními občanského zákoníku o obchodním tajemství (§ 504 a § 2985 OZ).
         </p>
         <div className="rows">
           <div>

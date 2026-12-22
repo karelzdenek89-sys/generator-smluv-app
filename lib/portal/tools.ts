@@ -1,5 +1,5 @@
 import type { PortalSituationKey } from '@/lib/analytics';
-import { DPP_THRESHOLD_2027_SOURCE, formatHourlyMinimum, LABOR_RATES_2027, MINIMUM_WAGE_2027_SOURCE } from '@/lib/legal/labor-rates';
+import { DPP_THRESHOLD_2027_SOURCE, formatHourlyMinimum, LABOR_RATES_2026, LABOR_RATES_2027, MINIMUM_WAGE_2027_SOURCE } from '@/lib/legal/labor-rates';
 import type { PortalLink } from './situations';
 
 /**
@@ -74,11 +74,15 @@ export type WizardTool = ToolBase & {
 export type PortalTool = ChecklistTool | WizardTool;
 
 const UPDATED = '2026-09-17';
+const hourly2026 = formatHourlyMinimum(LABOR_RATES_2026.hourlyMinimum);
+const hourly2027 = formatHourlyMinimum(LABOR_RATES_2027.hourlyMinimum);
+const dppThreshold2026 = LABOR_RATES_2026.dppMonthlyThreshold.toLocaleString('cs-CZ');
+const dppThreshold2027 = LABOR_RATES_2027.dppMonthlyThreshold.toLocaleString('cs-CZ');
 const OZ = { label: 'Občanský zákoník (zákon č. 89/2012 Sb.) — e-Sbírka', href: 'https://e-sbirka.gov.cz/sb/2012/89' };
 const ZP = { label: 'Zákoník práce (zákon č. 262/2006 Sb.) — e-Sbírka', href: 'https://e-sbirka.gov.cz/sb/2006/262' };
 const STAVEBNI_ZAKON = { label: 'Stavební zákon (zákon č. 283/2021 Sb., § 166 stavební deník) — e-Sbírka', href: 'https://e-sbirka.gov.cz/sb/2021/283' };
-const VYHLASKA_DOKUMENTACE = { label: 'Vyhláška č. 131/2024 Sb., o dokumentaci staveb — e-Sbírka', href: 'https://e-sbirka.gov.cz/sb/2024/131' };
-const ZDPH = { label: 'Zákon o dani z přidané hodnoty (zákon č. 235/2004 Sb., § 48, § 48a, § 92e) — e-Sbírka', href: 'https://e-sbirka.gov.cz/sb/2004/235' };
+const VYHLASKA_DOKUMENTACE = { label: 'Vyhláška č. 131/2024 Sb., o dokumentaci staveb (účinná do 31. 12. 2026) — e-Sbírka', href: 'https://e-sbirka.gov.cz/sb/2024/131' };
+const ZDPH = { label: 'Zákon o dani z přidané hodnoty (zákon č. 235/2004 Sb., § 48, § 48a, § 49, § 92e) — e-Sbírka', href: 'https://e-sbirka.gov.cz/sb/2004/235' };
 
 export const PORTAL_TOOLS: readonly PortalTool[] = [
   // ── Zakázka ─────────────────────────────────────────────────────────────
@@ -152,7 +156,7 @@ export const PORTAL_TOOLS: readonly PortalTool[] = [
     situation: 'zakazka',
     answer:
       'Dílo se předává společnou prohlídkou a písemným protokolem. Objednatel převezme dílo bez výhrad, nebo s výhradami (soupis vad a lhůta k odstranění). Vady, které mohl při převzetí zjistit a nevytkl, později zpravidla neuplatní.',
-    legalNote: 'Předání a převzetí díla upravuje § 2604–2606 OZ, práva z vad § 2615 a násl. OZ. U stavby nelze odmítnout převzetí pro ojedinělé drobné vady (§ 2628 OZ). U staveb vedených podle zákona č. 283/2021 Sb. zkontrolujte také uzavření stavebního deníku (§ 166) a dokumentaci skutečného provedení stavby dle vyhlášky č. 131/2024 Sb.',
+    legalNote: 'Předání a převzetí díla upravuje § 2604–2606 OZ, práva z vad § 2615 a násl. OZ. U stavby nelze odmítnout převzetí pro ojedinělé drobné vady (§ 2628 OZ). U staveb vedených podle zákona č. 283/2021 Sb. zkontrolujte také uzavření stavebního deníku (§ 166) a dokumentaci skutečného provedení stavby podle prováděcího předpisu (do 31. 12. 2026 vyhláška č. 131/2024 Sb.).',
     sources: [OZ, STAVEBNI_ZAKON, VYHLASKA_DOKUMENTACE],
     primaryDocument: { href: '/zakazka#moje-zakazka', label: 'Připravit předávací protokol v zakázce' },
     related: [
@@ -201,23 +205,23 @@ export const PORTAL_TOOLS: readonly PortalTool[] = [
     situation: 'zakazka',
     answer:
       'Práce navíc je bezpečné provádět až po písemném odsouhlasení rozsahu, ceny a dopadu na termín. Při pevné ceně nebo zaručeném rozpočtu nelze cenu jednostranně zvýšit; u rozpočtu s výhradou nezávaznosti musí zhotovitel potřebu prací navíc oznámit bez zbytečného odkladu.',
-    legalNote: 'Cena díla a rozpočet: § 2612 a § 2620–2622 OZ. Změna smlouvy sjednané písemně: § 564 OZ. Evidence změn ve stavebním deníku: § 166 zákona č. 283/2021 Sb. a vyhláška č. 131/2024 Sb. Sazby DPH ve stavebnictví (12 % / 21 %) a přenesená daňová povinnost: § 48, § 48a a § 92e zákona č. 235/2004 Sb.',
+    legalNote: 'Cena díla a rozpočet: § 2612 a § 2620–2622 OZ. Změna smlouvy, která vyloučila jinou než písemnou formu: § 564 OZ. Evidence změn ve stavebním deníku: § 166 zákona č. 283/2021 Sb. a prováděcí předpis (do 31. 12. 2026 vyhláška č. 131/2024 Sb.). Sazby DPH ve stavebnictví (12 % / 21 %) a přenesená daňová povinnost: § 48, § 48a, § 49 a § 92e zákona č. 235/2004 Sb.',
     sources: [OZ, STAVEBNI_ZAKON, VYHLASKA_DOKUMENTACE, ZDPH],
     faq: [
       {
         question: 'Kdy má řemeslník nebo zhotovitel nárok na proplacení víceprací?',
         answer:
-          'Při pevné ceně nebo rozpočtu se zaručenou úplností (§ 2620 OZ) jen tehdy, pokud vícepráce a jejich cenu objednatel předem písemně odsouhlasí (§ 564 OZ). U rozpočtu s výhradou neúplnosti nebo nezávaznosti (§ 2621–2622 OZ) musí zhotovitel potřebu prací navíc a zvýšení ceny oznámit bez zbytečného odkladu poté, co se jejich potřeba ukáže, jinak nárok na rozdíl v ceně zaniká.',
+          'Při pevné ceně nebo rozpočtu se zaručenou úplností (§ 2620 OZ) jen tehdy, pokud se na vícepracích a jejich ceně s objednatelem dohodne; dohodu uzavřete předem a písemně. U rozpočtu s výhradou neúplnosti nebo nezávaznosti (§ 2621–2622 OZ) musí zhotovitel nutnost překročení a výši zvýšení ceny oznámit bez zbytečného odkladu poté, co se ukáže nevyhnutelnost překročení, jinak nárok na zvýšení ceny zaniká.',
       },
       {
         question: 'Kdy může objednatel odstoupit od smlouvy o dílo kvůli navýšení rozpočtu?',
         answer:
-          'Podle § 2622 odst. 2 občanského zákoníku může objednatel bez zbytečného odkladu odstoupit od smlouvy, pokud zhotovitel požaduje zvýšení ceny přesahující 10 % ceny podle původního rozpočtu. V takovém případě je objednatel povinen nahradit zhotoviteli poměrnou část ceny za již provedenou část díla.',
+          'Podle § 2622 odst. 3 občanského zákoníku může objednatel bez zbytečného odkladu odstoupit od smlouvy, pokud zhotovitel požaduje zvýšení ceny přesahující 10 % ceny podle původního rozpočtu. V takovém případě je objednatel povinen nahradit zhotoviteli poměrnou část ceny za již provedenou část díla.',
       },
       {
         question: 'Jaká sazba DPH (12 % vs. 21 % nebo přenesená daňová povinnost) platí u stavebních víceprací?',
         answer:
-          'Podle § 48 a § 48a zákona č. 235/2004 Sb. o DPH se u stavebních a montážních prací na dokončené stavbě pro bydlení nebo sociální bydlení (byt do 120 m², rodinný dům do 350 m²) uplatní snížená sazba 12 %. Mezi dvěma plátci DPH při poskytnutí stavebních a montážních prací (CZ-CPA 41–43) se uplatní režim přenesení daňové povinnosti podle § 92e ZDPH.',
+          'Podle § 49 zákona č. 235/2004 Sb. o DPH se u stavebních a montážních prací na dokončené stavbě pro bydlení nebo sociální bydlení uplatní snížená sazba 12 %. U nové výstavby platí 12 % jen pro stavbu pro sociální bydlení (byt do 120 m², rodinný dům do 350 m², § 48a). Jinak platí 21 %. Mezi dvěma plátci DPH při poskytnutí stavebních a montážních prací (CZ-CPA 41–43) se uplatní režim přenesení daňové povinnosti podle § 92e ZDPH.',
       },
     ],
     primaryDocument: { href: '/zakazka#moje-zakazka', label: 'Připravit potvrzení víceprací v zakázce' },
@@ -416,8 +420,8 @@ export const PORTAL_TOOLS: readonly PortalTool[] = [
         title: 'Pro tuto situaci pravděpodobně hledáte dohodu o provedení práce (DPP)',
         summary: 'Do 300 hodin ročně u jednoho zaměstnavatele je DPP nejjednodušší pracovněprávní vztah.',
         explanation: [
-          'Odměna nejméně ve výši minimální hodinové mzdy (2026: 134,40 Kč).',
-          'Při měsíční odměně od 12 000 Kč (2026) vzniká účast na pojištění a odvody.',
+          `Odměna nejméně ve výši minimální hodinové mzdy (2026: ${hourly2026} Kč, od 1. 1. 2027: ${hourly2027} Kč).`,
+          `Při měsíční odměně od ${dppThreshold2026} Kč (od 1. 1. 2027 od ${dppThreshold2027} Kč) vzniká účast na pojištění a odvody.`,
           'DPP musí být písemná; evidujte odpracované hodiny.',
         ],
         documents: [{ href: '/dpp', label: 'Dohoda o provedení práce online' }],
@@ -457,9 +461,9 @@ export const PORTAL_TOOLS: readonly PortalTool[] = [
           'Pokud je práce vykonávána osobně, dlouhodobě, ve vztahu nadřízenosti a podřízenosti, jménem zaměstnavatele a podle jeho pokynů (§ 2 a § 3 zákoníku práce), jde o závislou práci. Tu nelze nahradit fakturací na IČO, ale musí být vykonávána v pracovněprávním vztahu (pracovní smlouva, DPP nebo DPČ).',
       },
       {
-        question: 'Kdy se vyplatí dohoda o provedení práce (DPP) a jaké má v roce 2026 limity?',
+        question: 'Kdy se vyplatí dohoda o provedení práce (DPP) a jaké má limity?',
         answer:
-          'DPP je vhodná pro jednorázovou nebo omezenou práci do 300 hodin za kalendářní rok u jednoho zaměstnavatele (§ 75 ZP). V roce 2026 musí hodinová odměna činit nejméně 134,40 Kč/h a účast na pojistném vzniká při měsíční odměně od 12 000 Kč.',
+          `DPP je vhodná pro jednorázovou nebo omezenou práci do 300 hodin za kalendářní rok u jednoho zaměstnavatele (§ 75 ZP). Hodinová odměna musí činit nejméně ${hourly2026} Kč v roce 2026 a ${hourly2027} Kč od 1. 1. 2027. Účast na pojištění vzniká při měsíční odměně od ${dppThreshold2026} Kč, od 1. 1. 2027 od ${dppThreshold2027} Kč.`,
       },
       {
         question: 'Kdy použít smlouvu o dílo nebo smlouvu o spolupráci s OSVČ?',
@@ -476,10 +480,10 @@ export const PORTAL_TOOLS: readonly PortalTool[] = [
     description: 'Porovnání limitů, odvodů a povinností. Zaškrtněte, co platí pro vaši situaci, a uvidíte, kam to vede.',
     metaTitle: 'DPP vs. pracovní smlouva 2026: limity, odvody, povinnosti',
     metaDescription:
-      'Porovnání DPP a pracovní smlouvy pro rok 2026: 300 hodin, rozhodná částka 12 000 Kč, minimální mzda, dovolená, výpověď. Vyberte správný dokument.',
+      `Porovnání DPP a pracovní smlouvy: 300 hodin, rozhodná částka ${dppThreshold2026} Kč (od 1. 1. 2027 ${dppThreshold2027} Kč), minimální mzda, dovolená, výpověď. Vyberte správný dokument.`,
     situation: 'zamestnavam',
     answer:
-      'DPP je pro práci do 300 hodin ročně u jednoho zaměstnavatele; odvody vznikají od měsíční odměny 12 000 Kč (2026). Pracovní smlouva je pro pravidelnou práci bez limitu hodin, s plnou ochranou zaměstnance i s povinnostmi zaměstnavatele (dovolená, výpovědní doba, informace podle § 37 ZP).',
+      `DPP je pro práci do 300 hodin ročně u jednoho zaměstnavatele; odvody vznikají od měsíční odměny ${dppThreshold2026} Kč (od 1. 1. 2027 od ${dppThreshold2027} Kč). Pracovní smlouva je pro pravidelnou práci bez limitu hodin, s plnou ochranou zaměstnance i s povinnostmi zaměstnavatele (dovolená, výpovědní doba, informace podle § 37 ZP).`,
     legalNote: 'DPP: § 74–77 ZP. Pracovní poměr: § 33 a násl. ZP. Rozhodná částka pro pojištění u DPP se vyhlašuje každoročně.',
     sources: [ZP, { label: 'MPSV — Minimální mzda', href: 'https://mpsv.gov.cz/minimalni-mzda' }],
     primaryDocument: { href: '/dpp', label: 'Vytvořit DPP' },
@@ -500,8 +504,8 @@ export const PORTAL_TOOLS: readonly PortalTool[] = [
       {
         title: 'Odměna a odvody',
         items: [
-          { key: 'minwage', label: 'Odměna nejméně 134,40 Kč/h (minimální mzda 2026) — platí pro DPP i pracovní poměr.' },
-          { key: 'threshold', label: 'Měsíční odměna z DPP dosáhne 12 000 Kč → vzniká účast na pojištění a odvody.' },
+          { key: 'minwage', label: `Odměna nejméně ${hourly2026} Kč/h v roce 2026 a ${hourly2027} Kč/h od 1. 1. 2027 (minimální mzda) — platí pro DPP i pracovní poměr.` },
+          { key: 'threshold', label: `Měsíční odměna z DPP dosáhne ${dppThreshold2026} Kč (od 1. 1. 2027 ${dppThreshold2027} Kč) → vzniká účast na pojištění a odvody.` },
           { key: 'salary', label: 'U pracovní smlouvy odvody vždy; mzda nejméně ve výši minimální mzdy (zaručená mzda podle skupin prací v podnikatelské sféře od 1. 1. 2025 neplatí).' },
         ],
       },
@@ -510,6 +514,7 @@ export const PORTAL_TOOLS: readonly PortalTool[] = [
         items: [
           { key: 'written', label: 'Písemná forma (DPP i pracovní smlouva).' },
           { key: 'info37', label: 'Pracovní smlouva: písemná informace o obsahu pracovního poměru podle § 37 ZP.', link: { href: '/balicek-zamestnavatel', label: 'Zaměstnavatel Start 2026' } },
+          { key: 'info77a', label: 'DPP: údaje podle § 77a ZP, které v dohodě chybějí, sdělit písemně do 7 dnů od začátku práce.' },
           { key: 'vacation', label: 'Dovolená: u pracovní smlouvy vždy; u DPP při splnění podmínek (28 dní trvání a 80 hodin).', link: { href: '/blog/dovolena-dpp-2026', label: 'Dovolená u DPP' } },
           { key: 'notice', label: 'Ukončení: DPP dohodou nebo výpovědí s 15denní výpovědní dobou; pracovní poměr podle § 48 a násl. ZP.' },
           { key: 'jmhz', label: 'Jednotné měsíční hlášení zaměstnavatele (od 2026) — pro pracovní poměr i dohody.', link: { href: '/zmeny-2027/zamestnavatele', label: 'Změny 2027 pro zaměstnavatele' } },
@@ -528,8 +533,8 @@ export const PORTAL_TOOLS: readonly PortalTool[] = [
       'Bezplatný checklist nástupu zaměstnance: pracovní smlouva, informace podle § 37 ZP, přihlášení k pojištění, lékařská prohlídka, BOZP a měsíční hlášení.',
     situation: 'zamestnavam',
     answer:
-      'Před nástupem podepište pracovní smlouvu a zajistěte vstupní lékařskou prohlídku. V den nástupu proveďte školení BOZP a předejte informaci podle § 37 ZP. Do 8 dnů přihlaste zaměstnance k pojištění a od roku 2026 hlaste údaje jednotným měsíčním hlášením.',
-    legalNote: 'Informace o obsahu pracovního poměru: § 37 ZP (do 7 dnů od vzniku). Přihláška k nemocenskému pojištění: do 8 dnů. JMHZ: zákon č. 323/2025 Sb.',
+      'Před nástupem podepište pracovní smlouvu, zajistěte vstupní lékařskou prohlídku, je-li povinná, a přihlaste zaměstnance u ČSSZ. V den nástupu proveďte školení BOZP a předejte informaci podle § 37 ZP. Do 8 dnů podejte oznámení zdravotní pojišťovně a od roku 2026 hlaste údaje jednotným měsíčním hlášením.',
+    legalNote: 'Informace o obsahu pracovního poměru: § 37 ZP (do 7 dnů od vzniku). Přihlášení u ČSSZ: před zahájením práce. JMHZ: zákon č. 323/2025 Sb.',
     sources: [ZP, { label: 'ČSSZ — Co je JMHZ', href: 'https://www.cssz.gov.cz/co-je-jmhz-' }],
     primaryDocument: { href: '/balicek-zamestnavatel', label: 'Připravit balíček Zaměstnavatel Start' },
     related: [
@@ -542,9 +547,14 @@ export const PORTAL_TOOLS: readonly PortalTool[] = [
         title: 'Před nástupem',
         items: [
           { key: 'contract', label: 'Podepsaná pracovní smlouva (druh práce, místo, den nástupu, zkušební doba).', link: { href: '/pracovni', label: 'Pracovní smlouva' } },
-          { key: 'medical', label: 'Vstupní lékařská prohlídka u poskytovatele pracovnělékařských služeb.' },
+          { key: 'medical', label: 'Vstupní lékařská prohlídka u poskytovatele pracovnělékařských služeb, je-li pro danou práci povinná (u práce v první kategorii bez zvláštních podmínek není).' },
           { key: 'docs', label: 'Doklady zaměstnance: občanský průkaz, číslo účtu, zápočtový list, prohlášení poplatníka.' },
           { key: 'foreigner', label: 'U cizince: oprávnění k pobytu a k práci, případně informační povinnost vůči úřadu práce.' },
+          {
+            key: 'cssz',
+            label: 'Přihlášení zaměstnance u ČSSZ ještě před zahájením práce (nejdříve 8 dnů předem).',
+            detail: 'U občana ČR stačí předregistrace a zbývající údaje doplníte do 8 dnů od nástupu; zahraniční zaměstnanec musí být plně přihlášen před nástupem.',
+          },
         ],
       },
       {
@@ -558,7 +568,6 @@ export const PORTAL_TOOLS: readonly PortalTool[] = [
       {
         title: 'Do 8 dnů a průběžně',
         items: [
-          { key: 'cssz', label: 'Přihlášení k nemocenskému pojištění (ČSSZ) do 8 dnů.' },
           { key: 'zp', label: 'Oznámení zdravotní pojišťovně do 8 dnů.' },
           { key: 'jmhz', label: 'Jednotné měsíční hlášení zaměstnavatele za první měsíc.' },
           { key: 'payroll', label: 'Založit mzdový list a evidenci pracovní doby.' },
@@ -610,7 +619,7 @@ export const PORTAL_TOOLS: readonly PortalTool[] = [
       {
         title: 'Smlouvy a spotřebitelé',
         items: [
-          { key: 'consumer', label: 'Prodáváme-li spotřebitelům, sledujeme novelu ochrany spotřebitele (právo na opravu, záruka po opravě).', link: { href: '/zmeny-2027/spotrebitele', label: 'Změny pro spotřebitele' } },
+          { key: 'consumer', label: 'Prodáváme-li spotřebitelům, máme obchodní podmínky a reklamace připravené na zákon č. 271/2026 Sb. účinný od 1. 1. 2027 (právo na opravu, záruka po opravě).', link: { href: '/zmeny-2027/spotrebitele', label: 'Změny pro spotřebitele' } },
           { key: 'esign', label: 'Máme jasno, kdy stačí prostý elektronický podpis a kdy potřebujeme ověřený.', link: { href: '/zmeny-2027/smlouvy-online', label: 'Smlouvy online' } },
         ],
       },
@@ -629,7 +638,7 @@ export const PORTAL_TOOLS: readonly PortalTool[] = [
       'Bezplatný checklist pro prodávajícího: doklady, popis stavu a vad, kupní smlouva s VIN a tachometrem, předání, přepis do 10 dnů, pojištění.',
     situation: 'auto',
     answer:
-      'Prodávající potřebuje technický průkaz, doklad totožnosti a poctivý popis stavu vozidla. Kupní smlouva má obsahovat VIN, stav tachometru, cenu a známé vady. Po předání je nutné do 10 pracovních dnů zapsat změnu vlastníka v registru vozidel.',
+      'Prodávající potřebuje osvědčení o registraci vozidla (a technický průkaz, byl-li vydán), doklad totožnosti a poctivý popis stavu vozidla. Kupní smlouva má obsahovat VIN, stav tachometru, cenu a známé vady. Po předání je nutné do 10 pracovních dnů zapsat změnu vlastníka v registru vozidel.',
     legalNote: 'Kupní smlouva: § 2079 a násl. OZ. Zápis změny vlastníka do 10 pracovních dnů: zákon č. 56/2001 Sb., o podmínkách provozu vozidel na pozemních komunikacích.',
     sources: [OZ, { label: 'Zákon č. 56/2001 Sb. — e-Sbírka', href: 'https://e-sbirka.gov.cz/sb/2001/56' }],
     primaryDocument: { href: '/auto', label: 'Vytvořit kupní smlouvu na vozidlo' },

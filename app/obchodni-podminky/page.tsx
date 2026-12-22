@@ -14,6 +14,7 @@ import {
 } from '@/lib/pricing';
 import { isThematicPackageAvailable, THEMATIC_PACKAGE_CONFIG } from '@/lib/packages';
 import { CHECKOUT_ADDON_CONFIG } from '@/lib/checkout-addons';
+import { CHECKOUT_TERMS_VERSION } from '@/lib/checkout-authorization';
 import { SITE_URL } from '@/lib/seo/site';
 import { getMonetizationPolicy } from '@/lib/monetization-policy';
 import { isFeatureEnabled } from '@/lib/feature-flags';
@@ -64,7 +65,7 @@ export default function TermsPage() {
   return (
     <LegalLayout
       title="Obchodní podmínky"
-      version="Verze 2026-09-18 • SmlouvaHned.cz"
+      version={`Verze ${CHECKOUT_TERMS_VERSION} • SmlouvaHned.cz`}
       tocLabel="Obsah"
       toc={TOC}
       footerText="Karel Zdeněk · IČO 23660295 · SmlouvaHned.cz © 2026"
@@ -169,8 +170,14 @@ export default function TermsPage() {
           Platba probíhá prostřednictvím zabezpečené platební brány <strong>Stripe</strong> (kartou). Ihned po potvrzení platby je Zákazníkovi zpřístupněn odkaz ke stažení dokumentu na stránce a zaslán na povinně uvedený doručovací e-mail.
         </p>
         <div id="odstoupeni" className="mt-6 scroll-mt-20 border-l-2 border-gold pl-4 lg:scroll-mt-8">
-          <strong>Digitální obsah a právo na odstoupení:</strong> Předmětem plnění je digitální obsah (vygenerovaný PDF, případně DOCX dokument) doručovaný ihned po potvrzení platby. V souladu s § 1837 písm. l) OZ zákazník před dokončením objednávky výslovně potvrzuje, že souhlasí s okamžitým zahájením plnění, a bere na vědomí, že úplným dodáním digitálního obsahu ztrácí právo na odstoupení od smlouvy ve lhůtě 14 dnů dle § 1829 OZ. Čas a verze tohoto potvrzení se evidují u objednávky a zákazník je obdrží v potvrzovacím e-mailu na trvalém nosiči.
+          <strong>Digitální obsah a právo na odstoupení:</strong> Předmětem plnění je digitální obsah (vygenerovaný PDF, případně DOCX dokument) doručovaný ihned po potvrzení platby. V souladu s § 1837 písm. l) OZ zákazník před dokončením objednávky výslovně potvrzuje, že souhlasí s okamžitým zahájením plnění, a bere na vědomí, že úplným dodáním digitálního obsahu ztrácí právo na odstoupení od smlouvy ve lhůtě 14 dnů dle § 1829 OZ. Čas a verze tohoto potvrzení se evidují u objednávky a zákazník je obdrží v potvrzovacím e-mailu na trvalém nosiči. Bez předchozího výslovného souhlasu, poučení a tohoto potvrzení právo na odstoupení nezaniká.
         </div>
+        <p>
+          Dokud spotřebiteli právo na odstoupení trvá, může od smlouvy odstoupit jakýmkoli jednoznačným prohlášením, například e-mailem na <a href="mailto:info@smlouvahned.cz" className="link-gold-elegant">info@smlouvahned.cz</a>. Poskytovatel vrátí přijaté peníze bez zbytečného odkladu, nejpozději do 14 dnů od odstoupení, stejným způsobem, jakým je přijal. Spotřebitel může použít tento vzorový formulář, není to však povinné:
+        </p>
+        <p className={legalNote}>
+          <strong>Oznámení o odstoupení od smlouvy.</strong> Adresát: Karel Zdeněk, Plzeňská 189, 345 61 Staňkov, info@smlouvahned.cz. Oznamuji, že tímto odstupuji od smlouvy o poskytnutí digitálního obsahu: (název dokumentu nebo číslo objednávky). Datum objednání: (…). Jméno a příjmení spotřebitele: (…). Adresa spotřebitele: (…). Datum: (…). Podpis spotřebitele: (jen v listinné podobě).
+        </p>
       </section>
 
       <section id="dostupnost" className={legalSection}>
@@ -198,7 +205,7 @@ export default function TermsPage() {
           Šablony jsou navrženy pro typické standardní situace a nemusí být vhodné pro atypické nebo sporné případy. Poskytovatel neposkytuje právní poradenství ani právní zastoupení.
         </p>
         <p>
-          Celková odpovědnost Poskytovatele za škodu vzniklou Zákazníkovi v souvislosti s jednou objednávkou je omezena částkou skutečně zaplacenou Zákazníkem za tuto objednávku, nestanoví-li kogentní právní úprava jinak. Toto omezení se neuplatní v případě úmyslu nebo hrubé nedbalosti Poskytovatele.
+          Je-li Zákazník podnikatelem, je celková odpovědnost Poskytovatele za škodu vzniklou Zákazníkovi v souvislosti s jednou objednávkou omezena částkou skutečně zaplacenou Zákazníkem za tuto objednávku. Toto omezení se neuplatní u újmy způsobené úmyslně nebo z hrubé nedbalosti, u újmy na přirozených právech člověka ani tam, kde je vylučuje zákon. Práva Zákazníka, který je spotřebitelem, na náhradu újmy a z vadného plnění tím nejsou omezena.
         </p>
       </section>
 
@@ -207,7 +214,10 @@ export default function TermsPage() {
           07. Reklamace a stížnosti
         </h2>
         <p>
-          Reklamaci nebo stížnost podávejte na <a href="mailto:info@smlouvahned.cz" className="link-gold-elegant">info@smlouvahned.cz</a>. Reklamaci vyřídíme do 30 dnů od jejího doručení.
+          Reklamaci nebo stížnost podávejte na <a href="mailto:info@smlouvahned.cz" className="link-gold-elegant">info@smlouvahned.cz</a>. Reklamaci vyřídíme v přiměřené době, nejpozději do 30 dnů od jejího doručení.
+        </p>
+        <p>
+          Za vady digitálního obsahu odpovídáme spotřebiteli podle § 2389a a násl. OZ. Spotřebitel může vytknout vadu, která se projeví do dvou let od zpřístupnění dokumentu, a požadovat její odstranění, ledaže je to nemožné nebo nepřiměřeně nákladné. Pokud vadu neodstraníme, projeví se znovu nebo je podstatným porušením smlouvy, může požadovat přiměřenou slevu nebo od smlouvy odstoupit; pro nevýznamnou vadu odstoupit nelze.
         </p>
         <p>
           Reklamaci lze uplatnit zejména v případě, kdy vygenerovaný dokument neodpovídá zadaným údajům (technická chyba systému). Reklamace se nevztahuje na nevhodné použití dokumentu nebo chyby vzniklé nesprávným vyplněním ze strany Zákazníka.
@@ -230,7 +240,7 @@ export default function TermsPage() {
             Po zaplacení smlouvy o dílo může Zákazník bezplatně založit „zakázku“: přehled s termínem, fází, úkoly, historií a volitelnými e-mailovými připomínkami termínu (30, 14, 7 dní a 1 den před termínem). Připomínky jsou funkční upozornění k zakázce Zákazníka, nikoli obchodní sdělení; lze je kdykoli vypnout. Založení zakázky nevyžaduje registraci — přístup je vázán na návratový odkaz zaslaný na doručovací e-mail objednávky. Odkaz platí 30 dní; Zákazník jej může kdykoli zneplatnit a zakázku smazat nebo exportovat.
           </p>
           <p>
-            V zakázce lze vytvářet navazující dokumenty (předávací protokol k dílu, změnový list, potvrzení víceprací, zápis o vadách, oznámení vad a výzva k jejich odstranění) z údajů, které Zákazník doplní. U zakázek založených z balíčku Zakázka Plus jsou tyto dokumenty zahrnuty v ceně balíčku; jinak stojí každý dokument {CASE_DOCUMENT_PRICE_LABEL} a jde o digitální obsah podle čl. 04 (výslovný souhlas s okamžitým dodáním, ztráta práva na odstoupení úplným dodáním). Dokument je dostupný ke stažení po dobu trvání zakázky.
+            V zakázce lze vytvářet navazující dokumenty (předávací protokol k dílu, změnový list, potvrzení víceprací, zápis o vadách, oznámení vad a výzva k jejich odstranění) z údajů, které Zákazník doplní. U zakázek založených z balíčku Zakázka Plus jsou tyto dokumenty zahrnuty v ceně balíčku; jinak stojí každý dokument {CASE_DOCUMENT_PRICE_LABEL} a jde o digitální obsah podle čl. 04 (výslovný souhlas s okamžitým dodáním, ztráta práva na odstoupení úplným dodáním za podmínek uvedených tamtéž). Dokument je dostupný ke stažení po dobu trvání zakázky.
           </p>
           <p className={legalNote}>
             Zakázka bez aktivity se automaticky maže 12 měsíců od poslední změny, uzavřená zakázka 6 měsíců od uzavření (pevný termín); rozpracovaný nezaplacený navazující dokument se po 30 dnech od vytvoření přestane zobrazovat a nejpozději následující den je automaticky odstraněn. Zaplacený navazující dokument je neměnný: pozdější změna termínu nebo názvu zakázky jej neovlivní. Do zakázky se nekopíruje obsah smlouvy, kontaktní údaje protistrany ani identifikátor platby. Poskytovatel neodpovídá za dodržení termínů Zákazníkem; připomínky jsou pomocný nástroj, nikoli právní služba.

@@ -22,6 +22,8 @@ export type CaseDocumentField = {
   label: string;
   type: CaseDocumentFieldType;
   required?: boolean;
+  /** Povinné jen při určité hodnotě jiného pole (např. výše slevy, když je zvolena sleva). */
+  requiredWhen?: { field: string; values: readonly string[] };
   placeholder?: string;
   help?: string;
   options?: readonly { value: string; label: string }[];
@@ -65,7 +67,7 @@ const PARTY_FIELDS: readonly CaseDocumentField[] = [
  * Verze šablon navazujících dokumentů. Zvyšte při každé změně textu sekcí;
  * vydané dokumenty nesou verzi ve svém snapshotu.
  */
-export const CASE_DOCUMENT_TEMPLATE_VERSION = '2026.2-case.1';
+export const CASE_DOCUMENT_TEMPLATE_VERSION = '2026.2-case.2';
 
 // Text se nikdy tiše nezkracuje: validace (MAX_FIELD_LENGTH) je jediný limit
 // a platí už před zaplacením. Strop tu slouží jen jako pojistka proti
@@ -99,6 +101,11 @@ function header(record: Pick<CaseRecord, 'title'>, data: Record<string, string>)
   ];
 }
 
+/** Povinnost pole včetně podmíněné (requiredWhen). Sdílí ji formulář i serverová kontrola. */
+export function isCaseFieldRequired(field: CaseDocumentField, data: Record<string, unknown>): boolean {
+  return Boolean(field.required || field.requiredWhen?.values.includes(String(data[field.requiredWhen.field] ?? '')));
+}
+
 const SIGNATURE_TITLE = 'PODPISY STRAN';
 
 function signatureSection(left: string, right: string): ContractSection {
@@ -114,7 +121,7 @@ export const CASE_DOCUMENT_DEFINITIONS: Record<CaseDocumentKind, CaseDocumentDef
     title: 'Předávací protokol k dílu',
     shortTitle: 'Předávací protokol',
     description:
-      'Zachytí datum předání, rozsah skutečně provedených prací, zjištěné vady a výsledek přejímky. Od podpisu se zpravidla počítá záruční doba.',
+      'Zachytí datum předání, rozsah skutečně provedených prací, zjištěné vady a výsledek přejímky. Od předání díla běží sjednaná záruční doba.',
     whenToUse: 'Když je dílo hotové a strany si ho předávají.',
     legalBasis:
       'Dílo je provedeno, je-li dokončeno a předáno (§ 2604 OZ). Objednatel převezme dílo s výhradami nebo bez výhrad (§ 2605 OZ). U stavby nemůže objednatel odmítnout převzetí pro ojedinělé drobné vady, které nebrání užívání (§ 2628 OZ).',
@@ -137,30 +144,34 @@ export const CASE_DOCUMENT_DEFINITIONS: Record<CaseDocumentKind, CaseDocumentDef
         options: [
           { value: 'accepted', label: 'Dílo se přejímá bez výhrad' },
           { value: 'accepted_with_reservations', label: 'Dílo se přejímá s výhradami (vady a nedodělky níže)' },
-          { value: 'refused', label: 'Dílo se nepřejímá pro podstatné vady' },
+          { value: 'refused', label: 'Dílo se nepřejímá (vady a nedodělky níže)' },
         ],
       },
       {
         key: 'defectsList',
         label: 'Zjištěné vady a nedodělky',
         type: 'textarea',
-        placeholder: 'Každou vadu na samostatný řádek. Pokud nejsou, nechte prázdné.',
+        requiredWhen: { field: 'acceptanceResult', values: ['accepted_with_reservations', 'refused'] },
+        placeholder: 'Každou vadu na samostatný řádek.',
+        help: 'Povinné při převzetí s výhradami a při nepřevzetí díla.',
       },
       { key: 'defectsDeadline', label: 'Lhůta pro odstranění vad', type: 'date' },
       { key: 'notes', label: 'Další ujednání nebo poznámky', type: 'textarea' },
     ],
-    signatureLabels: ['Předal za zhotovitele', 'Převzal za objednatele'],
+    signatureLabels: ['Za zhotovitele', 'Za objednatele'],
     buildSections: (record, data) => {
       const def = CASE_DOCUMENT_DEFINITIONS.handover_protocol;
       const result = optionLabel(def.fields.find((f) => f.key === 'acceptanceResult'), data.acceptanceResult);
       const defects = text(data.defectsList, '');
+      const accepted = data.acceptanceResult === 'accepted';
+      const refused = data.acceptanceResult === 'refused';
       return [
         { title: 'I. STRANY A DÍLO', body: header(record, data) },
         {
-          title: 'II. PŘEDÁNÍ A PŘEVZETÍ DÍLA',
+          title: refused ? 'II. PŘEJÍMKA DÍLA' : 'II. PŘEDÁNÍ A PŘEVZETÍ DÍLA',
           body: [
-            `Datum předání a převzetí: ${dateText(data.handoverDate)}. Místo: ${text(data.handoverPlace)}.`,
-            `Předmět předání (rozsah skutečně provedených prací): ${text(data.scopeDelivered)}`,
+            `${refused ? 'Datum přejímky' : 'Datum předání a převzetí'}: ${dateText(data.handoverDate)}. Místo: ${text(data.handoverPlace)}.`,
+            `${refused ? 'Rozsah skutečně provedených prací' : 'Předmět předání (rozsah skutečně provedených prací)'}: ${text(data.scopeDelivered)}`,
             `Výsledek přejímky: ${result}.`,
           ],
         },
@@ -170,16 +181,23 @@ export const CASE_DOCUMENT_DEFINITIONS: Record<CaseDocumentKind, CaseDocumentDef
             ? [
                 `Zjištěné vady a nedodělky: ${defects}`,
                 `Lhůta pro odstranění vad: ${dateText(data.defectsDeadline)}.`,
-                'Vady uvedené v tomto protokolu se považují za včas vytknuté (§ 2618 OZ). Ostatní vady, které objednatel při převzetí mohl s vynaložením obvyklé pozornosti zjistit, se za vytknuté nepovažují.',
+                refused
+                  ? 'Vady uvedené v tomto protokolu objednatel tímto oznámil zhotoviteli.'
+                  : 'Vady uvedené v tomto protokolu se považují za včas vytknuté (§ 2618 OZ). Ostatní vady, které objednatel při převzetí mohl s vynaložením obvyklé pozornosti zjistit, se za vytknuté nepovažují.',
               ]
-            : [
-                'Při předání nebyly zjištěny žádné vady ani nedodělky. Skryté vady, které se projeví později, objednatel oznámí bez zbytečného odkladu poté, co je mohl při dostatečné péči zjistit (§ 2618 OZ).',
-              ],
+            : accepted
+              ? [
+                  'Při předání nebyly zjištěny žádné vady ani nedodělky. Převezme-li objednatel dílo bez výhrad, nepřizná mu soud právo ze zjevné vady, namítne-li zhotovitel, že právo nebylo uplatněno včas (§ 2605 odst. 2 OZ).',
+                  'Skryté vady, které se projeví později, objednatel oznámí bez zbytečného odkladu poté, co je zjistil nebo při náležité pozornosti zjistit měl (§ 2618 OZ).',
+                ]
+              : ['Vady a nedodělky nebyly v protokolu popsány.'],
         },
         {
           title: 'IV. ZÁRUKA A DALŠÍ UJEDNÁNÍ',
           body: [
-            'Záruční doba sjednaná ve smlouvě o dílo počíná běžet dnem převzetí díla uvedeným v tomto protokolu, nestanoví-li smlouva jinak.',
+            refused
+              ? 'Dílo nebylo převzato a záruční doba sjednaná ve smlouvě o dílo tímto protokolem nezačíná běžet. Zda bylo odmítnutí převzetí oprávněné, tento protokol neposuzuje.'
+              : 'Záruční doba sjednaná ve smlouvě o dílo počíná běžet předáním díla ke dni uvedenému v tomto protokolu (§ 2619 OZ), nestanoví-li smlouva jinak.',
             `Poznámky: ${text(data.notes)}`,
             'Tento protokol je nedílnou součástí smlouvy o dílo a nezakládá nová práva ani povinnosti nad její rámec.',
           ],
@@ -197,7 +215,7 @@ export const CASE_DOCUMENT_DEFINITIONS: Record<CaseDocumentKind, CaseDocumentDef
       'Písemný, číslovaný dodatek pro změnu rozsahu, technického řešení, harmonogramu nebo ceny díla.',
     whenToUse: 'Když se mění, co nebo kdy se má provést, nebo za kolik.',
     legalBasis:
-      'Sjednaly-li si strany písemnou formu smlouvy, mění se smlouva jen písemně (§ 564 OZ). Je-li cena sjednána pevně nebo podle rozpočtu, nelze bez dohody stran žádat její změnu jen proto, že si dílo vyžádalo jiné úsilí nebo náklady (§ 2620 OZ) — změna rozsahu proto vyžaduje písemnou dohodu.',
+      'Vyloučila-li smlouva změnu v jiné než písemné formě, mění se jen písemně; jinak si strany mohou změnu ujednat i jinak (§ 564 OZ). Je-li cena sjednána pevně nebo podle rozpočtu, nelze bez dohody stran žádat její změnu jen proto, že si dílo vyžádalo jiné úsilí nebo náklady (§ 2620 OZ). Písemný změnový list doporučujeme kvůli důkazu.',
     fields: [
       ...PARTY_FIELDS,
       { key: 'number', label: 'Číslo změnového listu', type: 'text', required: true, placeholder: 'např. 1' },
@@ -241,7 +259,7 @@ export const CASE_DOCUMENT_DEFINITIONS: Record<CaseDocumentKind, CaseDocumentDef
           body: [
             `Dopad na celkovou cenu díla: ${text(data.priceImpact, 'bez dopadu')} ${text(data.priceImpact, '') ? 'Kč' : ''}`.trim() + '.',
             `Termín dokončení: ${data.newDeadline ? `nově ${dateText(data.newDeadline)}` : `beze změny (${formatCzechDate(record.deadline)})`}.`,
-            'Ostatní ujednání smlouvy o dílo zůstávají nedotčena. Tento změnový list se po podpisu oběma stranami stává číslovaným dodatkem smlouvy (§ 564 OZ).',
+            'Ostatní ujednání smlouvy o dílo zůstávají nedotčena. Tento změnový list se po podpisu oběma stranami stává číslovaným dodatkem smlouvy.',
           ],
         },
         signatureSection(def.signatureLabels[0], def.signatureLabels[1]),
@@ -257,7 +275,7 @@ export const CASE_DOCUMENT_DEFINITIONS: Record<CaseDocumentKind, CaseDocumentDef
       'Odsouhlasení prací nad rámec sjednaného rozsahu včetně ceny a vlivu na termín — před jejich provedením.',
     whenToUse: 'Když objednatel požaduje nebo zhotovitel navrhuje práce navíc.',
     legalBasis:
-      'Je-li cena sjednána pevně nebo podle rozpočtu, nelze bez dohody žádat její změnu jen proto, že si dílo vyžádalo jiné úsilí (§ 2620 OZ). U rozpočtu s výhradou neúplnosti nebo nezávaznosti může zhotovitel žádat zvýšení ceny za nepředvídané práce, musí však jejich nutnost oznámit bez zbytečného odkladu (§ 2621–2622 OZ). Písemné odsouhlasení víceprací předem je proto v zájmu obou stran.',
+      'Je-li cena sjednána pevně nebo podle rozpočtu, nelze bez dohody žádat její změnu jen proto, že si dílo vyžádalo jiné úsilí (§ 2620 OZ). U rozpočtu s výhradou neúplnosti nebo nezávaznosti může zhotovitel žádat zvýšení ceny za nepředvídané práce; nutnost překročení i výši zvýšení však musí oznámit bez zbytečného odkladu, jinak nárok zaniká (§ 2622 odst. 2 OZ). Požaduje-li zvýšení o více než 10 % ceny podle rozpočtu, může objednatel bez zbytečného odkladu odstoupit (§ 2622 odst. 3 OZ). Písemné odsouhlasení víceprací předem je proto v zájmu obou stran.',
     fields: [
       ...PARTY_FIELDS,
       { key: 'number', label: 'Číslo víceprací', type: 'text', required: true, placeholder: 'např. 1' },
@@ -306,7 +324,7 @@ export const CASE_DOCUMENT_DEFINITIONS: Record<CaseDocumentKind, CaseDocumentDef
         {
           title: 'III. CENA A TERMÍN',
           body: [
-            `Cena víceprací: ${moneyText(data.price)} (${optionLabel(def.fields.find((f) => f.key === 'vatMode'), data.vatMode).toLowerCase()}).`,
+            `Cena víceprací: ${moneyText(data.price)} (${optionLabel(def.fields.find((f) => f.key === 'vatMode'), data.vatMode).replace(/^./, (first) => first.toLowerCase())}).`,
             days === '0'
               ? `Dopad na termín dokončení: bez vlivu (termín ${formatCzechDate(record.deadline)} zůstává).`
               : `Dopad na termín dokončení: posun o ${days} dnů${data.newDeadline ? `, nový termín ${dateText(data.newDeadline)}` : ''}.`,
@@ -324,10 +342,10 @@ export const CASE_DOCUMENT_DEFINITIONS: Record<CaseDocumentKind, CaseDocumentDef
     title: 'Zápis o vadách díla',
     shortTitle: 'Evidence vad',
     description:
-      'Soupis vad zjištěných při předání nebo v záruční době, dohodnutý způsob nápravy a lhůta. Slouží jako důkaz včasného vytknutí vad.',
+      'Soupis vad zjištěných při předání nebo v záruční době, dohodnutý způsob nápravy a lhůta. Slouží jako doklad, že a kdy byly vady vytknuty.',
     whenToUse: 'Když se strany na vadách shodnou a chtějí je zapsat včetně lhůty k odstranění.',
     legalBasis:
-      'Objednatel má práva z vadného plnění, oznámí-li vadu bez zbytečného odkladu (§ 2618 OZ). Právo z vady zaniká, neoznámí-li ji objednatel nejpozději do dvou let od předání (§ 2618, § 2112 OZ), u stavby do pěti let (§ 2629 OZ).',
+      'Neoznámí-li objednatel vadu bez zbytečného odkladu poté, co ji zjistil nebo při náležité pozornosti zjistit měl, nejpozději do dvou let od předání díla, soud mu právo z vady nepřizná, namítne-li zhotovitel opožděnost (§ 2618 OZ). U skryté vady stavby je nejzazší lhůta pět let od převzetí (§ 2629 OZ).',
     fields: [
       ...PARTY_FIELDS,
       { key: 'date', label: 'Datum zápisu', type: 'date', required: true },
@@ -344,12 +362,21 @@ export const CASE_DOCUMENT_DEFINITIONS: Record<CaseDocumentKind, CaseDocumentDef
           { value: 'other', label: 'Jiný postup uvedený v poznámce' },
         ],
       },
-      { key: 'deadline', label: 'Lhůta pro odstranění vad', type: 'date' },
+      {
+        key: 'discountAmount',
+        label: 'Dohodnutá výše slevy (Kč)',
+        type: 'money',
+        requiredWhen: { field: 'remedy', values: ['discount'] },
+        placeholder: 'např. 5 000',
+        help: 'Vyplňte jen při volbě slevy z ceny.',
+      },
+      { key: 'deadline', label: 'Lhůta pro odstranění vad nebo vypořádání slevy', type: 'date' },
       { key: 'notes', label: 'Poznámky', type: 'textarea' },
     ],
     signatureLabels: ['Za objednatele', 'Za zhotovitele'],
     buildSections: (record, data) => {
       const def = CASE_DOCUMENT_DEFINITIONS.defect_record;
+      const discount = data.remedy === 'discount';
       return [
         { title: 'I. STRANY A DÍLO', body: header(record, data) },
         {
@@ -364,9 +391,10 @@ export const CASE_DOCUMENT_DEFINITIONS: Record<CaseDocumentKind, CaseDocumentDef
           title: 'III. ZPŮSOB A LHŮTA NÁPRAVY',
           body: [
             `Dohodnutý způsob nápravy: ${optionLabel(def.fields.find((f) => f.key === 'remedy'), data.remedy)}.`,
-            `Lhůta pro odstranění vad: ${dateText(data.deadline)}.`,
+            ...(discount && data.discountAmount ? [`Výše slevy z ceny díla: ${moneyText(data.discountAmount)}.`] : []),
+            `${discount ? 'Lhůta pro vypořádání slevy' : 'Lhůta pro odstranění vad'}: ${dateText(data.deadline)}.`,
             `Poznámky: ${text(data.notes)}`,
-            'Po odstranění vad strany potvrdí převzetí opravy krátkým zápisem. Tento zápis nemění smlouvu o dílo; pouze dokumentuje uplatnění práv z vadného plnění.',
+            `${discount ? '' : 'Po odstranění vad strany potvrdí převzetí opravy krátkým zápisem. '}Tento zápis nemění smlouvu o dílo; pouze dokumentuje uplatnění práv z vadného plnění.`,
           ],
         },
         signatureSection(def.signatureLabels[0], def.signatureLabels[1]),
@@ -376,13 +404,13 @@ export const CASE_DOCUMENT_DEFINITIONS: Record<CaseDocumentKind, CaseDocumentDef
 
   defect_notice: {
     kind: 'defect_notice',
-    title: 'Oznámení vad díla a výzva k jejich odstranění',
-    shortTitle: 'Výzva k odstranění vad',
+    title: 'Oznámení vad díla a uplatnění práva z vad',
+    shortTitle: 'Oznámení vad',
     description:
       'Jednostranné písemné oznámení vad zhotoviteli s požadovaným způsobem nápravy a přiměřenou lhůtou. Používá se, když se strany na vadách neshodly nebo zhotovitel nereaguje.',
     whenToUse: 'Když zhotovitel vady neuznává, nereaguje nebo je potřeba mít doklad o včasném vytknutí.',
     legalBasis:
-      'Práva z vadného plnění vznikají, oznámí-li objednatel vadu bez zbytečného odkladu poté, co ji mohl při dostatečné péči zjistit (§ 2618 OZ); pro práva z vad díla se použijí přiměřeně ustanovení o kupní smlouvě (§ 2615 odst. 2 OZ). Objednatel oznámí, jaké právo si zvolil (§ 2106 OZ).',
+      'Práva z vadného plnění zakládá vada, kterou má dílo při předání (§ 2617 OZ). Vadu oznamte bez zbytečného odkladu poté, co jste ji zjistili nebo při náležité pozornosti zjistit měli (§ 2618 OZ). O právech z vad platí obdobně ustanovení o kupní smlouvě (§ 2615 odst. 2 OZ). Uveďte, jaké právo si volíte; volbu zpravidla nelze bez souhlasu zhotovitele změnit (§ 2106 OZ).',
     fields: [
       ...PARTY_FIELDS,
       { key: 'date', label: 'Datum oznámení', type: 'date', required: true },
@@ -398,7 +426,15 @@ export const CASE_DOCUMENT_DEFINITIONS: Record<CaseDocumentKind, CaseDocumentDef
           { value: 'discount', label: 'Přiměřená sleva z ceny díla' },
         ],
       },
-      { key: 'deadlineDays', label: 'Lhůta k odstranění vad (dny od doručení)', type: 'number', required: true, placeholder: 'např. 14' },
+      {
+        key: 'discountAmount',
+        label: 'Požadovaná výše slevy (Kč)',
+        type: 'money',
+        requiredWhen: { field: 'remedy', values: ['discount'] },
+        placeholder: 'např. 5 000',
+        help: 'Vyplňte jen při volbě slevy z ceny.',
+      },
+      { key: 'deadlineDays', label: 'Lhůta k odstranění vad nebo vypořádání slevy (dny od doručení)', type: 'number', required: true, placeholder: 'např. 14' },
       {
         key: 'delivery',
         label: 'Způsob doručení',
@@ -415,6 +451,7 @@ export const CASE_DOCUMENT_DEFINITIONS: Record<CaseDocumentKind, CaseDocumentDef
     signatureLabels: ['Objednatel', 'Převzal za zhotovitele (při osobním doručení)'],
     buildSections: (record, data) => {
       const def = CASE_DOCUMENT_DEFINITIONS.defect_notice;
+      const discount = data.remedy === 'discount';
       return [
         { title: 'I. STRANY A DÍLO', body: header(record, data) },
         {
@@ -426,11 +463,18 @@ export const CASE_DOCUMENT_DEFINITIONS: Record<CaseDocumentKind, CaseDocumentDef
           ],
         },
         {
-          title: 'III. VÝZVA K ODSTRANĚNÍ VAD',
+          title: discount ? 'III. UPLATNĚNÍ SLEVY Z CENY' : 'III. VÝZVA K ODSTRANĚNÍ VAD',
           body: [
-            `Objednatel požaduje: ${optionLabel(def.fields.find((f) => f.key === 'remedy'), data.remedy)} (§ 2106 a násl. ve spojení s § 2615 OZ).`,
-            `Objednatel vyzývá zhotovitele, aby vady odstranil ve lhůtě ${text(data.deadlineDays, '…')} dnů od doručení tohoto oznámení a o termínu nápravy jej předem informoval.`,
-            'Nebudou-li vady ve lhůtě odstraněny, objednatel si vyhrazuje uplatnění dalších práv z vadného plnění podle smlouvy a zákona, včetně případné slevy z ceny nebo odstranění vad třetí osobou na náklady zhotovitele tam, kde to smlouva nebo zákon připouští.',
+            ...(discount
+              ? [
+                  `Objednatel uplatňuje přiměřenou slevu z ceny díla${data.discountAmount ? ` ve výši ${moneyText(data.discountAmount)}` : ''} (§ 2106 a násl. ve spojení s § 2615 OZ).`,
+                  `Objednatel žádá, aby zhotovitel do ${text(data.deadlineDays, '…')} dnů od doručení tohoto oznámení slevu vrátil, nebo ji započetl na dosud nezaplacenou část ceny.`,
+                ]
+              : [
+                  `Objednatel požaduje: ${optionLabel(def.fields.find((f) => f.key === 'remedy'), data.remedy)} (§ 2106 a násl. ve spojení s § 2615 OZ).`,
+                  `Objednatel vyzývá zhotovitele, aby vady odstranil ve lhůtě ${text(data.deadlineDays, '…')} dnů od doručení tohoto oznámení a o termínu nápravy jej předem informoval.`,
+                  'Nebudou-li vady ve lhůtě odstraněny, objednatel si vyhrazuje uplatnění dalších práv z vadného plnění podle smlouvy a zákona, včetně případné slevy z ceny nebo odstranění vad třetí osobou na náklady zhotovitele tam, kde to smlouva nebo zákon připouští.',
+                ]),
             `Způsob doručení: ${optionLabel(def.fields.find((f) => f.key === 'delivery'), data.delivery)}.`,
             'Toto oznámení nenahrazuje individuální právní posouzení. U sporných nebo hodnotově významných vad doporučujeme konzultaci s advokátem.',
           ],
@@ -469,7 +513,7 @@ export function validateCaseDocumentData(kind: CaseDocumentKind, input: unknown)
     const raw = source[field.key];
     const value = typeof raw === 'string' ? raw.trim() : typeof raw === 'number' && Number.isFinite(raw) ? String(raw) : '';
     if (!value) {
-      if (field.required) return { ok: false, field: field.key, message: `Vyplňte pole „${field.label}“.` };
+      if (isCaseFieldRequired(field, source)) return { ok: false, field: field.key, message: `Vyplňte pole „${field.label}“.` };
       continue;
     }
     if (value.length > MAX_FIELD_LENGTH[field.type]) {

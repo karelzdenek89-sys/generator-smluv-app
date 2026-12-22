@@ -147,7 +147,7 @@ export default function BalicekProdejVozidlaPage() {
                 },
                 {
                   title: 'Checklist předání vozidla a dokladů',
-                  text: 'Kontrolní seznam k předání — VIN, tachometr, klíče, technický průkaz, pojištění a lhůta pro zápis změny vlastníka.',
+                  text: 'Kontrolní seznam k předání — VIN, tachometr, klíče, doklady k vozidlu, pojištění a lhůta pro zápis změny vlastníka.',
                 },
               ]
             : []),

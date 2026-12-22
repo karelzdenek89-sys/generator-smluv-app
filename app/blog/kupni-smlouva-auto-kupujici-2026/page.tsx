@@ -51,7 +51,7 @@ export default function KupniSmlouvaAutoKupujici2026Page() {
         <h2>1. Co zkontrolovat před koupí</h2>
         <ul>
           {[
-            'VIN vozidla — musí souhlasit s technickým průkazem a fakturou servisu.',
+            'VIN vozidla — musí souhlasit s osvědčením o registraci vozidla a fakturou servisu.',
             'Historie vozidla — servisní knížka, STK, případně výpis z registru vozidel.',
             'Stav karoserie, interiéru, pneumatik — ideálně za denního světla.',
             'Zda vozidlo není zatíženo leasingem, zástavou nebo neuhrazenými poplatky.',
@@ -92,11 +92,11 @@ export default function KupniSmlouvaAutoKupujici2026Page() {
         <h2>4. Předání a přepis</h2>
         <p>
           Po podpisu smlouvy následuje fyzické předání vozidla, klíčů a dokladů. Předávací
-          protokol zachytí stav vozu v okamžiku předání. Kupující má povinnost nahlásit změnu
-          držitele do 10 pracovních dnů — lze online přes Portál dopravy.
+          protokol zachytí stav vozu v okamžiku předání. Dosavadní a nový vlastník podávají
+          společnou žádost o zápis změny vlastníka do 10 pracovních dnů od převodu — lze i online přes Portál dopravy.
         </p>
         <p>
-          Doklady, které by měl kupující obdržet: technický průkaz, servisní knížka (pokud
+          Doklady, které by měl kupující obdržet: osvědčení o registraci vozidla, technický průkaz (byl-li vydán), servisní knížka (pokud
           existuje), klíče, případně plná moc pro přepis, pokud za prodávajícího jedná zástupce.
         </p>
       </section>
@@ -106,10 +106,10 @@ export default function KupniSmlouvaAutoKupujici2026Page() {
         </h2>
         <ul>
           {[
-            'Podpis smlouvy bez kontroly VIN a technického průkazu.',
+            'Podpis smlouvy bez kontroly VIN a osvědčení o registraci vozidla.',
             'Platba v hotovosti bez potvrzení v protokolu nebo smlouvě.',
             'Převzetí vozu bez písemného záznamu stavu a tachometru.',
-            'Odklad přepisu — prodávající zůstává držitelem v registru.',
+            'Odklad přepisu — prodávající zůstává v registru zapsán jako vlastník.',
             'Ignorování známých vad „protože je to levné".',
           ].map((item) => (
             <li key={item}>

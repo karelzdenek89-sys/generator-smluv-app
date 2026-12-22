@@ -123,7 +123,7 @@ function topicUa(
     slug: opts.slug,
     audience: 'ua',
     contractKey,
-    category: 'Для інозemців (UA)',
+    category: 'Для іноземців (UA)',
     readTime: opts.readTime,
     dateLabel: DATE_UA,
     dateTime: DATE_TIME,
@@ -202,7 +202,7 @@ export const EXPAT_BLOG_TOPICS_2026: ExpatBlogArticle[] = [
         ],
         bullets: [
           '2026 indicative threshold for DPP social/health insurance participation: CZK 12,000 gross per month with one employer.',
-          'General decisive amount for employment in 2026: CZK 4,500 — verify current figures on ČSSZ and tax authority websites.',
+          'General decisive amount for employment in 2026: CZK 4,500. From 1 January 2027 the thresholds are CZK 12,500 for DPP and CZK 5,000 for other employment — verify current figures on ČSSZ and tax authority websites.',
         ],
       },
       {
@@ -263,7 +263,7 @@ export const EXPAT_BLOG_TOPICS_2026: ExpatBlogArticle[] = [
         ],
         bullets: [
           'Орієнтовний поріг для соціального/медичного страхування з DPP у 2026: 12 000 Kč брутто на місяць у одного роботодавця.',
-          'Загальна вирішальна сума для найму у 2026: 4 500 Kč — перевіряйте на сайтах ČSSZ та податкової.',
+          'Загальна вирішальна сума для найму у 2026: 4 500 Kč. З 1 січня 2027 року пороги становлять 12 500 Kč для DPP і 5 000 Kč для інших видів зайнятості — перевіряйте на сайтах ČSSZ та податкової.',
         ],
       },
       {
@@ -583,7 +583,7 @@ export const EXPAT_BLOG_TOPICS_2026: ExpatBlogArticle[] = [
     excerpt:
       'Licence vs transfer, software created to order, and typical mistakes when hiring developers, designers or copywriters in Czechia.',
     intro:
-      'Invoices alone do not transfer copyright. Under Czech law you usually need a written licence or transfer of economic rights. Software ordered from an individual author may fall under special rules similar to employee work — but a clear licence clause is still essential in practice.',
+      'Invoices alone do not transfer copyright. Under Czech law economic copyright cannot be transferred, so the client needs a licence; agree its scope in writing. Software ordered from an individual author may fall under special rules similar to employee work — but a clear licence clause is still essential in practice.',
     keywords: ['copyright Czech Republic', 'freelancer contract Czechia', 'software licence Czech law'],
     readTime: '8 min',
     builderHref: withLocale('/smlouva-o-dilo', 'en'),
@@ -629,7 +629,7 @@ export const EXPAT_BLOG_TOPICS_2026: ExpatBlogArticle[] = [
     excerpt:
       'Ліцензія чи передача прав, програмне забезпечення на замовлення та типові помилки при наймі розробників і дизайнерів.',
     intro:
-      'Рахунок-фактура сам по собі не передає авторські права. У Чехії потрібна письмова ліцензія або передача майнових прав. Програма, створена фізичною особою на замовлення, може підпадати під особливий режим — але чітка ліцензійна умова в договорі все одно необхідна.',
+      'Рахунок-фактура сам по собі не передає авторські права. За чеським правом майнові авторські права передати не можна, тому замовнику потрібна ліцензія; її обсяг погодьте письмово. Програма, створена фізичною особою на замовлення, може підпадати під особливий режим — але чітка ліцензійна умова в договорі все одно необхідна.',
     keywords: ['авторське право Чехія', 'фрілансер договір', 'ліцензія програмне забезпечення'],
     readTime: '8 хв',
     builderHref: withLocale('/smlouva-o-dilo', 'ua'),

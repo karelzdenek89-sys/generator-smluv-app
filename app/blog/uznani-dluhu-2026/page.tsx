@@ -32,7 +32,7 @@ export default function UznaniDluhu2026Page() {
         </h1>
         <p className="post-lead">
           Dlužník vám dluží peníze, ale odmítá podepsat novou smlouvu o půjčce? Uznání dluhu je
-          rychlé a účinné řešení — potvrzuje existenci závazku, přerušuje promlčení a výrazně
+          rychlé a účinné řešení — potvrzuje existenci závazku, spouští novou promlčecí lhůtu a výrazně
           usnadňuje případné vymáhání. Přečtěte si, co musí uznání dluhu obsahovat a jak ho správně sepsat.
         </p>
         <ArticleMeta
@@ -58,7 +58,7 @@ export default function UznaniDluhu2026Page() {
         <ArticleToc
           items={[
             { href: '#co-je-uznani-dluhu', label: 'Co je uznání dluhu a k čemu slouží' },
-            { href: '#promIceni', label: 'Jak uznání dluhu přerušuje promlčení' },
+            { href: '#promIceni', label: 'Jak uznání dluhu ovlivňuje promlčení' },
             { href: '#co-musi-obsahovat', label: 'Co musí uznání dluhu obsahovat' },
             { href: '#vymahani', label: 'Vymáhání dluhu po uznání' },
             { href: '#caste-situace', label: 'Typické situace použití' },
@@ -81,7 +81,7 @@ export default function UznaniDluhu2026Page() {
             <p><strong>Co uznání dluhu přináší věřiteli</strong></p>
             <ul>
               <li>Písemný důkaz o existenci závazku</li>
-              <li>Přerušení promlčecí doby (nová 10letá lhůta)</li>
+              <li>Nová desetiletá promlčecí lhůta</li>
               <li>Silnější pozice při soudním vymáhání</li>
               <li>Lze sepsat i bez advokáta</li>
             </ul>
@@ -99,11 +99,11 @@ export default function UznaniDluhu2026Page() {
       </section>
       {/* ── SECTION 2 ───────────────────────────── */}
       <section id="promIceni">
-        <h2>2. Jak uznání dluhu přerušuje promlčení</h2>
+        <h2>2. Jak uznání dluhu ovlivňuje promlčení</h2>
         <p>
           Obecná promlčecí lhůta u peněžitých pohledávek je <strong>3 roky</strong> (§ 629 OZ).
           Po jejím uplynutí může dlužník vznést námitku promlčení a soud pohledávku zamítne.
-          Uznání dluhu promlčení přerušuje — od okamžiku uznání začíná běžet nová 10letá promlčecí lhůta (§ 639 OZ).
+          Uzná-li dlužník dluh, začíná ode dne uznání běžet nová 10letá promlčecí lhůta. Určí-li v uznání i dobu, do které splní, běží od posledního dne této doby (§ 639 OZ).
         </p>
         <div className="post-note">
           <p><strong>Příklad — proč na načasování záleží</strong></p>
@@ -112,7 +112,7 @@ export default function UznaniDluhu2026Page() {
               <strong>Rok 1:</strong> Věřitel půjčí 50 000 Kč, dlužník nesplácí. Promlčecí lhůta začíná běžet.
             </li>
             <li>
-              <strong>Rok 2,5:</strong> Dlužník podepíše uznání dluhu na 50 000 Kč. Původní 3letá lhůta se přerušuje.
+              <strong>Rok 2,5:</strong> Dlužník podepíše uznání dluhu na 50 000 Kč. Původní 3letá lhůta tím končí.
             </li>
             <li>
               <strong>Výsledek:</strong> Od podpisu uznání dluhu běží nová <strong>10letá</strong> promlčecí lhůta. Věřitel má čas do roku 12,5 od původní půjčky.
@@ -120,8 +120,8 @@ export default function UznaniDluhu2026Page() {
           </ul>
         </div>
         <p className="post-note">
-          <strong>Upozornění:</strong> Pokud promlčecí lhůta již uplynula a dlužník vznesl námitku promlčení,
-          uznání dluhu podepsané po promlčení má omezené účinky. Jednejte včas.
+          <strong>Upozornění:</strong> I promlčený dluh lze uznat: nárok se tím obnoví a běží nová
+          promlčecí lhůta (§ 653 OZ). Dlužník k tomu ale nemá povinnost, proto jednejte včas.
         </p>
       </section>
       {/* ── SECTION 3 ───────────────────────────── */}
@@ -154,7 +154,7 @@ export default function UznaniDluhu2026Page() {
       {/* ── MID CTA ─────────────────────────────── */}
       <ArticleInlineCta
         title="Blíží se konec promlčecí lhůty?"
-        body="Vytvořte uznání dluhu online a přerušte promlčení. Formulář pokryje výši dluhu, důvod vzniku i závazek splatit. PDF ihned k podpisu."
+        body="Vytvořte uznání dluhu online; jeho podpisem začne běžet nová promlčecí lhůta. Formulář pokryje výši dluhu, důvod vzniku i závazek splatit. PDF ihned k podpisu."
         buttonLabel="Vytvořit uznání dluhu"
         href="/uznani-dluhu"
       />
@@ -187,7 +187,7 @@ export default function UznaniDluhu2026Page() {
           {[
             { t: 'Půjčka přátelům nebo rodině', d: 'Peníze byly půjčeny ústně nebo jen převodem bez smlouvy. Uznání dluhu vytvoří písemný důkaz o existenci a výši závazku — a zabrání sporům o to, zda šlo o dar nebo půjčku.' },
             { t: 'Nezaplacená faktura', d: 'Odběratel fakturu nezaplatil, ale sám e-mailem potvrdil, že dluh uznává. Takový e-mail může být důkazem uznání — lepší je však formální podpis na uznání dluhu.' },
-            { t: 'Blížící se promlčení', d: 'Pohledávka je stará 2,5 roku a věřitel chce promlčení přerušit. Dlužník podepíše uznání dluhu — promlčecí lhůta se obnoví na 10 let od data podpisu.' },
+            { t: 'Blížící se promlčení', d: 'Pohledávka je stará 2,5 roku a věřitel chce promlčení předejít. Dlužník podepíše uznání dluhu — začne běžet nová desetiletá promlčecí lhůta.' },
             { t: 'Částečná úhrada dluhu', d: 'Dlužník zaplatil část dluhu. Uznání dluhu potvrdí zůstatek (zbývající výši), aby bylo jasné, co ještě dluží.' },
           ].map(i => (
             <div key={i.t}>
@@ -203,7 +203,7 @@ export default function UznaniDluhu2026Page() {
         <div className="rows">
           {[
             { n: '1', title: 'Chybí důvod vzniku dluhu', body: 'Uznání dluhu říká pouze „dlužím 50 000 Kč" bez uvedení důvodu. Dlužník pak může namítat, že nevěděl, co podepisuje, nebo zpochybňovat existenci původního závazku. Vždy uveďte, z čeho dluh pochází.' },
-            { n: '2', title: 'Ústní uznání dluhu', body: 'Dlužník verbálně přizná, že dluží — svědci to slyšeli. Bez písemné formy uznání dluhu podle § 2053 OZ nevznikají právní účinky (přerušení promlčení). Vždy požadujte písemný dokument s podpisem.' },
+            { n: '2', title: 'Ústní uznání dluhu', body: 'Dlužník verbálně přizná, že dluží — svědci to slyšeli. Bez písemné formy uznání dluhu podle § 2053 OZ nevznikají právní účinky uznání, včetně nové promlčecí lhůty. Vždy požadujte písemný dokument s podpisem.' },
             { n: '3', title: 'Podpis bez data', body: 'Uznání dluhu je podepsáno, ale není datováno. Bez data nelze určit, odkdy běží nová promlčecí lhůta. Datum podpisu je klíčový údaj — vždy ho uveďte.' },
             { n: '4', title: 'Čekání příliš dlouho', body: 'Věřitel čeká s uznáním dluhu na „vhodný moment" a mezitím uplyne 3letá promlčecí lhůta. Dlužník vznesl námitku promlčení a pohledávka je nevymahatelná. Jednejte, jakmile je jasné, že dlužník nesplácí.' },
             { n: '5', title: 'Záměna uznání dluhu a nové smlouvy o půjčce', body: 'Věřitel chce uzavřít novou smlouvu, ale dlužník odmítá. Uznání dluhu nevyžaduje souhlas věřitele ani nové ujednání — stačí jednostranný podpis dlužníka. Nepotřebujete novou smlouvu.' },
@@ -221,10 +221,10 @@ export default function UznaniDluhu2026Page() {
         <ul>
           {[
             'Uznání dluhu musí být písemné a podepsané dlužníkem — ústní uznání nemá právní účinky',
-            'Přerušuje 3letou promlčecí lhůtu — od podpisu běží nová 10letá lhůta',
+            'Uznáním začne běžet nová 10letá promlčecí lhůta',
             'Vždy uveďte důvod vzniku dluhu a přesnou výši — bez toho je dokument snáze zpochybnitelný',
             'Datum podpisu je klíčový údaj — bez data nelze určit začátek nové promlčecí lhůty',
-            'Jednejte včas — po uplynutí promlčecí lhůty má uznání dluhu omezené účinky',
+            'Jednejte včas — uznat lze i promlčený dluh, ale dlužník k tomu nemá povinnost',
             'Uznání dluhu je jednostranné — nepotřebujete souhlas věřitele ani novou smlouvu',
           ].map(t => (
             <li key={t}>
@@ -235,7 +235,7 @@ export default function UznaniDluhu2026Page() {
       </section>
       {/* ── TRUST BOX ───────────────────────────── */}
       <ArticleTrustBox
-        generatorSuitable="Uznání dluhu z půjčky, nezaplacené faktury nebo jiného závazku — kdy dlužník uznává existenci dluhu a věřitel potřebuje písemný důkaz a přerušení promlčení."
+        generatorSuitable="Uznání dluhu z půjčky, nezaplacené faktury nebo jiného závazku — kdy dlužník uznává existenci dluhu a věřitel potřebuje písemný důkaz a novou promlčecí lhůtu."
         lawyerSuitable="Vymáhání starých pohledávek (blízko promlčení), spory o existenci dluhu, vysoké pohledávky (nad 500 000 Kč) nebo situace, kdy dlužník zpochybňuje původní závazek."
       />
       {/* ── FINAL CTA ───────────────────────────── */}

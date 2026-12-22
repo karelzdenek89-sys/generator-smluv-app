@@ -58,8 +58,8 @@ export function todayIn(locale: 'en' | 'ua'): string {
 export function disputeClauseIn(locale: 'en' | 'ua', d: StoredContractData, isLaborLaw = false): string {
   if (isLaborLaw) {
     return locale === 'en'
-      ? 'Employment disputes shall be decided by the court having subject-matter jurisdiction under § 9(1) of Act No. 99/1963 Coll., the Code of Civil Procedure. Before bringing an action, the parties shall attempt to settle the dispute amicably.'
-      : 'Трудові спори вирішує суд, до предметної підсудності якого вони належать, відповідно до § 9 ч. 1 Закону № 99/1963 Sb., Цивільний процесуальний кодекс. Перед поданням позову сторони зобов’язані спробувати врегулювати спір мирним шляхом.';
+      ? 'Employment disputes shall be decided by the court having subject-matter jurisdiction under § 9(1) of Act No. 99/1963 Coll., the Code of Civil Procedure. The parties shall first try to settle the dispute by agreement; this does not affect the right of either party to turn to the court at any time or the running of statutory time limits, for example the two-month time limit for challenging the invalidity of termination of employment (§ 72 of the Labour Code).'
+      : 'Трудові спори вирішує суд, до предметної підсудності якого вони належать, відповідно до § 9 ч. 1 Закону № 99/1963 Sb., Цивільний процесуальний кодекс. Сторони спершу спробують вирішити спір за домовленістю; це не зачіпає права кожної з них будь-коли звернутися до суду та перебігу встановлених законом строків, наприклад двомісячного строку для оскарження недійсності розірвання трудових відносин (§ 72 ТК).';
   }
   if (d.disputeResolution === 'mediation') {
     return locale === 'en'

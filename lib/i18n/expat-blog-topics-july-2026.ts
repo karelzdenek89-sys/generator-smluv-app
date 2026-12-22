@@ -107,7 +107,7 @@ function topicUa(
     slug: opts.slug,
     audience: 'ua',
     contractKey,
-    category: 'Для інозemців (UA)',
+    category: 'Для іноземців (UA)',
     readTime: opts.readTime,
     dateLabel: DATE_UA,
     dateTime: DATE_TIME,
@@ -299,7 +299,7 @@ export const EXPAT_BLOG_TOPICS_JULY_2026: ExpatBlogArticle[] = [
         id: 'online-scope',
         title: 'What you can do online',
         paragraphs: [
-          'Submit a request to change the registered holder/owner, check registration status and reduce visits to the vehicle registry office.',
+          'Submit a request to change the registered owner, check registration status and reduce visits to the vehicle registry office.',
           'You still need contract data: seller, buyer, VIN, registration plate and transfer date.',
         ],
       },
@@ -307,8 +307,8 @@ export const EXPAT_BLOG_TOPICS_JULY_2026: ExpatBlogArticle[] = [
         id: 'deadline',
         title: '10 working days and documents',
         paragraphs: [
-          'The new holder must report the change within 10 working days of becoming holder — usually the date in the purchase contract.',
-          'Prepare: purchase contract, small technical certificate, ID documents, handover confirmation, power of attorney if someone acts for you.',
+          'The previous and the new owner file a joint application within 10 working days of the transfer of ownership — usually the date in the purchase contract.',
+          'Prepare: purchase contract, vehicle registration certificate (and technical card, if issued), ID documents, handover confirmation, power of attorney if someone acts for you.',
         ],
       },
       {
@@ -354,7 +354,7 @@ export const EXPAT_BLOG_TOPICS_JULY_2026: ExpatBlogArticle[] = [
         id: 'online-scope',
         title: 'Що можна зробити онлайн',
         paragraphs: [
-          'Подати заявку на зміну тримача/власника, перевірити статус реєстрації, зменшити візити до úřad.',
+          'Подати заявку на зміну власника, перевірити статус реєстрації, зменшити візити до úřad.',
           'Потрібні дані з договору: продавець, покупець, VIN, SPZ, дата передачі.',
         ],
       },
@@ -362,8 +362,8 @@ export const EXPAT_BLOG_TOPICS_JULY_2026: ExpatBlogArticle[] = [
         id: 'deadline',
         title: '10 робочих днів і документи',
         paragraphs: [
-          'Новий тримач має повідомити зміну протягом 10 робочих днів — зазвичай від дати в договорі.',
-          'Підготуйте: договір купівлі-продажу, технічний паспорт, документи особи, протокол передачі, довіреність за потреби.',
+          'Попередній і новий власник подають спільну заяву протягом 10 робочих днів від переходу права власності — зазвичай від дати в договорі.',
+          'Підготуйте: договір купівлі-продажу, свідоцтво про реєстрацію авто (і технічний паспорт, якщо його видано), документи особи, протокол передачі, довіреність за потреби.',
         ],
       },
       {
@@ -463,7 +463,7 @@ export const EXPAT_BLOG_TOPICS_JULY_2026: ExpatBlogArticle[] = [
       'Практичний огляд рівнів електронного підпису, eLegalizace та засвідчення на Czech POINT для договорів і довіреностей.',
     intro:
       'Іноземцям у Чехії часто потрібно підписувати договори оренди, купівлі авто або довіреності (plná moc). Чеське право визнає кілька рівнів підпису згідно з eIDAS. Деякі органи все ще вимагають ověřený podpis — особливо для переоформлення авто або довіреностей для імміграції.',
-    keywords: ['електронний підпис Чехія', 'eLegalizace', 'довіреність іноземці', 'кvalifikovaný podpis'],
+    keywords: ['електронний підпис Чехія', 'eLegalizace', 'довіреність іноземці', 'кваліфікований підпис'],
     readTime: '8 хв',
     builderHref: withLocale('/plna-moc', 'ua'),
     seoLandingHref: getExpatSeoHref('ua', 'power_of_attorney'),
@@ -550,7 +550,7 @@ export const EXPAT_BLOG_TOPICS_JULY_2026: ExpatBlogArticle[] = [
         title: 'Car handover',
         bullets: [
           'Mileage and visible defects.',
-          'Keys, remote, technical certificate.',
+          'Keys, remote, vehicle registration certificate (and technical card, if issued).',
           'Cross-check VIN with purchase contract.',
         ],
         paragraphs: [],
@@ -610,7 +610,7 @@ export const EXPAT_BLOG_TOPICS_JULY_2026: ExpatBlogArticle[] = [
         title: 'Передача авто',
         bullets: [
           'Пробіг і видимі вади.',
-          'Ключі, пульт, технічний паспорт.',
+          'Ключі, пульт, свідоцтво про реєстрацію авто (і технічний паспорт, якщо його видано).',
           'Перевірка VIN з договором.',
         ],
         paragraphs: [],
@@ -769,7 +769,7 @@ export const EXPAT_BLOG_TOPICS_JULY_2026: ExpatBlogArticle[] = [
         id: 'before-viewing',
         title: 'Before viewing',
         bullets: [
-          'Verify VIN against technical certificate and online history if available.',
+          'Verify VIN against the vehicle registration certificate and online history if available.',
           'Check STK validity and outstanding fees.',
           'Confirm seller identity matches registration documents.',
         ],
@@ -787,8 +787,8 @@ export const EXPAT_BLOG_TOPICS_JULY_2026: ExpatBlogArticle[] = [
         id: 'after-signing',
         title: 'After signing',
         paragraphs: [
-          'Handover protocol with keys and small technical certificate.',
-          'Register as holder within 10 working days — Portál dopravy or office visit.',
+          'Handover protocol with keys and vehicle registration certificate.',
+          'File the change of owner jointly with the seller within 10 working days — Portál dopravy or office visit.',
           'Consider POA if a friend registers the car for you — scope must name the vehicle.',
         ],
       },
@@ -827,7 +827,7 @@ export const EXPAT_BLOG_TOPICS_JULY_2026: ExpatBlogArticle[] = [
         id: 'before-viewing',
         title: 'Перед оглядом',
         bullets: [
-          'Перевірте VIN за техпаспортом та історією, якщо доступна.',
+          'Перевірте VIN за свідоцтвом про реєстрацію та історією, якщо доступна.',
           'Перевірте STK та заборгованості.',
           'Особа продавця має відповідати документам.',
         ],
@@ -845,8 +845,8 @@ export const EXPAT_BLOG_TOPICS_JULY_2026: ExpatBlogArticle[] = [
         id: 'after-signing',
         title: 'Після підпису',
         paragraphs: [
-          'Протокол передачі з ключами та техпаспортом.',
-          'Реєстрація тримача за 10 робочих днів — Portál dopravy або úřad.',
+          'Протокол передачі з ключами та свідоцтвом про реєстрацію.',
+          'Спільна заява продавця і покупця про зміну власника за 10 робочих днів — Portál dopravy або úřad.',
           'Довіреність, якщо реєструє друг — має називати конкретне авто.',
         ],
       },

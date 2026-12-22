@@ -78,10 +78,10 @@ export default function UznaniDluhuVzorPage() {
         uses={{
           title: 'Pro co uznání dluhu slouží',
           items: [
-            { title: 'Obnovení promlčecí lhůty', text: 'Pohledávka se blíží ke konci 3leté lhůty — uznání dluhu obnoví lhůtu na 10 let.' },
+            { title: 'Nová promlčecí lhůta', text: 'Pohledávka se blíží ke konci 3leté lhůty — uznáním začne běžet nová desetiletá lhůta.' },
             { title: 'Dohoda o splátkách', text: 'Dluh rozložen na měsíční platby — jasné podmínky a smluvní pokuta za prodlení.' },
             { title: 'Zajištění starší pohledávky', text: 'Zpevnění pozice věřitele — přenáší důkazní břemeno na dlužníka.' },
-            { title: 'Notářský zápis', text: 'Podklad pro přímou vykonatelnost — exekuční doložka bez nutnosti soudu.' },
+            { title: 'Notářský zápis', text: 'Uznání lze následně sepsat u notáře jako zápis se svolením k vykonatelnosti.' },
           ],
         }}
         contents={{
@@ -95,14 +95,14 @@ export default function UznaniDluhuVzorPage() {
             'Smluvní pokuta za prodlení se splácením',
             'Úrok z prodlení',
             'Prohlášení o dobrovolnosti uznání',
-            'Exekuční doložka (u notářského zápisu)',
+            'Ujednání o součinnosti k notářskému zápisu (v rozšířené variantě)',
             'Závěrečná ustanovení a podpisy',
           ],
         }}
         faq={{ title: 'Časté otázky k uznání dluhu', items: faq }}
         final={{
           title: 'Sestavte uznání dluhu',
-          text: 'Formulář pro uznání dluhu — obnovení promlčecí lhůty, splátky, PDF ihned.',
+          text: 'Formulář pro uznání dluhu — nová promlčecí lhůta, splátky, PDF ihned.',
           price: 'Od 99 Kč · § 2053 OZ · PDF ihned',
         }}
         links={[

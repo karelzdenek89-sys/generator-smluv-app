@@ -6,6 +6,7 @@ import {
   LOAN_ASSIGNMENT_CONSUMER_SAFE,
 } from './legal-constants-2026';
 import { hasCheckoutAddon } from './checkout-addons';
+import { isCashOverLimit, isCzk } from './money';
 import {
   normalizePackageVersion,
   PACKAGE_VERSION_WITH_FLAG_OUTPUTS,
@@ -183,7 +184,7 @@ const formatCsNumber = (value: unknown, fractionDigits?: number): string => {
  */
 function disputeClause(d: StoredContractData, isLaborLaw = false): string {
   if (isLaborLaw) {
-    return 'Pracovní spory řeší věcně příslušný soud dle § 9 odst. 1 zákona č. 99/1963 Sb., občanský soudní řád. Strany jsou povinny před podáním žaloby pokusit se o smírné vyřešení sporu.';
+    return 'Pracovní spory řeší věcně příslušný soud dle § 9 odst. 1 zákona č. 99/1963 Sb., občanský soudní řád. Strany se pokusí spor nejprve vyřešit dohodou; tím není dotčeno právo kterékoli z nich obrátit se kdykoli na soud ani běh zákonných lhůt, například dvouměsíční lhůty pro uplatnění neplatnosti rozvázání pracovního poměru (§ 72 ZP).';
   }
   switch (d.disputeResolution) {
     case 'mediation':
@@ -259,6 +260,11 @@ function buildGiftContractSections(d: StoredContractData): ContractSection[] {
     }
   };
 
+  const hasGiftCondition = Boolean(d.withReservation) && asText(d.reservationDescription, '') !== '';
+  const giftCondition = d.conditionDeadline
+    ? `Podmínka vázající dar: ${asText(d.reservationDescription)}. Nebude-li splněna do ${formatDate(d.conditionDeadline)}, účinky darování pominou a obdarovaný je povinen dar bez zbytečného odkladu vrátit (§ 548 odst. 2 OZ).`
+    : `Podmínka vázající dar: ${asText(d.reservationDescription)}. Poruší-li ji obdarovaný, účinky darování pominou a obdarovaný je povinen dar bez zbytečného odkladu vrátit (§ 548 odst. 2 OZ).`;
+
   const premiumContent: ContractSection[] = hasPremiumClauses ? [
     {
       title: 'IV. PROHLÁŠENÍ O BEZDLUHOVOSTI A PRÁVNÍM STAVU',
@@ -276,11 +282,11 @@ function buildGiftContractSections(d: StoredContractData): ContractSection[] {
       title: 'V. PODMÍNKY VRÁCENÍ DARU',
       body: [
         'Dárce má právo požadovat vrácení daru pro nevděk (§ 2072 a násl. OZ), ublížil-li obdarovaný dárci úmyslně nebo z hrubé nedbalosti tak, že tím zjevně porušil dobré mravy, a dárce mu takové jednání neprominul.',
-        'Za zjevné porušení dobrých mravů se zpravidla považuje zejména: úmyslné fyzické napadení dárce nebo osoby jemu blízké, hrubé verbální či veřejné urážky, úmyslné poškozování majetku dárce, zanedbání pomoci v tíživé situaci, jíž je obdarovaný schopen poskytnout, nebo spáchání úmyslného trestného činu vůči dárci či osobě jemu blízké.',
+        'Za zjevné porušení dobrých mravů se zpravidla považuje zejména: úmyslné fyzické napadení dárce, hrubé verbální či veřejné urážky, úmyslné poškozování majetku dárce, zanedbání pomoci v tíživé situaci, jíž je obdarovaný schopen poskytnout, nebo spáchání úmyslného trestného činu vůči dárci.',
         'Dárce uplatní právo na vrácení daru písemnou výzvou doručenou obdarovanému, s uvedením konkrétního důvodu. Nevyhoví-li obdarovaný výzvě dobrovolně ve lhůtě 30 dnů od doručení, je dárce oprávněn domáhat se vrácení daru soudní cestou.',
-        d.withReservation
-          ? `Podmínka vázající dar: ${asText(d.reservationDescription)}. Nedojde-li ke splnění podmínky ve lhůtě do ${asText(d.conditionDeadline, 'sjednané smluvními stranami')}, smlouva se od počátku ruší a obdarovaný je povinen předmět daru vrátit.`
-          : 'Dar je poskytován bez dalších podmínek a výminek; tím není dotčeno právo dárce na vrácení daru pro nevděk dle předchozích odstavců.',
+        hasGiftCondition
+          ? giftCondition
+          : 'Dar je poskytován bez dalších podmínek a výminek; tím není dotčeno právo dárce odvolat dar pro nouzi nebo pro nevděk (§ 2068 a § 2072 OZ).',
         'Dárce může od darovací smlouvy pro nevděk odstoupit do jednoho roku ode dne, kdy mu obdarovaný ublížil; dozví-li se o důvodu později, běží roční lhůta ode dne, kdy o něm získal vědomost (§ 2075 OZ).',
       ],
     },
@@ -316,9 +322,12 @@ function buildGiftContractSections(d: StoredContractData): ContractSection[] {
                   ? `Peněžní prostředky budou převedeny bankovním převodem na účet obdarovaného č. ${asText(d.bankAccount)}.`
                   : 'Peněžní prostředky budou převedeny bankovním převodem na účet obdarovaného sdělený při podpisu smlouvy.';
               }
-              return Number(d.amount ?? 0) > 270000
-                ? 'Pozor: peněžitý dar přesahuje 270 000 Kč; předání v hotovosti je vyloučeno (§ 4 zák. č. 254/2004 Sb., o omezení plateb v hotovosti). Strany jsou povinny zvolit bezhotovostní převod.'
-                : 'Peněžní prostředky budou předány v hotovosti při podpisu smlouvy. Strany berou na vědomí, že předání v hotovosti nad 270 000 Kč je dle zák. č. 254/2004 Sb. vyloučeno.';
+              if (isCashOverLimit(d.amount, d.currency)) {
+                return 'Peněžní prostředky budou převedeny bankovním převodem na účet obdarovaného sdělený při podpisu smlouvy; dar přesahuje 270 000 Kč, a nelze jej proto předat v hotovosti (§ 4 zákona č. 254/2004 Sb., o omezení plateb v hotovosti).';
+              }
+              return isCzk(d.currency)
+                ? 'Peněžní prostředky budou předány v hotovosti při podpisu smlouvy.'
+                : 'Peněžní prostředky budou předány v hotovosti při podpisu smlouvy. Přesahuje-li dar po přepočtu kurzem České národní banky 270 000 Kč, bude převeden bankovním převodem na účet obdarovaného (§ 4 zákona č. 254/2004 Sb., o omezení plateb v hotovosti).';
             })()
           : '',
       ].filter(Boolean) as string[],
@@ -330,9 +339,10 @@ function buildGiftContractSections(d: StoredContractData): ContractSection[] {
         'a) smlouvu uzavírají svobodně, vážně, určitě a srozumitelně, nikoli v tísni ani za nápadně nevýhodných podmínek,',
         'b) jsou plně způsobilé k právnímu jednání a nejsou jim známy žádné skutečnosti, které by uzavření smlouvy bránily,',
         'c) jsou jim srozumitelné veškeré podmínky a důsledky této smlouvy,',
-        'd) dar je poskytován a přijímán dobrovolně, bez nátlaku a bez skrytého závazku — není-li výslovně sjednána výminka dle čl. V této smlouvy.',
-        'Upozornění k dani z příjmů: Dar přijatý od osoby v přímé příbuzenské linii (rodiče, děti, prarodiče) nebo od manžela/manželky je zpravidla osvobozen od daně z příjmů (§ 4a zákona č. 586/1992 Sb., ZDP). Dar od jiných osob může být zdanitelným příjmem obdarovaného; při pochybnostech doporučujeme ověřit aktuální podmínky u daňového poradce nebo na webu Finanční správy (financnisprava.cz).',
-      ],
+        `d) dar je poskytován a přijímán dobrovolně, bez nátlaku a bez skrytého závazku${hasGiftCondition ? ` — s výjimkou podmínky sjednané v ${hasPremiumClauses ? 'čl. V této smlouvy' : 'tomto článku'}` : ''}.`,
+        hasGiftCondition && !hasPremiumClauses ? giftCondition : '',
+        'Upozornění k dani z příjmů: Od daně je osvobozen dar od příbuzného v linii přímé, od sourozence, strýce, tety, synovce nebo neteře, od manžela, manžela dítěte, dítěte manžela, rodiče manžela nebo manžela rodičů a od osoby, se kterou obdarovaný žil nejméně rok před darováním ve společně hospodařící domácnosti, za podmínek zákona. Osvobozen je též příležitostný dar, nepřevýší-li úhrn darů od téhož dárce 50 000 Kč za rok (§ 10 odst. 3 písm. c) zákona č. 586/1992 Sb.). Osvobozený příjem vyšší než 5 000 000 Kč musí obdarovaný oznámit správci daně ve lhůtě pro podání daňového přiznání (§ 38v téhož zákona).',
+      ].filter(Boolean) as string[],
     },
     ...premiumContent,
     {
@@ -373,15 +383,24 @@ function buildWorkContractSections(d: StoredContractData): ContractSection[] {
         ? 'Objednatel'
         : 'Obě strany dle dohody';
 
+  const defectRetention = 'Má-li dílo vady, nemusí objednatel do jejich odstranění platit část ceny odhadem přiměřeně odpovídající jeho právu na slevu (§ 2108 ve spojení s § 2615 odst. 2 OZ).';
   const paymentDesc =
     d.paymentType === 'with_deposit'
-      ? `Záloha ve výši ${formatAmount(d.depositAmount)} ${asText(d.currency, 'Kč')} je splatná do ${asText(d.depositDueDays, '5')} pracovních dnů od podpisu smlouvy, nejpozději však před zahájením prací. Doplatek ve výši rozdílu je splatný do ${asText(d.finalPaymentDays, '14')} dnů od řádného předání díla bez vad a nedodělků.`
+      ? `Záloha ve výši ${formatAmount(d.depositAmount)} ${asText(d.currency, 'Kč')} je splatná do ${asText(d.depositDueDays, '5')} pracovních dnů od podpisu smlouvy, nejpozději však před zahájením prací. Doplatek ve výši rozdílu je splatný do ${asText(d.finalPaymentDays, '14')} dnů od převzetí díla. ${defectRetention}`
       : d.paymentType === 'milestones'
-        ? `Cena bude hrazena průběžně na základě odsouhlasených dílčích faktur ke každé etapě díla (splatnost faktury ${asText(d.invoiceDueDays, '14')} dnů od doručení). Poslední splátka je splatná po řádném předání celého díla.`
-        : `Celková cena je splatná jednorázově do ${asText(d.finalPaymentDays, '14')} dnů od řádného předání díla bez vad a nedodělků, na základě faktury vystavené zhotovitelem.`;
+        ? `Cena bude hrazena průběžně na základě odsouhlasených dílčích faktur ke každé etapě díla (splatnost faktury ${asText(d.invoiceDueDays, '14')} dnů od doručení). Poslední splátka je splatná po převzetí celého díla. ${defectRetention}`
+        : `Celková cena je splatná jednorázově do ${asText(d.finalPaymentDays, '14')} dnů ode dne, kdy objednatel dílo převzal a obdržel fakturu zhotovitele. ${defectRetention}`;
 
-  const ipClause = d.ipAssignment === 'full'
-    ? 'Není-li povaha výsledku vylučující, poskytuje zhotovitel objednateli k vytvořenému dílu výhradní, časově, územně a množstevně neomezené oprávnění k jeho užití v plném rozsahu, a to okamžikem úplného zaplacení ceny. Je-li to vzhledem k povaze výstupu možné, zavazuje se zhotovitel převést na objednatele i převoditelná majetková práva k výsledku v rozsahu připouštěném právními předpisy.'
+  // Starší data volbu vatNonPayer nemají a tisknou se podle vatIncluded.
+  const vatText = d.vatNonPayer
+    ? '(zhotovitel není plátcem DPH, cena je konečná)'
+    : d.vatIncluded
+      ? '(cena včetně DPH)'
+      : '(cena bez DPH; DPH bude účtováno dle platných předpisů)';
+
+  // Formulář ukládá 'client' | 'contractor'; 'full' je starší označení téhož.
+  const ipClause = d.ipAssignment === 'client' || d.ipAssignment === 'full'
+    ? 'Je-li výsledek díla chráněn právem duševního vlastnictví, poskytuje zhotovitel objednateli výhradní, časově, územně a množstevně neomezenou licenci ke všem způsobům jeho užití, a to okamžikem úplného zaplacení ceny (§ 2358 a násl. OZ). Objednatel je oprávněn výsledek upravovat, dokončit, spojit s jiným dílem a poskytnout podlicenci nebo licenci postoupit třetí osobě. Odměna za licenci je zahrnuta v ceně díla.'
     : 'Zhotovitel si zachovává práva duševního vlastnictví k vytvořenému dílu a uděluje objednateli nevýhradní, časově neomezenou a teritoriálně neomezenou licenci k jeho užívání pro vlastní potřebu (§ 2358 OZ).';
 
   const premiumContent: ContractSection[] = hasPremiumClauses ? [
@@ -392,10 +411,10 @@ function buildWorkContractSections(d: StoredContractData): ContractSection[] {
     {
       title: 'IX. VÍCEPRÁCE A ZMĚNY ROZSAHU',
       body: [
-        `Vícepráce (tj. práce nad rámec sjednaného rozsahu díla) může zhotovitel provést pouze na základě písemného odsouhlasení objednatelem, a to formou číslovaného Změnového listu podepsaného oběma stranami (§ 2597 OZ).`,
-        'Ústní dohody o rozšíření rozsahu díla jsou neúčinné.',
+        `Vícepráce (tj. práce nad rámec sjednaného rozsahu díla) může zhotovitel provést pouze na základě písemného odsouhlasení objednatelem, a to formou číslovaného Změnového listu podepsaného oběma stranami.`,
+        'Rozsah díla lze rozšířit jen písemně.',
         'Každý Změnový list musí obsahovat: popis víceprací, jejich cenu a dopad na harmonogram.',
-        'Zhotovitel nemá nárok na úhradu nepovolených víceprací.',
+        'Zhotovitel nemá nárok na zvýšení ceny za neodsouhlasené vícepráce; § 2620 odst. 2 OZ tím není dotčen.',
       ],
     },
     {
@@ -439,7 +458,7 @@ function buildWorkContractSections(d: StoredContractData): ContractSection[] {
     {
       title: 'III. CENA DÍLA A PLATEBNÍ PODMÍNKY',
       body: [
-        `Celková cena díla (vč. materiálu, pokud zajišťuje zhotovitel) je sjednána dohodou na ${formatAmount(d.priceAmount)} ${asText(d.currency, 'Kč')} ${d.vatIncluded ? '(cena včetně DPH)' : '(cena bez DPH; DPH bude účtováno dle platných předpisů)'}.`,
+        `Celková cena díla (vč. materiálu, pokud zajišťuje zhotovitel) je sjednána dohodou na ${formatAmount(d.priceAmount)} ${asText(d.currency, 'Kč')} ${vatText}.`,
         paymentDesc,
         d.bankAccount ? `Bankovní spojení zhotovitele: ${asText(d.bankAccount)}, VS: ${asText(d.variableSymbol, '—')}.` : '',
       ].filter(Boolean) as string[],
@@ -456,7 +475,7 @@ function buildWorkContractSections(d: StoredContractData): ContractSection[] {
     {
       title: 'V. ODPOVĚDNOST ZA VADY, ZÁRUKA A SMLUVNÍ SANKCE',
       body: [
-        `Smluvní záruka za jakost díla: ${Number(d.warrantyMonths) >= 0 ? asText(d.warrantyMonths, '24') : '24'} měsíců od řádného předání a akceptace díla (§ 2619 OZ). Záruční doba počíná běžet dnem podpisu předávacího protokolu. U stavebního díla je třeba rozlišovat smluvní záruku od zákonné lhůty k oznámení skryté vady: skrytou vadu stavby je nutné vytknout bez zbytečného odkladu po zjištění, nejpozději do pěti let od převzetí (§ 2629 OZ); jde-li o spotřebitele, vada projevená do dvou let se považuje za existující již při převzetí, neprokáže-li se opak.`,
+        `Smluvní záruka za jakost díla: ${Number(d.warrantyMonths) >= 0 ? asText(d.warrantyMonths, '24') : '24'} měsíců. Záruční doba počíná běžet předáním díla (§ 2619 OZ). U stavebního díla je třeba rozlišovat smluvní záruku od zákonné lhůty k oznámení skryté vady: skrytou vadu stavby je nutné vytknout bez zbytečného odkladu poté, co ji objednatel mohl při dostatečné péči zjistit, nejpozději do pěti let od převzetí stavby (§ 2629 OZ); jde-li o spotřebitele, vada projevená do dvou let se považuje za existující již při převzetí, neprokáže-li se opak.`,
         `Smluvní pokuta za prodlení zhotovitele s předáním díla: ${asText(d.delayPenaltyPerDay, '0,05')} % z celkové ceny díla za každý den prodlení, max. ${asText(d.maxPenaltyPercent, '15')} % z ceny díla. Smluvní pokuta se neuplatní, bylo-li prodlení způsobeno výlučně okolností vyšší moci nebo prodlením objednatele s poskytnutím součinnosti.`,
         `Smluvní pokuta za prodlení objednatele s úhradou: ${asText(d.clientPenaltyPerDay, '0,05')} % z dlužné částky za každý den prodlení.`,
         `Smluvní pokuta za neodstranění vad v přiměřené lhůtě: ${asText(d.defectPenaltyPercent, '10')} % z ceny díla.`,
@@ -469,7 +488,7 @@ function buildWorkContractSections(d: StoredContractData): ContractSection[] {
         d.handoverProtocol
           ? 'Dílo bude předáno objednateli na základě písemného předávacího a přejímacího protokolu podepsaného oběma smluvními stranami. Protokol musí obsahovat soupis případných vad a nedodělků a lhůtu pro jejich odstranění.'
           : 'Dílo bude předáno objednateli faktickým předáním na místě plnění. O předání bude proveden záznam.',
-        'Objednatel je povinen dílo převzít, nemá-li podstatné vady. Drobné vady a nedodělky, které nebrání užívání, jsou řešeny zápisem s lhůtou odstranění.',
+        'Objednatel je povinen převzít dokončené dílo, u něhož byla předvedena způsobilost sloužit svému účelu. Převzetí nelze odmítnout pro ojedinělé drobné vady, které samy o sobě ani ve spojení s jinými nebrání užívání díla funkčně nebo esteticky ani jeho užívání podstatně neomezují; tyto vady se zapíší s lhůtou odstranění.',
         'Odmítne-li objednatel bezdůvodně dílo převzít, nastávají účinky předání dnem bezdůvodného odepření převzetí.',
       ],
     },
@@ -480,7 +499,7 @@ function buildWorkContractSections(d: StoredContractData): ContractSection[] {
           ? 'Každá ze smluvních stran je oprávněna od smlouvy odstoupit v případě podstatného porušení smluvních povinností druhou stranou (§ 2002 OZ). Za podstatné porušení se považuje zejména: prodlení zhotovitele s předáním díla o více než 30 dnů, prodlení objednatele s úhradou ceny o více než 14 dnů, nebo existence vad bránících řádnému užívání díla.'
           : 'Odstoupení od smlouvy se řídí ustanoveními § 2001 a násl. OZ.',
         'Odstoupení od smlouvy musí být provedeno písemnou formou a doručeno druhé straně. Účinky odstoupení nastávají dnem doručení písemného projevu vůle.',
-        'Odstoupení od smlouvy o dílo se týká pouze dosud nesplněné části; zhotovitel je oprávněn požadovat přiměřenou úhradu za řádně provedenou část díla ke dni účinnosti odstoupení (§ 2005 odst. 2 OZ).',
+        'Bylo-li dílo zčásti provedeno, lze od smlouvy odstoupit jen ohledně nesplněného zbytku; nemá-li částečné plnění pro objednatele význam, může odstoupit od smlouvy v celém rozsahu (§ 2004 odst. 2 OZ). Za řádně provedenou část díla, kterou si objednatel ponechá, náleží zhotoviteli poměrná část ceny.',
         // BUG FIX: premiumContent jsou ContractSection objekty, nikoli stringy —
         // nesmí být uvnitř body[]. Patří pouze jako ...premiumContent níže.
       ].filter(Boolean) as string[],
@@ -522,10 +541,10 @@ function buildWorkContractSections(d: StoredContractData): ContractSection[] {
         'Předmět předání (rozsah skutečně provedených prací): ................................................',
         'Zjištěné vady a nedodělky: [ ] žádné  [ ] uvedené níže, s dohodnutou lhůtou odstranění',
         'Soupis vad a nedodělků včetně lhůty k odstranění: ................................................',
-        'Výsledek přejímky: [ ] dílo se přejímá bez výhrad  [ ] dílo se přejímá s výhradami uvedenými výše  [ ] dílo se nepřejímá pro podstatné vady',
-        `Záruční doba podle čl. V smlouvy činí ${asText(d.warrantyMonths, '24')} měsíců a počíná běžet dnem podpisu tohoto protokolu při převzetí díla.`,
-        'Objednatel je povinen dílo převzít, nemá-li podstatné vady; drobné vady a nedodělky nebránící užívání se řeší zápisem s lhůtou odstranění. Odmítne-li objednatel dílo převzít bezdůvodně, nastávají účinky předání dnem bezdůvodného odepření převzetí.',
-        'Předal za zhotovitele: ................................  Převzal za objednatele: ................................',
+        'Výsledek přejímky: [ ] dílo se přejímá bez výhrad  [ ] dílo se přejímá s výhradami uvedenými výše  [ ] dílo se nepřejímá pro vady uvedené výše',
+        `Záruční doba podle čl. V smlouvy činí ${asText(d.warrantyMonths, '24')} měsíců a počíná běžet předáním díla; nebylo-li dílo převzato, tímto protokolem běžet nezačíná.`,
+        'Objednatel je povinen převzít dokončené dílo, u něhož byla předvedena způsobilost sloužit svému účelu. Převzetí nelze odmítnout pro ojedinělé drobné vady, které samy o sobě ani ve spojení s jinými nebrání užívání díla funkčně nebo esteticky ani jeho užívání podstatně neomezují; tyto vady se zapíší s lhůtou odstranění. Odmítne-li objednatel dílo převzít bezdůvodně, nastávají účinky předání dnem bezdůvodného odepření převzetí.',
+        'Za zhotovitele: ................................  Za objednatele: ................................',
       ],
     });
 
@@ -536,9 +555,9 @@ function buildWorkContractSections(d: StoredContractData): ContractSection[] {
         'Vícepráce č.: ................  Datum vyhotovení: ................................',
         'Popis požadovaných prací nad rámec sjednaného rozsahu díla: ................................................',
         'Důvod víceprací: [ ] požadavek objednatele  [ ] skutečnost zjištěná při provádění díla  [ ] jiný důvod: ................',
-        `Cena víceprací: ................ ${currency} ${d.vatIncluded ? '(cena včetně DPH)' : '(cena bez DPH; DPH bude účtováno dle platných předpisů)'}`,
+        `Cena víceprací: ................ ${currency} ${vatText}`,
         'Dopad na termín dokončení díla: [ ] bez vlivu  [ ] posun o ............ dnů, nový termín: ................................',
-        'Vícepráce lze podle čl. IX smlouvy provést pouze na základě předchozího písemného odsouhlasení objednatelem. Ústní dohody o rozšíření rozsahu díla jsou neúčinné a zhotovitel nemá nárok na úhradu neodsouhlasených víceprací (§ 2597 OZ).',
+        'Vícepráce lze podle čl. IX smlouvy provést pouze na základě předchozího písemného odsouhlasení objednatelem. Zhotovitel nemá nárok na zvýšení ceny za neodsouhlasené vícepráce; § 2620 odst. 2 OZ tím není dotčen.',
         'Odsouhlasením tohoto formuláře oběma stranami se sjednaný rozsah díla a cena mění pouze v rozsahu zde uvedeném; ostatní ujednání smlouvy zůstávají nedotčena.',
         'Za zhotovitele (navrhl): ................................  Za objednatele (odsouhlasil): ................................',
       ],
@@ -553,7 +572,7 @@ function buildWorkContractSections(d: StoredContractData): ContractSection[] {
         'Původní stav podle smlouvy: ................................................',
         'Nový sjednaný stav: ................................................',
         `Dopad na celkovou cenu díla: ................ ${currency}. Dopad na termín dokončení: ................`,
-        'Změny smlouvy jsou podle čl. závěrečných ustanovení platné pouze ve formě písemných, číslovaných a podepsaných dodatků (§ 564 OZ). Tento změnový list se po podpisu oběma stranami stává číslovaným dodatkem smlouvy.',
+        'Změny smlouvy jsou podle závěrečných ustanovení smlouvy platné pouze ve formě písemných, číslovaných a podepsaných dodatků (§ 564 OZ). Tento změnový list se po podpisu oběma stranami stává číslovaným dodatkem smlouvy.',
         'Za objednatele: ................................  Za zhotovitele: ................................',
       ],
     });
@@ -561,7 +580,7 @@ function buildWorkContractSections(d: StoredContractData): ContractSection[] {
     sections.push({
       title: 'PŘÍLOHA Č. 4 – PLATEBNÍ HARMONOGRAM',
       body: [
-        `Celková cena díla podle čl. III smlouvy: ${formatAmount(d.priceAmount)} ${currency} ${d.vatIncluded ? '(cena včetně DPH)' : '(cena bez DPH)'}.`,
+        `Celková cena díla podle čl. III smlouvy: ${formatAmount(d.priceAmount)} ${currency} ${vatText}.`,
         paymentDesc,
         d.bankAccount
           ? `Platby se hradí na účet zhotovitele ${asText(d.bankAccount)}, variabilní symbol ${asText(d.variableSymbol, 'uvedený na faktuře')}.`
@@ -586,14 +605,14 @@ function buildWorkContractSections(d: StoredContractData): ContractSection[] {
 function buildCarContractSections(d: StoredContractData): ContractSection[] {
   const { hasPremiumClauses } = resolveTierFeatures(d);
   const includeVehicleHandoverProtocol = Boolean(d.packageKey) || hasCheckoutAddon(d, 'handover_protocol');
-  // Limit hotovosti dle zák. č. 254/2004 Sb. — při ceně přesahující 270 000 Kč
-  // se hotovostní úhrada nesmí použít; PDF na to upozorní v textu.
-  const cashOverLimit = d.paymentMethod === 'cash'
-    && Number(d.priceAmount ?? d.purchasePrice ?? 0) > 270000;
+  // Limit hotovosti dle zák. č. 254/2004 Sb. — formulář i server vyšší částku
+  // v hotovosti odmítnou; u starších dat smlouva sjedná bankovní převod.
+  const cashOverLimit = d.paymentMethod === 'cash' && isCashOverLimit(d.priceAmount ?? d.purchasePrice);
+  const hasEncumbrance = Boolean(d.isPledged || d.isInLeasing || d.hasThirdPartyRights);
   const paymentText =
     d.paymentMethod === 'cash'
       ? cashOverLimit
-        ? 'Pozor: kupní cena přesahuje 270 000 Kč; platba v hotovosti je vyloučena (§ 4 zák. č. 254/2004 Sb., o omezení plateb v hotovosti). Strany jsou povinny zvolit bezhotovostní úhradu před podpisem smlouvy.'
+        ? 'Bezhotovostním převodem na účet prodávajícího sdělený při podpisu smlouvy; kupní cena přesahuje 270 000 Kč, a nelze ji proto uhradit v hotovosti (§ 4 zákona č. 254/2004 Sb., o omezení plateb v hotovosti).'
         : 'V hotovosti při podpisu smlouvy, nejpozději však při fyzickém předání vozidla. Strany berou na vědomí, že platba v hotovosti nad 270 000 Kč je dle zák. č. 254/2004 Sb. vyloučena.'
       : d.bankAccount
         ? `Bankovním převodem na účet prodávajícího č. ${asText(d.bankAccount)}${d.variableSymbol ? `, VS: ${asText(d.variableSymbol)}` : ''}, do ${asText(d.paymentDueDays, '3')} pracovních dnů od podpisu smlouvy.`
@@ -621,8 +640,8 @@ function buildCarContractSections(d: StoredContractData): ContractSection[] {
         })(),
         (() => {
           const parts = [
-            d.stkValidUntil ? `STK platná do ${asText(d.stkValidUntil)}` : '',
-            d.emissionsValidUntil ? `emise platné do ${asText(d.emissionsValidUntil)}` : '',
+            d.stkValidUntil ? `STK platná do ${formatDate(d.stkValidUntil)}` : '',
+            d.emissionsValidUntil ? `emise platné do ${formatDate(d.emissionsValidUntil)}` : '',
           ].filter(Boolean);
           return parts.length ? `Platnost technické a emisní kontroly: ${parts.join(', ')}.` : '';
         })(),
@@ -637,14 +656,14 @@ function buildCarContractSections(d: StoredContractData): ContractSection[] {
         `Historie havárie: ${d.accidentHistory ? 'vozidlo bylo havarované, opravy dle servisní dokumentace' : 'prodávajícímu nejsou známy žádné havárie ani závažné opravy karoserie'}.`,
         d.equipmentIncluded ? `Předávaná výbava a příslušenství: ${asText(d.equipmentIncluded)}.` : 'Předávaná výbava a příslušenství: dle fyzického stavu při předání.',
         d.tiresInfo ? `Pneumatiky: ${asText(d.tiresInfo)}.` : '',
-        d.documentsIncluded ? `Předávané doklady: ${asText(d.documentsIncluded)}.` : 'Předávané doklady: technický průkaz, osvědčení o registraci vozidla.',
+        d.documentsIncluded ? `Předávané doklady: ${asText(d.documentsIncluded)}.` : 'Předávané doklady: osvědčení o registraci vozidla a technický průkaz, byl-li vydán.',
         d.keysCount ? `Počet předaných klíčů: ${asText(d.keysCount)}.` : '',
       ] as string[]).filter(Boolean),
     },
     {
       title: 'VII. SMLUVNÍ POKUTY A ODPOVĚDNOST ZA ZATAJENÉ VADY',
       body: [
-        'Prodávající odpovídá kupujícímu za vady, které měla věc při přechodu nebezpečí škody na kupujícího, i když se projeví až později. Je-li prodávající podnikatelem a kupující spotřebitelem, lze vytknout vadu projevenou do dvou let od převzetí; u použité věci mohou strany tuto dobu zkrátit až na jeden rok. Touto smlouvou nejsou omezena kogentní práva spotřebitele.',
+        'Prodávající odpovídá kupujícímu za vady, které měla věc při přechodu nebezpečí škody na kupujícího, i když se projeví až později. Je-li prodávající podnikatelem a kupující spotřebitelem, lze vytknout vadu projevenou do dvou let od převzetí; u použité věci mohou strany tuto dobu zkrátit až na jeden rok. U smluv uzavřených od 1. 1. 2027 činí tato doba po odstranění vady opravou tři roky; byla-li u použité věci zkrácena, prodlužuje se při první opravě o jeden rok (§ 2165 odst. 4 a § 2168 odst. 2 OZ). Touto smlouvou nejsou omezena kogentní práva spotřebitele.',
         d.hiddenDefectPenalty && Number(d.hiddenDefectPenalty) > 0
           ? `Zatají-li prodávající vědomě vadu, na niž neupozornil, je povinen zaplatit kupujícímu smluvní pokutu ve výši ${formatAmount(d.hiddenDefectPenalty)} Kč. Zaplacením pokuty není dotčen nárok na náhradu škody ani právo z vad.`
           : 'Zatají-li prodávající vědomě vadu, na niž neupozornil, je povinen nahradit kupujícímu vzniklou škodu v plném rozsahu, včetně nákladů na odstranění vady; tím není dotčeno právo z vadného plnění dle § 1914 a násl. OZ.',
@@ -652,16 +671,16 @@ function buildCarContractSections(d: StoredContractData): ContractSection[] {
         d.sellerLatePenalty && Number(d.sellerLatePenalty) > 0
           ? `Smluvní pokuta za prodlení prodávajícího s předáním vozidla po sjednané lhůtě: ${formatAmount(d.sellerLatePenalty)} Kč za každý den prodlení.`
           : 'Při prodlení prodávajícího s předáním vozidla po sjednané lhůtě je kupující oprávněn požadovat náhradu škody (zejména nákladů na náhradní dopravu a uvedení vozidla do provozu) v prokazatelně vynaložené výši.',
-        'Prodávající prohlašuje, že dle jeho nejlepšího vědomí není vozidlo předmětem exekuce, zástavního práva ani jiného omezení dispozice; za pravdivost tohoto prohlášení odpovídá v rozsahu předsmluvní odpovědnosti dle § 1728 a násl. OZ.',
+        `${hasEncumbrance ? 'S výjimkou práv a závazků uvedených v čl. IV prodávající prohlašuje' : 'Prodávající prohlašuje'}, že dle jeho nejlepšího vědomí není vozidlo předmětem exekuce, zástavního práva ani jiného omezení dispozice. Ukáže-li se toto prohlášení nepravdivým, má kupující práva z vadného plnění (§ 1916 odst. 1 OZ) a právo na náhradu škody.`,
       ],
     },
     {
       title: 'VIII. POJISTNÉ UDÁLOSTI, BEZDLUHOVOST A SANKCE PŘI PŘEPISU',
       body: [
-        'Smluvní strany se vzájemně zmocňují k zastupování ve věci přepisu vlastnictví vozidla v registru silničních vozidel. Nedostaví-li se jedna ze stran v dohodnutém termínu k provedení přepisu, je druhá strana oprávněna provést přepis sama na základě této smlouvy a plné moci, která se uděluje touto smlouvou pro tento účel.',
+        'Smluvní strany se vzájemně zmocňují k podání žádosti o zápis změny vlastníka vozidla. Úřad zmocnění uzná, jen je-li podpis zmocnitele úředně ověřen, je-li plná moc zapsána v informačním systému oprávnění k zastupování nebo je-li podepsána elektronicky způsobem uvedeným v § 8 odst. 8 zákona č. 56/2001 Sb.; strany proto podle potřeby podepíší samostatnou plnou moc. Neposkytne-li jedna strana potřebnou součinnost ve lhůtě 10 pracovních dnů, může druhá strana podat žádost sama podle § 8a odst. 1 téhož zákona.',
         'Nedostaví-li se prodávající bez vážného důvodu k přepisu vlastnictví ve lhůtě dle čl. V, je povinen uhradit kupujícímu smluvní pokutu ve výši 200 Kč za každý den prodlení a nahradit účelně vynaložené náklady spojené s uplatněním práv.',
-        'Kupující je povinen od okamžiku přechodu vlastnictví sjednat na vozidlo nové povinné ručení. Prodávající zajistí ukončení stávajícího pojištění odpovědnosti z provozu vozidla ke dni přechodu vlastnictví.',
-        'Prodávající prohlašuje, že na vozidle nevázne žádný dosud nevypořádaný závazek vůči leasingové společnosti, bance ani jiné třetí osobě vyplývající z dřívějšího financování vozidla.',
+        'Kupující sjedná pojištění odpovědnosti z provozu vozidla před podáním žádosti o zápis změny vlastníka a před prvním použitím vozidla. Prodávající oznámí změnu vlastnictví své pojišťovně bez zbytečného odkladu (§ 24 odst. 2 zákona č. 30/2024 Sb.); strany dbají, aby vozidlo nebylo bez pojištění.',
+        `${hasEncumbrance ? 'S výjimkou práv a závazků uvedených v čl. IV prodávající prohlašuje' : 'Prodávající prohlašuje'}, že na vozidle nevázne žádný dosud nevypořádaný závazek vůči leasingové společnosti, bance ani jiné třetí osobě vyplývající z dřívějšího financování vozidla.`,
         'Prodávající dále prohlašuje, že mu nejsou známy probíhající ani nevypořádané pojistné události týkající se vozidla ke dni podpisu této smlouvy.',
         d.declarationPenalty && Number(d.declarationPenalty) > 0
           ? `V případě nepravdivosti výše uvedených prohlášení je prodávající povinen uhradit kupujícímu prokazatelně vzniklou škodu a smluvní pokutu ve výši ${formatAmount(d.declarationPenalty)} Kč.`
@@ -709,7 +728,7 @@ function buildCarContractSections(d: StoredContractData): ContractSection[] {
           ].filter(Boolean);
           return parts.length ? `${parts.join('. ')}.` : '';
         })(),
-        d.carFirstRegistration ? `Datum první registrace: ${asText(d.carFirstRegistration)}.` : '',
+        d.carFirstRegistration ? `Datum první registrace: ${formatDate(d.carFirstRegistration)}.` : '',
       ].filter(Boolean) as string[],
     },
     {
@@ -727,12 +746,12 @@ function buildCarContractSections(d: StoredContractData): ContractSection[] {
       body: [
         (() => {
           if (d.buyerInspectedVehicle === false) {
-            return 'Kupující bere na vědomí, že se neměl možnost v plném rozsahu seznámit s technickým stavem vozidla před podpisem smlouvy; tato skutečnost byla při sjednání kupní ceny zohledněna.';
+            return 'Kupující bere na vědomí, že neměl možnost se v plném rozsahu seznámit s technickým stavem vozidla před podpisem smlouvy; tato skutečnost byla při sjednání kupní ceny zohledněna.';
           }
           const details: string[] = ['Kupující potvrzuje, že se před podpisem smlouvy řádně seznámil s technickým stavem vozidla'];
           if (d.testDriveCompleted) details.push('absolvoval zkušební jízdu');
           if (d.mechanicInspectionOffered) details.push('měl možnost nechat vozidlo prověřit vlastním mechanikem nebo diagnostikou');
-          return details.join(', ') + '; vozidlo v tomto stavu přijímá (§ 2104 OZ).';
+          return details.join(', ') + '; vozidlo v tomto stavu přijímá (§ 2103 OZ).';
         })(),
         `Prodávající prohlašuje, že mu jsou známy tyto vady a omezení vozidla: ${asText(d.knownDefects, 'Žádné zjevné vady nad rámec běžného opotřebení odpovídajícího stáří a najetým km')}.`,
         d.odometerGuaranteed === false
@@ -746,9 +765,11 @@ function buildCarContractSections(d: StoredContractData): ContractSection[] {
           : 'Prodávající prohlašuje, že vozidlo NENÍ předmětem leasingu ani jiného závazku vůči finanční instituci.',
         d.hasThirdPartyRights
           ? 'Na vozidlo VÁŽÍ práva třetích osob — podrobnosti sjednány samostatně.'
-          : 'Prodávající prohlašuje, že na vozidlo NEVÁŽÍ žádná práva třetích osob.',
+          : hasEncumbrance
+            ? 'Prodávající prohlašuje, že kromě práv a závazků uvedených výše na vozidlo NEVÁŽÍ žádná jiná práva třetích osob.'
+            : 'Prodávající prohlašuje, že na vozidlo NEVÁŽÍ žádná práva třetích osob.',
         d.strictWarranties
-          ? 'Prodávající poskytuje smluvní záruku za jakost v délce 6 měsíců od předání. V záruční době odpovídá prodávající za vady, které existovaly v době přechodu nebezpečí škody.'
+          ? 'Prodávající poskytuje záruku za jakost v délce 6 měsíců od předání: zavazuje se, že si vozidlo po tuto dobu při obvyklém použití zachová vlastnosti uvedené v této smlouvě, a vadu, která se v této době projeví, bezplatně opraví; není-li oprava možná, poskytne přiměřenou slevu z kupní ceny. Záruka se nevztahuje na běžné opotřebení, na vady uvedené v této smlouvě a na poškození způsobené po předání. Práva z vadného plnění podle zákona nejsou dotčena (§ 2113 a násl. OZ).'
           : 'Vozidlo je prodáváno jako ojeté, ve stavu odpovídajícím jeho stáří, dosavadnímu užívání a najetým kilometrům. Prodávající neposkytuje smluvní záruku za jakost nad zákonný rámec a odpovídá pouze za vady v rozsahu stanoveném právními předpisy a touto smlouvou.',
       ],
     },
@@ -756,9 +777,10 @@ function buildCarContractSections(d: StoredContractData): ContractSection[] {
       title: 'V. POVINNOSTI PO PŘEDÁNÍ A PŘEPIS VOZIDLA',
       body: [
         'Smluvní strany jsou povinny neprodleně, nejpozději do 10 pracovních dnů od přechodu vlastnického práva, podat žádost o zápis změny vlastníka vozidla příslušnému obecnímu úřadu obce s rozšířenou působností (§ 8 odst. 2 zákona č. 56/2001 Sb.).',
+        'K zápisu změny vlastníka musí být splněny podmínky § 10 odst. 1 zákona č. 56/2001 Sb., zejména platná evidenční kontrola a pojištění odpovědnosti z provozu vozidla. Strany se před podáním žádosti dohodnou, kdo evidenční kontrolu zajistí a uhradí, je-li potřebná.',
         'Prodávající je povinen kupujícímu předat veškeré doklady od vozidla, klíče a vybavení dle soupisu v této smlouvě.',
-        'Pojistné smlouvy prodávajícího na kupujícího nepřecházejí. Kupující zajistí vlastní pojištění odpovědnosti z provozu vozidla bez časové mezery, nejpozději před jeho provozem nebo zápisem změny; prodávající ukončí a vypořádá své dosavadní pojištění. Havarijní pojištění je dobrovolné.',
-        'Kupující provede po převzetí přiměřenou prohlídku a zjevné vady oznámí prodávajícímu bez zbytečného odkladu (§ 2104 OZ). Je-li kupující spotřebitelem, toto ujednání nezkracuje zákonnou dobu pro vytknutí vady ani jiná kogentní spotřebitelská práva.',
+        'Pojistné smlouvy prodávajícího na kupujícího nepřecházejí. Kupující zajistí vlastní pojištění odpovědnosti z provozu vozidla bez časové mezery, a to před podáním žádosti o zápis změny vlastníka a před prvním použitím vozidla; prodávající oznámí změnu vlastnictví své pojišťovně bez zbytečného odkladu. Havarijní pojištění je dobrovolné.',
+        'Kupující provede po převzetí přiměřenou prohlídku a zjevné vady oznámí prodávajícímu bez zbytečného odkladu (§ 2104 a § 2112 OZ). Je-li kupující spotřebitelem, toto ujednání nezkracuje zákonnou dobu pro vytknutí vady ani jiná kogentní spotřebitelská práva.',
       ],
     },
     ...premiumContent,
@@ -799,8 +821,8 @@ function buildCarContractSections(d: StoredContractData): ContractSection[] {
 
   // Balíček pro prodej vozidla — samostatná plná moc k zápisu změny vlastníka
   // a kontrolní seznam k předání. Smlouva sama zmocnění mezi stranami obsahuje
-  // (čl. o přepisu), registr ale zpravidla vyžaduje samostatnou listinu,
-  // kterou lze předložit bez celé smlouvy.
+  // (čl. o přepisu), podpis zmocnitele ale musí být úředně ověřen (§ 8 odst. 8
+  // zák. č. 56/2001 Sb.), proto se hodí samostatná listina bez celé smlouvy.
   // Rozsah se řídí verzí zakoupenou v objednávce, nikoli aktuálním feature
   // flagem. Vypnutí produktu nesmí odebrat přílohy z dokumentu, který si
   // zákazník už zaplatil a může si ho znovu stáhnout.
@@ -813,14 +835,14 @@ function buildCarContractSections(d: StoredContractData): ContractSection[] {
     sections.push({
       title: 'PŘÍLOHA Č. 2 – PLNÁ MOC K ZÁPISU ZMĚNY VLASTNÍKA VOZIDLA',
       body: [
-        'Zmocnitel (nezúčastněná strana převodu): [ ] prodávající  [ ] kupující — označte, kdo zmocnění uděluje.',
+        'Zmocnitel (strana, která se podání žádosti osobně neúčastní): [ ] prodávající  [ ] kupující — označte, kdo zmocnění uděluje.',
         `Prodávající: ${asText(d.sellerName)}, nar./IČO: ${asText(d.sellerId, '—')}, bytem/sídlo: ${asText(d.sellerAddress)}`,
         `Kupující: ${asText(d.buyerName)}, nar./IČO: ${asText(d.buyerId, '—')}, bytem/sídlo: ${asText(d.buyerAddress)}`,
         `Vozidlo: ${vehicleLabel}, VIN: ${asText(d.carVIN)}${d.carPlate ? `, registrační značka: ${asText(d.carPlate)}` : ''}.`,
         'Zmocnitel tímto zmocňuje druhou smluvní stranu uvedenou výše, aby jej zastupovala v řízení o zápisu změny vlastníka silničního vozidla podle § 8 a násl. zákona č. 56/2001 Sb., o podmínkách provozu vozidel na pozemních komunikacích, a to zejména k podání žádosti, doplnění podkladů, převzetí dokladů a k dalším úkonům, které s tímto zápisem souvisejí.',
         'Zmocnění se uděluje pouze pro převod výše označeného vozidla podle přiložené kupní smlouvy a zaniká provedením zápisu změny vlastníka nebo písemným odvoláním zmocnitele.',
         'Zmocněnec zmocnění přijímá.',
-        'Podle § 441 odst. 2 OZ musí mít plná moc formu odpovídající zastoupenému právnímu jednání. Příslušný obecní úřad obce s rozšířenou působností zpravidla vyžaduje plnou moc s úředně ověřeným podpisem zmocnitele; ověření lze provést u notáře, na Czech POINTu nebo na matrice. Úřad může nad rámec zákona požadovat vlastní formulář nebo další náležitosti — před podáním doporučujeme ověřit aktuální požadavky konkrétního úřadu.',
+        'Podle § 441 odst. 2 OZ musí mít plná moc formu odpovídající zastoupenému právnímu jednání. Podpis zmocnitele na této plné moci musí být úředně ověřen (§ 8 odst. 8 zákona č. 56/2001 Sb.); ověření provede notář, Czech POINT nebo obecní úřad. Ověření není třeba, je-li plná moc zapsána v informačním systému oprávnění k zastupování nebo podepsána elektronicky způsobem, který má vůči státu účinky vlastnoručního podpisu.',
         'Žádost o zápis změny vlastníka je třeba podat do 10 pracovních dnů od přechodu vlastnického práva (§ 8 odst. 2 zákona č. 56/2001 Sb.).',
         'V ................................ dne ................................',
         'Podpis zmocnitele: ................................  Podpis zmocněnce: ................................',
@@ -831,16 +853,17 @@ function buildCarContractSections(d: StoredContractData): ContractSection[] {
       title: 'PŘÍLOHA Č. 3 – CHECKLIST PŘEDÁNÍ VOZIDLA A DOKLADŮ',
       body: [
         '[ ] Totožnost druhé strany byla ověřena podle dokladu totožnosti a údaje odpovídají smlouvě.',
-        '[ ] VIN na vozidle souhlasí s VIN uvedeným ve smlouvě a v technickém průkazu.',
+        '[ ] VIN na vozidle souhlasí s VIN uvedeným ve smlouvě a v osvědčení o registraci vozidla.',
         '[ ] Stav tachometru při předání byl zapsán do předávacího protokolu.',
-        '[ ] Byl předán technický průkaz a osvědčení o registraci vozidla (malý technický průkaz).',
+        '[ ] Bylo předáno osvědčení o registraci vozidla a technický průkaz, byl-li vydán.',
         '[ ] Byly předány všechny klíče od vozidla, včetně náhradních, a případné ovladače.',
         '[ ] Byla předána servisní knížka, doklady o servisu a další dokumentace, jsou-li k dispozici.',
         '[ ] Byla ověřena platnost technické prohlídky a měření emisí.',
+        '[ ] Byla ověřena platnost evidenční kontroly potřebné k zápisu změny vlastníka.',
         '[ ] Bylo ověřeno, zda na vozidle nevázne zástavní právo, leasing, zajišťovací převod nebo exekuce.',
         '[ ] Kupní cena byla uhrazena sjednaným způsobem a úhrada je doložitelná.',
         '[ ] Byla podána žádost o zápis změny vlastníka do 10 pracovních dnů od přechodu vlastnického práva.',
-        '[ ] Prodávající ukončil své pojištění odpovědnosti z provozu vozidla až po zápisu změny vlastníka; kupující sjednal vlastní pojištění před uvedením vozidla do provozu.',
+        '[ ] Kupující má sjednané pojištění odpovědnosti z provozu vozidla; prodávající oznámil změnu vlastnictví své pojišťovně.',
         '[ ] Obě strany mají podepsané vyhotovení smlouvy a předávacího protokolu.',
         'Kontrolu provedl(a): ................................  Datum: ................................  Podpis: ................................',
       ],
@@ -859,10 +882,8 @@ function buildLeaseContractSections(d: StoredContractData): ContractSection[] {
   const propertyAddress = asText(d.propertyAddress || d.flatAddress);
   const propertyLayout = asText(d.propertyLayout || d.flatLayout, 'neuvedeno');
   const utilitiesAmount = d.utilitiesAmount ?? d.utilityAmount ?? '';
-  const paymentDay =
-    d.paymentDay !== undefined && d.paymentDay !== null && String(d.paymentDay).trim() !== ''
-      ? String(d.paymentDay).replace(/\D/g, '')
-      : '5';
+  // § 2251 odst. 1 OZ: dřívější splatnost než 5. den nelze v neprospěch nájemce sjednat.
+  const paymentDay = String(Math.max(5, Number(String(d.paymentDay ?? '').replace(/\D/g, '')) || 5));
 
   // Doba určitá vyžaduje konkrétní endDate; pokud chybí, smlouva tiše degraduje
   // na neurčitou (lepší než zaplacené PDF s prázdným podtržítkem).
@@ -883,7 +904,7 @@ function buildLeaseContractSections(d: StoredContractData): ContractSection[] {
       title: 'XI. PROVOZNÍ A DOKUMENTAČNÍ UJEDNÁNÍ',
       body: [
         'Veškeré skutečnosti podstatné pro vznik, změnu nebo zánik práv a povinností z tohoto nájemního vztahu (hlášení závad a havárií, předání a vrácení klíčů, změny v obsazení domácnosti, dohody o termínech předání bytu a záznamy o provedených opravách) budou mezi stranami potvrzovány prokazatelným způsobem — přednostně formou e-mailové korespondence na adresy uvedené v čl. X, případně doporučenou zásilkou.',
-        'Při skončení nájmu bude o předání bytu sepsán protokol o předání a převzetí (Příloha č. 1 této smlouvy), jehož součástí jsou: stav měřidel ke dni předání, seznam předaných klíčů a přístupových karet, soupis předávaného vybavení a posouzení stavu každé místnosti. Pořízená fotodokumentace může být připojena jako nedílná součást protokolu.',
+        `Při skončení nájmu bude o předání bytu sepsán protokol o předání a převzetí${includeLeaseHandoverProtocol ? ' (Příloha č. 1 této smlouvy)' : ''}, jehož součástí jsou: stav měřidel ke dni předání, seznam předaných klíčů a přístupových karet, soupis předávaného vybavení a posouzení stavu každé místnosti. Pořízená fotodokumentace může být připojena jako nedílná součást protokolu.`,
         'Vznikne-li spor o rozsah poškození přesahujícího obvyklé opotřebení, zavazují se strany nejprve usilovat o smírné určení výše škody. Nedospějí-li ke shodě, jsou oprávněny přizvat odborného znalce nebo odhadce; náklady posouzení nese strana, jejíž tvrzení se ukáže jako neodůvodněné.',
         'Nájemce odpovídá za škodu způsobenou na bytě nebo společných částech domu osobami, jimž umožnil přístup do bytu.',
       ],
@@ -930,7 +951,9 @@ function buildLeaseContractSections(d: StoredContractData): ContractSection[] {
         d.floor ? `Podlaží: ${asText(d.floor)}.` : '',
         (d.flatArea || d.approxArea) ? `Podlahová plocha bytu: ${asText(d.flatArea || d.approxArea)} m².` : '',
         'Pronajímatel prohlašuje, že je oprávněn byt přenechat nájemci do užívání a že mu nejsou známy právní nebo faktické překážky, které by bránily řádnému užívání bytu nájemcem podle této smlouvy.',
-        'Nájemce potvrzuje, že se před podpisem smlouvy seznámil se stavem předmětu nájmu a přebírá jej v tomto stavu, podrobně popsaném v přiloženém předávacím protokolu.',
+        includeLeaseHandoverProtocol
+          ? 'Nájemce potvrzuje, že se před podpisem smlouvy seznámil se stavem předmětu nájmu a přebírá jej v tomto stavu, podrobně popsaném v přiloženém předávacím protokolu.'
+          : 'Nájemce potvrzuje, že se před podpisem smlouvy seznámil se stavem předmětu nájmu. O předání bytu strany sepíší předávací protokol.',
       ].filter(Boolean) as string[],
     },
     {
@@ -940,7 +963,7 @@ function buildLeaseContractSections(d: StoredContractData): ContractSection[] {
         d.startDate ? `Počátek nájmu: ${formatDate(d.startDate)}.` : '',
         d.handoverDate ? `Datum fyzického předání bytu: ${formatDate(d.handoverDate)}.` : '',
         isFixedTerm
-          ? 'Nájem skončí uplynutím sjednané doby, nedohodnou-li se smluvní strany písemně jinak. Výpověď nájmu před uplynutím sjednané doby je možná pouze z důvodů stanovených zákonem nebo touto smlouvou. Pokračuje-li nájemce v užívání bytu alespoň tři měsíce po skončení nájmu a pronajímatel jej v této době písemně nevyzve, aby byt opustil, platí, že byl nájem znovu ujednán na tutéž dobu (max. 2 roky) a za týchž podmínek (§ 2285 OZ).'
+          ? 'Nájem skončí uplynutím sjednané doby, nedohodnou-li se smluvní strany písemně jinak. Výpověď nájmu před uplynutím sjednané doby je možná pouze z důvodů stanovených zákonem. Pokračuje-li nájemce v užívání bytu alespoň tři měsíce po dni, kdy měl nájem skončit, a pronajímatel jej v této době písemně nevyzve, aby byt opustil, platí, že je nájem znovu ujednán na tutéž dobu, nejvýše však na 2 roky (§ 2285 OZ).'
           : 'Nájemce může nájem vypovědět s tříměsíční výpovědní dobou bez udání důvodu. Pronajímatel může nájem vypovědět v tříměsíční výpovědní době, a to pouze z důvodů stanovených zákonem (§ 2288 OZ).',
       ].filter(Boolean) as string[],
     },
@@ -965,7 +988,7 @@ function buildLeaseContractSections(d: StoredContractData): ContractSection[] {
           ? 'Smluvní strany sjednávají, že pronajímatel je oprávněn vždy k 1. dubnu kalendářního roku jednostranně zvýšit nájemné o míru inflace vyjádřenou přírůstkem průměrného ročního indexu spotřebitelských cen za předchozí kalendářní rok, vyhlášenou Českým statistickým úřadem. Oznámení o zvýšení nájemného musí být nájemci doručeno písemně nejpozději 30 dnů před první splatností takto zvýšeného nájemného.'
           : 'Pronajímatel může nájemci písemně navrhnout zvýšení nájemného v souladu se zákonem, zejména s ohledem na obvyklé nájemné v místě a na omezení vyplývající z § 2249 OZ. Nedohodnou-li se strany na zvýšení nájemného, postupuje se podle příslušných ustanovení občanského zákoníku.',
         'Elektřina a plyn odebírané přímo nájemcem na základě vlastní smlouvy s dodavatelem nejsou součástí výše uvedených záloh na služby a hradí je nájemce samostatně.',
-        'V případě prodlení nájemce s úhradou nájemného nebo zálohy na služby je pronajímatel oprávněn požadovat zákonný úrok z prodlení ve výši stanovené nařízením vlády č. 351/2013 Sb., a to ode dne splatnosti do dne úhrady.',
+        'V případě prodlení nájemce s úhradou nájemného nebo zálohy na služby je pronajímatel oprávněn požadovat zákonný úrok z prodlení ve výši stanovené nařízením vlády č. 351/2013 Sb., a to ode dne následujícího po dni splatnosti do zaplacení.',
       ].filter(Boolean) as string[],
     },
     {
@@ -974,8 +997,8 @@ function buildLeaseContractSections(d: StoredContractData): ContractSection[] {
         ? [
             `Nájemce je povinen před převzetím bytu (nejpozději při podpisu smlouvy) složit pronajímateli peněžitou jistotu ve výši ${formatAmount(d.depositAmount)} Kč${(d.rentAmount && Number(d.rentAmount) > 0) ? ` (tj. ${Math.round(Number(d.depositAmount) / Number(d.rentAmount))}× měsíční nájemné)` : ''}.`,
             'Jistota slouží k zajištění pohledávek pronajímatele vzniklých z nájmu, zejména dlužného nájemného, záloh na služby, náhrady škody a nákladů na odstranění poškození bytu nad rámec obvyklého opotřebení.',
-            'Při skončení nájmu je pronajímatel povinen vrátit jistotu nebo její nevyčerpanou část nájemci spolu s úroky ve výši zákonné sazby (§ 2254 odst. 2 OZ), po odečtení prokázaných a řádně specifikovaných pohledávek pronajímatele. Smluvní strany doporučeně sjednávají, že pronajímatel předá vyúčtování jistoty bez zbytečného odkladu po vyklizení bytu a zjištění stavu předávaných prostor.',
-            'Pronajímatel je oprávněn z jistoty započíst své splatné a řádně specifikované pohledávky vzniklé z nájmu. O provedeném zápočtu je povinen nájemce bez zbytečného odkladu písemně vyrozumět a připojit přehled započtených položek.',
+            'Při skončení nájmu je pronajímatel povinen vrátit jistotu nebo její nevyčerpanou část nájemci spolu s úroky od poskytnutí jistoty ve výši zákonné sazby (§ 2254 odst. 2 OZ), po odečtení prokázaných a řádně specifikovaných pohledávek pronajímatele. Pronajímatel předá nájemci vyúčtování jistoty bez zbytečného odkladu po vyklizení bytu a zjištění stavu předávaných prostor.',
+            'Při skončení nájmu je pronajímatel oprávněn z jistoty započíst své splatné a řádně specifikované pohledávky vzniklé z nájmu. O provedeném zápočtu je povinen nájemce bez zbytečného odkladu písemně vyrozumět a připojit přehled započtených položek.',
             'Peněžitá jistota a případné právo pronajímatele na zaplacení smluvní pokuty nesmí v souhrnu přesáhnout trojnásobek měsíčního nájemného (§ 2254 OZ).',
           ]
         : [
@@ -986,7 +1009,7 @@ function buildLeaseContractSections(d: StoredContractData): ContractSection[] {
       title: 'VI. PRAVIDLA UŽÍVÁNÍ BYTU',
       body: [
         d.maxOccupants ? `Maximální počet osob trvale užívajících byt je ${asText(d.maxOccupants)} (vč. nájemce). Nájemce je povinen bez zbytečného odkladu oznámit pronajímateli zvýšení počtu osob žijících v bytě; pronajímatel může požadovat pouze takový počet osob, který je přiměřený velikosti bytu a obvyklým hygienickým podmínkám.` : '',
-        `Domácí zvířata: ${d.allowPets ? 'chov zvířat je mezi stranami výslovně vzat na vědomí; nájemce odpovídá za veškeré škody a zvýšené náklady způsobené chovem' : 'nájemce je oprávněn chovat v bytě zvíře, pokud tím nepůsobí pronajímateli nebo ostatním obyvatelům domu obtíže nepřiměřené poměrům v domě; o chovu zvířete je povinen pronajímatele předem informovat'}.`,
+        `Domácí zvířata: ${d.allowPets ? 'chov zvířat je mezi stranami výslovně vzat na vědomí; nájemce odpovídá za veškeré škody a zvýšené náklady způsobené chovem' : 'nájemce je oprávněn chovat v bytě zvíře, pokud tím nepůsobí pronajímateli nebo ostatním obyvatelům domu obtíže nepřiměřené poměrům v domě'}.`,
         `Kouření v bytě a společných prostorách: ${d.allowSmoking ? 'povoleno' : 'zakázáno'}.`,
         `Krátkodobé ubytování třetích osob za úplatu prostřednictvím platforem (Airbnb, Booking.com apod.) se považuje za podnájem a je ${d.allowAirbnb ? 'sjednáno jako povolené; nájemce odpovídá za veškeré škody a je povinen splnit zákonné povinnosti provozovatele ubytování' : 'zakázáno bez předchozího písemného souhlasu pronajímatele'}.`,
         `Podnikatelská a pracovní činnost v bytě: ${d.businessUseAllowed ? 'povolena za podmínky, že nezvyšuje opotřebení bytu ani domu nad obvyklou míru a neobtěžuje ostatní obyvatele domu' : 'dovolena pouze tehdy, nezvyšuje-li opotřebení bytu ani domu nad obvyklou míru a neobtěžuje-li ostatní obyvatele; činnosti, které tato kritéria nesplňují, vyžadují předchozí písemný souhlas pronajímatele (§ 2255 OZ)'}.`,
@@ -998,14 +1021,14 @@ function buildLeaseContractSections(d: StoredContractData): ContractSection[] {
           : '',
         'Nájemce je povinen: řádně udržovat byt a zařízení v provozuschopném stavu, bez zbytečného odkladu hlásit pronajímateli závady a havárie, umožnit nezbytné opravy, hradit drobné opravy a náklady spojené s běžnou údržbou (§ 2257 OZ), neprovádět stavební úpravy bez souhlasu pronajímatele.',
         'Nájemce je oprávněn přenechat část bytu do podnájmu jiné osobě, pokud v bytě sám trvale bydlí; o takovém podnájmu je povinen pronajímatele bez zbytečného odkladu informovat. Přenechat byt v celku nebo jeho část do podnájmu v případě, kdy nájemce v bytě sám trvale nebydlí, může jen s předchozím písemným souhlasem pronajímatele.',
-        'Nájemce je povinen na písemnou výzvu pronajímatele doložit do 7 dnů existenci platného pojištění domácnosti zahrnujícího odpovědnost za škodu způsobenou třetím osobám v souvislosti s užíváním bytu (doporučený limit odpovědnosti min. 500 000 Kč). Nepředloží-li nájemce doklad o pojištění ve stanovené lhůtě, je pronajímatel oprávněn jej k tomu opakovaně písemně vyzvat; opakované nevyhovění výzvě se považuje za porušení povinností ze smlouvy.',
+        'Nájemci se doporučuje sjednat pojištění domácnosti a pojištění odpovědnosti za škodu způsobenou v souvislosti s užíváním bytu.',
       ].filter(Boolean) as string[],
     },
     {
       title: 'VII. PŘEDÁNÍ BYTU A PŘEDÁVACÍ PROTOKOL',
       body: [
-        d.keysCount ? `Pronajímatel předá nájemci klíče v počtu ${asText(d.keysCount)} ks (včetně klíčů od vchodových dveří, schránky a dalšího příslušenství dle předávacího protokolu).` : '',
-        'Nájemce není oprávněn zhotovovat kopie klíčů bez předchozího souhlasu pronajímatele. V případě ztráty nebo odcizení klíčů je nájemce povinen tuto skutečnost bez zbytečného odkladu písemně oznámit pronajímateli. Náklady na výměnu cylindrické vložky nebo zámku hradí v takovém případě nájemce.',
+        d.keysCount ? `Pronajímatel předá nájemci klíče v počtu ${asText(d.keysCount)} ks (včetně klíčů od vchodových dveří, schránky a dalšího příslušenství${includeLeaseHandoverProtocol ? ' dle předávacího protokolu' : ''}).` : '',
+        'O zhotovení dalších klíčů nájemce pronajímatele informuje. Ztrátu nebo odcizení klíčů nájemce pronajímateli písemně oznámí bez zbytečného odkladu; náklady na výměnu cylindrické vložky nebo zámku hradí, pokud ztrátu nebo odcizení zavinil.',
         d.electricityMeter
           ? `Stav elektroměru při předání: ${asText(d.electricityMeter)} kWh${d.electricityMeterSerial ? `, výrobní číslo ${asText(d.electricityMeterSerial)}` : ''}.`
           : '',
@@ -1034,7 +1057,7 @@ function buildLeaseContractSections(d: StoredContractData): ContractSection[] {
           ? 'Nájem na dobu neurčitou lze ukončit výpovědí (§ 2231, § 2286 a násl. OZ), dohodou nebo jiným způsobem stanoveným zákonem.'
           : 'Nájem na dobu určitou končí uplynutím sjednané doby. Pronajímatel i nájemce mohou nájem vypovědět z důvodů stanovených zákonem.',
         'Při skončení nájmu je nájemce povinen: (a) vyklidit byt a odstranit veškeré své movité věci, (b) uvést byt do stavu, v jakém jej převzal, s přihlédnutím k obvyklému opotřebení, (c) odevzdat všechny klíče pronajímateli a (d) umožnit provedení protokolárního předání.',
-        `Neodevzdá-li nájemce byt v den skončení nájmu, má pronajímatel do skutečného odevzdání právo na náhradu ve výši ujednaného nájemného (§ 2295 OZ); za každý den se použije poměrná část měsíčního nájemného. Sjednaná upřesňující částka: ${asText(d.lateVacatePenalty, '1/30 měsíčního nájemného za den')}.`,
+        'Neodevzdá-li nájemce byt v den skončení nájmu, má pronajímatel do skutečného odevzdání právo na náhradu ve výši ujednaného nájemného (§ 2295 OZ); za každý den se použije 1/30 měsíčního nájemného.',
       ],
     },
     {
@@ -1136,7 +1159,7 @@ function buildLoanContractSections(d: StoredContractData): ContractSection[] {
   const isInterestBearing = Boolean(d.interestRate && Number(d.interestRate) > 0);
   const interestDesc = isInterestBearing
     ? `Zápůjčka je úročená. Úroková sazba činí ${formatCsNumber(d.interestRate)} % p. a. Úroky jsou splatné ${d.interestPayment === 'monthly' ? 'měsíčně spolu s jistinou' : 'jednorázově spolu se splacením celé jistiny'}.`
-    : 'Zápůjčka je sjednána jako bezúplatná (bezúročná). Vydlužitel je povinen vrátit věřiteli pouze zapůjčenou jistinu (§ 2390 odst. 1 OZ).';
+    : 'Zápůjčka je sjednána jako bezúplatná (bezúročná). Vydlužitel je povinen vrátit věřiteli pouze zapůjčenou jistinu (§ 2390 a § 2392 odst. 1 OZ).';
   // Předčasné splacení — sjednocená jediná varianta dle volby uživatele.
   // Defaultně bez sankce (férovější u soukromé zápůjčky); při explicitně sjednaném
   // poplatku se aplikuje pouze pro úročenou zápůjčku.
@@ -1150,6 +1173,10 @@ function buildLoanContractSections(d: StoredContractData): ContractSection[] {
       ? `Vydlužitel se zavazuje vrátit zápůjčku v ${asText(d.installmentCount, 'neuvedeno')} pravidelných měsíčních ${Number(d.installmentCount) === 1 ? 'splátce' : 'splátkách'} po ${formatAmount(d.installmentAmount)} Kč, ${Number(d.installmentCount) === 1 ? 'splatné' : 'splatných vždy'} ${asText(d.paymentDay, '15')}. dne ${Number(d.installmentCount) === 1 ? 'příslušného' : 'každého'} měsíce, počínaje ${formatDate(d.firstPaymentDate, 'neuvedeno')}.`
       : `Vydlužitel se zavazuje vrátit celou zápůjčku jednorázově nejpozději dne ${formatDate(d.repaymentDate, 'neuvedeno')}.`;
 
+  // Nad limit hotovosti (§ 4 zák. č. 254/2004 Sb.) smlouva sjedná bankovní převod
+  // a potvrzení o převzetí hotovosti se nepřikládá.
+  const cashOverLimit = isCashOverLimit(d.loanAmount);
+  const cashHandover = d.transferMethod !== 'transfer' && !cashOverLimit;
   const hasSecurity = d.securityType && d.securityType !== 'none' && d.securityType !== '';
   const hasGuarantor = d.securityType === 'guarantee' && Boolean(d.guarantorName);
   const premiumContent: ContractSection[] = hasPremiumClauses ? [
@@ -1182,11 +1209,11 @@ function buildLoanContractSections(d: StoredContractData): ContractSection[] {
       ].filter(Boolean) as string[],
     }] : []),
     {
-      title: 'VII. PŘEDČASNÉ SPLACENÍ, ZRYCHLENÍ SPLATNOSTI A POSTOUPENÍ',
+      title: `${hasSecurity ? 'VII' : 'VI'}. PŘEDČASNÉ SPLACENÍ, ZRYCHLENÍ SPLATNOSTI A POSTOUPENÍ`,
       body: [
         prepaymentDesc,
         'Bylo-li ujednáno plnění ve splátkách a vydlužitel neuhradí některou splátku řádně a včas, je věřitel oprávněn požadovat zaplacení celé zbývající pohledávky (ztráta výhody splátek), pokud toto právo uplatní nejpozději do splatnosti nejbližší následující splátky (§ 1931 OZ). Věřitel uplatní toto právo písemnou výzvou doručenou vydlužiteli; ve výzvě uvede výši zbývající jistiny, přirostlých úroků a lhůtu k zaplacení.',
-        'Při podstatném porušení smlouvy vydlužitelem (§ 2002 OZ), zejména při opakovaném prodlení se splátkami nebo nepravdivosti prohlášení uvedených v čl. V, je věřitel oprávněn od smlouvy odstoupit; účinky odstoupení nastávají dnem doručení písemného oznámení vydlužiteli.',
+        'Při podstatném porušení smlouvy vydlužitelem (§ 2002 OZ), zejména při prodlení s více než dvěma splátkami nebo s jednou splátkou po dobu delší než tři měsíce (§ 2394 OZ) nebo při nepravdivosti prohlášení uvedených v čl. V, je věřitel oprávněn od smlouvy odstoupit; účinky odstoupení nastávají dnem doručení písemného oznámení vydlužiteli.',
         LOAN_ASSIGNMENT_CONSUMER_SAFE,
       ].filter(Boolean) as string[],
     },
@@ -1217,7 +1244,9 @@ function buildLoanContractSections(d: StoredContractData): ContractSection[] {
           ? d.borrowerBankAccount
             ? `Peněžní prostředky budou poukázány bankovním převodem na účet vydlužitele č. ${asText(d.borrowerBankAccount)}, a to do ${asText(d.disbursementDays, '5')} pracovních dnů od podpisu smlouvy.`
             : `Peněžní prostředky budou poukázány bankovním převodem na účet vydlužitele sdělený při podpisu smlouvy, a to do ${asText(d.disbursementDays, '5')} pracovních dnů od podpisu.`
-          : 'Peněžní prostředky budou předány vydlužiteli v hotovosti při podpisu smlouvy, o čemž bude sepsána stvrzenka.',
+          : cashHandover
+            ? 'Peněžní prostředky budou předány vydlužiteli v hotovosti při podpisu smlouvy, o čemž bude sepsána stvrzenka.'
+            : 'Peněžní prostředky budou poukázány bankovním převodem na účet vydlužitele sdělený při podpisu smlouvy; zápůjčka přesahuje 270 000 Kč, a nelze ji proto předat v hotovosti (§ 4 zákona č. 254/2004 Sb., o omezení plateb v hotovosti).',
         `Účel použití zápůjčky: ${asText(d.loanPurpose, 'není omezen — vydlužitel může použít prostředky libovolně')}.`,
       ],
     },
@@ -1226,7 +1255,7 @@ function buildLoanContractSections(d: StoredContractData): ContractSection[] {
       body: [
         interestDesc,
         isInterestBearing
-          ? `Úroky se počítají z nesplacené jistiny. Roční úroková sazba ${formatCsNumber(d.interestRate)} % odpovídá denní sazbě ${formatCsNumber(Number(d.interestRate) / 365, 4)} %.`
+          ? `Úroky se počítají z nesplacené jistiny. Roční úroková sazba ${formatCsNumber(d.interestRate)} % odpovídá denní sazbě ${formatCsNumber(Number(d.interestRate) / 365, 4)} %.${d.repaymentType === 'installments' ? ' U pravidelných měsíčních splátek se úrok počítá měsíčně jako 1/12 roční sazby.' : ''}`
           : 'Věřitel nenárokuje žádné poplatky, provize ani jiné odměny v souvislosti s poskytnutím bezúročné zápůjčky.',
       ].filter(Boolean) as string[],
     },
@@ -1235,7 +1264,7 @@ function buildLoanContractSections(d: StoredContractData): ContractSection[] {
       body: [
         repaymentDesc,
         d.repaymentType === 'installments' && isInterestBearing
-          ? 'Každá splátka se použije nejprve na úhradu splatných úroků a teprve zbývající část na snížení jistiny (§ 1932 OZ).'
+          ? 'Splátka hrazená řádně a včas se použije nejprve na splatné úroky a poté na jistinu; při prodlení se plnění započte podle § 1932 OZ.'
           : '',
         d.repaymentType === 'installments' && isInterestBearing
           ? 'Výše poslední splátky bude upravena tak, aby odpovídala skutečně nesplacené jistině a přirostlým úrokům ke dni její splatnosti.'
@@ -1257,12 +1286,12 @@ function buildLoanContractSections(d: StoredContractData): ContractSection[] {
       body: [
         'Věřitel prohlašuje, že je oprávněn s poskytovanými prostředky disponovat a že na nich nevázne právo třetí osoby, které by bránilo jejich přenechání vydlužiteli.',
         'Smluvní strany prohlašují, že smlouvu uzavírají svobodně, vážně, určitě a nikoli v tísni ani za nápadně nevýhodných podmínek (§ 1796 OZ).',
-        'Věřitel prohlašuje, že tuto zápůjčku neposkytuje v rámci své podnikatelské činnosti ani opakovaně či soustavně jako finanční službu spotřebitelům. Tato smlouva není určena pro poskytování spotřebitelského úvěru ve smyslu zákona č. 257/2016 Sb., o spotřebitelském úvěru; v takových případech podléhá činnost dohledu České národní banky a vyžaduje oprávnění podle uvedeného zákona.',
+        'Je-li vydlužitel spotřebitelem, věřitel prohlašuje, že mu tuto zápůjčku neposkytuje v rámci své podnikatelské činnosti ani opakovaně či soustavně jako finanční službu. Tato smlouva není určena pro poskytování spotřebitelského úvěru ve smyslu zákona č. 257/2016 Sb., o spotřebitelském úvěru; v takových případech podléhá činnost dohledu České národní banky a vyžaduje oprávnění podle uvedeného zákona.',
       ],
     },
     ...premiumContent,
     {
-      title: `${hasPremiumClauses ? 'VIII' : 'VI'}. ZÁVĚREČNÁ USTANOVENÍ`,
+      title: `${hasPremiumClauses ? (hasSecurity ? 'VIII' : 'VII') : 'VI'}. ZÁVĚREČNÁ USTANOVENÍ`,
       body: [
         'Smlouva se řídí právním řádem České republiky, zejména zákonem č. 89/2012 Sb., občanský zákoník, ve znění pozdějších předpisů.',
         disputeClause(d),
@@ -1277,7 +1306,7 @@ function buildLoanContractSections(d: StoredContractData): ContractSection[] {
   ];
 
   sections.push({
-    title: `${hasPremiumClauses ? 'IX' : 'VII'}. PODPISY`,
+    title: `${hasPremiumClauses ? (hasSecurity ? 'IX' : 'VIII') : 'VII'}. PODPISY`,
     body: [],
   });
 
@@ -1285,7 +1314,7 @@ function buildLoanContractSections(d: StoredContractData): ContractSection[] {
   const { hasCompletePages } = resolveTierFeatures(d);
   if (hasCompletePages) {
     // Potvrzení o předání peněz — pouze u hotovostního převodu.
-    if (d.transferMethod !== 'transfer') {
+    if (cashHandover) {
       sections.push({
         title: 'PŘÍLOHA Č. 1 – POTVRZENÍ O PŘEDÁNÍ PENĚŽNÍCH PROSTŘEDKŮ',
         body: [],
@@ -1298,7 +1327,7 @@ function buildLoanContractSections(d: StoredContractData): ContractSection[] {
       && Number(d.loanAmount) > 0;
     if (hasSchedule) {
       sections.push({
-        title: d.transferMethod !== 'transfer'
+        title: cashHandover
           ? 'PŘÍLOHA Č. 2 – SPLÁTKOVÝ KALENDÁŘ'
           : 'PŘÍLOHA Č. 1 – SPLÁTKOVÝ KALENDÁŘ',
         body: [],
@@ -1318,25 +1347,26 @@ function buildNdaContractSections(d: StoredContractData): ContractSection[] {
     d.ndaType === 'bilateral'
       ? 'oboustranná (obě strany si vzájemně poskytují důvěrné informace)'
       : 'jednostranná (pouze Poskytující strana zpřístupňuje Přijímající straně důvěrné informace)';
+  const hasCovenants = hasPremiumClauses && Boolean(d.nonSolicitation || d.nonCompete);
 
   const penaltyText = d.penaltyAmount
     ? `Za každé jednotlivé prokázané porušení mlčenlivosti je Přijímající strana povinna zaplatit Poskytující straně smluvní pokutu ve výši ${formatAmount(d.penaltyAmount)} Kč. Zaplacení pokuty nezbavuje Přijímající stranu povinnosti nahradit škodu v plném rozsahu.`
     : 'Porušení povinnosti mlčenlivosti zakládá nárok na náhradu prokazatelně způsobené škody dle obecné úpravy občanského zákoníku.';
 
   const premiumContent: ContractSection[] = hasPremiumClauses ? [
-    {
+    ...(hasCovenants ? [{
       title: 'VII. ZVLÁŠTNÍ UJEDNÁNÍ — NON-COMPETE A NON-SOLICITATION',
       body: [
         d.nonSolicitation
           ? `Po dobu platnosti smlouvy a ${asText(d.nonSolicitationPeriod, '12 měsíců')} po jejím skončení se Přijímající strana zavazuje nepřetahovat zaměstnance, klíčové obchodní partnery ani zákazníky Poskytující strany.`
           : '',
         d.nonCompete
-          ? `Po dobu platnosti smlouvy a ${asText(d.nonCompetePeriod, '12 měsíců')} po jejím skončení se Přijímající strana zavazuje nevyvíjet přímou konkurenční činnost vůči Poskytující straně v oblasti: ${asText(d.nonCompeteScope, 'neuvedeno')}, na území: ${asText(d.nonCompeteTerritory, 'České republiky')}. Zákaz konkurence je věcně, časově i územně vymezen tak, aby byl soudně vymahatelný.`
+          ? `Po dobu platnosti smlouvy a ${asText(d.nonCompetePeriod, '12 měsíců')} po jejím skončení se Přijímající strana zavazuje nevyvíjet přímou konkurenční činnost vůči Poskytující straně v oblasti: ${asText(d.nonCompeteScope, 'neuvedeno')}, na území: ${asText(d.nonCompeteTerritory, 'České republiky')}.`
           : '',
       ].filter(Boolean) as string[],
-    },
+    }] : []),
     {
-      title: 'VIII. AUDIT A KONTROLA NAKLÁDÁNÍ S INFORMACEMI',
+      title: `${hasCovenants ? 'VIII' : 'VII'}. AUDIT A KONTROLA NAKLÁDÁNÍ S INFORMACEMI`,
       body: [
         'Poskytující strana je oprávněna provést audit způsobu uložení a zpracování důvěrných informací u Přijímající strany, a to nejvýše jednou za 12 měsíců po předchozím písemném oznámení s předstihem minimálně 5 pracovních dnů. Náklady auditu nese Poskytující strana; je-li auditem zjištěno porušení smlouvy, nese náklady auditu Přijímající strana.',
         'Přijímající strana je povinna vést evidenci osob, které mají přístup k důvěrným informacím (jméno, role, datum udělení a odebrání přístupu), a tuto evidenci na žádost Poskytující strany do 5 pracovních dnů předložit.',
@@ -1344,7 +1374,7 @@ function buildNdaContractSections(d: StoredContractData): ContractSection[] {
       ],
     },
     {
-      title: 'IX. TECHNICKÁ A ORGANIZAČNÍ OPATŘENÍ K OCHRANĚ INFORMACÍ',
+      title: `${hasCovenants ? 'IX' : 'VIII'}. TECHNICKÁ A ORGANIZAČNÍ OPATŘENÍ K OCHRANĚ INFORMACÍ`,
       body: [
         `Přijímající strana je povinna zavést a udržovat přiměřená technická a organizační opatření k ochraně důvěrných informací, zejména: (a) šifrování důvěrných dat v klidu i při přenosu (TLS/HTTPS, šifrování úložišť), (b) vícefaktorové ověřování pro přístupy k systémům obsahujícím důvěrné informace, (c) segregaci přístupů podle principu nejnižšího nezbytného oprávnění, (d) průběžnou aktualizaci bezpečnostních záplat a antimalware ochranu.`,
         `Mezi zvláště chráněné kategorie informací patří zejména: ${asText(d.specialInfoCategories, 'obchodní tajemství, know-how, zdrojové kódy, databáze zákazníků, obchodní plány, finanční výsledky, technické výkresy a specifikace')}. Pro tyto kategorie zavede Přijímající strana zvýšenou úroveň ochrany, včetně logování přístupů s minimální dobou uchování záznamů 12 měsíců.`,
@@ -1359,6 +1389,9 @@ function buildNdaContractSections(d: StoredContractData): ContractSection[] {
       body: [
         'Tato smlouva o mlčenlivosti a ochraně důvěrných informací (dále jen „NDA" nebo „smlouva") je uzavírána podle § 1724 a násl. zákona č. 89/2012 Sb., občanský zákoník, a § 504 OZ (obchodní tajemství).',
         `Typ NDA: ${ndaType}.`,
+        ...(d.ndaType === 'bilateral'
+          ? ['Každá ze stran je ve vztahu k informacím, které zpřístupní, Poskytující stranou a ve vztahu k informacím, které obdrží, Přijímající stranou. Veškerá práva a povinnosti Poskytující a Přijímající strany podle této smlouvy, včetně smluvní pokuty, platí pro obě strany vzájemně.']
+          : []),
         `Datum uzavření smlouvy: ${d.contractDate ? formatDate(d.contractDate) : today()}`,
       ],
     },
@@ -1397,7 +1430,6 @@ function buildNdaContractSections(d: StoredContractData): ContractSection[] {
       body: [
         `Tato smlouva nabývá účinnosti dnem podpisu a je sjednána na dobu ${asText(d.ndaDuration, '3 let')}.`,
         `Povinnost mlčenlivosti trvá ${asText(d.confidentialityAfterTermination, '5 let')} po skončení platnosti smlouvy nebo po ukončení spolupráce stran.`,
-        'Po uplynutí doby mlčenlivosti nebo na písemnou výzvu Poskytující strany je Přijímající strana povinna bez zbytečného odkladu vrátit nebo nevratně zničit veškeré důvěrné informace a jejich kopie a písemně toto potvrdit.',
       ],
     },
     {
@@ -1407,13 +1439,13 @@ function buildNdaContractSections(d: StoredContractData): ContractSection[] {
     {
       title: 'VI. ZVLÁŠTNÍ UJEDNÁNÍ',
       body: [
-        'Po skončení platnosti smlouvy nebo na písemnou výzvu Poskytující strany je Přijímající strana povinna neprodleně vrátit nebo nevratně zničit veškeré nosiče obsahující důvěrné informace (dokumenty, USB, e-mailové přílohy) a písemně potvrdit provedení.',
+        'Po skončení platnosti smlouvy nebo na písemnou výzvu Poskytující strany je Přijímající strana povinna neprodleně vrátit nebo nevratně zničit veškeré důvěrné informace, jejich kopie a nosiče, které je obsahují (dokumenty, USB, e-mailové přílohy), a písemně potvrdit provedení.',
         'Smlouva neomezuje Poskytující stranu v uzavírání podobných smluv s dalšími subjekty.',
       ],
     },
     ...premiumContent,
     {
-      title: `${hasPremiumClauses ? 'X' : 'VII'}. ZÁVĚREČNÁ USTANOVENÍ`,
+      title: `${hasPremiumClauses ? (hasCovenants ? 'X' : 'IX') : 'VII'}. ZÁVĚREČNÁ USTANOVENÍ`,
       body: [
         'Smlouva se řídí právním řádem České republiky, zejména zákonem č. 89/2012 Sb., občanský zákoník, ve znění pozdějších předpisů.',
         disputeClause(d),
@@ -1427,7 +1459,7 @@ function buildNdaContractSections(d: StoredContractData): ContractSection[] {
   ];
 
   sections.push({
-    title: `${hasPremiumClauses ? 'XI' : 'VIII'}. PODPISY`,
+    title: `${hasPremiumClauses ? (hasCovenants ? 'XI' : 'X') : 'VIII'}. PODPISY`,
     body: [],
   });
 
@@ -1471,24 +1503,29 @@ function buildGeneralSaleContractSections(d: StoredContractData): ContractSectio
         : `Kupní cena bude uhrazena bankovním převodem na účet prodávajícího sdělený při podpisu smlouvy, a to do ${asText(d.paymentDays, '5')} pracovních dnů od podpisu smlouvy.`
       : d.paymentMethod === 'escrow'
       ? `Kupní cena bude uhrazena prostřednictvím advokátní/notářské úschovy. Podmínky úschovy jsou sjednány samostatně.`
-      : Number(d.price ?? 0) > 270000
-      ? `Pozor: kupní cena přesahuje 270 000 Kč; platba v hotovosti je vyloučena (§ 4 zák. č. 254/2004 Sb., o omezení plateb v hotovosti). Strany jsou povinny zvolit bezhotovostní úhradu.`
-      : `Kupní cena bude uhrazena v hotovosti při podpisu smlouvy / předání předmětu prodeje. Strany berou na vědomí, že platba v hotovosti nad 270 000 Kč je dle zák. č. 254/2004 Sb. vyloučena.`;
+      : isCashOverLimit(d.price, d.currency)
+      ? 'Kupní cena bude uhrazena bezhotovostním převodem na účet prodávajícího sdělený při podpisu smlouvy; přesahuje 270 000 Kč, a nelze ji proto uhradit v hotovosti (§ 4 zákona č. 254/2004 Sb., o omezení plateb v hotovosti).'
+      : isCzk(d.currency)
+      ? 'Kupní cena bude uhrazena v hotovosti při předání předmětu prodeje.'
+      : 'Kupní cena bude uhrazena v hotovosti při předání předmětu prodeje. Přesahuje-li po přepočtu kurzem České národní banky 270 000 Kč, bude uhrazena bezhotovostním převodem na účet prodávajícího (§ 4 zákona č. 254/2004 Sb., o omezení plateb v hotovosti).';
 
-  const warrantyClause = d.warrantyMonths && Number(d.warrantyMonths) > 0
-    ? `Prodávající poskytuje kupujícímu smluvní záruku za jakost v délce ${asText(d.warrantyMonths)} měsíců ode dne předání, přesahující zákonný rámec. V záruční době odpovídá prodávající za to, že předmět prodeje bude mít vlastnosti sjednané touto smlouvou.`
+  const warrantyMonths = Number(d.warrantyMonths) > 0 ? Number(d.warrantyMonths) : 0;
+  const warrantyClause = warrantyMonths > 0
+    ? `Prodávající poskytuje kupujícímu smluvní záruku za jakost v délce ${pluralMonths(warrantyMonths)} ode dne předání, nad rámec zákonných práv z vadného plnění (§ 2113 OZ). V záruční době odpovídá prodávající za to, že předmět prodeje bude mít vlastnosti sjednané touto smlouvou.`
     : d.buyerType === 'business'
     ? 'Na předmět prodeje se ve vztazích mezi podnikateli uplatní obecná úprava práv z vadného plnění podle § 2099 a násl. OZ; kupující je povinen věc prohlédnout co nejdříve po přechodu nebezpečí škody a zjištěné vady vytknout bez zbytečného odkladu.'
-    : 'Je-li kupující spotřebitelem, použije se vedle obecné úpravy i zvláštní právní úprava spotřebitelské koupě; kupující je oprávněn vytknout vadu, která se projeví do 24 měsíců od převzetí věci (§ 2165 OZ).';
+    : 'Je-li prodávající podnikatelem a kupující spotřebitelem, použije se vedle obecné úpravy i zvláštní úprava spotřebitelské koupě; kupující může vytknout vadu, která se projeví do dvou let od převzetí věci (§ 2165 OZ). U smluv uzavřených od 1. 1. 2027 činí tato doba po odstranění vady opravou tři roky (§ 2165 odst. 4 OZ).';
 
   const premiumContent: ContractSection[] = hasPremiumClauses ? [
     {
-      title: 'VI. ROZŠÍŘENÁ ZÁRUKA A REKLAMAČNÍ ŘÍZENÍ',
+      title: warrantyMonths > 0 ? 'VI. ROZŠÍŘENÁ ZÁRUKA A REKLAMAČNÍ ŘÍZENÍ' : 'VI. PRÁVA Z VADNÉHO PLNĚNÍ A REKLAMAČNÍ ŘÍZENÍ',
       body: [
-        `Prodávající poskytuje kupujícímu smluvní záruku za jakost v délce ${asText(d.warrantyMonths, '24')} měsíců od převzetí věci, nad rámec zákonné odpovědnosti za vady.`,
-        'V záruční době prodávající odpovídá za to, že předmět prodeje: (a) má vlastnosti sjednané smlouvou a obvyklé pro daný typ věci, (b) odpovídá nabídce a popisu při prodeji, (c) není zatížen právy třetích osob, pokud není výslovně dohodnuto jinak.',
-        'Kupující má právo na bezplatnou opravu, výměnu věci, přiměřenou slevu z ceny, nebo — je-li vada podstatným porušením smlouvy — na odstoupení od smlouvy (§ 2106 OZ).',
-        'Reklamaci je kupující povinen uplatnit písemně u prodávajícího. Prodávající se zavazuje reklamaci vyřídit do 30 dnů od jejího doručení a kupujícího o výsledku písemně informovat.',
+        ...(warrantyMonths > 0 ? [
+          'Záruka za jakost podle čl. V znamená, že předmět prodeje si po záruční dobu při obvyklém použití zachová vlastnosti sjednané smlouvou a obvyklé pro daný typ věci. Vadu, na kterou se záruka vztahuje, prodávající bezplatně odstraní opravou nebo výměnou věci. Záruka se nevztahuje na běžné opotřebení, na vady uvedené v této smlouvě a na poškození způsobené po předání.',
+          'Je-li prodávající podnikatelem a kupující spotřebitelem, vydá mu prodávající nejpozději při převzetí věci záruční list v textové podobě (§ 2174a OZ). Zákonné právo kupujícího na bezplatnou nápravu vůči prodávajícímu není zárukou dotčeno.',
+        ] : []),
+        'Práva kupujícího z vadného plnění se řídí § 2106 a § 2107 OZ; je-li prodávající podnikatelem a kupující spotřebitelem, použijí se § 2169 až 2172 OZ (oprava nebo nová věc podle volby kupujícího, ve stanovených případech sleva nebo odstoupení od smlouvy).',
+        'Kupující uplatní reklamaci u prodávajícího; doporučuje se písemná forma. Prodávající reklamaci vyřídí nejpozději do 30 dnů od jejího uplatnění a o výsledku kupujícího informuje. Je-li prodávající podnikatelem a kupující spotřebitelem, vydá mu o uplatnění reklamace písemné potvrzení.',
       ],
     },
     {
@@ -1547,7 +1584,7 @@ function buildGeneralSaleContractSections(d: StoredContractData): ContractSectio
           : `Předání předmětu prodeje proběhne dohodnutým způsobem po úhradě kupní ceny.`,
         'O předání bude sepsán předávací protokol podepsaný oběma smluvními stranami.',
         d.itemType === 'car'
-          ? 'Prodávající předá kupujícímu: technický průkaz vozidla, osvědčení o registraci vozidla, servisní knihu (je-li k dispozici) a veškeré klíče.'
+          ? 'Prodávající předá kupujícímu: osvědčení o registraci vozidla, technický průkaz (byl-li vydán), servisní knihu (je-li k dispozici) a veškeré klíče.'
           : 'Prodávající předá kupujícímu veškerou dokumentaci a příslušenství náležející k předmětu prodeje.',
       ],
     },
@@ -1555,9 +1592,9 @@ function buildGeneralSaleContractSections(d: StoredContractData): ContractSectio
       title: 'V. PROHLÍDKA, PŘIJETÍ A ODPOVĚDNOST ZA VADY',
       body: [
         d.itemType === 'car'
-          ? 'Kupující prohlašuje, že před podpisem smlouvy měl možnost vozidlo prohlédnout a případně nechat posoudit znalcem nebo autorizovaným servisem. Vady zjistitelné při přiměřené prohlídce nelze uplatnit jako vady skryté (§ 2104 OZ).'
-          : 'Kupující prohlašuje, že před podpisem smlouvy měl možnost předmět prodeje prohlédnout. Vady zjistitelné při přiměřené prohlídce nelze uplatnit jako vady skryté (§ 2104 OZ).',
-        'Mimo spotřebitelskou koupi je kupující povinen předmět při převzetí zkontrolovat a zjevné vady oznámit prodávajícímu bez zbytečného odkladu (§ 2104 OZ). U spotřebitelské koupě se použijí zvláštní pravidla § 2158 a násl. OZ.',
+          ? 'Kupující prohlašuje, že před podpisem smlouvy měl možnost vozidlo prohlédnout a případně nechat posoudit znalcem nebo autorizovaným servisem. Kupující nemá práva z vady, kterou musel s vynaložením obvyklé pozornosti poznat již při uzavření smlouvy, ledaže ho prodávající výslovně ujistil, že věc je bez vad, nebo vadu lstivě zastřel (§ 2103 OZ). Je-li prodávající podnikatelem a kupující spotřebitelem, nejsou tím dotčena jeho práva podle § 2158 a násl. OZ.'
+          : 'Kupující prohlašuje, že před podpisem smlouvy měl možnost předmět prodeje prohlédnout. Kupující nemá práva z vady, kterou musel s vynaložením obvyklé pozornosti poznat již při uzavření smlouvy, ledaže ho prodávající výslovně ujistil, že věc je bez vad, nebo vadu lstivě zastřel (§ 2103 OZ). Je-li prodávající podnikatelem a kupující spotřebitelem, nejsou tím dotčena jeho práva podle § 2158 a násl. OZ.',
+        'Mimo spotřebitelskou koupi je kupující povinen předmět při převzetí zkontrolovat a zjevné vady oznámit prodávajícímu bez zbytečného odkladu (§ 2104 a § 2112 OZ). U spotřebitelské koupě se použijí zvláštní pravidla § 2158 a násl. OZ.',
         defectsClause,
         warrantyClause,
       ],
@@ -1590,23 +1627,25 @@ function buildEmploymentContractSections(d: StoredContractData): ContractSection
   const effectiveNoticeMonths = Number.isFinite(requestedNoticeMonths)
     ? Math.max(2, requestedNoticeMonths)
     : 2;
-  const leadershipRole = /vedouc|ředitel|manager|director/i.test(String(d.jobTitle ?? '')) || Boolean(d.isManager || d.isExecutive || d.isLeader);
+  // Vedoucí zaměstnanec se určuje podle § 11 ZP (oprávnění řídit podřízené), ne podle názvu pozice.
+  const leadershipRole = Boolean(d.isManager || d.isExecutive || d.isLeader);
   // § 35 zákoníku práce ve znění novely č. 120/2025 Sb. (flexinovela, účinnost 1. 6. 2025):
   // max. zkušební doba 4 měsíce / 8 měsíců u vedoucího zaměstnance.
-  // U pracovního poměru na dobu určitou zároveň max. 1/2 sjednané doby trvání (§ 35 odst. 5 ZP).
+  // U pracovního poměru na dobu určitou zároveň max. 1/2 sjednané doby trvání (§ 35 odst. 3 ZP).
   const effectiveTrialMonths = getEffectiveTrialPeriodMonths({ ...d, isManager: leadershipRole });
 
   const trialPeriodClause = effectiveTrialMonths > 0
-    ? `Sjednává se zkušební doba v délce ${pluralMonths(effectiveTrialMonths)} ode dne vzniku pracovního poměru (§ 35 ZP ve znění novely č. 120/2025 Sb.). U pracovního poměru sjednaného na dobu určitou nesmí zkušební doba přesáhnout polovinu sjednané doby jeho trvání. V průběhu zkušební doby může pracovní poměr zrušit kterákoliv ze stran kdykoli, a to i bez udání důvodu.`
+    ? `Sjednává se zkušební doba v délce ${pluralMonths(effectiveTrialMonths)} ode dne vzniku pracovního poměru (§ 35 ZP ve znění novely č. 120/2025 Sb.). U pracovního poměru sjednaného na dobu určitou nesmí zkušební doba přesáhnout polovinu sjednané doby jeho trvání. Ve zkušební době mohou zaměstnavatel i zaměstnanec pracovní poměr písemně zrušit z jakéhokoli důvodu nebo bez uvedení důvodu; zaměstnavatel tak nesmí učinit v prvních 14 kalendářních dnech trvání dočasné pracovní neschopnosti nebo karantény zaměstnance (§ 66 ZP).`
     : 'Zkušební doba se nesjednává.';
 
   const durationClause = d.employmentType === 'fixed'
     ? `na dobu určitou do ${formatDate(d.endDate, 'neuvedeno')} (§ 39 ZP)`
     : 'na dobu neurčitou';
 
+  const payDateNote = `Mzda je splatná v pravidelném výplatním termínu, tj. ${asText(d.payDay, '15')}. dne kalendářního měsíce následujícího po měsíci, za který mzda náleží, a to bezhotovostním převodem na bankovní účet zaměstnance.`;
   const salaryDesc = d.salaryType === 'monthly'
-    ? `Zaměstnanci náleží měsíční mzda ve výši ${formatAmount(d.salary)} Kč hrubého. Mzda je splatná v pravidelném výplatním termínu, tj. ${asText(d.payDay, '15')}. dne kalendářního měsíce následujícího po měsíci, za který mzda náleží, a to bezhotovostním převodem na bankovní účet zaměstnance.`
-    : `Zaměstnanci náleží hodinová mzda ve výši ${formatAmount(d.hourlyRate)} Kč/hod. hrubého.`;
+    ? `Zaměstnanci náleží měsíční mzda ve výši ${formatAmount(d.salary)} Kč hrubého. ${payDateNote}`
+    : `Zaměstnanci náleží hodinová mzda ve výši ${formatAmount(d.hourlyRate)} Kč/hod. hrubého. ${payDateNote}`;
 
   const workTimeClause = d.workHours
     ? `Sjednaná týdenní pracovní doba činí ${asText(d.workHours)} hodin. Rozvrh pracovní doby: ${asText(d.workSchedule, 'pondělí–pátek, 8:00–17:00')}.`
@@ -1637,16 +1676,16 @@ function buildEmploymentContractSections(d: StoredContractData): ContractSection
       body: [
         `Zaměstnanec se zavazuje, že po dobu ${asText(d.nonCompetePeriod, '12')} měsíců od skončení pracovního poměru nebude vykonávat výdělečnou činnost, která by byla shodná s předmětem podnikání zaměstnavatele nebo která by měla vůči zaměstnavateli soutěžní povahu (§ 310 ZP).`,
         'Za dodržení tohoto závazku náleží zaměstnanci peněžité vyrovnání ve výši alespoň poloviny průměrného měsíčního výdělku za každý měsíc plnění závazku. Vyrovnání je splatné měsíčně pozadu, vždy do 15. dne kalendářního měsíce následujícího po měsíci, za který náleží.',
-        'Konkurenční doložka je věcně, časově i územně vymezena s ohledem na povahu informací, k nimž měl zaměstnanec přístup. Zaměstnavatel je oprávněn od konkurenční doložky odstoupit po dobu trvání pracovního poměru zaměstnance (§ 310 odst. 4 ZP).',
+        'Konkurenční doložka je vymezena předmětem činnosti a dobou podle předchozích odstavců. Zaměstnavatel může od konkurenční doložky písemně odstoupit pouze po dobu trvání pracovního poměru zaměstnance (§ 310 odst. 4 a 6 ZP).',
         'Při porušení konkurenční doložky je zaměstnanec povinen vrátit obdržené peněžité vyrovnání připadající na měsíce, ve kterých závazek nedodržel; tím není dotčen nárok zaměstnavatele na náhradu prokazatelně vzniklé škody.',
       ],
     }] : []),
     {
-      title: 'IX. MLČENLIVOST A OCHRANA OBCHODNÍHO TAJEMSTVÍ',
+      title: `${d.nonCompete ? 'IX' : 'VIII'}. MLČENLIVOST A OCHRANA OBCHODNÍHO TAJEMSTVÍ`,
       body: [
         'Zaměstnanec je povinen zachovávat mlčenlivost o všech skutečnostech, o nichž se dozvěděl v souvislosti s výkonem svého zaměstnání a které jsou označeny jako důvěrné nebo jejichž povaha jejich důvěrnost zjevně zakládá.',
         'Povinnost mlčenlivosti trvá po dobu trvání pracovního poměru a dále po dobu 3 let po jeho skončení.',
-        'Za škodu způsobenou zaměstnancem porušením povinnosti mlčenlivosti odpovídá zaměstnanec v rozsahu stanoveném § 257 ZP. V případě úmyslného způsobení škody nebo škody způsobené pod vlivem alkoholu nebo jiných návykových látek odpovídá zaměstnanec za škodu v plném rozsahu (§ 257 odst. 3 ZP). Poznámka: smluvní pokuta k tíži zaměstnance se v pracovněprávním vztahu nesjednává (§ 346d ZP).',
+        'Za škodu způsobenou zaměstnancem porušením povinnosti mlčenlivosti odpovídá zaměstnanec v rozsahu stanoveném § 257 ZP. Byla-li škoda způsobena úmyslně, v opilosti nebo po zneužití jiných návykových látek, neplatí omezení výše náhrady na čtyřapůlnásobek průměrného měsíčního výdělku (§ 257 odst. 2 ZP); u škody způsobené úmyslně může zaměstnavatel požadovat i náhradu ušlého zisku (§ 257 odst. 3 ZP). Poznámka: smluvní pokuta k tíži zaměstnance se v pracovněprávním vztahu nesjednává (§ 346d ZP).',
       ],
     },
   ] : [];
@@ -1720,14 +1759,14 @@ function buildEmploymentContractSections(d: StoredContractData): ContractSection
     {
       title: 'VII. SKONČENÍ PRACOVNÍHO POMĚRU',
       body: [
-        'Pracovní poměr může být ukončen: dohodou, výpovědí, okamžitým zrušením nebo uplynutím sjednané doby (§ 48 ZP).',
-        `Výpovědní doba činí ${pluralMonths(effectiveNoticeMonths)} a začíná dnem doručení výpovědi druhé straně; končí dnem, který se číslem shoduje s tímto dnem, případně posledním dnem měsíce (§ 51 ZP). U výpovědi dané zaměstnavatelem z důvodů podle § 52 písm. f) až h) ZP činí nejméně jeden měsíc. Odlišný běh nebo délku lze sjednat jen písemně a za stejných podmínek pro obě strany, s výjimkou zákonem dovoleného zvýhodnění zaměstnance.`,
+        'Pracovní poměr může být ukončen: dohodou, výpovědí, okamžitým zrušením, zrušením ve zkušební době, byla-li sjednána, nebo uplynutím sjednané doby u pracovního poměru na dobu určitou (§ 48 ZP).',
+        `Výpovědní doba činí ${pluralMonths(effectiveNoticeMonths)} a začíná dnem doručení výpovědi druhé straně; končí dnem, který se číslem shoduje s tímto dnem, případně posledním dnem měsíce (§ 51 ZP). U výpovědi dané zaměstnavatelem z důvodů podle § 52 písm. f) až h) ZP činí nejméně jeden měsíc. Prodloužit výpovědní dobu nebo změnit její běh lze jen písemnou dohodou, a to stejně pro zaměstnavatele i zaměstnance; to neplatí pro výpověď podle § 52 písm. f) až h) ZP (§ 51 odst. 3 ZP).`,
         'Výpověď ze strany zaměstnavatele musí být odůvodněna (§ 52 ZP). Výpověď ze strany zaměstnance může být dána z jakéhokoli důvodu nebo bez uvedení důvodu.',
       ],
     },
     ...premiumContent,
     {
-      title: `${hasPremiumClauses ? 'X' : 'VIII'}. ZÁVĚREČNÁ USTANOVENÍ`,
+      title: `${hasPremiumClauses ? (d.nonCompete ? 'X' : 'IX') : 'VIII'}. ZÁVĚREČNÁ USTANOVENÍ`,
       body: [
         'Pracovní smlouva se řídí zákonem č. 262/2006 Sb., zákoník práce, ve znění pozdějších předpisů, a subsidiárně zákonem č. 89/2012 Sb., občanský zákoník.',
         'Pracovní smlouva musí být písemná a každá smluvní strana musí obdržet jedno vyhotovení (§ 34 odst. 2 a 5 ZP). Strany ji uzavírají nejpozději v den sjednaného nástupu do práce.',
@@ -1735,12 +1774,11 @@ function buildEmploymentContractSections(d: StoredContractData): ContractSection
         'Smlouva je vyhotovena ve dvou stejnopisech; zaměstnavatel a zaměstnanec obdrží po jednom stejnopisu (§ 34 odst. 5 ZP).',
         'Změny pracovní smlouvy jsou platné pouze ve formě písemných, číslovaných a podepsaných dodatků (§ 564 OZ).',
         'Neplatnost jednotlivého ustanovení smlouvy nemá vliv na platnost ostatních ustanovení.',
-        'Žádná ze smluvních stran neodpovídá za nesplnění nepeněžitých povinností způsobené vyšší mocí (vis maior), tj. událostí mimořádnou, nepředvídatelnou a nepřekonatelnou (§ 2913 odst. 2 OZ). Vyšší moc se nevztahuje na povinnost zaplatit peněžitou částku. Strana postižená vyšší mocí je povinna neprodleně písemně informovat druhou stranu a po odpadnutí překážky neprodleně pokračovat v plnění.',
       ],
     },
   ];
 
-  sections.push({ title: `${hasPremiumClauses ? 'XI' : 'IX'}. PODPISY`, body: [] });
+  sections.push({ title: `${hasPremiumClauses ? (d.nonCompete ? 'XI' : 'X') : 'IX'}. PODPISY`, body: [] });
 
   if (isEmployerStart) {
     sections.push({
@@ -1789,7 +1827,7 @@ function buildEmploymentContractSections(d: StoredContractData): ContractSection
         `Zaměstnavatel předává zaměstnanci následující pracovní vybavení: ${asText(d.workEquipment)}.`,
         `Stav vybavení a příslušenství při předání: ${asText(d.equipmentCondition, 'funkční, bez zjevných vad; případné odchylky doplňte při podpisu')}.`,
         'Zaměstnanec potvrzuje převzetí uvedeného vybavení, zavazuje se pečovat o ně s řádnou péčí, chránit přístupové údaje a používat vybavení v souladu s pracovními pokyny. O závadě, ztrátě nebo bezpečnostním incidentu informuje zaměstnavatele bez zbytečného odkladu.',
-        'Při skončení pracovního poměru nebo na výzvu zaměstnavatele zaměstnanec vybavení a veškeré příslušenství vrátí ve stavu odpovídajícím běžnému opotřebení. Tento protokol sám o sobě nezakládá dohodu o odpovědnosti za ztrátu svěřených věcí podle § 252 ZP.',
+        'Při skončení pracovního poměru nebo na výzvu zaměstnavatele zaměstnanec vybavení a veškeré příslušenství vrátí ve stavu odpovídajícím běžnému opotřebení. Tento protokol je písemným potvrzením o svěření věcí podle § 255 odst. 1 ZP. Nenahrazuje dohodu o odpovědnosti za ztrátu svěřených věcí; ta musí být uzavřena písemně a je nutná u každé věci, jejíž cena přesahuje 50 000 Kč (§ 255 odst. 2 a 5 ZP).',
         'Datum a místo předání: ................................  Identifikace / sériová čísla: ................................................',
         'Podpis předávajícího: ................................  Podpis přebírajícího: ................................',
       ],
@@ -1803,7 +1841,7 @@ function buildEmploymentContractSections(d: StoredContractData): ContractSection
         '[ ] Informace podle § 37 ZP byla zaměstnanci předána nejpozději do 7 dnů od vzniku pracovního poměru a doklad o předání je uložen.',
         '[ ] Byla ověřena vstupní pracovnělékařská prohlídka, je-li podle druhu práce a aktuální právní úpravy vyžadována.',
         '[ ] Zaměstnanec byl při nástupu seznámen s pracovním řádem, vnitřními předpisy, kolektivní smlouvou, BOZP a požární ochranou (§ 37 odst. 5 ZP).',
-        '[ ] Byly splněny aktuální registrační, evidenční a oznamovací povinnosti zaměstnavatele vůči orgánům sociálního zabezpečení a dalším příslušným institucím.',
+        '[ ] Zaměstnanec byl před zahájením práce přihlášen u orgánu sociálního zabezpečení a byly splněny další registrační, evidenční a oznamovací povinnosti vůči příslušným institucím.',
         '[ ] Mzdové a bankovní údaje, výplatní termín, rozvrh pracovní doby, dovolená a kontaktní osoba byly zaměstnanci sděleny.',
         '[ ] Při práci na dálku byla podepsána písemná dohoda podle § 317 ZP a nastaven režim náhrad nákladů podle § 190a ZP.',
         '[ ] Předané vybavení, přístupy, klíče a bezpečnostní oprávnění byly zaznamenány a zaměstnanec převzetí potvrdil.',
@@ -1852,14 +1890,14 @@ function buildDppContractSections(d: StoredContractData): ContractSection[] {
       body: [
         'Výsledky práce (díla, výtvory, software, texty, grafika, databáze apod.) vytvořené zaměstnancem v rámci plnění dohody jsou zaměstnaneckými díly ve smyslu § 58 zákona č. 121/2000 Sb., autorský zákon. Zaměstnavatel vykonává veškerá majetková autorská práva k těmto dílům ode dne jejich vzniku.',
         'Zaměstnanec uděluje zaměstnavateli souhlas k úpravám, zpracování, spojení s jiným dílem, zařazení do díla souborného a dalším změnám vytvořených výstupů v rozsahu potřebném pro jejich obvyklé užití zaměstnavatelem, není-li takový postup v rozporu s dobrými mravy nebo oprávněnými osobnostními právy autora (§ 11 zákona č. 121/2000 Sb., autorský zákon).',
-        'Výše uvedené platí i pro zaměstnancem vyvinutý software, algoritmy a technická řešení; zaměstnanec je povinen zdrojové kódy, dokumentaci a know-how předat zaměstnavateli nejpozději ke dni skončení dohody.',
+        'Výše uvedené platí i pro software vytvořený zaměstnancem; zaměstnanec je povinen zdrojové kódy, dokumentaci a know-how předat zaměstnavateli nejpozději ke dni skončení dohody. Práva k vynálezům zaměstnance se řídí zákonem č. 527/1990 Sb., o vynálezech a zlepšovacích návrzích.',
       ],
     },
     {
       title: 'VIII. ODPOVĚDNOST ZA ŘÁDNÉ PLNĚNÍ A NÁHRADA ŠKODY',
       body: [
-        'Nesplní-li zaměstnanec sjednaný pracovní úkol řádně a včas bez závažného důvodu na straně zaměstnavatele, odpovídá za škodu, která zaměstnavateli prokazatelně vznikla, a to v rozsahu stanoveném § 257 ZP.',
-        'Nesplní-li zaměstnanec sjednaný pracovní úkol v dohodnutém termínu nebo v odpovídající kvalitě, je zaměstnavatel oprávněn písemně uplatnit výhradu kvality do 5 pracovních dnů od odevzdání a požadovat bezplatné odstranění vad ve lhůtě 10 pracovních dnů. Není-li vada odstraněna ani v přiměřené náhradní lhůtě, zaměstnavatel má nárok na náhradu prokázané škody v rozsahu § 257 ZP.',
+        'Zaměstnanec je povinen nahradit zaměstnavateli škodu, kterou mu způsobil zaviněným porušením povinností při plnění pracovních úkolů nebo v přímé souvislosti s ním; zavinění prokazuje zaměstnavatel (§ 250 ZP). Rozsah náhrady se řídí § 257 ZP.',
+        'Zaměstnavatel může zaměstnance písemně upozornit na nedostatky výsledku práce a uložit mu jejich odstranění. Doba práce na odstranění nedostatků je výkonem práce, náleží za ni odměna a započítává se do limitu 300 hodin. Právo zaměstnavatele na náhradu škody podle § 250 a § 257 ZP tím není dotčeno.',
         'Smluvní pokuta k tíži zaměstnance se v dohodě o provedení práce nesjednává (§ 346d ZP). Zaměstnavatel může uplatnit náhradu škody v zákonném rozsahu.',
       ],
     },
@@ -1871,7 +1909,7 @@ function buildDppContractSections(d: StoredContractData): ContractSection[] {
       body: [
         'Tato dohoda o provedení práce (dále jen „dohoda") je uzavírána podle § 75 a násl. zákona č. 262/2006 Sb., zákoník práce, ve znění pozdějších předpisů (dále jen „ZP").',
         `Datum uzavření dohody: ${d.contractDate ? formatDate(d.contractDate) : today()}`,
-        'Upozornění: Rozsah práce na základě dohody o provedení práce nesmí být větší než 300 hodin v kalendářním roce u jednoho zaměstnavatele (§ 75 odst. 2 ZP).',
+        'Upozornění: Rozsah práce na základě dohody o provedení práce nesmí být větší než 300 hodin v kalendářním roce u jednoho zaměstnavatele (§ 75 odst. 1 a 2 ZP).',
       ],
     },
     {
@@ -1909,7 +1947,7 @@ function buildDppContractSections(d: StoredContractData): ContractSection[] {
         remunerationDesc,
         minimumWageNote,
         taxNote,
-        d.paymentAccount ? `Odměna bude vyplacena na bankovní účet zaměstnance č. ${asText(d.paymentAccount)} do ${asText(d.paymentDays, '15')} dnů po splnění úkolu / po skončení měsíce.` : 'Odměna bude vyplacena v hotovosti nebo bankovním převodem.',
+        d.paymentAccount ? `Odměna bude vyplacena na bankovní účet zaměstnance č. ${asText(d.paymentAccount)} do ${asText(d.paymentDays, '15')} dnů ${d.remunerationType === 'hourly' ? 'po skončení měsíce, ve kterém byla práce vykonána' : 'po splnění úkolu'}.` : 'Odměna bude vyplacena v hotovosti nebo bankovním převodem.',
       ],
     },
     {
@@ -1922,7 +1960,7 @@ function buildDppContractSections(d: StoredContractData): ContractSection[] {
         d.toolsProvided === 'employer'
           ? 'Pracovní pomůcky, nástroje a vybavení nutné pro výkon práce zajišťuje zaměstnavatel.'
           : d.toolsProvided === 'employee'
-          ? 'Zaměstnanec zajišťuje pracovní pomůcky, nástroje a vybavení na vlastní náklady; zaměstnavatel mu uhradí prokazatelně vynaložené náklady pouze tehdy, bylo-li to předem písemně dohodnuto.'
+          ? 'Zaměstnanec použije při práci vlastní nářadí nebo vybavení, na kterém se strany dohodly. Podmínky, výši a způsob náhrady za jeho opotřebení sjednají strany písemně podle § 190 ZP. Ostatní náklady výkonu práce nese zaměstnavatel (§ 2 odst. 2 ZP) a osobní ochranné pracovní prostředky poskytuje zaměstnanci vždy bezplatně (§ 104 odst. 5 ZP).'
           : 'Pracovní pomůcky a vybavení potřebné pro výkon práce zajišťují strany dle vzájemné dohody.',
       ],
     },
@@ -1935,7 +1973,6 @@ function buildDppContractSections(d: StoredContractData): ContractSection[] {
         'Dohoda je vyhotovena ve dvou stejnopisech; zaměstnavatel a zaměstnanec obdrží po jednom stejnopisu (§ 77 odst. 1 ZP).',
         'Změny dohody jsou platné pouze ve formě písemných, číslovaných a podepsaných dodatků.',
         'Neplatnost jednotlivého ustanovení nemá vliv na platnost ostatních ustanovení dohody.',
-        'Žádná ze smluvních stran neodpovídá za nesplnění nepeněžitých povinností způsobené vyšší mocí (vis maior), tj. událostí mimořádnou, nepředvídatelnou a nepřekonatelnou (§ 2913 odst. 2 OZ). Vyšší moc se nevztahuje na povinnost zaplatit peněžitou částku. Strana postižená vyšší mocí je povinna neprodleně písemně informovat druhou stranu a po odpadnutí překážky neprodleně pokračovat v plnění.',
       ],
     },
   ];
@@ -1956,34 +1993,43 @@ function buildDppContractSections(d: StoredContractData): ContractSection[] {
 // ─────────────────────────────────────────────
 //  SMLOUVA O POSKYTOVÁNÍ SLUŽEB
 // ─────────────────────────────────────────────
+/** „1 měsíc“, „3 měsíce“, „6 měsíců“. */
+function monthsText(value: string): string {
+  const count = Number(value);
+  return `${value} ${count === 1 ? 'měsíc' : count >= 2 && count <= 4 ? 'měsíce' : 'měsíců'}`;
+}
+
 function buildServiceContractSections(d: StoredContractData): ContractSection[] {
   const { hasPremiumClauses } = resolveTierFeatures(d);
+  const netOfVat = d.vatPayer === 'yes' ? ' bez DPH' : '';
+  // Starší data pole nemají; platí pro ně původní pevná výše. Prázdné pole = bez pokuty.
+  const confidentialityPenalty = d.confidentialityPenalty ?? '50000';
   const priceDesc = d.pricingType === 'hourly'
-    ? `Cena za poskytování služeb se sjednává ve výši ${formatAmount(d.hourlyRate)} Kč/hod. bez DPH. Faktury budou vystavovány ${asText(d.invoicePeriod, 'měsíčně')} na základě výkazu odpracovaných hodin.`
+    ? `Cena za poskytování služeb se sjednává ve výši ${formatAmount(d.hourlyRate)} Kč/hod.${netOfVat && `${netOfVat}.`} Faktury budou vystavovány ${asText(d.invoicePeriod, 'měsíčně')} na základě výkazu odpracovaných hodin.`
     : d.pricingType === 'monthly_flat'
-    ? `Cena za poskytování služeb se sjednává jako měsíční paušál ve výši ${formatAmount(d.monthlyFee)} Kč bez DPH, splatný vždy k ${asText(d.payDay, '15')}. dni kalendářního měsíce.`
-    : `Cena za poskytování služeb se sjednává jako pevná (lump-sum) ve výši ${formatAmount(d.totalPrice)} Kč bez DPH, splatná dle sjednaného milníku/termínu.`;
+    ? `Cena za poskytování služeb se sjednává jako měsíční paušál ve výši ${formatAmount(d.monthlyFee)} Kč${netOfVat}, splatný vždy k ${asText(d.payDay, '15')}. dni kalendářního měsíce.`
+    : `Cena za poskytování služeb se sjednává jako pevná (lump-sum) ve výši ${formatAmount(d.totalPrice)} Kč${netOfVat}, splatná dle sjednaného milníku/termínu.`;
 
   const vatNote = d.vatPayer === 'yes'
     ? 'Poskytovatel je plátcem DPH. K ceně bude připočtena DPH v zákonem stanovené výši.'
     : 'Poskytovatel není plátcem DPH. Cena je konečná.';
 
-  const basicIpClause = d.ipOwnership === 'client'
-    ? 'Poskytovatel poskytuje objednateli k výstupům vytvořeným v rámci plnění této smlouvy výhradní, časově, územně a množstevně neomezené oprávnění k jejich užití, a to okamžikem úplného zaplacení ceny. Je-li to vzhledem k povaze výstupu možné, zavazuje se poskytovatel převést na objednatele i převoditelná majetková práva k výsledku v rozsahu připouštěném právními předpisy.'
+  const basicIpClause = d.ipOwnership === 'client' || d.ipOwnership === 'split'
+    ? 'Poskytovatel poskytuje objednateli k výstupům vytvořeným v rámci plnění této smlouvy, které jsou chráněny právem duševního vlastnictví, výhradní, časově, územně a množstevně neomezenou licenci ke všem způsobům jejich užití, a to okamžikem úplného zaplacení ceny (§ 2358 a násl. OZ). Objednatel je oprávněn výstupy upravovat, dokončit, spojit s jiným dílem a poskytnout podlicenci nebo licenci postoupit třetí osobě. Odměna za licenci je zahrnuta v ceně služeb.'
     : 'Poskytovatel si zachovává veškerá práva duševního vlastnictví k vytvořeným výstupům; objednateli uděluje nevýhradní, časově neomezenou a teritoriálně neomezenou licenci k jejich využití pro vlastní potřebu (§ 2358 OZ).';
 
   const premiumContent: ContractSection[] = hasPremiumClauses ? [
     ...(d.ipOwnership === 'split' ? [{
       title: 'VIII. PRÁVA DUŠEVNÍHO VLASTNICTVÍ — SPLIT MODEL',
       body: [
-        'Předexistující práva duševního vlastnictví každé strany (background IP — nástroje, frameworky, know-how vytvořené před uzavřením smlouvy) zůstávají výhradním vlastnictvím dané strany. Práva k výstupům vzniklým přímo v rámci plnění této smlouvy (foreground IP) přecházejí na objednatele po úplném zaplacení ceny. Poskytovatel si zachovává právo foreground IP anonymizovaně uvést ve vlastním portfoliu.',
+        'Předexistující práva duševního vlastnictví každé strany (background IP — nástroje, frameworky, know-how vytvořené před uzavřením smlouvy) zůstávají výhradním vlastnictvím dané strany. Práva k výstupům vzniklým přímo v rámci plnění této smlouvy (foreground IP) vykonává objednatel po úplném zaplacení ceny na základě výhradní licence podle čl. VII. Poskytovatel si zachovává právo foreground IP anonymizovaně uvést ve vlastním portfoliu.',
       ],
     }] : []),
     {
       title: `${d.ipOwnership === 'split' ? 'IX' : 'VIII'}. SLA — ÚROVEŇ POSKYTOVÁNÍ SLUŽEB`,
       body: [
         `Poskytovatel se zavazuje dosahovat těchto klíčových ukazatelů výkonnosti: dostupnost ${asText(d.uptime, '99')} % v pracovních dnech; doba reakce na hlášenou chybu/incident maximálně ${asText(d.responseTime, '24')} hodin.`,
-        `Za každou hodinu prodlení nad sjednaný limit náleží objednateli sleva z ceny ve výši ${asText(d.slaDiscount, '0,5')} % z měsíčního paušálu, celkem však nejvýše ${asText(d.maxDiscount, '20')} %.`,
+        `Za každou hodinu prodlení nad sjednaný limit náleží objednateli sleva z ceny ve výši ${asText(d.slaDiscount, '0,5')} % z ceny služeb za příslušný kalendářní měsíc, celkem však nejvýše ${asText(d.maxDiscount, '20')} % z této ceny.`,
         'Výpadek způsobený vyšší mocí (výpadek energie, havárie infrastruktury mimo vliv poskytovatele) se do doby nedostupnosti nezapočítává.',
       ],
     },
@@ -1991,7 +2037,9 @@ function buildServiceContractSections(d: StoredContractData): ContractSection[] 
       title: `${d.ipOwnership === 'split' ? 'X' : 'IX'}. MLČENLIVOST A OCHRANA OBCHODNÍHO TAJEMSTVÍ`,
       body: [
         'Poskytovatel se zavazuje zachovávat mlčenlivost o veškerých informacích objednatele, se kterými se v rámci plnění smlouvy seznámí, a to po dobu platnosti smlouvy i po dobu 3 let po jejím skončení.',
-        'Za porušení povinnosti mlčenlivosti je poskytovatel povinen zaplatit smluvní pokutu ve výši 50 000 Kč za každý případ porušení, a to bez ohledu na vznik skutečné škody.',
+        Number(confidentialityPenalty) > 0
+          ? `Za porušení povinnosti mlčenlivosti je poskytovatel povinen zaplatit smluvní pokutu ve výši ${formatAmount(confidentialityPenalty)} Kč za každý případ porušení, a to bez ohledu na vznik skutečné škody.`
+          : 'Za porušení povinnosti mlčenlivosti odpovídá poskytovatel objednateli za vzniklou škodu podle občanského zákoníku.',
       ],
     },
   ] : [];
@@ -2030,7 +2078,7 @@ function buildServiceContractSections(d: StoredContractData): ContractSection[] 
           ? `Smlouva se uzavírá na dobu určitou do ${formatDate(d.endDate, 'neuvedeno')}.`
           : 'Smlouva se uzavírá na dobu neurčitou.',
         d.durationType === 'indefinite'
-          ? `Každá strana může smlouvu vypovědět s výpovědní dobou ${asText(d.noticePeriod, '1')} měsíce. Výpovědní doba počíná prvním dnem měsíce následujícího po doručení výpovědi.`
+          ? `Každá strana může smlouvu vypovědět. Výpovědní doba činí ${monthsText(asText(d.noticePeriod, '1'))} a počíná prvním dnem měsíce následujícího po doručení výpovědi.`
           : '',
         'Smlouva může být ukončena okamžitě v případě podstatného porušení povinností druhou stranou.',
       ].filter(Boolean) as string[],
@@ -2040,9 +2088,10 @@ function buildServiceContractSections(d: StoredContractData): ContractSection[] 
       body: [
         priceDesc,
         vatNote,
-        `Splatnost faktur: ${asText(d.invoiceDueDays, '14')} dnů od doručení faktury objednateli.`,
-        `Při prodlení s úhradou faktury náleží poskytovateli úrok z prodlení ve výši ${asText(d.lateInterest, '0,05')} % z dlužné částky za každý den prodlení.`,
-      ],
+        // Paušál má splatnost určenou dnem v měsíci; druhá lhůta by si s ním odporovala.
+        d.pricingType === 'monthly_flat' ? '' : `Splatnost faktur: ${asText(d.invoiceDueDays, '14')} dnů od doručení faktury objednateli.`,
+        `Při prodlení s úhradou ceny náleží poskytovateli úrok z prodlení ve výši ${asText(d.lateInterest, '0,05')} % z dlužné částky za každý den prodlení.`,
+      ].filter(Boolean) as string[],
     },
     {
       title: 'V. POVINNOSTI SMLUVNÍCH STRAN A AKCEPTACE',
@@ -2055,7 +2104,7 @@ function buildServiceContractSections(d: StoredContractData): ContractSection[] 
         'd) poskytnout poskytovateli nezbytnou součinnost, přístupy a podklady,',
         'e) uhradit cenu za poskytnuté služby ve sjednaném termínu.',
         d.deliverables
-          ? `Akceptační procedura: Každý výstup (deliverable) se považuje za akceptovaný, nevznese-li objednatel písemné zdůvodněné výhrady do ${asText(d.acceptanceDays, '10')} pracovních dnů od jeho předání poskytovatelem. Výhrady musí obsahovat odkaz na sjednanou specifikaci a popis konkrétního nedostatku — obecné výhrady bez odůvodnění se považují za akceptaci. Poskytovatel je povinen opodstatněné vady bezplatně odstranit do 10 pracovních dnů od doručení výhrad, nedohodnou-li se strany jinak.`
+          ? `Akceptační procedura: Každý výstup (deliverable) se považuje za akceptovaný, nevznese-li objednatel písemné zdůvodněné výhrady do ${asText(d.acceptanceDays, '10')} pracovních dnů od jeho předání poskytovatelem. Výhrady musí obsahovat odkaz na sjednanou specifikaci a popis konkrétního nedostatku; neurčité výhrady vrátí poskytovatel objednateli k doplnění ve lhůtě 5 pracovních dnů. Poskytovatel je povinen opodstatněné vady bezplatně odstranit do 10 pracovních dnů od doručení výhrad, nedohodnou-li se strany jinak.`
           : 'Výstupy a dodávky jsou považovány za akceptované, nevznese-li objednatel písemné zdůvodněné výhrady do 10 pracovních dnů od jejich předání.',
       ],
     },
@@ -2063,7 +2112,9 @@ function buildServiceContractSections(d: StoredContractData): ContractSection[] 
       title: 'VI. ODPOVĚDNOST A SANKCE',
       body: [
         `Za prodlení s předáním výstupu/poskytnutím služby je poskytovatel povinen zaplatit objednateli smluvní pokutu ve výši ${asText(d.penaltyRate, '0,05')} % z ceny za každý den prodlení.`,
-        'Celková výše smluvní pokuty nepřesáhne 15 % z celkové ceny dle smlouvy.',
+        d.pricingType === 'hourly' || d.pricingType === 'monthly_flat'
+          ? 'Celková výše této smluvní pokuty nepřesáhne 15 % z ceny služeb za posledních 12 měsíců.'
+          : 'Celková výše této smluvní pokuty nepřesáhne 15 % z celkové ceny dle smlouvy.',
         'Zaplacení smluvní pokuty nezbavuje žádnou ze stran povinnosti nahradit způsobenou škodu.',
         'Smluvní pokuta a náhrada škody za prodlení se neuplatní, bylo-li prodlení výhradně způsobeno okolností vyšší moci (§ 2913 odst. 2 OZ) nebo prodlením objednatele s poskytnutím nezbytné součinnosti.',
       ],
@@ -2097,14 +2148,14 @@ function buildServiceContractSections(d: StoredContractData): ContractSection[] 
 function buildSubleaseContractSections(d: StoredContractData): ContractSection[] {
   const { hasPremiumClauses } = resolveTierFeatures(d);
   const consentNote = d.landlordConsent === 'yes'
-    ? `Souhlas pronajímatele s podnájmem byl udělen písemně dne ${asText(d.consentDate, 'neuvedeno')}.`
+    ? `Souhlas pronajímatele s podnájmem byl udělen písemně dne ${formatDate(d.consentDate, 'neuvedeno')}.`
     : 'Upozornění: Vyžaduje-li konkrétní situace souhlas pronajímatele s podnájmem, je nájemce povinen si jej zajistit před uzavřením této smlouvy. U podnájmu části bytu se postup řídí zejména § 2274 a § 2275 OZ podle toho, zda nájemce v bytě sám trvale bydlí.';
 
   const premiumContent: ContractSection[] = hasPremiumClauses ? [
     {
       title: 'IX. ZVLÁŠTNÍ SMLUVNÍ UJEDNÁNÍ A VZTAH K HLAVNÍMU NÁJMU',
       body: [
-        `Podnájemce bere na vědomí, že nájemce (jeho smluvní protistrana) je vůči vlastníkovi nemovitosti vázán nájemní smlouvou ze dne ${asText(d.mainLeaseDate, 'neuvedeno')}. V případě zániku hlavního nájmu zaniká i podnájem (§ 2277 OZ).`,
+        `Podnájemce bere na vědomí, že nájemce (jeho smluvní protistrana) je vůči vlastníkovi nemovitosti vázán nájemní smlouvou ze dne ${formatDate(d.mainLeaseDate, 'neuvedeno')}. V případě zániku hlavního nájmu zaniká i podnájem (§ 2277 OZ).`,
         'Podnájemce se zavazuje neporušovat podmínky hlavní nájemní smlouvy, se kterou byl před podpisem této smlouvy řádně seznámen a jejíž relevantní části mu byly předány.',
         'Nájemce je povinen neprodleně informovat podnájemce o jakékoli změně hlavní nájemní smlouvy, která by mohla mít vliv na práva a povinnosti podnájemce.',
         'Podnájemce není oprávněn dát podnajatý prostor do dalšího podnájmu třetí osobě bez předchozího písemného souhlasu nájemce i pronajímatele.',
@@ -2128,7 +2179,7 @@ function buildSubleaseContractSections(d: StoredContractData): ContractSection[]
       title: 'XI. DORUČOVÁNÍ PÍSEMNOSTÍ',
       body: [
         'Veškeré písemnosti (výpovědi, oznámení, upomínky, faktury) se doručují na adresy smluvních stran uvedené v této smlouvě, nebo na e-mailové adresy, pokud je strana sdělila.',
-        'Písemnost zaslaná doporučeným dopisem se považuje za doručenou třetím pracovním dnem po odeslání, i když ji adresát nepřevzal.',
+        'Má se za to, že došlá zásilka odeslaná prostřednictvím provozovatele poštovních služeb došla třetí pracovní den po odeslání, a byla-li odeslána na adresu v jiném státu, patnáctý pracovní den po odeslání (§ 573 OZ). Zmaří-li adresát vědomě dojití, platí, že zásilka řádně došla (§ 570 odst. 1 OZ).',
         'Změnu doručovací adresy je strana povinna oznámit druhé straně písemně bez zbytečného odkladu; do doby doručení oznámení platí původní adresa.',
       ],
     },
@@ -2155,7 +2206,7 @@ function buildSubleaseContractSections(d: StoredContractData): ContractSection[]
     {
       title: 'II. PŘEDMĚT PODNÁJMU',
       body: [
-        `Nájemce přenechává podnájemci do podnájmu: byt/prostor na adrese ${asText(d.flatAddress, 'neuvedeno')}, ${asText(d.flatLayout, '')}, ${d.flatUnitNumber ? `číslo jednotky ${asText(d.flatUnitNumber)}, ` : ''}${d.floor ? `${asText(d.floor)}. podlaží, ` : ''}katastrální území ${asText(d.cadastralArea, 'neuvedeno')}.`,
+        `Nájemce přenechává podnájemci do podnájmu: byt/prostor na adrese ${asText(d.flatAddress, 'neuvedeno')}, ${d.flatLayout ? `${asText(d.flatLayout)}, ` : ''}${d.flatUnitNumber ? `číslo jednotky ${asText(d.flatUnitNumber)}, ` : ''}${d.floor ? `podlaží: ${asText(d.floor)}, ` : ''}katastrální území ${asText(d.cadastralArea, 'neuvedeno')}.`,
         d.subleaseArea ? `Podlahová plocha podnajímaného prostoru: ${asText(d.subleaseArea)} m²` : '',
       ].filter(Boolean) as string[],
     },
@@ -2166,7 +2217,7 @@ function buildSubleaseContractSections(d: StoredContractData): ContractSection[]
           ? `Podnájem se sjednává na dobu určitou od ${formatDate(d.startDate, 'neuvedeno')} do ${formatDate(d.endDate, 'neuvedeno')}.`
           : `Podnájem se sjednává na dobu neurčitou od ${formatDate(d.startDate, 'neuvedeno')}.`,
         d.duration === 'indefinite'
-          ? `Výpovědní doba: ${asText(d.noticePeriod, '3')} měsíce; výpovědní doba počíná prvním dnem měsíce následujícího po doručení výpovědi.`
+          ? `Výpovědní doba v měsících: ${asText(d.noticePeriod, '3')}; výpovědní doba počíná prvním dnem měsíce následujícího po doručení výpovědi.`
           : '',
         'Podnájem v každém případě skončí nejpozději ke dni skončení hlavního nájmu.',
       ].filter(Boolean) as string[],
@@ -2179,7 +2230,7 @@ function buildSubleaseContractSections(d: StoredContractData): ContractSection[]
         `Celková měsíční platba: ${formatAmount((Number(d.rentAmount) || 0) + (Number(d.utilityAmount) || 0))} Kč.`,
         d.depositAmount ? `Jistota (kauce): ${formatAmount(d.depositAmount)} Kč. Nájemce je povinen jistotu vrátit do 30 dnů od skončení podnájmu a předání prostor, po odečtení řádně specifikovaných a prokázaných pohledávek.` : '',
         `Podnájemné je splatné vždy do ${asText(d.paymentDay, '15')}. dne příslušného měsíce ${d.bankAccount ? `na bankovní účet nájemce č. ${asText(d.bankAccount)}` : 'v hotovosti nebo bankovním převodem'}.`,
-        'V případě prodlení podnájemce s úhradou podnájemného nebo zálohy na služby je nájemce oprávněn požadovat zákonný úrok z prodlení ode dne splatnosti.',
+        'V případě prodlení podnájemce s úhradou podnájemného nebo zálohy na služby je nájemce oprávněn požadovat zákonný úrok z prodlení ode dne následujícího po dni splatnosti do zaplacení.',
       ].filter(Boolean) as string[],
     },
     {
@@ -2210,13 +2261,13 @@ function buildSubleaseContractSections(d: StoredContractData): ContractSection[]
         !isNaN(Number(d.rentAmount)) && Number(d.rentAmount) > 0
           ? `Za každý den prodlení s vyklizením je podnájemce povinen platit náhradu ve výši ${Math.round(Number(d.rentAmount) / 30)} Kč/den (tj. 1/30 sjednaného měsíčního podnájemného).`
           : 'Za každý den prodlení s vyklizením je podnájemce povinen platit náhradu ve výši 1/30 sjednaného měsíčního podnájemného za každý den prodlení.',
-        'Kauce bude vrácena do 30 dnů od předání prostor, po odečtení eventuálních pohledávek nájemce.',
-      ],
+        d.depositAmount ? 'Kauce bude vrácena do 30 dnů od předání prostor, po odečtení eventuálních pohledávek nájemce.' : '',
+      ].filter(Boolean) as string[],
     },
     {
       title: 'VIII. OPRAVY, HAVÁRIE A ÚDRŽBA',
       body: [
-        'Drobné opravy a náklady na běžnou údržbu podnajatých prostor hradí podnájemce (v rozsahu přiměřeném charakteru podnájmu). Za opravy způsobené opotřebením přesahujícím běžné užívání odpovídá podnájemce v plném rozsahu.',
+        'Za opravy způsobené opotřebením přesahujícím běžné užívání odpovídá podnájemce v plném rozsahu.',
         'Drobné opravy a běžnou údržbu spojenou s užíváním prostor hradí podnájemce v rozsahu stanoveném nařízením vlády č. 308/2015 Sb., ve znění pozdějších předpisů. Větší opravy a rekonstrukce hradí nájemce, nejde-li o poškození způsobené podnájemcem nebo osobami, kterým podnájemce umožnil přístup do prostor.',
         'Podnájemce je povinen neprodleně — nejpozději do 24 hodin — hlásit nájemci veškeré havárie, poruchy nebo poškození (úniky vody, výpadky elektřiny, poruchy topení apod.). V případě bezprostředního ohrožení je oprávněn provést nutná zabezpečovací opatření i bez souhlasu nájemce.',
         'Podnájemce nesmí provádět žádné stavební úpravy, přestavby ani jiné zásahy do prostor bez předchozího písemného souhlasu nájemce, a v případě stavebních úprav i pronajímatele. Provedené nepovolené úpravy je podnájemce povinen na vlastní náklady uvést do původního stavu.',
@@ -2228,7 +2279,7 @@ function buildSubleaseContractSections(d: StoredContractData): ContractSection[]
       body: [
         'Smlouva se řídí právním řádem České republiky, zejména zákonem č. 89/2012 Sb., občanský zákoník, ve znění pozdějších předpisů.',
         disputeClause(d),
-        'Smlouva je vyhotovena ve dvou stejnopisech; podnajímatel a podnájemce obdrží po jednom stejnopisu.',
+        'Smlouva je vyhotovena ve dvou stejnopisech; nájemce a podnájemce obdrží po jednom stejnopisu.',
         'Veškeré změny jsou platné pouze ve formě písemných, číslovaných a podepsaných dodatků.',
         'Neplatnost jednotlivého ustanovení smlouvy nemá vliv na platnost ostatních ustanovení.',
         'Žádná ze smluvních stran neodpovídá za nesplnění nepeněžitých povinností způsobené vyšší mocí (vis maior), tj. událostí mimořádnou, nepředvídatelnou a nepřekonatelnou (§ 2913 odst. 2 OZ). Vyšší moc se nevztahuje na povinnost zaplatit peněžitou částku. Strana postižená vyšší mocí je povinna neprodleně písemně informovat druhou stranu a po odpadnutí překážky neprodleně pokračovat v plnění.',
@@ -2252,7 +2303,7 @@ function buildPowerOfAttorneyContractSections(d: StoredContractData): ContractSe
       case 'court':
         return `zastupování zmocnitele ve věci vedené u ${asText(d.courtName, 'neuvedeno')}, sp. zn. ${asText(d.caseNumber, 'neuvedeno')}, včetně přijímání zásilek, podávání opravných prostředků a uzavírání smírů. Pro běžnou procesní plnou moc se úředně ověřený podpis zpravidla nevyžaduje; zvláštní řízení nebo opravné prostředky však mohou vyžadovat zastoupení advokátem či notářem podle příslušného procesního předpisu.`;
       case 'company':
-        return `zastupování zmocnitele jako společníka/jednatele/akcionáře společnosti ${asText(d.companyName, 'neuvedeno')}, IČO ${asText(d.companyIco, 'neuvedeno')}, v rámci těchto jednání: ${asText(d.companyScope, 'valná hromada, jednání s orgány státní správy, obchodní jednání')}`;
+        return `zastupování zmocnitele jako společníka nebo akcionáře společnosti ${asText(d.companyName, 'neuvedeno')}, IČO ${asText(d.companyIco, 'neuvedeno')}, v rozsahu: ${asText(d.companyScope, 'účast a hlasování na valné hromadě')}. Pro zastoupení na valné hromadě se plná moc uděluje pro ${d.singleUse ? 'jednu valnou hromadu' : 'více valných hromad'}.`;
       case 'bank':
         return `zastupování na bankách a finančních institucích, zejména nakládání s účtem č. ${asText(d.bankAccount, 'neuvedeno')} vedeným u ${asText(d.bankName, 'neuvedeno')}, vč. výběrů, vkladů a správy účtu. UPOZORNĚNÍ: Banky zpravidla vyžadují vlastní formulář plné moci nebo úředně ověřený podpis. Ověřte u své banky, zda tento dokument akceptuje.`;
       default:
@@ -2260,14 +2311,16 @@ function buildPowerOfAttorneyContractSections(d: StoredContractData): ContractSe
     }
   };
 
-  const validityClause = d.validUntil
-    ? `Tato plná moc je platná do ${asText(d.validUntil)}.`
+  const validityClause = d.validUntil && d.singleUse
+    ? `Tato plná moc je jednorázová; zaniká splněním úkonu, ke kterému byla udělena, nejpozději však dne ${formatDate(d.validUntil)}.`
+    : d.validUntil
+    ? `Tato plná moc je platná do ${formatDate(d.validUntil)}.`
     : d.singleUse
     ? 'Tato plná moc je jednorázová a zaniká splněním úkonu, ke kterému byla udělena.'
     : 'Tato plná moc je platná do jejího výslovného odvolání zmocnitelem.';
 
   const substitutionClause = d.allowSubstitution
-    ? 'Zmocněnec je oprávněn udělit substitutovanou plnou moc třetí osobě (substituce).'
+    ? 'Zmocněnec je oprávněn pověřit dalšího zástupce (substituce); odpovídá za řádný výběr jeho osoby (§ 438 OZ).'
     : 'Zmocněnec není oprávněn udělit plnou moc na místo sebe třetí osobě (zákaz substituce).';
 
   const sections: ContractSection[] = [
@@ -2308,20 +2361,20 @@ function buildPowerOfAttorneyContractSections(d: StoredContractData): ContractSe
       title: 'IV. PLATNOST PLNÉ MOCI',
       body: [
         validityClause,
-        'Plná moc zaniká rovněž smrtí zmocnitele nebo zmocněnce, pokud z povahy věci nevyplývá něco jiného.',
-        'Zmocnitel může plnou moc kdykoli odvolat; odvolání nabývá účinnosti doručením zmocněnci.',
+        'Plná moc zaniká také smrtí zmocnitele nebo zmocněnce, a je-li některým z nich právnická osoba, jejím zánikem, ledaže bylo ujednáno něco jiného (§ 448 odst. 1 OZ).',
+        'Zmocnitel může plnou moc kdykoli odvolat. Dokud není odvolání zmocněnci známo, má jeho právní jednání tytéž účinky, jako by zmocnění ještě trvalo; nemůže se toho však dovolat strana, která o odvolání věděla, nebo měla a mohla vědět (§ 448 odst. 2 OZ).',
       ],
     },
     {
-      title: 'V. PROHLÁŠENÍ ZMOCNITELE',
+      title: 'V. PROHLÁŠENÍ ZMOCNITELE A POVINNOSTI ZMOCNĚNCE',
       body: [
         'Zmocnitel prohlašuje, že:',
         'a) uděluje tuto plnou moc svobodně, vážně a bez donucení,',
         'b) je plně způsobilý k právnímu jednání,',
         'c) si je vědom rozsahu udělených oprávnění a jejich právních důsledků.',
         hasPremiumClauses ? 'Je-li pro zamýšlené jednání vyžadován úředně ověřený podpis, nechá zmocnitel podpis ověřit u notáře, na Czech POINTu nebo na matrice. Některé instituce mohou požadovat vlastní formulář nebo další podmínky podle zvláštních předpisů či interních pravidel.' : '',
-        'd) zmocněnec je povinen jednat s péčí řádného hospodáře a v nejlepším zájmu zmocnitele; o každém právním jednání učiněném v rámci zmocnění je zmocněnec povinen zmocnitele bez zbytečného odkladu informovat.',
-        'e) zmocnitel může tuto plnou moc kdykoli písemně odvolat; odvolání je účinné okamžikem, kdy se o něm zmocněnec dozví (§ 448 odst. 1 OZ). Zmocněnec je povinen po odvolání neprodleně vrátit originál plné moci zmocniteli.',
+        'Zmocněnec je povinen jednat s péčí řádného hospodáře a v nejlepším zájmu zmocnitele; o každém právním jednání učiněném v rámci zmocnění je zmocněnec povinen zmocnitele bez zbytečného odkladu informovat.',
+        'Po odvolání nebo jiném zániku zmocnění je zmocněnec povinen bez zbytečného odkladu vrátit zmocniteli originál plné moci.',
       ].filter(Boolean) as string[],
     },
   ];
@@ -2331,8 +2384,8 @@ function buildPowerOfAttorneyContractSections(d: StoredContractData): ContractSe
       title: 'VI. ÚŘEDNÍ OVĚŘENÍ PODPISU A PRÁVNÍ ÚČINKY VŮČI TŘETÍM STRANÁM',
       body: [
         'Podle § 441 odst. 2 OZ musí mít plná moc stejnou zvláštní formu jako zastoupené právní jednání; vyžaduje-li zákon veřejnou listinu, postačí zpravidla písemná plná moc s úředně ověřeným podpisem. Ověření podpisu lze provést u notáře, na Czech POINTu nebo na matrice. Nad rámec zákona může konkrétní soud, úřad, banka nebo jiný příjemce požadovat vlastní formulář či další náležitosti.',
-        'Originál plné moci uchovává zmocnitel. Zmocněnec je oprávněn předkládat třetím osobám originál nebo úředně ověřenou kopii; po skončení zmocnění nebo na výzvu zmocnitele je povinen originál bez zbytečného odkladu vrátit a všechny své kopie zničit.',
-        'Zmocnitel je oprávněn plnou moc kdykoli odvolat; odvolání nabývá účinků vůči zmocněnci dnem doručení a vůči třetím osobám okamžikem, kdy se o něm dozvěděly. Pro vyloučení pochybností doporučujeme oznámit odvolání plné moci písemně i třetím osobám, u kterých byla plná moc dříve uplatněna.',
+        'Zmocněnec předkládá třetím osobám svůj stejnopis nebo úředně ověřenou kopii; po zániku zmocnění stejnopis bez zbytečného odkladu vrátí zmocniteli a své kopie zničí.',
+        'Dal-li zmocnitel třetí osobě najevo, že zmocněnce zmocnil, může se vůči ní zániku zmocnění dovolat, jen pokud jí ho před jednáním zmocněnce oznámil nebo pokud o něm tato osoba při jednání věděla (§ 444 odst. 2 OZ). Odvolání je proto vhodné písemně oznámit i třetím osobám, u kterých byla plná moc uplatněna.',
         'Tato plná moc je sepsána ve dvou stejnopisech; jeden si ponechá zmocnitel, druhý obdrží zmocněnec jako průkazní listinu. Zmocnitel je oprávněn pořídit další úředně ověřené stejnopisy podle potřeby.',
       ],
     },
@@ -2340,12 +2393,12 @@ function buildPowerOfAttorneyContractSections(d: StoredContractData): ContractSe
       title: 'VII. SANKCE PŘI PŘEKROČENÍ ZMOCNĚNÍ A ZÁKAZ STŘETU ZÁJMŮ',
       body: [
         'Zmocněnec nesmí jednat ve věci, ve které je sám stranou nebo má na výsledku přímý či nepřímý zájem (zákaz tzv. self-dealing). Toto omezení neplatí, pokud zmocnitel udělil k takovému jednání předchozí výslovný písemný souhlas s vědomím všech relevantních okolností.',
-        'Zmocněnec nesmí udělit substituci (postoupení plné moci na třetí osobu) bez předchozího písemného souhlasu zmocnitele. Pokud substituci udělí v rozporu s tímto ustanovením, odpovídá za jednání substituta jako za své vlastní.',
+        d.allowSubstitution ? '' : 'Zmocněnec nesmí udělit substituci (postoupení plné moci na třetí osobu) bez předchozího písemného souhlasu zmocnitele. Pokud substituci udělí v rozporu s tímto ustanovením, odpovídá za jednání substituta jako za své vlastní.',
         d.agentPenalty && Number(d.agentPenalty) > 0
           ? `Za škodu způsobenou překročením rozsahu zmocnění nebo nedbalým výkonem plné moci odpovídá zmocněnec zmocniteli za prokazatelně způsobenou škodu (§ 2913 OZ). Dojde-li k vědomému překročení rozsahu zmocnění, je zmocněnec povinen zaplatit zmocniteli smluvní pokutu ve výši ${formatAmount(d.agentPenalty)} Kč; zaplacením pokuty není dotčen nárok na náhradu vzniklé škody.`
           : 'Za škodu způsobenou překročením rozsahu zmocnění nebo nedbalým výkonem plné moci odpovídá zmocněnec zmocniteli za prokazatelně způsobenou škodu (§ 2913 OZ). Při vědomém překročení zmocnění je zmocněnec povinen vrátit přijatá plnění a nahradit zmocniteli vzniklou škodu, včetně účelně vynaložených nákladů na uplatnění práv.',
-        'Překročí-li zmocněnec rozsah zmocnění, není přesah pro zmocnitele závazný, ledaže jej zmocnitel dodatečně schválí (§ 440 OZ). Třetí osoba, která jednala se zmocněncem v dobré víře, má nárok na náhradu prokazatelné škody vůči zmocněnci.',
-      ],
+        'Překročí-li zmocněnec zástupčí oprávnění a zmocnitel s tím nesouhlasí, oznámí to osobě, se kterou zmocněnec jednal, bez zbytečného odkladu poté, co se o jednání dozvěděl; jinak platí, že překročení schválil, ledaže tato osoba měla a mohla z okolností bez pochybností poznat, že zmocněnec oprávnění zjevně překračuje (§ 446 OZ). Není-li jednání schváleno, je z něj zavázán zmocněnec sám a osoba, která byla v dobré víře, po něm může požadovat splnění, nebo náhradu škody (§ 440 odst. 2 OZ).',
+      ].filter(Boolean) as string[],
     },
   ] : [];
 
@@ -2354,8 +2407,8 @@ function buildPowerOfAttorneyContractSections(d: StoredContractData): ContractSe
     title: `${hasPremiumClauses ? 'VIII' : 'VI'}. ZÁVĚREČNÁ USTANOVENÍ`,
     body: [
       'Tato listina se řídí právním řádem České republiky, zejména zákonem č. 89/2012 Sb., občanský zákoník, ve znění pozdějších předpisů.',
-      'Plná moc nabývá účinnosti podpisem zmocnitele a zaniká splněním zmocnění, uplynutím doby, odvoláním zmocnitelem nebo smrtí některé ze stran (§ 448 OZ).',
-      'Zmocnitel může tuto plnou moc kdykoli písemně odvolat doručením odvolání zmocněnci. Odvolání je účinné okamžikem, kdy se o něm zmocněnec dozví.',
+      'Plná moc nabývá účinnosti podpisem zmocnitele a zaniká splněním zmocnění, uplynutím doby, odvoláním zmocnitelem, výpovědí zmocněnce nebo smrtí či zánikem některé ze stran (§ 448 OZ).',
+      'Zmocněnec svým podpisem potvrzuje, že zmocnění přijímá a že souhlasí s povinnostmi uvedenými v této listině.',
       'Omezení nebo rozšíření rozsahu zmocnění je platné pouze písemnou formou.',
       'Neplatnost jednotlivého ustanovení nemá vliv na platnost ostatních ustanovení.',
     ],
@@ -2383,17 +2436,17 @@ function buildDebtAcknowledgmentSections(d: StoredContractData): ContractSection
     : `Dlužník se zavazuje uhradit celou dlužnou částku nejpozději dne ${formatDate(d.repaymentDate, 'neuvedeno')} jednorázově.`;
 
   const interestClause = d.interestRate && Number(d.interestRate) > 0
-    ? `Na dlužnou jistinu se sjednává úrok z prodlení ve výši ${asText(d.interestRate)} % p.a. ode dne ${formatDate(d.debtDate, 'neuvedeno')}.`
-    : 'Na dlužnou jistinu se neúčtuje úrok (pokud není zákonem stanoveno jinak).';
+    ? `Pro případ prodlení se sjednává úrok z prodlení ve výši ${formatCsNumber(d.interestRate)} % p. a. z dlužné částky, a to ode dne následujícího po dni splatnosti do zaplacení.`
+    : 'Pro případ prodlení platí zákonný úrok z prodlení (§ 1970 OZ a nařízení vlády č. 351/2013 Sb.).';
 
   const premiumContent: ContractSection[] = hasPremiumClauses ? [
     {
-      title: 'V. SOUČINNOST K NOTÁŘSKÉMU ZÁPISU SE SVOLENÍM K VYKONATELNOSTI',
+      title: 'IV. SOUČINNOST K NOTÁŘSKÉMU ZÁPISU SE SVOLENÍM K VYKONATELNOSTI',
       body: [
-        'Dlužník výslovně souhlasí s tím, aby toto uznání dluhu bylo na výzvu věřitele sepsáno formou notářského zápisu se svolením k přímé vykonatelnosti podle § 71b zákona č. 358/1992 Sb., notářský řád. Tato listina sama o sobě přímou vykonatelnost nezakládá; tu zakládá až notářský zápis pořízený dle tohoto ujednání.',
+        'Dlužník výslovně souhlasí s tím, aby toto uznání dluhu bylo na výzvu věřitele sepsáno formou notářského zápisu se svolením k přímé vykonatelnosti podle § 71a odst. 2, případně § 71b zákona č. 358/1992 Sb., notářský řád. Tato listina sama o sobě přímou vykonatelnost nezakládá; tu zakládá až notářský zápis pořízený dle tohoto ujednání.',
         'Dlužník se zavazuje dostavit se k notáři určenému dohodou stran (popř. zvolenému věřitelem) do 30 dnů od písemné výzvy věřitele a poskytnout součinnost potřebnou k sepsání notářského zápisu, včetně předložení dokladu totožnosti a podkladů osvědčujících existenci a výši dluhu.',
         'Nedostaví-li se dlužník bez vážného důvodu nebo neposkytne-li součinnost ve lhůtě dle předchozího odstavce, je věřitel oprávněn požadovat náhradu účelně vynaložených nákladů na pořízení zápisu a sjednání náhradního termínu.',
-        'Na základě notářského zápisu se svolením k přímé vykonatelnosti je věřitel oprávněn navrhnout exekuci pro vymožení pohledávky bez nutnosti předchozího nalézacího soudního řízení (§ 274 odst. 1 písm. e) o. s. ř.). Nedojde-li k sepsání notářského zápisu, není dotčeno právo věřitele uplatnit pohledávku v běžném soudním řízení.',
+        'Na základě notářského zápisu se svolením k přímé vykonatelnosti je věřitel oprávněn navrhnout exekuci nebo výkon rozhodnutí bez předchozího nalézacího řízení (§ 40 odst. 1 písm. d) zákona č. 120/2001 Sb., exekuční řád, a § 274 odst. 1 písm. e) o. s. ř.). Nedojde-li k sepsání notářského zápisu, není dotčeno právo věřitele uplatnit pohledávku v běžném soudním řízení.',
       ],
     },
   ] : [];
@@ -2430,14 +2483,14 @@ function buildDebtAcknowledgmentSections(d: StoredContractData): ContractSection
       body: [
         repaymentDesc,
         d.bankAccount ? `Platby budou zasílány na bankovní účet věřitele č. ${asText(d.bankAccount)}, VS: ${asText(d.variableSymbol, '—')}.` : '',
-        d.repaymentType === 'installments' ? 'Každá splátka se použije nejprve na úhradu splatných příslušenství (úroku z prodlení, smluvní pokuty) a teprve zbývající část na snížení jistiny (§ 1932 OZ).' : '',
+        d.repaymentType === 'installments' ? 'Plnění se započte nejprve na náklady již určené, pak na úroky z prodlení, poté na úroky a nakonec na jistinu; je-li dlužník spotřebitelem v prodlení, započte se na náklady již určené, pak na jistinu, poté na úroky a nakonec na úroky z prodlení (§ 1932 OZ).' : '',
         `Při prodlení s úhradou sjednané splátky nebo celkové dlužné částky je dlužník povinen zaplatit věřiteli smluvní pokutu ve výši ${asText(d.latePenalty, '0,05')} % z dlužné částky za každý den prodlení.`,
-        'Věřitel je oprávněn písemným oznámením požadovat zaplacení celého zbývajícího dluhu, prodlí-li dlužník se splátkou déle než 30 dnů; toto právo musí uplatnit nejpozději do splatnosti nejbližší následující splátky (§ 1931 OZ).',
+        d.repaymentType === 'installments' ? 'Věřitel je oprávněn písemným oznámením požadovat zaplacení celého zbývajícího dluhu, neuhradí-li dlužník některou splátku ani do 10 dnů po její splatnosti; toto právo může uplatnit nejpozději do splatnosti nejbližší následující splátky (§ 1931 OZ).' : '',
       ].filter(Boolean) as string[],
     },
     ...premiumContent,
     {
-      title: `${hasPremiumClauses ? 'VI' : 'IV'}. ZÁVĚREČNÁ USTANOVENÍ`,
+      title: `${hasPremiumClauses ? 'V' : 'IV'}. ZÁVĚREČNÁ USTANOVENÍ`,
       body: [
         'Tato listina se řídí právním řádem České republiky, zejména zákonem č. 89/2012 Sb., občanský zákoník, ve znění pozdějších předpisů.',
         disputeClause(d),
@@ -2450,7 +2503,7 @@ function buildDebtAcknowledgmentSections(d: StoredContractData): ContractSection
     },
   ];
 
-  sections.push({ title: `${hasPremiumClauses ? 'VII' : 'V'}. PODPISY`, body: [] });
+  sections.push({ title: `${hasPremiumClauses ? 'VI' : 'V'}. PODPISY`, body: [] });
   return sections;
 }
 
@@ -2466,9 +2519,9 @@ function buildCooperationContractSections(d: StoredContractData): ContractSectio
     : `Způsob odměňování: ${asText(d.revenueDesc, 'neuvedeno')}`;
 
   const ipClause = d.ipSharing === 'joint'
-    ? 'Veškerá práva duševního vlastnictví vzniklá společnou spoluprací jsou ve společném vlastnictví smluvních stran ve stejném podílu, není-li dohodnuto jinak.'
+    ? 'K výsledkům spolupráce chráněným autorským právem poskytuje každá strana druhé straně bezúplatnou nevýhradní licenci ke všem způsobům užití, časově, územně a množstevně neomezenou, včetně práva výsledek upravovat, spojit s jiným dílem a poskytnout podlicenci (§ 2358 a násl. OZ). Ostatní převoditelná práva k výsledkům spolupráce náleží stranám rovným dílem, není-li dohodnuto jinak.'
     : d.ipSharing === 'partyA'
-    ? `Práva duševního vlastnictví vzniklá spoluprací přísluší straně ${asText(d.partyAName, 'A')}.`
+    ? `K výsledkům spolupráce chráněným autorským právem poskytuje ${asText(d.partyBName, 'Strana B')} (Strana B) Straně A výhradní licenci ke všem způsobům užití, časově, územně a množstevně neomezenou, včetně práva výsledek upravovat, spojit s jiným dílem a poskytnout podlicenci (§ 2358 a násl. OZ). Odměna za licenci je zahrnuta v odměňování podle čl. IV. Ostatní převoditelná práva k výsledkům spolupráce náleží Straně A.`
     : `Každá strana si zachovává výhradní vlastnictví k těm výsledkům, které vytvořila samostatně. Ke společně vytvořeným výsledkům mají strany právo společně.`;
 
   const premiumContent: ContractSection[] = hasPremiumClauses ? [
@@ -2544,7 +2597,7 @@ function buildCooperationContractSections(d: StoredContractData): ContractSectio
       body: [
         d.durationType === 'fixed'
           ? `Smlouva se uzavírá na dobu určitou do ${formatDate(d.endDate, 'neuvedeno')}.`
-          : `Smlouva se uzavírá na dobu neurčitou. Každá strana ji může vypovědět s výpovědní dobou ${asText(d.noticePeriod, '3')} měsíce.`,
+          : `Smlouva se uzavírá na dobu neurčitou. Každá strana ji může vypovědět; výpovědní doba činí ${monthsText(asText(d.noticePeriod, '3'))}.`,
         'Smlouva může být ukončena okamžitě vzájemnou dohodou nebo při podstatném porušení povinností jednou ze stran.',
         'V případě ukončení spolupráce se strany vypořádají vzájemné pohledávky, dluhy a nedokončené výstupy do 60 dnů od zániku smlouvy. Každá strana je oprávněna ze vzájemného vypořádání odečíst prokázané pohledávky vůči druhé straně (§ 1982 OZ).',
       ],
@@ -2554,7 +2607,9 @@ function buildCooperationContractSections(d: StoredContractData): ContractSectio
       body: [
         ipClause,
         'Předexistující práva duševního vlastnictví každé strany (background IP — software, databáze, know-how, metodiky vytvořené před uzavřením smlouvy) zůstávají výhradním vlastnictvím dané strany a touto smlouvou nepřecházejí na druhou stranu.',
-        'Při ukončení spolupráce z jakéhokoli důvodu si každá strana zachovává práva k výsledkům, které vytvořila samostatně. K výsledkům vzniklým společně si strany navzájem udělují trvalou, nevýhradní a bezúplatnou licenci k jejich dalšímu využití v rozsahu, v jakém byly v rámci spolupráce využívány. Podrobné vypořádání společně vzniklého IP bude dohodnuto písemně do 30 dnů od zániku smlouvy.',
+        d.ipSharing === 'partyA'
+          ? 'Licence Strany A podle tohoto článku trvá i po ukončení spolupráce z jakéhokoli důvodu.'
+          : 'Při ukončení spolupráce z jakéhokoli důvodu si každá strana zachovává práva k výsledkům, které vytvořila samostatně. K výsledkům vzniklým společně si strany navzájem udělují trvalou, nevýhradní a bezúplatnou licenci k jejich dalšímu využití v rozsahu, v jakém byly v rámci spolupráce využívány. Podrobné vypořádání společně vzniklého IP bude dohodnuto písemně do 30 dnů od zániku smlouvy.',
       ],
     },
     ...premiumContent,

@@ -77,7 +77,7 @@ export default function SpolupraceePage() {
     if (!form.cooperationScope) { score -= 25; warnings.push({ text: 'Doplňte předmět spolupráce — nejdůležitější část smlouvy.', level: 'high' }); }
     if (!form.partyAContribution || !form.partyBContribution) { score -= 15; warnings.push({ text: 'Doplňte příspěvky stran — může způsobit spory.', level: 'medium' }); }
     if (form.revenueModel === 'revenue_share' && Number(form.revenueShareA) + Number(form.revenueShareB) !== 100) { score -= 10; warnings.push({ text: 'Součet podílů na výnosech není 100 %.', level: 'high' }); }
-    if (!form.notaryUpsell) { score -= 8; warnings.push({ text: 'Bez mlčenlivosti a zákazu konkurence hrozí zneužití informací.', level: 'medium' }); }
+    if (!form.notaryUpsell) { score -= 8; warnings.push({ text: 'Bez mlčenlivosti a zákazu přetahování hrozí zneužití informací.', level: 'medium' }); }
     return { score: Math.max(0, score), warnings, label: score >= 85 ? 'Silná smlouva' : score >= 65 ? 'Průměrná ochrana' : 'Doporučená doplnění' };
   }, [form]);
 
@@ -122,18 +122,17 @@ export default function SpolupraceePage() {
             { text: 'Inominátní smlouva dle § 1746 OZ — pro obchodní partnerství' },
             { text: 'Okamžité PDF ke stažení po zaplacení' },
             { text: 'Vhodné pro spolupráci OSVČ, freelancerů nebo firem' },
-            { text: 'Pokrývá IP práva, mlčenlivost, zákaz konkurence a exit klauzule' },
+            { text: 'Pokrývá IP práva, příspěvky stran, rozdělení výnosů a exit klauzule' },
           ]}
           contents={[
             'Identifikaci obou spolupracujících stran',
             'Popis a rozsah spolupráce',
-            'Rozdělení odpovědností a výstupů',
+            'Příspěvky stran a způsob rozhodování',
             'Podíl na výnosech nebo honorář za spolupráci',
             'Vlastnictví duševního vlastnictví',
-            'Závazek mlčenlivosti',
-            'Zákaz konkurence a jeho rozsah',
+            'Závazek mlčenlivosti a volitelný zákaz přetahování (rozšířená varianta)',
             'Podmínky ukončení a vypořádání (exit klauzule)',
-            'Závěrečná ustanovení, GDPR a vyšší moc',
+            'Závěrečná ustanovení a vyšší moc',
           ]}
           whenSuitable={[
             'Dlouhodobá obchodní spolupráce dvou OSVČ nebo firem',
@@ -148,7 +147,7 @@ export default function SpolupraceePage() {
           faq={[
             { q: 'Čím se smlouva o spolupráci liší od smlouvy o dílo?', a: 'Smlouva o spolupráci pokrývá dlouhodobý vztah s průběžným plněním a sdílenými cíli. Smlouva o dílo je zaměřena na jednorázový výsledek — dílo, které se zhotovuje a předává.' },
             { q: 'Je smlouva vhodná pro dvě fyzické osoby podnikající jako OSVČ?', a: 'Ano, smlouva je navržena právě pro spolupráci OSVČ nebo firem. Není vhodná pro vznik pracovního poměru.' },
-            { q: 'Co jsou exit klauzule?', a: 'Ustanovení definující podmínky ukončení spolupráce — výpovědní doba, vypořádání pohledávek, přechod IP práv a případná kompenzace. Chrání obě strany při ukončení vztahu.' },
+            { q: 'Co jsou exit klauzule?', a: 'Ustanovení definující podmínky ukončení spolupráce — výpovědní doba, vypořádání pohledávek a další užívání společných výsledků.' },
             { q: 'Dostanu dokument ihned po zaplacení?', a: 'Ano, PDF je k dispozici ke stažení okamžitě po dokončení platby.' },
           ]}
           ctaLabel="Vytvořit smlouvu o spolupráci"
@@ -204,7 +203,7 @@ export default function SpolupraceePage() {
               </section>
 
               <section className={cardClass}>
-                <SectionTitle title="Příspěvky stran" subtitle="Co každá strana přináší — know-how, práce, peníze, kontakty." />
+                <SectionTitle title="Příspěvky stran" subtitle="Co každá strana přináší — know-how, práce, peníze, kontakty. Vkládáte-li do spolupráce peníze nebo věci a dělíte si výnosy, může jít o společnost podle § 2716 OZ. K platnosti je pak nutný podepsaný soupis vkladů a za společné dluhy odpovídáte společně a nerozdílně (§ 2736 OZ)." />
                 <div className="grid sm:grid-cols-2 gap-5">
                   <Field label={`${form.partyAName || 'Strana A'} přispívá`}>
                     <textarea className="site-textarea" name="partyAContribution" value={form.partyAContribution} onChange={set} placeholder="Technologie, vývoj, pracovní kapacita…" />
@@ -240,11 +239,11 @@ export default function SpolupraceePage() {
               <section className={cardClass}>
                 <SectionTitle title="Duševní vlastnictví a trvání" />
                 <div className="grid sm:grid-cols-2 gap-5">
-                  <Field label="Vlastnictví výstupů IP">
+                  <Field label="Práva k výsledkům spolupráce">
                     <select className={inputClass} name="ipSharing" value={form.ipSharing} onChange={set}>
-                      <option value="joint">Společné vlastnictví (50/50)</option>
-                      <option value="partyA">Náleží Straně A</option>
-                      <option value="separate">Každý vlastní, co vytvořil</option>
+                      <option value="joint">Obě strany (vzájemná licence)</option>
+                      <option value="partyA">Strana A (výhradní licence)</option>
+                      <option value="separate">Každý má práva k tomu, co vytvořil</option>
                     </select>
                   </Field>
                   <Field label="Koordinátor (nepovinné)"><input className={inputClass} name="coordinatorName" value={form.coordinatorName} onChange={set} placeholder="Jan Novák" /></Field>

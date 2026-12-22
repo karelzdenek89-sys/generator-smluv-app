@@ -13,7 +13,7 @@ export default function SmluvniPokutaVzor2026Page() {
       breadcrumbLabel="Smluvní pokuta 2026"
       slug="smluvni-pokuta-vzor-2026"
       title="Smluvní pokuta 2026: Jak ji sjednat ve smlouvě a kdy může být neplatná"
-      intro="Smluvní pokuta je předem sjednaná částka, kterou dlužník zaplatí při porušení smlouvy — typicky při prodlení s platbou, předčasném ukončení nájmu nebo neoprávněném užívání bytu. Musí být sjednána písemně a v přiměřené výši. Tento průvodce vysvětluje praktické použití v roce 2026."
+      intro="Smluvní pokuta je předem sjednaná částka, kterou dlužník zaplatí při porušení smlouvy — typicky při prodlení s platbou, předčasném ukončení nájmu nebo neoprávněném užívání bytu. Sjednejte ji písemně a v přiměřené výši. Tento průvodce vysvětluje praktické použití v roce 2026."
       toc={[
         { href: '#co-je', label: 'Co je smluvní pokuta' },
         { href: '#odskodne', label: 'Rozdíl oproti náhradě škody' },
@@ -103,7 +103,8 @@ export default function SmluvniPokutaVzor2026Page() {
         </ul>
         <p>
           U nájmu bytu mezi fyzickými osobami je pokuta běžná u prodlení s nájmem. Výše by měla
-          být přiměřená — soud může nepřiměřenou pokutu snížit.
+          být přiměřená — soud může nepřiměřenou pokutu snížit. Jistota (kauce) a smluvní pokuta
+          nesmějí u nájmu bytu v souhrnu přesáhnout trojnásobek měsíčního nájemného (§ 2254 OZ).
         </p>
       </section>
       <section id="formulace">
@@ -125,13 +126,13 @@ export default function SmluvniPokutaVzor2026Page() {
       <section id="neplatnost">
         <h2>5. Kdy může být neplatná</h2>
         <p>
-          Soud může smluvní pokutu snížit, pokud je zjevně nepřiměřená (§ 2050 OZ). U
-          spotřebitelských smluv platí přísnější pravidla — zneužívající ujednání mohou být
-          neplatná dle § 1813 OZ.
+          Nepřiměřeně vysokou smluvní pokutu může soud na návrh dlužníka snížit (§ 2051 OZ). U
+          spotřebitelských smluv platí přísnější pravidla — ke zneužívajícím ujednáním se
+          nepřihlíží (§ 1813 a § 1815 OZ).
         </p>
         <p>
-          Pokuta musí být sjednána písemně. Ústní domluva o pokutě u nájemní smlouvy nemá
-          právní účinky. U B2B smluv je větší prostor pro vyšší pokuty, ale i tam platí
+          Písemnou formu občanský zákoník pro smluvní pokutu nevyžaduje, ústní domluva se ale
+          těžko prokazuje. Uveďte pokutu přímo ve smlouvě. U B2B smluv je větší prostor pro vyšší pokuty, ale i tam platí
           požadavek přiměřenosti.
         </p>
       </section>

@@ -93,7 +93,6 @@ export type LeaseFormUi = {
       coldWaterSerial: string;
       hotWaterReading: string;
       hotWaterSerial: string;
-      lateVacatePenalty: string;
       equipment: string;
       defects: string;
     };
@@ -259,7 +258,7 @@ const LEASE_FORM_CS: LeaseFormUi = {
       'Dobu nájmu a podmínky ukončení',
       'Práva a povinnosti stran (domácí zvířata, kouření, podnájem)',
       'Stav bytu při předání a předávací podmínky',
-      'Závěrečná ustanovení, GDPR a vyšší moc',
+      'Závěrečná ustanovení a vyšší moc',
     ],
     whenSuitable: [
       'Pronájem celého bytu nebo domu soukromé osobě',
@@ -354,7 +353,6 @@ const LEASE_FORM_CS: LeaseFormUi = {
       coldWaterSerial: 'Vodoměr studená — číslo měřiče',
       hotWaterReading: 'Vodoměr teplá voda — stav (m³)',
       hotWaterSerial: 'Vodoměr teplá — číslo měřiče',
-      lateVacatePenalty: 'Sankce za pozdní vyklizení, např. jednodenní nájemné',
       equipment: 'Seznam vybavení bytu. Např. kuchyňská linka, trouba, lednice, myčka, postel, skříně...',
       defects: 'Známé vady / poškození / poznámky. Např. oděrky na podlaze, prasklina u umyvadla, chybějící žaluzie...',
     },
@@ -374,12 +372,12 @@ const LEASE_FORM_CS: LeaseFormUi = {
       pets: { label: 'Domácí zvířata', hint: 'Nastaví se pravidla odpovědnosti za škody, zvýšené náklady a nepřiměřené obtíže podle § 2258 OZ.' },
       smoking: { label: 'Kouření v bytě', hint: 'Povolení kouření zvyšuje riziko škod.' },
       airbnb: { label: 'Airbnb / krátkodobý podnájem', hint: 'Vysoce rizikové nastavení pro pronajímatele.' },
-      penalties: { label: 'Přísnější smluvní pokuty', hint: 'Sankce musí zůstat přiměřené a spolu s jistotou respektovat limit podle § 2254 OZ.' },
+      penalties: { label: 'Podrobnější postup při porušování povinností', hint: 'Doplní písemnou výtku, výzvu k nápravě a odkaz na výpověď podle § 2288 a § 2291 OZ.' },
       inspection: { label: 'Právo kontroly bytu', hint: 'Pronajímatel může po oznámení zkontrolovat stav bytu.' },
       business: { label: 'Povolit podnikání v bytě', hint: 'Obvykle je lepší nechat byt pouze k bydlení.' },
       indexation: {
         label: 'Inflační doložka (indexace nájemného)',
-        hint: 'Nájemné se každoročně upraví podle indexu spotřebitelských cen ČSÚ. Alternativa k jednostrannému zvýšení dle § 2249 OZ.',
+        hint: 'Nájemné se každoročně upraví podle indexu spotřebitelských cen ČSÚ. Je-li doložka sjednána, nepoužije se návrhový postup podle § 2249 OZ.',
       },
     },
     dispute: {
@@ -437,7 +435,7 @@ const LEASE_FORM_CS: LeaseFormUi = {
     deposit: 'Doporučená doplnění: Kauce by měla být alespoň dvojnásobek měsíčního nájemného.',
     airbnb: 'Airbnb / krátkodobý podnájem je povolen. Riziko škod, sousedských sporů a obcházení účelu nájmu je vysoké.',
     smoking: 'Kouření v bytě zvyšuje riziko škod a sporů při vrácení kauce.',
-    penalties: 'Pokuty sjednávejte přiměřeně. U nájmu bytu se jejich souhrn spolu s jistotou počítá do limitu podle § 2254 OZ.',
+    penalties: 'Zvažte podrobnější postup při porušování povinností: doplní písemnou výtku a výzvu k nápravě.',
     inspection: 'Doporučujeme povolit pravidelnou kontrolu bytu. To zvyšuje kontrolu nad stavem nemovitosti.',
     handover: 'Doplňte údaje pro předávací protokol (klíče / vybavení). To usnadňuje dokazování škody.',
     utilities: 'Doporučujeme specifikovat, co přesně zahrnují služby a zálohy.',
@@ -498,7 +496,7 @@ const LEASE_FORM_CS: LeaseFormUi = {
     completeDesc:
       'Rozšířená varianta pro citlivější nájemní vztahy, kde je důležité podrobnější nastavení povinností a předání.',
     completeBadge: 'Doporučená volba',
-    completeHighlights: ['doručování a sankce', 'podrobnější režim služeb a kauce', 'checklist předání bytu'],
+    completeHighlights: ['dokumentace a komunikace stran', 'skončení nájmu a vrácení bytu', 'checklist předání bytu'],
   },
 };
 
@@ -529,8 +527,8 @@ export const LEASE_FORM_EN: LeaseFormUi = {
       'Security deposit amount and conditions',
       'Lease term and termination rules',
       'Rights and obligations (pets, smoking, subletting)',
-      'Condition at handover and handover protocol',
-      'Final provisions, GDPR and force majeure',
+      'Condition of the apartment at handover and handover terms',
+      'Final provisions and force majeure',
     ],
     whenSuitable: [
       'Renting a whole apartment or house to a private person',
@@ -552,7 +550,7 @@ export const LEASE_FORM_EN: LeaseFormUi = {
       },
       {
         q: 'Is a written lease required?',
-        a: 'Czech law does not require a written form, but strongly recommends it. Oral agreements are hard to prove in disputes.',
+        a: 'A residential lease must be in writing (§ 2237 of the Civil Code). If it is not, the landlord cannot invoke the invalidity against the tenant.',
       },
       {
         q: 'How high can the security deposit be?',
@@ -643,7 +641,6 @@ export const LEASE_FORM_EN: LeaseFormUi = {
       coldWaterSerial: 'Cold water meter — serial no.',
       hotWaterReading: 'Hot water meter — reading (m³)',
       hotWaterSerial: 'Hot water meter — serial no.',
-      lateVacatePenalty: 'Late-vacating penalty, e.g. one day of rent',
       equipment: 'List of equipment. E.g. kitchen, oven, fridge, dishwasher, bed, wardrobes...',
       defects: 'Known defects / damage / notes. E.g. floor scratches, cracked sink, missing blinds...',
     },
@@ -660,15 +657,15 @@ export const LEASE_FORM_EN: LeaseFormUi = {
       total: 'Total',
     },
     toggles: {
-      pets: { label: 'Pets', hint: 'Allow or prohibit keeping pets in the apartment.' },
+      pets: { label: 'Pets', hint: 'Sets rules on liability for damage, increased costs and unreasonable nuisance under § 2258 of the Civil Code.' },
       smoking: { label: 'Smoking in the apartment', hint: 'Allowing smoking increases damage risk.' },
       airbnb: { label: 'Airbnb / short-term subletting', hint: 'High risk for landlords.' },
-      penalties: { label: 'Stricter contractual penalties', hint: 'Recommended. Stronger protection for non-payment and failure to vacate.' },
+      penalties: { label: 'Detailed procedure for breaches of obligations', hint: 'Adds a written warning, a call to remedy the breach and a reference to termination under § 2288 and § 2291 of the Civil Code.' },
       inspection: { label: 'Right to inspect the apartment', hint: 'Landlord may check the condition after notice.' },
       business: { label: 'Allow business use of the apartment', hint: 'Usually better to restrict use to living only.' },
       indexation: {
         label: 'Inflation indexation clause',
-        hint: 'Rent adjusted annually per Czech Statistical Office consumer price index. Alternative to unilateral increase under § 2249 Civil Code.',
+        hint: 'Rent adjusted annually per Czech Statistical Office consumer price index. If agreed, the proposal procedure under § 2249 of the Civil Code does not apply.',
       },
     },
     dispute: {
@@ -696,15 +693,15 @@ export const LEASE_FORM_EN: LeaseFormUi = {
     riskLabels: { good: 'Good setup', average: 'Average protection', improve: 'Suggested improvements' },
     previewTitle: 'Output preview',
     previewHint:
-      'Guided preview of the translation structure. The primary Czech contract and handover protocol wording are generated in Czech in the PDF.',
+      'Guided preview of the translation structure. The primary Czech contract is generated in Czech in the PDF.',
     protocolTitle: 'Handover protocol',
-    protocolHint: 'Czech handover protocol annex — filled from your meter and key details.',
+    protocolHint: 'Optional Czech annex available in the order, filled from your meter and key details.',
     expatDeliverablesTitle: 'After payment you receive',
     expatDeliverables: [
       'Czech rental agreement PDF (primary Czech wording)',
       'Complete English translation of every article (explanatory, not certified)',
-      'Handover protocol annex (Czech)',
-      'Signing guide and checklist (Complete tier, Czech)',
+      'Handover protocol annex (Czech), if you add it to the order',
+      'Signing guide and checklist (Extended document, in Czech)',
     ],
     generateCta: 'Generate contract →',
     generateHint: 'Opens a preview ready to unlock',
@@ -733,7 +730,7 @@ export const LEASE_FORM_EN: LeaseFormUi = {
     deposit: 'Suggested improvement: deposit should be at least twice the monthly rent.',
     airbnb: 'Airbnb / short-term subletting is allowed. High risk of damage, neighbour disputes and misuse.',
     smoking: 'Smoking in the apartment increases damage and deposit disputes.',
-    penalties: 'We recommend enabling stricter penalties for stronger protection.',
+    penalties: 'Consider the detailed procedure for breaches of obligations: it adds a written warning and a call to remedy.',
     inspection: 'We recommend allowing periodic inspections to monitor the property.',
     handover: 'Add handover protocol details (keys / equipment) to prove condition.',
     utilities: 'Specify what service charges and advances include.',
@@ -791,9 +788,9 @@ export const LEASE_FORM_EN: LeaseFormUi = {
     completeLabel: 'Extended document',
     basicDesc: 'Full rental agreement for typical, straightforward leases.',
     completeDesc:
-      'Extended level for sensitive rentals where handover, penalties and obligations need more detail.',
+      'Extended level for sensitive rentals where record-keeping, the end of the lease and the return of the flat need more detail.',
     completeBadge: 'Recommended',
-    completeHighlights: ['delivery and penalties', 'utilities and deposit detail', 'handover checklist'],
+    completeHighlights: ['records and communication between the parties', 'end of the lease and return of the flat', 'handover checklist'],
   },
 };
 

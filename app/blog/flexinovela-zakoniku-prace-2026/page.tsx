@@ -143,9 +143,10 @@ export default function FlexinovelaZakonikuPrace2026Page() {
         <p>
           Pro účast na sociálním a zdravotním pojištění z DPP platí měsíční limit — v roce 2026
           jde o rozhodnou částku <strong>12 000 Kč</strong> hrubého
-          příjmu u jednoho zaměstnavatele. Její překročení obvykle vede k povinné účasti na
+          příjmu u jednoho zaměstnavatele. Její dosažení vede k povinné účasti na
           pojištění a k odpovídajícím odvodům. U klasického zaměstnání platí pro rok 2026
-          obecná rozhodná částka <strong>4 500 Kč</strong>.
+          obecná rozhodná částka <strong>4 500 Kč</strong>. Od 1. 1. 2027 se částky zvyšují na
+          12 500 Kč u DPP a 5 000 Kč u ostatních zaměstnání.
           Konkrétní částky se každoročně mění — aktuální hodnoty lze ověřit na stránkách ČSSZ
           a finanční správy.
         </p>

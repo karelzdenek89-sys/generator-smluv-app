@@ -52,7 +52,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <ProductSchemas
         appName="Nájemní smlouva — formulář online"
         slug="/najem"
-        description="Online generátor nájemní smlouvy na byt dle § 2235 a násl. OZ. Kauce, nájemné, valorizace, předávací protokol."
+        description="Online generátor nájemní smlouvy na byt dle § 2235 a násl. OZ. Kauce, nájemné, valorizace, předání bytu."
         breadcrumbLabel="Nájemní smlouva"
       />
       <script

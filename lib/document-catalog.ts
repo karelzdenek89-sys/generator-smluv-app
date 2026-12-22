@@ -17,7 +17,7 @@ export type DocumentCatalogEntry = {
 export const FEATURED_DOCUMENTS: readonly DocumentCatalogEntry[] = [
   {
     title: 'Nájemní smlouva',
-    subtitle: 'Pronájem bytu nebo domu s kaucí, výpovědními lhůtami a předávacím protokolem.',
+    subtitle: 'Pronájem bytu nebo domu s kaucí, výpovědními lhůtami a stavem při předání.',
     href: '/najem',
     paragraph: '§ 2201 a násl. OZ',
     contractType: 'lease',

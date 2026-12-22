@@ -64,7 +64,7 @@ const EMPLOYMENT_LANDING: LocaleTriple<ExpatBuilderLandingBlock> = {
       'Délku zkušební doby',
       'Pracovní dobu a rozvržení směn',
       'Podmínky ukončení pracovního poměru',
-      'Závěrečná ustanovení a GDPR',
+      'Závěrečná ustanovení',
     ],
     whenSuitable: [
       'Vznik standardního pracovního poměru (HPP nebo zkrácený úvazek)',
@@ -121,7 +121,7 @@ const EMPLOYMENT_LANDING: LocaleTriple<ExpatBuilderLandingBlock> = {
       'Probation period',
       'Working hours and schedule',
       'Termination-related terms',
-      'Final provisions and GDPR',
+      'Final provisions',
     ],
     whenSuitable: [
       'Standard employment (full-time or part-time)',
@@ -178,7 +178,7 @@ const EMPLOYMENT_LANDING: LocaleTriple<ExpatBuilderLandingBlock> = {
       'Випробувальний строк',
       'Робочий час і графік',
       'Умови припинення',
-      'Заключні положення та GDPR',
+      'Заключні положення',
     ],
     whenSuitable: [
       'Стандартне працевлаштування (повна чи неповна зайнятість)',
@@ -362,7 +362,7 @@ const DPP_LANDING: LocaleTriple<ExpatBuilderLandingBlock> = {
       'Časový rozsah a termín dokončení',
       'Místo výkonu práce',
       'Podmínky platby odměny',
-      'Závěrečná ustanovení a GDPR',
+      'Závěrečná ustanovení',
     ],
     whenSuitable: [
       'Brigáda, sezónní výpomoc nebo jednorázový úkol',
@@ -412,7 +412,7 @@ const DPP_LANDING: LocaleTriple<ExpatBuilderLandingBlock> = {
       'Duration and deadline',
       'Place of work',
       'Payment terms',
-      'Final provisions and GDPR',
+      'Final provisions',
     ],
     whenSuitable: [
       'Side jobs, seasonal help or one-off tasks',
@@ -462,7 +462,7 @@ const DPP_LANDING: LocaleTriple<ExpatBuilderLandingBlock> = {
       'Строк і дедлайн',
       'Місце роботи',
       'Умови виплати',
-      'Заключні положення та GDPR',
+      'Заключні положення',
     ],
     whenSuitable: [
       'Підробіток або разове завдання',
@@ -597,7 +597,7 @@ const SUBLEASE_LANDING: LocaleTriple<ExpatBuilderLandingBlock> = {
       'Dobu podnájmu a podmínky ukončení',
       'Práva a povinnosti podnájemce',
       'Podmínky užívání společných prostor',
-      'Závěrečná ustanovení a GDPR',
+      'Závěrečná ustanovení a vyšší moc',
     ],
     whenSuitable: [
       'Jste nájemcem bytu a chcete část nebo celý byt přenechat podnájemci',
@@ -615,7 +615,7 @@ const SUBLEASE_LANDING: LocaleTriple<ExpatBuilderLandingBlock> = {
     faq: [
       {
         q: 'Potřebuji souhlas pronajímatele k podnájmu?',
-        a: 'Obecně ano — § 2274 OZ vyžaduje souhlas pronajímatele, pokud v bytě nájemce sám nebydlí.',
+        a: 'Ano, pokud nájemce v bytě sám trvale nebydlí; souhlas musí být písemný (§ 2275 OZ). Část bytu, ve kterém trvale bydlí, může podnajmout i bez souhlasu (§ 2274 OZ).',
       },
       {
         q: 'Jaký je rozdíl mezi podnájmem a nájmem?',
@@ -643,7 +643,7 @@ const SUBLEASE_LANDING: LocaleTriple<ExpatBuilderLandingBlock> = {
       'Term and termination',
       'Subtenant rights and duties',
       'Common areas',
-      'Final provisions and GDPR',
+      'Final provisions and force majeure',
     ],
     whenSuitable: [
       'You rent a flat and sublet part or all of it',
@@ -661,7 +661,7 @@ const SUBLEASE_LANDING: LocaleTriple<ExpatBuilderLandingBlock> = {
     faq: [
       {
         q: 'Do I need the landlord’s consent?',
-        a: 'Generally yes under § 2274 unless you live in the flat and take in a roommate (with notice to the landlord).',
+        a: 'Yes, if you do not live in the flat permanently; the consent must be in writing (§ 2275 of the Civil Code). If you live there permanently, you may sublet part of the flat without consent (§ 2274).',
       },
       {
         q: 'Sublease vs lease?',
@@ -689,7 +689,7 @@ const SUBLEASE_LANDING: LocaleTriple<ExpatBuilderLandingBlock> = {
       'Строк і розірвання',
       'Права та обов’язки',
       'Спільні приміщення',
-      'Заключні положення та GDPR',
+      'Заключні положення та форс-мажор',
     ],
     whenSuitable: [
       'Ви орендуєте квартиру і здаєте частину або всю',
@@ -701,7 +701,7 @@ const SUBLEASE_LANDING: LocaleTriple<ExpatBuilderLandingBlock> = {
       { label: 'Договір оренди', href: '/najem?lang=ua', text: 'Якщо ви власник і здаєте безпосередньо орендарю.' },
     ],
     faq: [
-      { q: 'Чи потрібна згода орендодавця?', a: 'Зазвичай так за § 2274, якщо ви самі не проживаєте в квартирі.' },
+      { q: 'Чи потрібна згода орендодавця?', a: 'Так, якщо ви самі постійно не проживаєте в квартирі; згода має бути письмовою (§ 2275 ЦК). Якщо постійно проживаєте, частину квартири можна передати в піднайм без згоди (§ 2274).' },
       { q: 'Піднайм чи оренда?', a: 'Піднайм — коли орендар здає третій особі.' },
       { q: 'Що якщо основна оренда закінчиться?', a: 'Піднайм припиняється разом з основною орендою.' },
       paymentFaq('ua'),
@@ -724,13 +724,13 @@ const POA_LANDING: LocaleTriple<ExpatBuilderLandingBlock> = {
       'Dobu platnosti',
       'Podmínky substituce',
       'Platnost pro jednorázové nebo opakované jednání',
-      'Závěrečná ustanovení a GDPR',
+      'Závěrečná ustanovení',
     ],
     whenSuitable: [
       'Zastupování při prodeji nebo koupi nemovitosti',
       'Zastupování v soudním nebo správním řízení',
       'Správa bankovního účtu v nepřítomnosti',
-      'Jednání jménem firmy',
+      'Zastoupení společníka nebo akcionáře na valné hromadě',
     ],
     whenOther: [
       {
@@ -750,7 +750,7 @@ const POA_LANDING: LocaleTriple<ExpatBuilderLandingBlock> = {
       },
       {
         q: 'Může zmocněnec přenést zmocnění?',
-        a: 'Pouze pokud to plná moc výslovně umožňuje (substituce).',
+        a: 'Pouze pokud to plná moc umožňuje (substituce) nebo vyžaduje-li to nutná potřeba (§ 438 OZ).',
       },
       {
         q: 'Je generální plná moc riskantní?',
@@ -773,13 +773,13 @@ const POA_LANDING: LocaleTriple<ExpatBuilderLandingBlock> = {
       'Validity period',
       'Substitution rules',
       'One-off or repeated acts',
-      'Final provisions and GDPR',
+      'Final provisions',
     ],
     whenSuitable: [
       'Property sale or purchase representation',
       'Court or administrative proceedings',
       'Bank account management while abroad',
-      'Acting on behalf of a company',
+      'Representing a company member or shareholder at a general meeting',
     ],
     whenOther: [
       {
@@ -799,7 +799,7 @@ const POA_LANDING: LocaleTriple<ExpatBuilderLandingBlock> = {
       },
       {
         q: 'Can the agent delegate?',
-        a: 'Only if the POA expressly allows substitution.',
+        a: 'Only if the POA allows substitution or if it is strictly necessary (§ 438 of the Civil Code).',
       },
       {
         q: 'Is a general POA risky?',
@@ -822,13 +822,13 @@ const POA_LANDING: LocaleTriple<ExpatBuilderLandingBlock> = {
       'Строк дії',
       'Субституція',
       'Разові чи повторні дії',
-      'Заключні положення та GDPR',
+      'Заключні положення',
     ],
     whenSuitable: [
       'Угоди з нерухомістю',
       'Судові або адміністративні справи',
       'Банківський рахунок',
-      'Дії від імені компанії',
+      'Представництво учасника або акціонера на загальних зборах',
     ],
     whenOther: [
       { label: 'Договір співпраці (форма чеською)', href: '/spoluprace', text: 'Для тривалої співпраці, а не разового доручення. Форма за посиланням доступна лише чеською.' },
@@ -836,7 +836,7 @@ const POA_LANDING: LocaleTriple<ExpatBuilderLandingBlock> = {
     faq: [
       { q: 'Коли потрібне засвідчення підпису?', a: 'Де це вимагає закон або отримувач — зазвичай нерухомість і банк.' },
       { q: 'Скільки діє довіреність?', a: 'До зазначеного строку або відкликання.' },
-      { q: 'Чи можна передоручити?', a: 'Лише якщо це прямо дозволено.' },
+      { q: 'Чи можна передоручити?', a: 'Лише якщо довіреність це дозволяє або якщо цього вимагає нагальна потреба (§ 438 ЦК).' },
       { q: 'Чи небезпечна загальна довіреність?', a: 'Рекомендуємо чітко обмежити повноваження.' },
       paymentFaq('ua'),
     ],
@@ -875,7 +875,7 @@ const CAR_LANDING: LocaleTriple<ExpatBuilderLandingBlock> = {
     faq: [
       {
         q: 'Co musí obsahovat kupní smlouva na auto?',
-        a: 'Identifikaci stran, vozidla (VIN), cenu a podmínky předání. Pro registraci je potřeba technický průkaz a další doklady dle MV.',
+        a: 'Identifikaci stran, vozidla (VIN), cenu a podmínky předání. K zápisu změny vlastníka se přikládá osvědčení o registraci vozidla.',
       },
       {
         q: 'Je smlouva platná bez ověření podpisů?',
@@ -911,7 +911,7 @@ const CAR_LANDING: LocaleTriple<ExpatBuilderLandingBlock> = {
     faq: [
       {
         q: 'What must a car sale contract include?',
-        a: 'Parties, vehicle (VIN), price and handover terms. Registration requires technical documents per Czech rules.',
+        a: 'Parties, vehicle (VIN), price and handover terms. The change-of-owner application is filed with the vehicle registration certificate.',
       },
       {
         q: 'Are verified signatures required?',

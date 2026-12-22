@@ -40,18 +40,18 @@ const CONTRACT_TIER_COPY: Record<TierCopyContractType, TierContractCopy> = {
     completeDescription:
       'Rozšířená varianta pro citlivější nájemní vztahy, kde je důležité podrobnější nastavení povinností a předání.',
     completeHighlights: [
-      'doručování a sankce',
-      'podrobnější režim služeb a kauce',
+      'dokumentace a komunikace stran',
+      'skončení nájmu a vrácení bytu',
       'checklist předání bytu',
     ],
     completeIncludes: [
       ...CHECKOUT_INCLUDED_ITEMS,
-      'Rozšířené klauzule k doručování, sankcím a povinnostem stran',
+      'Rozšířené klauzule k dokumentaci, předání a skončení nájmu',
       'Příloha s instrukcemi k podpisu a checklistem předání bytu',
       `Dostupnost odkazu ke stažení ${COMPLETE_ARCHIVE_DAYS} dní`,
     ],
     upsellReason:
-      'U nájmu se vyšší varianta hodí tam, kde chcete podrobněji upravit předání bytu, sankce a praktické situace během trvání nájmu.',
+      'U nájmu se vyšší varianta hodí tam, kde chcete podrobněji upravit dokumentaci, předání bytu a skončení nájmu.',
   },
   car_sale: {
     basicDescription: 'Plnohodnotná kupní smlouva pro běžný prodej vozidla mezi dvěma stranami.',

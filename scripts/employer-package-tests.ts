@@ -67,7 +67,7 @@ async function main() {
   assert.match(withRemote, /§ 317/);
   assert.match(withRemote, /paušální náhrada nákladů/i);
   assert.match(withRemote, /patnáctidenní výpovědní dobou/i);
-  assert.match(withRemote, /nezakládá dohodu o odpovědnosti.*§ 252 ZP/is);
+  assert.match(withRemote, /písemným potvrzením o svěření věcí podle § 255 odst\. 1 ZP.*50 000 Kč/is);
 
   const pdf = await renderContractPdf(remoteData);
   const parsed = await pdfParse(pdf);

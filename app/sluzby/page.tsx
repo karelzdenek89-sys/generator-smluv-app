@@ -33,7 +33,7 @@ type FormData = {
   invoicePeriod: string; invoiceDueDays: string; lateInterest: string;
   vatPayer: 'yes' | 'no'; penaltyRate: string;
   ipOwnership: 'client' | 'provider';
-  uptime: string; responseTime: string; acceptanceDays: string; slaDiscount: string; maxDiscount: string;
+  uptime: string; responseTime: string; acceptanceDays: string; slaDiscount: string; maxDiscount: string; confidentialityPenalty: string;
   contractDate: string; notaryUpsell: boolean;
   tier: 'basic' | 'complete';
   disputeResolution: 'court' | 'mediation';
@@ -53,7 +53,7 @@ export default function SluzbyPage() {
     invoicePeriod: 'měsíčně', invoiceDueDays: '14', lateInterest: '0,05',
     vatPayer: 'no', penaltyRate: '0,05',
     ipOwnership: 'client',
-    uptime: '99', responseTime: '4', acceptanceDays: '10', slaDiscount: '5', maxDiscount: '15',
+    uptime: '99', responseTime: '4', acceptanceDays: '10', slaDiscount: '5', maxDiscount: '15', confidentialityPenalty: '50000',
     contractDate: '', notaryUpsell: false,
     tier: 'basic' as const,
     disputeResolution: 'court' as const,
@@ -131,7 +131,7 @@ export default function SluzbyPage() {
             'Vlastnictví duševního vlastnictví vzniklého při plnění',
             'Výpovědní dobu a podmínky ukončení smlouvy',
             'Smluvní pokuty a sankce za prodlení',
-            'Závěrečná ustanovení, GDPR a vyšší moc',
+            'Závěrečná ustanovení a vyšší moc',
           ]}
           whenSuitable={[
             'Kontinuální nebo opakovaná spolupráce s OSVČ nebo firmou',
@@ -146,7 +146,7 @@ export default function SluzbyPage() {
           faq={[
             { q: 'Jaký je rozdíl mezi smlouvou o službách a smlouvou o dílo?', a: 'Smlouva o poskytování služeb pokrývá průběžné nebo opakované plnění (měsíční paušál za marketing, IT správu apod.). Smlouva o dílo je zaměřena na konkrétní výsledek — dílo, které se předává a přijímá (dokončená stavba, webová stránka).' },
             { q: 'Je smlouva vhodná i pro zahraniční klienty?', a: 'Dokument je sestaven dle českého práva. Pro zahraniční vztahy doporučujeme doplnit ujednání o rozhodném právu a jurisdikci.' },
-            { q: 'Kdo vlastní výstupy — já nebo klient?', a: 'Závisí na smluvním ujednání. Formulář umožňuje zvolit, zda IP práva přechází na klienta, nebo zůstávají poskytovateli. Bez explicitního ujednání může být situace sporná.' },
+            { q: 'Kdo vlastní výstupy — já nebo klient?', a: 'Závisí na smluvním ujednání. Formulář umožňuje zvolit, zda klient získá k výstupům výhradní, nebo nevýhradní licenci. Bez explicitního ujednání může být situace sporná.' },
             { q: 'Dostanu dokument ihned po zaplacení?', a: 'Ano, PDF je k dispozici ke stažení okamžitě po dokončení platby.' },
           ]}
           ctaLabel="Vytvořit smlouvu o službách"
@@ -179,7 +179,10 @@ export default function SluzbyPage() {
               </section>
 
               <section className={cardClass}>
-                <SectionTitle title="Objednatel" />
+                <SectionTitle
+                  title="Objednatel"
+                  subtitle="Je-li objednatel spotřebitel a smlouva se uzavírá na dálku nebo mimo provozovnu, musí před podpisem dostat informace podle § 1820 OZ včetně poučení o právu odstoupit (zpravidla do 14 dnů, § 1829 OZ). Smlouva toto poučení neobsahuje."
+                />
                 <div className="grid sm:grid-cols-2 gap-5">
                   <Field label="Jméno / název *"><input className={inputClass} name="clientName" value={form.clientName} onChange={set} placeholder="XYZ s.r.o." required /></Field>
                   <Field label="IČO / datum nar. *"><input className={inputClass} name="clientId" value={form.clientId} onChange={set} placeholder="87654321" /></Field>
@@ -235,7 +238,7 @@ export default function SluzbyPage() {
                   {form.pricingType === 'lump_sum' && <Field label="Celková cena (Kč)"><input className={inputClass} name="totalPrice" value={form.totalPrice} onChange={set} type="number" placeholder="80000" /></Field>}
                   {form.pricingType === 'monthly_flat' && <Field label="Splatnost (den v měsíci)"><input className={inputClass} name="payDay" value={form.payDay} onChange={set} type="number" /></Field>}
                   <Field label="Fakturační období"><input className={inputClass} name="invoicePeriod" value={form.invoicePeriod} onChange={set} placeholder="měsíčně" /></Field>
-                  <Field label="Splatnost faktur (dní)"><input className={inputClass} name="invoiceDueDays" value={form.invoiceDueDays} onChange={set} type="number" /></Field>
+                  {form.pricingType !== 'monthly_flat' && <Field label="Splatnost faktur (dní)"><input className={inputClass} name="invoiceDueDays" value={form.invoiceDueDays} onChange={set} type="number" /></Field>}
                   <Field label="Úrok z prodlení (% denně)"><input className={inputClass} name="lateInterest" value={form.lateInterest} onChange={set} placeholder="0,05" /></Field>
                   <Field label="Pokuta za pozdní plnění (% denně)"><input className={inputClass} name="penaltyRate" value={form.penaltyRate} onChange={set} placeholder="0,05" /></Field>
                 </div>
@@ -244,10 +247,10 @@ export default function SluzbyPage() {
               <section className={cardClass}>
                 <SectionTitle title="Duševní vlastnictví" />
                 <div className="grid sm:grid-cols-2 gap-5">
-                  <Field label="Vlastnictví výstupů">
+                  <Field label="Práva k výstupům">
                     <select className={inputClass} name="ipOwnership" value={form.ipOwnership} onChange={set}>
-                      <option value="client">Objednatel (výstupy patří klientovi)</option>
-                      <option value="provider">Poskytovatel (licence klientovi)</option>
+                      <option value="client">Výhradní licence objednateli</option>
+                      <option value="provider">Nevýhradní licence objednateli</option>
                     </select>
                   </Field>
                 </div>
@@ -255,13 +258,14 @@ export default function SluzbyPage() {
 
               {form.tier === 'complete' && (
                 <section className={cardClass}>
-                  <SectionTitle title="SLA — úroveň služby (Rozšířený dokument)" subtitle="Volitelné parametry pro Service Level Agreement." />
+                  <SectionTitle title="SLA a mlčenlivost (Rozšířený dokument)" subtitle="Volitelné parametry úrovně služby a pokuta za porušení mlčenlivosti." />
                   <div className="grid sm:grid-cols-2 gap-5">
                     <Field label="Dostupnost služby (%)"><input className={inputClass} name="uptime" type="number" min="0" max="100" value={form.uptime} onChange={set} placeholder="99" /></Field>
                     <Field label="Reakční doba na incident (hodiny)"><input className={inputClass} name="responseTime" type="number" value={form.responseTime} onChange={set} placeholder="4" /></Field>
                     <Field label="Akceptační lhůta (prac. dnů)"><input className={inputClass} name="acceptanceDays" type="number" value={form.acceptanceDays} onChange={set} placeholder="10" /></Field>
                     <Field label="Sleva při porušení SLA (% z měs. ceny)"><input className={inputClass} name="slaDiscount" type="number" value={form.slaDiscount} onChange={set} placeholder="5" /></Field>
                     <Field label="Maximální sleva (% z měs. ceny)"><input className={inputClass} name="maxDiscount" type="number" value={form.maxDiscount} onChange={set} placeholder="15" /></Field>
+                    <Field label="Pokuta za porušení mlčenlivosti (Kč)" hint="Za každý případ porušení. Bez pokuty nechte prázdné."><input className={inputClass} name="confidentialityPenalty" type="number" min="1" value={form.confidentialityPenalty} onChange={set} placeholder="50000" /></Field>
                   </div>
                 </section>
               )}

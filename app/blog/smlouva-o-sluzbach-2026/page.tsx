@@ -212,7 +212,7 @@ export default function SmlouvaOSluzbach2026Page() {
         <h2>5. Ukončení smlouvy</h2>
         <ul>
           {[
-            { t: 'Výpověď (smlouva na dobu neurčitou)', d: 'Sjednejte výpovědní dobu — typicky 1–3 měsíce. Bez sjednání platí přiměřená výpovědní doba dle okolností.' },
+            { t: 'Výpověď (smlouva na dobu neurčitou)', d: 'Sjednejte výpovědní dobu — typicky 1–3 měsíce. Bez sjednání lze průběžný závazek vypovědět ke konci kalendářního čtvrtletí, a to alespoň tři měsíce předem (§ 1999 odst. 1 OZ).' },
             { t: 'Uplynutí doby (smlouva na dobu určitou)', d: 'Automatické ukončení bez výpovědi. Lze sjednat automatické prodloužení, pokud žádná strana nevypoví.' },
             { t: 'Odstoupení od smlouvy', d: 'Možné při podstatném porušení smlouvy — definujte ve smlouvě, co je podstatné porušení (neplacení, opakovaná nekvalita).' },
             { t: 'Dohoda', d: 'Kdykoliv se strany dohodnou — doporučujeme písemnou formu s vyrovnáním závazků (nedokončené výkony, neuhrazené faktury).' },

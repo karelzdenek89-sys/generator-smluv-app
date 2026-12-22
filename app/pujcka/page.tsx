@@ -9,7 +9,7 @@ import BuilderCheckoutSummary from '@/app/components/BuilderCheckoutSummary';
 import BuilderTierSelector from '@/app/components/BuilderTierSelector';
 import { buildContractSections } from '@/lib/contracts';
 import type { StoredContractData } from '@/lib/contracts';
-import { isValidMoney } from '@/lib/money';
+import { isCashOverLimit, isValidMoney } from '@/lib/money';
 import PaymentModal from '@/app/components/LazyPaymentModal';
 import BuilderHeader from '@/app/components/BuilderHeader';
 import {
@@ -117,6 +117,8 @@ export default function LoanBuilderPage() {
   const set = (field: keyof LoanFormData, value: string | boolean) =>
     setFormData((p) => ({ ...p, [field]: value }));
 
+  const cashOverLimit = formData.transferMethod === 'cash' && isCashOverLimit(formData.loanAmount);
+
   const riskScore = useMemo(() => {
     let score = 100;
     const warnings: { text: string; level: 'high' | 'medium' | 'low' }[] = [];
@@ -149,14 +151,18 @@ export default function LoanBuilderPage() {
       warnings.push({ text: 'Úroková sazba nemůže být záporná.', level: 'high' });
     } else if (Number(formData.interestRate) > 15) {
       score -= 20;
-      warnings.push({ text: 'Úrok přesahuje 15 % p.a. — hrozí neplatnost pro lichvu (§ 1796 OZ, NS 32 Cdo 2234/2021). Doporučujeme max. 15 % p.a.', level: 'high' });
+      warnings.push({ text: 'Úrok přesahuje 15 % p.a. Zákon pevnou hranici nestanoví, ale nepřiměřeně vysoký úrok může být v rozporu s dobrými mravy, případně lichvou (§ 1796 OZ).', level: 'high' });
+    }
+    if (cashOverLimit) {
+      score -= 25;
+      warnings.push({ text: 'Platba v hotovosti nad 270 000 Kč není možná. Zvolte bankovní převod.', level: 'high' });
     }
     return {
       score: Math.max(0, score),
       warnings,
       label: score >= 80 ? 'Dobré nastavení' : score >= 50 ? 'Průměrná ochrana' : 'Doporučená doplnění',
     };
-  }, [formData]);
+  }, [formData, cashOverLimit]);
 
   const previewSections = useMemo(() => {
     try {
@@ -177,6 +183,7 @@ export default function LoanBuilderPage() {
     if (formData.repaymentType === 'installments' && (!formData.installmentCount || !formData.installmentAmount)) missing.push('počet a výši splátek');
     if (formData.securityType === 'guarantee' && !formData.guarantorName?.trim()) missing.push('jméno ručitele');
     if (missing.length > 0) { alert(`Smlouva o zápůjčce vyžaduje: ${missing.join(', ')}.`); return; }
+    if (cashOverLimit) { alert('Platba v hotovosti nad 270 000 Kč není možná. Zvolte bankovní převod.'); return; }
     setIsProcessing(true);
     try {
       const res = await fetch('/api/checkout', {
@@ -242,7 +249,7 @@ export default function LoanBuilderPage() {
           ]}
           faq={[
             { q: 'Jaký je rozdíl mezi smlouvou o zápůjčce a uznáním dluhu?', a: 'Smlouva o zápůjčce zakládá nový dluhový vztah — věřitel přenechá peníze dlužníkovi a ten se zavazuje je vrátit. Uznání dluhu se používá, když dluh již existuje a dlužník jeho existenci písemně potvrzuje.' },
-            { q: 'Musím jako věřitel zdanit úroky?', a: 'Úroky z půjčky jsou příjmem věřitele a podléhají dani z příjmů. Při půjčce v rodině nad 1 000 Kč doporučujeme konzultaci s daňovým poradcem.' },
+            { q: 'Musím jako věřitel zdanit úroky?', a: 'Ano, úroky jsou příjmem věřitele a podléhají dani z příjmů (§ 8 zákona o daních z příjmů). U bezúročné zápůjčky se posuzuje prospěch dlužníka: od příbuzných uvedených v § 4a písm. m) je osvobozen, jinak jen do 100 000 Kč ročně od téhož věřitele.' },
             { q: 'Je bezúročná půjčka v pořádku?', a: 'Ano, zákon bezúročnou zápůjčku umožňuje. Pokud není sjednán úrok, nevzniká věřiteli nárok na jeho úhradu.' },
             { q: 'Co se stane, pokud dlužník nesplácí?', a: 'Věřitel má právo vymáhat dluh soudní cestou. Písemná smlouva o zápůjčce je zásadním důkazem při soudním řízení. Smluvní pokuta za prodlení může usnadnit vymáhání.' },
             { q: 'Dostanu dokument ihned po zaplacení?', a: 'Ano, PDF je k dispozici ke stažení okamžitě po dokončení platby.' },
@@ -333,6 +340,9 @@ export default function LoanBuilderPage() {
                       <option value="transfer">Bankovním převodem</option>
                       <option value="cash">V hotovosti</option>
                     </select>
+                    {cashOverLimit && (
+                      <p role="alert" className="text-sm leading-6 text-red-400">Platba v hotovosti nad 270 000 Kč není možná. Zvolte bankovní převod.</p>
+                    )}
                   </div>
                   {formData.transferMethod === 'transfer' && (
                     <div>
@@ -346,7 +356,7 @@ export default function LoanBuilderPage() {
                     {Number(formData.interestRate) < 0
                       ? <p role="alert" className="mt-1.5 text-sm leading-6 text-red-400">Úroková sazba nemůže být záporná.</p>
                       : Number(formData.interestRate) > 15
-                        ? <p role="alert" className="mt-1.5 text-sm leading-6 text-red-400">Nad 15 % p.a. hrozí neplatnost pro lichvu (§ 1796 OZ). Doporučujeme max. 15 %.</p>
+                        ? <p role="alert" className="mt-1.5 text-sm leading-6 text-red-400">Zákon pevnou hranici nestanoví, ale nepřiměřeně vysoký úrok může být v rozporu s dobrými mravy, případně lichvou (§ 1796 OZ).</p>
                         : <p className="mt-1.5 text-sm leading-6 text-sand-dim">Bezúročná zápůjčka = 0 %</p>
                     }
                   </div>
@@ -423,8 +433,8 @@ export default function LoanBuilderPage() {
                       <input id="f-loan-vs" value={formData.variableSymbol} onChange={e => set('variableSymbol', e.target.value)} placeholder="20260001" aria-label="Variabilní symbol" className={inputClass} />
                     </div>
                     <div>
-                      <label htmlFor="f-loan-late-rate" className="site-form-label">Úrok z prodlení (% denně)</label>
-                      <input id="f-loan-late-rate" type="number" min="0" step="0.001" value={formData.latePenaltyRate} onChange={e => set('latePenaltyRate', e.target.value)} placeholder="0.05" aria-label="Úrok z prodlení (% denně)" className={inputClass} />
+                      <label htmlFor="f-loan-late-rate" className="site-form-label">Smluvní pokuta za prodlení (% z dlužné částky denně)</label>
+                      <input id="f-loan-late-rate" type="number" min="0" step="0.001" value={formData.latePenaltyRate} onChange={e => set('latePenaltyRate', e.target.value)} placeholder="0.05" aria-label="Smluvní pokuta za prodlení (% z dlužné částky denně)" className={inputClass} />
                     </div>
                     <div>
                       <label htmlFor="f-loan-min-penalty" className="site-form-label">Minimální pokuta za prodlení (Kč)</label>

@@ -41,7 +41,7 @@ export const metadata: Metadata = {
 const faq = [
   {
     q: 'Je smlouva o spolupráci to samé jako společnost nebo joint venture?',
-    a: 'Ne. Smlouva o spolupráci upravuje obchodní vztah dvou samostatných subjektů — nevzniká nová právní entita. Každá strana zůstává samostatným podnikatelským subjektem se svými povinnostmi vůči finančnímu úřadu a pojišťovnám.',
+    a: 'Nová právnická osoba nevzniká. Pokud ale strany sdruží činnost nebo majetek za společným účelem, může jít o společnost podle § 2716 OZ; za společné dluhy pak odpovídají společně a nerozdílně (§ 2736 OZ). Každá strana zůstává samostatným podnikatelským subjektem se svými povinnostmi vůči finančnímu úřadu a pojišťovnám.',
   },
   {
     q: 'Čím se liší od pracovní smlouvy nebo DPP?',
@@ -166,8 +166,8 @@ export default function SmlouvaOSpolupraci() {
             { title: 'Rozsah spolupráce', text: 'Předmět spolupráce, role každé strany, územní nebo oborové vymezení a způsob koordinace.' },
             { title: 'Odměna a výnosy', text: 'Podíl na výnosech, fixní odměna nebo vlastní model — včetně základu pro výpočet a termínů vyúčtování.' },
             { title: 'Mlčenlivost', text: 'Ochrana obchodních a technických informací, případně sankce za porušení mlčenlivosti.' },
-            { title: 'Odpovědnost', text: 'Rozdělení odpovědnosti za jednotlivé části spolupráce, náklady a případné škody.' },
-            { title: 'Duševní vlastnictví', text: 'Kdo vlastní výsledky spolupráce — software, design, know-how nebo zákaznické vztahy.' },
+            { title: 'Řízení a rozhodování', text: 'Rozhodování po dohodě, koordinátor spolupráce a pravidla, kdy smí jedna strana jednat za obě.' },
+            { title: 'Duševní vlastnictví', text: 'Kdo smí užívat výsledky spolupráce a v jakém rozsahu — software, design nebo know-how.' },
             { title: 'Ukončení spolupráce', text: 'Výpovědní doba, důvody pro okamžité ukončení a co se stane s nevyřízenými závazky.' },
           ],
         }}
@@ -182,7 +182,6 @@ export default function SmlouvaOSpolupraci() {
                 'Náklady — kdo co hradí',
                 'Ochrana duševního vlastnictví (IP)',
                 'Mlčenlivost a zákaz přetahování zákazníků',
-                'Zákaz konkurence (omezení v čase a rozsahu)',
                 'Exit klauzule — podmínky ukončení',
                 'Závěrečná ustanovení a podpisy',
               ]}

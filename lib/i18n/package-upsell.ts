@@ -100,7 +100,7 @@ const COPY: Record<AppLocale, Partial<Record<ThematicPackageKey, LocalizedEntry>
     },
     employer_start: {
       badge: 'Кадровий пакет',
-      title: 'Zaměstnavatel Start 2026',
+      title: 'Стартовий пакет роботодавця 2026',
       body: 'Трудовий договір, інформація за § 37 Трудового кодексу, документи щодо дистанційної роботи та обладнання, чекліст прийому на роботу і DOCX. Точну ціну ви побачите перед оплатою.',
       cta: 'Переглянути вміст пакета →',
     },

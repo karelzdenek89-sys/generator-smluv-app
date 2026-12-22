@@ -11,6 +11,9 @@ import {
 } from '@/lib/legal/radar';
 import { DEFAULT_OG_IMAGE, canonicalUrl } from '@/lib/seo/site';
 
+/** Stav položek radaru se mění dnem účinnosti, stránka se proto průběžně obnovuje. */
+export const revalidate = 3600;
+
 export const metadata: Metadata = {
   title: { absolute: 'Změny 2027: legislativní radar pro zaměstnavatele, OSVČ, spotřebitele a řidiče | SmlouvaHned' },
   description:

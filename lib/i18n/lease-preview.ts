@@ -58,14 +58,14 @@ const PREVIEW_LABELS: Record<'en' | 'ua', ContractPreviewLabels> = {
   en: {
     kicker: 'Guided preview',
     intro:
-      'This is the English translation of your lease, built from your inputs. In the PDF the Czech lease and handover protocol come first, followed by this complete translation with the same numbering.',
+      'This is the English translation of your lease, built from your inputs. In the PDF the Czech lease comes first (with the handover protocol if you order it), followed by this complete translation with the same numbering.',
     footer:
       'Preview only. After payment you receive the Czech PDF with the complete English translation of every article.',
   },
   ua: {
     kicker: 'Попередній перегляд',
     intro:
-      'Це український переклад вашого договору оренди з ваших даних. У PDF спочатку чеський договір і протокол передачі, далі — цей повний переклад із тією самою нумерацією.',
+      'Це український переклад вашого договору оренди з ваших даних. У PDF спочатку чеський договір (з протоколом передачі, якщо ви його замовите), далі — цей повний переклад із тією самою нумерацією.',
     footer:
       'Лише перегляд. Після оплати — чеський PDF з повним українським перекладом кожної статті.',
   },
@@ -174,7 +174,7 @@ ${c.handoverTitle}
 Орендар: ${form.tenantName || '................'}
 Дата передачі: ${form.handoverDate || '................'}
 
-Лічильники, ключі та обладнання з форми потраплять у чеський протокол у PDF.
+Лічильники, ключі та обладнання з форми потраплять у чеський протокол у PDF, якщо ви його замовите.
     `.trim();
   }
 
@@ -186,7 +186,7 @@ Landlord: ${form.landlordName || '................'}
 Tenant: ${form.tenantName || '................'}
 Handover date: ${form.handoverDate || '................'}
 
-Meters, keys and equipment from your form are inserted into the Czech protocol annex in the PDF.
+Meters, keys and equipment from your form are inserted into the Czech protocol annex in the PDF if you order it.
   `.trim();
 }
 

@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { jsPDF } from 'jspdf';
 import { getContractMeta, buildContractSections, resolveTierFeatures, type StoredContractData, type ContractType, type ContractSection } from './contracts';
 import { LEGAL_STATE_DISCLAIMER } from './legal-constants-2026';
+import { LABOR_RATES_2026, LABOR_RATES_2027 } from './legal/labor-rates';
 import { isExpatContract, normalizeLocale } from './locale';
 import { getAnnexSignatureCopy, getExpatAnnexMeta, getPage1ExpatNoticeLines, type AnnexSignatureCopy } from './i18n/expat-pdf-annex';
 import {
@@ -398,7 +399,9 @@ function drawSummaryBox(
     }
     case 'nda': {
       const dur = data.ndaDuration as string | undefined;
-      if (dur) identLines.push(`Doba mlčenlivosti: ${dur}`);
+      const after = data.confidentialityAfterTermination as string | undefined;
+      if (dur) identLines.push(`Doba trvání smlouvy: ${dur}`);
+      if (after) identLines.push(`Mlčenlivost po skončení: ${after}`);
       break;
     }
     default:
@@ -811,7 +814,7 @@ function drawEndOfTextMarker(doc: jsPDF, y: number, contractTitle = ''): number 
 /**
  * Příloha k loan smlouvě (Complete + úročená + splátky): splátkový kalendář.
  * Vychází z parametrů smlouvy a počítá rozpad splátek na úrok/jistinu/zůstatek
- * podle § 1932 OZ (splátka se započítává nejprve na úroky).
+ * při řádném splácení (splátka se započítává nejprve na úroky).
  * Poslední splátka je dopočítaná, aby přesně vyrovnala zůstatek + úroky.
  */
 function drawLoanSchedule(
@@ -972,7 +975,7 @@ function drawLoanSchedule(
   doc.setFont('Roboto', 'normal');
   doc.setFontSize(7.5);
   doc.setTextColor(META_R, META_G, META_B);
-  const note = 'Poznámka: Splátkový kalendář vychází z předpokladu, že splátky budou hrazeny řádně a včas podle sjednaných termínů. Při prodlení, předčasném splacení nebo mimořádných splátkách se výše úroků a zůstatku přepočítá podle skutečného data úhrady. Úrok je počítán z nesplaceného zůstatku jistiny měsíční sazbou (roční sazba / 12); každá splátka se započítává nejprve na úroky (§ 1932 OZ). Výše poslední splátky je upravena tak, aby přesně odpovídala skutečně nesplacené jistině a úroku ke dni její splatnosti.';
+  const note = 'Poznámka: Splátkový kalendář vychází z předpokladu, že splátky budou hrazeny řádně a včas podle sjednaných termínů. Při prodlení, předčasném splacení nebo mimořádných splátkách se výše úroků a zůstatku přepočítá podle skutečného data úhrady. Úrok je počítán z nesplaceného zůstatku jistiny měsíční sazbou (roční sazba / 12); při řádném splácení se každá splátka započítává nejprve na úroky. Výše poslední splátky je upravena tak, aby přesně odpovídala skutečně nesplacené jistině a úroku ke dni její splatnosti.';
   const noteLines = doc.splitTextToSize(note, contentWidth);
   doc.text(noteLines, MARGIN, y);
 
@@ -1926,7 +1929,10 @@ function drawSignatureSection(
   doc.setFont('Roboto', 'normal');
   doc.setFontSize(7.5);
   doc.setTextColor(META_R, META_G, META_B);
-  const note = copy ? copy.note : `Smlouva nabývá platnosti podpisem ${roleGenitive(labelLeft)} a ${roleGenitive(labelRight)}.${
+  const effect = labelLeft === 'Zmocnitel'
+    ? 'Plná moc nabývá účinnosti podpisem zmocnitele. Zmocněnec podpisem potvrzuje přijetí zmocnění.'
+    : `Smlouva nabývá platnosti podpisem ${roleGenitive(labelLeft)} a ${roleGenitive(labelRight)}.`;
+  const note = copy ? copy.note : `${effect}${
     extraLabel ? ` Ručitelský závazek vzniká podpisem ${roleGenitive(extraLabel)}.` : ''
   } Je-li podepisována elektronicky, platí přiměřeně nařízení EU č. 910/2014 (eIDAS).`;
   const noteLines = doc.splitTextToSize(note, pageWidth - MARGIN * 2);
@@ -1987,11 +1993,11 @@ function getSigningInstructions(contractType: ContractType): string[] {
     car_sale: [
       '',
       '6. ZVLÁŠTNÍ POKYNY PRO KUPNÍ SMLOUVU NA VOZIDLO',
-      '• Současně s podpisem předejte velký i malý technický průkaz.',
+      '• Při předání vozidla předejte osvědčení o registraci vozidla a technický průkaz, byl-li vydán.',
       '• Žádost o zápis změny vlastníka podejte příslušnému úřadu do 10 pracovních dnů (§ 8 odst. 2 zák. č. 56/2001 Sb.).',
       '• Zdokumentujte stav tachometru a celkový stav vozidla fotografiemi.',
-      '• Ověřte, zda na vozidle nevázne zákaz převodu (registr vozidel).',
-      '• Kupující sjedná nové povinné ručení nejpozději ke dni převodu vlastnictví.',
+      '• Ověřte zástavní právo v rejstříku zástav (Notářská komora) a exekuce prodávajícího v centrální evidenci exekucí.',
+      '• Kupující sjedná povinné ručení před podáním žádosti o zápis vozidla a před jeho prvním použitím v provozu.',
     ],
     loan: [
       '',
@@ -2000,14 +2006,15 @@ function getSigningInstructions(contractType: ContractType): string[] {
       '• U úročené zápůjčky se splátkami uchovávejte všechny doklady o úhradách.',
       '• U částek přesahujících 270 000 Kč nesmí být platba provedena v hotovosti (zák. č. 254/2004 Sb.); použijte bezhotovostní převod.',
       '• Pokud je sjednán ručitel, musí samostatně podepsat prohlášení (čl. VI + 3. podpisový blok).',
-      '• Zápůjčka NENÍ určena pro podnikatelské poskytování úvěrů (režim § 257/2016 Sb.).',
+      '• Zápůjčka NENÍ určena pro podnikatelské poskytování úvěrů (režim zákona č. 257/2016 Sb., o spotřebitelském úvěru).',
     ],
     dpp: [
       '',
       '6. ZVLÁŠTNÍ POKYNY PRO DOHODU O PROVEDENÍ PRÁCE',
-      '• Zaměstnavatel ohlásí DPP ČSSZ (oznámená dohoda) dle aktuální metodiky.',
+      '• Zaměstnavatel přihlásí zaměstnance u ČSSZ ještě před zahájením práce; u občana ČR lze využít předregistraci a údaje doplnit do 8 dnů od nástupu.',
+      '• Údaje, které dohoda neobsahuje, sdělte zaměstnanci písemně do 7 dnů od započetí výkonu práce (§ 77a ZP).',
       '• Sledujte limit 300 hodin u jednoho zaměstnavatele za kalendářní rok.',
-      '• Sledujte měsíční rozhodný příjem (pro rok 2026: 12 000 Kč) — překročení = účast na pojištění.',
+      `• Rozhodný příjem je ${LABOR_RATES_2026.dppMonthlyThreshold.toLocaleString('cs-CZ')} Kč měsíčně v roce 2026 a ${LABOR_RATES_2027.dppMonthlyThreshold.toLocaleString('cs-CZ')} Kč od 1. 1. 2027; účast na pojištění vzniká už jeho dosažením.`,
       '• Výsledky práce předejte zaměstnavateli způsobem dohodnutým ve smlouvě.',
     ],
     nda: [
@@ -2023,12 +2030,14 @@ function getSigningInstructions(contractType: ContractType): string[] {
       '• Při předání věci sepište zápis o stavu (zejména u použitého zboží).',
       '• Uschovejte doklady o úhradě kupní ceny (potvrzení o platbě, výpis z účtu).',
       '• U spotřebitelské koupě informujte kupujícího o reklamačním postupu.',
+      '• Od 1. 1. 2027 poskytuje podnikatel spotřebiteli údaje o právech z vad také harmonizovaným oznámením podle nařízení (EU) 2025/1960; tato smlouva ho nenahrazuje.',
     ],
     service: [
       '',
       '6. ZVLÁŠTNÍ POKYNY PRO SMLOUVU O POSKYTOVÁNÍ SLUŽEB',
       '• Veďte zápisy o předaných výstupech a jejich akceptaci (zejména u milníků).',
       '• Faktury vystavujte se splatností dle smlouvy; uschovávejte je 10 let (zákon o DPH).',
+      '• Je-li objednatel spotřebitel a smlouva se uzavírá na dálku nebo mimo provozovnu, musí před podpisem dostat informace podle § 1820 OZ včetně poučení o právu odstoupit (zpravidla do 14 dnů, § 1829 OZ). Smlouva toto poučení neobsahuje.',
     ],
     sublease: [
       '',
@@ -2040,8 +2049,8 @@ function getSigningInstructions(contractType: ContractType): string[] {
     power_of_attorney: [
       '',
       '6. ZVLÁŠTNÍ POKYNY PRO PLNOU MOC',
-      '• U nemovitostí, soudních řízení a bank musí být podpis zmocnitele úředně ověřen.',
-      '• Originál si ponechá zmocnitel; zmocněnec předkládá ověřenou kopii.',
+      '• Podpis zmocnitele nechte úředně ověřit, vyžaduje-li to zákon nebo příjemce: typicky u převodu nemovitosti a v katastrálním řízení, u banky podle jejích podmínek, u soudu jen ve stanovených případech.',
+      '• Zmocněnec předkládá svůj originál nebo úředně ověřenou kopii; po zániku zmocnění jej vrátí.',
       '• Odvolání plné moci oznamte písemně zmocněnci i třetím osobám, kde byla použita.',
     ],
     debt_acknowledgment: [
@@ -2057,26 +2066,29 @@ function getSigningInstructions(contractType: ContractType): string[] {
       '• Vedete-li koordinační schůzky, pořizujte zápis (závazky a termíny).',
       '• Společně vytvořené IP písemně specifikujte (kdo, kdy, jaký podíl).',
       '• Při ukončení spolupráce dohodněte písemně vypořádání podle čl. VI.',
+      '• Vkládáte-li do spolupráce peníze nebo věci a dělíte si výnosy, může jít o společnost podle § 2716 OZ. K platnosti je pak nutný podepsaný soupis vkladů a za společné dluhy odpovídáte společně a nerozdílně (§ 2736 OZ).',
     ],
     work_contract: [
       '',
       '6. ZVLÁŠTNÍ POKYNY PRO SMLOUVU O DÍLO',
       '• Předání díla potvrďte písemně (předávací protokol + soupis případných vad).',
       '• Vícepráce řešte písemným změnovým listem s odsouhlasenou cenou.',
-      '• U stavebních děl běží zákonná záruka 5 let (§ 2629 OZ); ujasněte si reklamační postup.',
+      '• Vady oznamte bez zbytečného odkladu, skryté nejpozději do 2 let od předání (§ 2618 OZ), u stavby do 5 let od převzetí (§ 2629 OZ).',
+      '• Je-li objednatel spotřebitel a smlouva se uzavírá na dálku nebo mimo provozovnu, musí před podpisem dostat informace podle § 1820 OZ včetně poučení o právu odstoupit (zpravidla do 14 dnů, § 1829 OZ). Smlouva toto poučení neobsahuje.',
     ],
     employment: [
       '',
       '6. ZVLÁŠTNÍ POKYNY PRO PRACOVNÍ SMLOUVU',
       '• Zaměstnanec musí obdržet jedno vyhotovení smlouvy nejpozději v den nástupu do práce.',
-      '• Zaměstnavatel je povinen přihlásit zaměstnance na ČSSZ a příslušnou zdravotní pojišťovnu.',
+      '• Zaměstnavatel je povinen přihlásit zaměstnance u ČSSZ ještě před zahájením práce a oznámit nástup příslušné zdravotní pojišťovně.',
+      '• Údaje, které smlouva neobsahuje, sdělte zaměstnanci písemně do 7 dnů od vzniku pracovního poměru (§ 37 ZP).',
     ],
     gift: [
       '',
       '6. ZVLÁŠTNÍ POKYNY PRO DAROVACÍ SMLOUVU',
       '• NEMOVITOST: Podpisy na vkladové listině se standardně úředně ověřují. Pokud ověřeny nejsou, může být nutné jejich pravost dodatečně prokázat podle požadavků katastru.',
       '• U movitých věcí a peněz dochází k převodu vlastnictví předáním nebo převodem na účet.',
-      '• Obdarovaný může být povinen uvést dar v daňovém přiznání; ověřte podmínky osvobození.',
+      '• Ověřte, zda je dar osvobozen od daně z příjmů; osvobozený dar nad 5 000 000 Kč oznamte správci daně (§ 38v zákona č. 586/1992 Sb.).',
     ],
   };
 
@@ -2118,10 +2130,10 @@ function getPreSignChecklist(contractType: ContractType): string[] {
     car_sale: [
       '',
       'SPECIFICKY PRO KUPNÍ SMLOUVU NA VOZIDLO:',
-      '☐  VIN kód odpovídá údajům v technickém průkazu',
+      '☐  VIN kód odpovídá údajům v osvědčení o registraci vozidla',
       '☐  Stav tachometru je zaznamenán',
       '☐  Jsou uvedeny veškeré známé vady vozidla',
-      '☐  Způsob předání technického průkazu je sjednán',
+      '☐  Způsob předání dokladů k vozidlu je sjednán',
     ],
     employment: [
       '',
@@ -2145,7 +2157,7 @@ function getPreSignChecklist(contractType: ContractType): string[] {
       '☐  Datum splatnosti a první splátky odpovídá dohodě',
       '☐  Sankce za prodlení (% za den + minimum) jsou přiměřené',
       '☐  Pravidla zesplatnění (§ 1931 OZ) a předčasného splacení jsou jednoznačná',
-      '☐  Zápůjčka NENÍ poskytována podnikatelsky (jinak režim § 257/2016 Sb.)',
+      '☐  Zápůjčka NENÍ poskytována podnikatelsky (jinak režim zákona č. 257/2016 Sb.)',
     ],
     gift: [
       '',
@@ -2155,13 +2167,13 @@ function getPreSignChecklist(contractType: ContractType): string[] {
       '☐  U nemovitosti: jsou uvedeny údaje pro katastr (LV, parcela, k. ú.)',
       '☐  U nemovitosti: podpisy budou úředně ověřeny',
       '☐  Je-li dar součástí SJM, je doložen souhlas druhého manžela',
-      '☐  Obdarovaný bere na vědomí možnost vrácení daru pro nevděk (§ 2068 OZ)',
+      '☐  Strany berou na vědomí možnost odvolání daru pro nouzi (§ 2068 OZ) a pro nevděk (§ 2072 OZ)',
     ],
     dpp: [
       '',
       'SPECIFICKY PRO DOHODU O PROVEDENÍ PRÁCE:',
       '☐  Rozsah práce nepřesáhne 300 h/rok u jednoho zaměstnavatele',
-      '☐  Měsíční odměna pod limitem pro účast na pojištění (12 000 Kč pro rok 2026)',
+      `☐  Měsíční odměna pod limitem pro účast na pojištění (${LABOR_RATES_2026.dppMonthlyThreshold.toLocaleString('cs-CZ')} Kč pro rok 2026, ${LABOR_RATES_2027.dppMonthlyThreshold.toLocaleString('cs-CZ')} Kč od 1. 1. 2027)`,
       '☐  Pracovní úkol je jednoznačně vymezen',
       '☐  Termín splnění a způsob výplaty jsou jasné',
     ],
@@ -2192,7 +2204,7 @@ function getPreSignChecklist(contractType: ContractType): string[] {
     sublease: [
       '',
       'SPECIFICKY PRO PODNÁJEMNÍ SMLOUVU:',
-      '☐  Souhlas pronajímatele s podnájmem je doložen',
+      '☐  Souhlas pronajímatele je doložen, je-li vyžadován (§ 2275 OZ)',
       '☐  Hlavní nájemní smlouva (nebo její výňatek) je k dispozici podnájemci',
       '☐  Doba podnájmu nepřesahuje dobu hlavního nájmu',
       '☐  Předávací protokol prostor je připraven',
@@ -2201,7 +2213,7 @@ function getPreSignChecklist(contractType: ContractType): string[] {
       '',
       'SPECIFICKY PRO PLNOU MOC:',
       '☐  Rozsah zmocnění je věcně vymezen (žádné „ve všech věcech")',
-      '☐  Podpis zmocnitele je úředně ověřen (nemovitosti, soudy, banky)',
+      '☐  Podpis zmocnitele je úředně ověřen, je-li to vyžadováno',
       '☐  Doba platnosti plné moci je uvedena, je-li omezená',
       '☐  Zmocněnec přijal plnou moc (vlastnoručním podpisem nebo akceptací)',
     ],
@@ -2243,7 +2255,7 @@ function drawCompleteTierPages(
   locale: AppLocale,
 ): void {
   const pageWidth = doc.internal.pageSize.getWidth();
-  const expatIntro = getCompleteAnnexExpatIntro(locale);
+  const expatIntro = getCompleteAnnexExpatIntro(locale, contractType);
 
   // --- Průvodní pokyny ---
   doc.addPage();
@@ -2424,7 +2436,7 @@ export async function renderContractPdf(data: StoredContractData): Promise<Buffe
 
     // Loan amortization schedule → custom table renderer (Complete + úročené splátky)
     if (isLoanSchedule(section.title)) {
-      const annexNumber = data.transferMethod !== 'transfer' ? 2 : 1;
+      const annexNumber = section.title.includes('Č. 2') ? 2 : 1;
       sectionPageMap?.set(section.title, currentPageNumber() + 1);
       drawLoanSchedule(doc, data, meta.title, docId, annexNumber);
       inProtocol = true;

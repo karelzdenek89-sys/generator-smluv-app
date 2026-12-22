@@ -29,7 +29,7 @@ function shared(d: StoredContractData) {
   const isEmployerStart = d.packageKey === 'employer_start';
   const requestedNoticeMonths = Number(d.noticePeriod || 2);
   const effectiveNoticeMonths = Number.isFinite(requestedNoticeMonths) ? Math.max(2, requestedNoticeMonths) : 2;
-  const leadershipRole = /vedouc|ředitel|manager|director/i.test(String(d.jobTitle ?? '')) || Boolean(d.isManager || d.isExecutive || d.isLeader);
+  const leadershipRole = Boolean(d.isManager || d.isExecutive || d.isLeader);
   const effectiveTrialMonths = getEffectiveTrialPeriodMonths({ ...d, isManager: leadershipRole });
   const remoteWorkValue = String(d.remoteWork ?? '');
   const usesRemoteWork = Boolean(remoteWorkValue) && !['remote_none', 'není povoleno'].includes(remoteWorkValue);
@@ -41,21 +41,24 @@ function clauses(locale: L, d: StoredContractData) {
   const en = locale === 'en';
   const trialPeriodClause = s.effectiveTrialMonths > 0
     ? en
-      ? `A probationary period of ${monthsIn('en', s.effectiveTrialMonths)} from the date the employment arises is agreed (§ 35 of the Labour Code as amended by Act No. 120/2025 Coll.). In employment agreed for a fixed term, the probationary period may not exceed half of the agreed duration of the employment. During the probationary period, either party may terminate the employment at any time, even without stating a reason.`
-      : `Погоджується випробувальний строк тривалістю ${monthsIn('ua', s.effectiveTrialMonths)} з дня виникнення трудових відносин (§ 35 ТК у редакції Закону № 120/2025 Sb.). У трудових відносинах, укладених на визначений строк, випробувальний строк не може перевищувати половини погодженої тривалості цих відносин. Протягом випробувального строку будь-яка зі сторін може будь-коли розірвати трудові відносини, навіть без зазначення причини.`
+      ? `A probationary period of ${monthsIn('en', s.effectiveTrialMonths)} from the date the employment arises is agreed (§ 35 of the Labour Code as amended by Act No. 120/2025 Coll.). In employment agreed for a fixed term, the probationary period may not exceed half of the agreed duration of the employment. During the probationary period, both the Employer and the Employee may terminate the employment in writing for any reason or without stating a reason; the Employer may not do so during the first 14 calendar days of the Employee’s temporary incapacity for work or quarantine (§ 66 of the Labour Code).`
+      : `Погоджується випробувальний строк тривалістю ${monthsIn('ua', s.effectiveTrialMonths)} з дня виникнення трудових відносин (§ 35 ТК у редакції Закону № 120/2025 Sb.). У трудових відносинах, укладених на визначений строк, випробувальний строк не може перевищувати половини погодженої тривалості цих відносин. Протягом випробувального строку і роботодавець, і працівник можуть письмово розірвати трудові відносини з будь-якої причини або без зазначення причини; роботодавець не може зробити це протягом перших 14 календарних днів тимчасової непрацездатності або карантину працівника (§ 66 ТК).`
     : en ? 'No probationary period is agreed.' : 'Випробувальний строк не погоджується.';
   const durationClause = d.employmentType === 'fixed'
     ? en
       ? `for a fixed term until ${dateIn('en', d.endDate, 'not specified')} (§ 39 of the Labour Code)`
       : `на визначений строк до ${dateIn('ua', d.endDate, 'не зазначено')} (§ 39 ТК)`
     : en ? 'for an indefinite term' : 'на невизначений строк';
+  const payDateNote = en
+    ? `The wage is payable on the regular pay date, i.e. on day ${txt(d.payDay, '15')} of the calendar month following the month for which the wage is due, by bank transfer to the Employee's bank account.`
+    : `Заробітна плата виплачується в регулярний строк виплати, тобто ${txt(d.payDay, '15')}-го числа календарного місяця, що настає за місяцем, за який вона належить, безготівковим переказом на банківський рахунок працівника.`;
   const salaryDesc = d.salaryType === 'monthly'
     ? en
-      ? `The Employee is entitled to a monthly wage of CZK ${amt(d.salary)} gross. The wage is payable on the regular pay date, i.e. on day ${txt(d.payDay, '15')} of the calendar month following the month for which the wage is due, by bank transfer to the Employee's bank account.`
-      : `Працівнику належить місячна заробітна плата в розмірі ${amt(d.salary)} крон брутто. Заробітна плата виплачується в регулярний строк виплати, тобто ${txt(d.payDay, '15')}-го числа календарного місяця, що настає за місяцем, за який вона належить, безготівковим переказом на банківський рахунок працівника.`
+      ? `The Employee is entitled to a monthly wage of CZK ${amt(d.salary)} gross. ${payDateNote}`
+      : `Працівнику належить місячна заробітна плата в розмірі ${amt(d.salary)} крон брутто. ${payDateNote}`
     : en
-      ? `The Employee is entitled to an hourly wage of CZK ${amt(d.hourlyRate)} per hour gross.`
-      : `Працівнику належить погодинна заробітна плата в розмірі ${amt(d.hourlyRate)} крон за годину брутто.`;
+      ? `The Employee is entitled to an hourly wage of CZK ${amt(d.hourlyRate)} per hour gross. ${payDateNote}`
+      : `Працівнику належить погодинна заробітна плата в розмірі ${amt(d.hourlyRate)} крон за годину брутто. ${payDateNote}`;
   const workTimeClause = d.workHours
     ? en
       ? `The agreed weekly working time is ${txt(d.workHours)} hours. Schedule of working time: ${txt(d.workSchedule, 'Monday–Friday, 8:00–17:00')}.`
@@ -72,7 +75,7 @@ function clauses(locale: L, d: StoredContractData) {
       case 'flat_rate':
         return en
           ? 'For each commenced hour of remote work the Employee is entitled to a flat-rate reimbursement of costs in the amount set by the current decree of the Ministry of Labour and Social Affairs under § 190a(3) to (6) of the Labour Code, unless the Employer sets a higher amount in writing.'
-          : 'За кожну розпочату годину дистанційної роботи працівнику належить паушальне відшкодування витрат у розмірі, встановленому чинним указом Міністерства праці та соціальних справ відповідно до § 190a ч. 3–6 ТК, якщо роботодавець письмово не встановив вищу суму.';
+          : 'За кожну розпочату годину дистанційної роботи працівнику належить паушальне відшкодування витрат у розмірі, встановленому чинною постановою (vyhláška) Міністерства праці та соціальних справ відповідно до § 190a ч. 3–6 ТК, якщо роботодавець письмово не встановив вищу суму.';
       case 'none':
         return en
           ? 'The contracting parties agree in writing in advance that the Employee is not entitled to reimbursement of costs in connection with remote work (§ 190a(2) of the Labour Code). This does not affect compensation for wear and tear of the Employee’s own equipment if separately agreed under § 190 of the Labour Code.'
@@ -96,16 +99,16 @@ function en(d: StoredContractData, hasPremium: boolean): ParaPair[] {
       body: [
         `The Employee undertakes that, for ${txt(d.nonCompetePeriod, '12')} months after the end of the employment, the Employee will not carry out any gainful activity identical to the Employer's business or of a competitive nature towards the Employer (§ 310 of the Labour Code).`,
         'For complying with this undertaking the Employee is entitled to monetary compensation of at least half of the average monthly earnings for each month of compliance. The compensation is payable monthly in arrears, always by the 15th day of the calendar month following the month for which it is due.',
-        'The non-compete clause is limited in subject matter, time and territory with regard to the nature of the information to which the Employee had access. The Employer is entitled to withdraw from the non-compete clause during the Employee’s employment (§ 310(4) of the Labour Code).',
+        'The non-compete clause is defined by the subject of activity and the period stated in the preceding paragraphs. The Employer may withdraw from the non-compete clause in writing only during the Employee’s employment (§ 310(4) and (6) of the Labour Code).',
         'In the event of a breach of the non-compete clause, the Employee shall return the monetary compensation received for the months in which the undertaking was not complied with; this does not affect the Employer’s claim for compensation for demonstrably incurred damage.',
       ],
     }] : []),
     {
-      title: 'IX. CONFIDENTIALITY AND PROTECTION OF TRADE SECRETS',
+      title: `${d.nonCompete ? 'IX' : 'VIII'}. CONFIDENTIALITY AND PROTECTION OF TRADE SECRETS`,
       body: [
         'The Employee shall maintain confidentiality about all facts learned in connection with the performance of the Employee’s job that are marked as confidential or whose nature obviously makes them confidential.',
         'The duty of confidentiality lasts for the duration of the employment and for a further 3 years after its end.',
-        'For damage caused by the Employee through a breach of the duty of confidentiality, the Employee is liable to the extent laid down in § 257 of the Labour Code. Where the damage was caused intentionally or under the influence of alcohol or other addictive substances, the Employee is liable for the damage in full (§ 257(3) of the Labour Code). Note: a contractual penalty to the detriment of the employee is not agreed in an employment relationship (§ 346d of the Labour Code).',
+        'For damage caused by the Employee through a breach of the duty of confidentiality, the Employee is liable to the extent laid down in § 257 of the Labour Code. Where the damage was caused intentionally, while intoxicated or after the abuse of other addictive substances, the cap on compensation of four and a half times the average monthly earnings does not apply (§ 257(2) of the Labour Code); for damage caused intentionally the Employer may also claim compensation for lost profit (§ 257(3) of the Labour Code). Note: a contractual penalty to the detriment of the employee is not agreed in an employment relationship (§ 346d of the Labour Code).',
       ],
     },
   ] : [];
@@ -177,14 +180,14 @@ function en(d: StoredContractData, hasPremium: boolean): ParaPair[] {
     {
       title: 'VII. TERMINATION OF EMPLOYMENT',
       body: [
-        'The employment may be terminated: by agreement, by notice, by immediate termination or by expiry of the agreed term (§ 48 of the Labour Code).',
-        `The notice period is ${monthsIn('en', c.effectiveNoticeMonths)} and begins on the day the notice is delivered to the other party; it ends on the day whose number corresponds to that day, or on the last day of the month (§ 51 of the Labour Code). For notice given by the Employer on the grounds under § 52(f) to (h) of the Labour Code it is at least one month. A different running or length may be agreed only in writing and on the same terms for both parties, except for an advantage for the Employee permitted by law.`,
+        'The employment may be terminated: by agreement, by notice, by immediate termination, by termination during the probationary period, if agreed, or by expiry of the agreed term in the case of fixed-term employment (§ 48 of the Labour Code).',
+        `The notice period is ${monthsIn('en', c.effectiveNoticeMonths)} and begins on the day the notice is delivered to the other party; it ends on the day whose number corresponds to that day, or on the last day of the month (§ 51 of the Labour Code). For notice given by the Employer on the grounds under § 52(f) to (h) of the Labour Code it is at least one month. The notice period may be extended or its running changed only by written agreement, equally for the Employer and the Employee; this does not apply to notice under § 52(f) to (h) of the Labour Code (§ 51(3) of the Labour Code).`,
         'Notice given by the Employer must state its grounds (§ 52 of the Labour Code). Notice given by the Employee may be given for any reason or without stating a reason.',
       ],
     },
     ...premium,
     {
-      title: `${hasPremium ? 'X' : 'VIII'}. FINAL PROVISIONS`,
+      title: `${hasPremium ? (d.nonCompete ? 'X' : 'IX') : 'VIII'}. FINAL PROVISIONS`,
       body: [
         'The employment contract is governed by Act No. 262/2006 Coll., the Labour Code, as amended, and subsidiarily by Act No. 89/2012 Coll., the Civil Code.',
         'The employment contract must be in writing and each contracting party must receive one copy (§ 34(2) and (5) of the Labour Code). The parties conclude it no later than on the agreed day of commencement of work.',
@@ -192,10 +195,9 @@ function en(d: StoredContractData, hasPremium: boolean): ParaPair[] {
         'The Contract is executed in two counterparts; the Employer and the Employee each receive one counterpart (§ 34(5) of the Labour Code).',
         'Amendments to the employment contract are valid only in the form of written, numbered and signed addenda (§ 564 of the Civil Code).',
         'The invalidity of any individual provision of the Contract does not affect the validity of the other provisions.',
-        'Neither contracting party is liable for failure to perform non-monetary obligations caused by force majeure (vis maior), i.e. an extraordinary, unforeseeable and insurmountable event (§ 2913(2) of the Civil Code). Force majeure does not apply to the obligation to pay a sum of money. A party affected by force majeure shall inform the other party in writing without delay and resume performance without delay once the obstacle has ceased.',
       ],
     },
-    { title: `${hasPremium ? 'XI' : 'IX'}. SIGNATURES`, body: [] },
+    { title: `${hasPremium ? (d.nonCompete ? 'XI' : 'X') : 'IX'}. SIGNATURES`, body: [] },
   ];
 
   if (c.isEmployerStart) {
@@ -245,7 +247,7 @@ function en(d: StoredContractData, hasPremium: boolean): ParaPair[] {
         `The Employer hands over the following work equipment to the Employee: ${txt(d.workEquipment)}.`,
         `Condition of the equipment and accessories at handover: ${txt(d.equipmentCondition, 'functional, without apparent defects; add any deviations when signing')}.`,
         'The Employee confirms receipt of the above equipment, undertakes to take proper care of it, to protect access credentials and to use the equipment in accordance with work instructions. The Employee shall inform the Employer of any fault, loss or security incident without undue delay.',
-        'On termination of the employment or at the Employer’s request, the Employee shall return the equipment and all accessories in a condition corresponding to ordinary wear and tear. This protocol does not in itself constitute an agreement on liability for loss of entrusted items under § 252 of the Labour Code.',
+        'On termination of the employment or at the Employer’s request, the Employee shall return the equipment and all accessories in a condition corresponding to ordinary wear and tear. This protocol is a written confirmation of the entrustment of items under § 255(1) of the Labour Code. It does not replace an agreement on liability for the loss of entrusted items; that agreement must be made in writing and is required for each item whose price exceeds CZK 50,000 (§ 255(2) and (5) of the Labour Code).',
         'Date and place of handover: ................................  Identification / serial numbers: ................................................',
         'Signature of the person handing over: ................................  Signature of the person taking over: ................................',
       ],
@@ -259,7 +261,7 @@ function en(d: StoredContractData, hasPremium: boolean): ParaPair[] {
         '[ ] The information under § 37 of the Labour Code was provided to the Employee no later than 7 days after the employment arose and proof of handover is filed.',
         '[ ] The pre-employment occupational medical examination was verified, where required by the type of work and the current legislation.',
         '[ ] On commencement, the Employee was acquainted with the work rules, internal regulations, the collective agreement, occupational health and safety and fire protection (§ 37(5) of the Labour Code).',
-        '[ ] The Employer’s current registration, record-keeping and notification obligations towards the social security authorities and other competent institutions were fulfilled.',
+        '[ ] The Employee was registered with the social security authority before the work began, and the other registration, record-keeping and notification obligations towards the competent institutions were fulfilled.',
         '[ ] Wage and bank details, the pay date, the working time schedule, holiday and a contact person were communicated to the Employee.',
         '[ ] For remote work, a written agreement under § 317 of the Labour Code was signed and the cost reimbursement regime under § 190a of the Labour Code was set.',
         '[ ] Equipment, access rights, keys and security authorisations handed over were recorded and the Employee confirmed receipt.',
@@ -281,16 +283,16 @@ function ua(d: StoredContractData, hasPremium: boolean): ParaPair[] {
       body: [
         `Працівник зобов’язується протягом ${txt(d.nonCompetePeriod, '12')} місяців після припинення трудових відносин не здійснювати прибуткову діяльність, яка була б тотожною предмету діяльності роботодавця або мала б щодо роботодавця конкурентний характер (§ 310 ТК).`,
         'За дотримання цього зобов’язання працівнику належить грошова компенсація в розмірі щонайменше половини середнього місячного заробітку за кожен місяць виконання зобов’язання. Компенсація виплачується щомісяця за минулий період, щоразу до 15-го числа календарного місяця, що настає за місяцем, за який вона належить.',
-        'Застереження про неконкуренцію обмежене за предметом, часом і територією з урахуванням характеру інформації, до якої працівник мав доступ. Роботодавець має право відмовитися від застереження про неконкуренцію протягом тривалості трудових відносин працівника (§ 310 ч. 4 ТК).',
+        'Застереження про неконкуренцію визначене предметом діяльності та строком відповідно до попередніх абзаців. Роботодавець може письмово відмовитися від застереження про неконкуренцію лише протягом тривалості трудових відносин працівника (§ 310 ч. 4 і 6 ТК).',
         'У разі порушення застереження про неконкуренцію працівник зобов’язаний повернути отриману грошову компенсацію за місяці, протягом яких він не дотримувався зобов’язання; це не зачіпає права роботодавця на відшкодування доведено завданої шкоди.',
       ],
     }] : []),
     {
-      title: 'IX. КОНФІДЕНЦІЙНІСТЬ ТА ЗАХИСТ КОМЕРЦІЙНОЇ ТАЄМНИЦІ',
+      title: `${d.nonCompete ? 'IX' : 'VIII'}. КОНФІДЕНЦІЙНІСТЬ ТА ЗАХИСТ КОМЕРЦІЙНОЇ ТАЄМНИЦІ`,
       body: [
         'Працівник зобов’язаний зберігати конфіденційність щодо всіх фактів, про які він дізнався у зв’язку з виконанням своєї роботи і які позначені як конфіденційні або конфіденційність яких очевидно випливає з їхнього характеру.',
         'Обов’язок конфіденційності діє протягом тривалості трудових відносин і ще 3 роки після їх припинення.',
-        'За шкоду, заподіяну працівником порушенням обов’язку конфіденційності, працівник відповідає в обсязі, встановленому § 257 ТК. У разі умисного заподіяння шкоди або шкоди, заподіяної в стані алкогольного чи іншого наркотичного сп’яніння, працівник відповідає за шкоду в повному обсязі (§ 257 ч. 3 ТК). Примітка: договірний штраф на шкоду працівнику в трудових відносинах не погоджується (§ 346d ТК).',
+        'За шкоду, заподіяну працівником порушенням обов’язку конфіденційності, працівник відповідає в обсязі, встановленому § 257 ТК. Якщо шкоду заподіяно умисно, у стані алкогольного сп’яніння або після зловживання іншими речовинами, що викликають залежність, обмеження розміру відшкодування чотирма з половиною середніми місячними заробітками не застосовується (§ 257 ч. 2 ТК); у разі умисно заподіяної шкоди роботодавець може вимагати також відшкодування упущеної вигоди (§ 257 ч. 3 ТК). Примітка: договірний штраф на шкоду працівнику в трудових відносинах не погоджується (§ 346d ТК).',
       ],
     },
   ] : [];
@@ -362,14 +364,14 @@ function ua(d: StoredContractData, hasPremium: boolean): ParaPair[] {
     {
       title: 'VII. ПРИПИНЕННЯ ТРУДОВИХ ВІДНОСИН',
       body: [
-        'Трудові відносини можуть бути припинені: за згодою сторін, шляхом розірвання за повідомленням (výpověď), негайного розірвання або закінчення погодженого строку (§ 48 ТК).',
-        `Строк попередження становить ${monthsIn('ua', c.effectiveNoticeMonths)} і починається в день доставки повідомлення про розірвання іншій стороні; він закінчується в день, число якого збігається з цим днем, або в останній день місяця (§ 51 ТК). У разі розірвання роботодавцем з підстав, передбачених § 52 п. f)–h) ТК, він становить щонайменше один місяць. Інший порядок перебігу або іншу тривалість можна погодити лише письмово та на однакових умовах для обох сторін, за винятком дозволеного законом покращення становища працівника.`,
+        'Трудові відносини можуть бути припинені: за згодою сторін, шляхом розірвання за повідомленням (výpověď), негайного розірвання, розірвання під час випробувального строку, якщо його погоджено, або закінчення погодженого строку в разі трудових відносин на визначений строк (§ 48 ТК).',
+        `Строк попередження становить ${monthsIn('ua', c.effectiveNoticeMonths)} і починається в день доставки повідомлення про розірвання іншій стороні; він закінчується в день, число якого збігається з цим днем, або в останній день місяця (§ 51 ТК). У разі розірвання роботодавцем з підстав, передбачених § 52 п. f)–h) ТК, він становить щонайменше один місяць. Продовжити строк попередження або змінити порядок його перебігу можна лише письмовою угодою, однаково для роботодавця і працівника; це не стосується розірвання відповідно до § 52 п. f)–h) ТК (§ 51 ч. 3 ТК).`,
         'Розірвання з боку роботодавця має бути обґрунтованим (§ 52 ТК). Розірвання з боку працівника може бути здійснене з будь-якої причини або без зазначення причини.',
       ],
     },
     ...premium,
     {
-      title: `${hasPremium ? 'X' : 'VIII'}. ПРИКІНЦЕВІ ПОЛОЖЕННЯ`,
+      title: `${hasPremium ? (d.nonCompete ? 'X' : 'IX') : 'VIII'}. ПРИКІНЦЕВІ ПОЛОЖЕННЯ`,
       body: [
         'Трудовий договір регулюється Законом № 262/2006 Sb., Трудовий кодекс, з наступними змінами, та субсидіарно Законом № 89/2012 Sb., Цивільний кодекс.',
         'Трудовий договір має бути укладений у письмовій формі, і кожна сторона договору повинна отримати один примірник (§ 34 ч. 2 і 5 ТК). Сторони укладають його не пізніше дня погодженого початку роботи.',
@@ -377,10 +379,9 @@ function ua(d: StoredContractData, hasPremium: boolean): ParaPair[] {
         'Договір складено у двох однакових примірниках; роботодавець і працівник отримують по одному примірнику (§ 34 ч. 5 ТК).',
         'Зміни трудового договору дійсні лише у формі письмових, пронумерованих і підписаних додаткових угод (§ 564 ЦК).',
         'Недійсність окремого положення Договору не впливає на дійсність інших положень.',
-        'Жодна зі сторін не відповідає за невиконання негрошових обов’язків, спричинене непереборною силою (vis maior), тобто надзвичайною, непередбачуваною та непереборною подією (§ 2913 ч. 2 ЦК). Непереборна сила не поширюється на обов’язок сплатити грошову суму. Сторона, яка зазнала дії непереборної сили, зобов’язана негайно письмово повідомити іншу сторону та після усунення перешкоди негайно продовжити виконання.',
       ],
     },
-    { title: `${hasPremium ? 'XI' : 'IX'}. ПІДПИСИ`, body: [] },
+    { title: `${hasPremium ? (d.nonCompete ? 'XI' : 'X') : 'IX'}. ПІДПИСИ`, body: [] },
   ];
 
   if (c.isEmployerStart) {
@@ -430,7 +431,7 @@ function ua(d: StoredContractData, hasPremium: boolean): ParaPair[] {
         `Роботодавець передає працівнику таке робоче обладнання: ${txt(d.workEquipment)}.`,
         `Стан обладнання та приладдя під час передачі: ${txt(d.equipmentCondition, 'справне, без очевидних дефектів; можливі відхилення доповніть під час підписання')}.`,
         'Працівник підтверджує отримання зазначеного обладнання, зобов’язується дбайливо з ним поводитися, захищати облікові дані для доступу та використовувати обладнання відповідно до робочих вказівок. Про несправність, втрату чи інцидент безпеки він без зайвої затримки повідомляє роботодавця.',
-        'Після припинення трудових відносин або на вимогу роботодавця працівник повертає обладнання та все приладдя в стані, що відповідає звичайному зношенню. Цей акт сам по собі не є угодою про відповідальність за втрату довірених речей відповідно до § 252 ТК.',
+        'Після припинення трудових відносин або на вимогу роботодавця працівник повертає обладнання та все приладдя в стані, що відповідає звичайному зношенню. Цей акт є письмовим підтвердженням довірення речей відповідно до § 255 ч. 1 ТК. Він не замінює угоду про відповідальність за втрату довірених речей; така угода має бути укладена письмово і потрібна для кожної речі, ціна якої перевищує 50 000 крон (§ 255 ч. 2 і 5 ТК).',
         'Дата та місце передачі: ................................  Ідентифікація / серійні номери: ................................................',
         'Підпис особи, яка передає: ................................  Підпис особи, яка приймає: ................................',
       ],
@@ -444,7 +445,7 @@ function ua(d: StoredContractData, hasPremium: boolean): ParaPair[] {
         '[ ] Інформацію відповідно до § 37 ТК передано працівнику не пізніше ніж через 7 днів після виникнення трудових відносин, і підтвердження передачі збережено.',
         '[ ] Перевірено проходження попереднього медичного огляду з питань гігієни праці, якщо його вимагають вид роботи та чинне законодавство.',
         '[ ] Під час прийому на роботу працівника ознайомлено з правилами внутрішнього трудового розпорядку, внутрішніми нормативними актами, колективним договором, охороною праці та пожежною безпекою (§ 37 ч. 5 ТК).',
-        '[ ] Виконано чинні реєстраційні, облікові та повідомні обов’язки роботодавця щодо органів соціального забезпечення та інших компетентних установ.',
+        '[ ] Працівника зареєстровано в органі соціального забезпечення до початку роботи, та виконано інші реєстраційні, облікові й повідомні обов’язки щодо компетентних установ.',
         '[ ] Працівнику повідомлено дані щодо заробітної плати та банківські реквізити, день виплати, розклад робочого часу, відпустку та контактну особу.',
         '[ ] Для дистанційної роботи підписано письмову угоду відповідно до § 317 ТК і встановлено режим відшкодування витрат відповідно до § 190a ТК.',
         '[ ] Передане обладнання, доступи, ключі та дозволи безпеки зафіксовано, і працівник підтвердив їх отримання.',

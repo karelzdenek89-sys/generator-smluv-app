@@ -15,6 +15,9 @@ import { DEFAULT_OG_IMAGE, canonicalUrl } from '@/lib/seo/site';
 
 type RouteProps = { params: Promise<{ audience: string }> };
 
+/** Stav položek radaru se mění dnem účinnosti, stránka se proto průběžně obnovuje. */
+export const revalidate = 3600;
+
 export const dynamicParams = false;
 
 function resolveAudience(slug: string): LegalAudience | null {

@@ -58,7 +58,7 @@ const groups: ContractGroup[] = [
     items: [
       {
         title:       'Nájemní smlouva',
-        description: 'Pro pronájem bytu nebo domu. Kauce, pravidla pro zvířata a Airbnb, výpovědní lhůty a předávací protokol.',
+        description: 'Pro pronájem bytu nebo domu. Kauce, pravidla pro zvířata a Airbnb, výpovědní lhůty a stav bytu při předání.',
         href:        '/najem',
         price:       'od 99 Kč',
         accentKey:   'lease',
@@ -143,7 +143,7 @@ const groups: ContractGroup[] = [
         price:       'od 99 Kč',
         accentKey:   'nda',
         highlight:   'Jednostranná i oboustranná',
-        paragraph:   '§ 504 OZ + GDPR',
+        paragraph:   '§ 1746 a § 504 OZ',
       },
       {
         title:       'Smlouva o spolupráci',

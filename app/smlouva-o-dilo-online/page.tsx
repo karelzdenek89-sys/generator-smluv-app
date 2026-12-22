@@ -38,15 +38,15 @@ const faq = [
   },
   {
     q: 'Musím v smlouvě uvést cenu?',
-    a: 'Ano. Cenu lze sjednat pevnou částkou, hodinovou sazbou nebo odkazem na ceník. Pokud cena není určena, platí cena obvyklá — to je riziková situace pro obě strany.',
+    a: 'Nemusíte, ale doporučujeme to. Chtěly-li strany uzavřít smlouvu bez určení ceny, platí cena obvyklá v době uzavření smlouvy (§ 2586 odst. 2 OZ), a o její výši se pak snadno vede spor.',
   },
   {
     q: 'Co jsou záruky a reklamace u smlouvy o dílo?',
-    a: 'Zhotovitel odpovídá za vady díla po záruční dobu. U stavebních prací platí zákonná záruční doba 5 let. V smlouvě lze záruční dobu sjednat i delší.',
+    a: 'Zhotovitel odpovídá za vady, které má dílo při předání. Vady oznamte bez zbytečného odkladu, nejpozději do 2 let od předání (§ 2618 OZ), skryté vady stavby do 5 let od převzetí (§ 2629 OZ). Záruka za jakost je navíc a vzniká, jen když ji zhotovitel poskytne, například ve smlouvě.',
   },
   {
     q: 'Co když objednatel nezaplatí?',
-    a: 'Smlouva může obsahovat klauzuli o smluvní pokutě za prodlení s platbou, zákonném úroku z prodlení a podmínkách zadržení díla do zaplacení.',
+    a: 'Při prodlení s platbou náleží zhotoviteli úrok z prodlení ze zákona (§ 1970 OZ). Ve smlouvě lze sjednat i smluvní pokutu za prodlení.',
   },
 ];
 
@@ -66,7 +66,7 @@ export default function SmlouvaODiloOnlinePage() {
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: "{\"@context\": \"https://schema.org\", \"@type\": \"FAQPage\", \"mainEntity\": [{\"@type\": \"Question\", \"name\": \"Co mus\u00ed smlouva o d\u00edlo obsahovat?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"Smlouva o d\u00edlo (\u00a7 2586 OZ) mus\u00ed p\u0159esn\u011b vymezit d\u00edlo (co m\u00e1 b\u00fdt zhotoveno), cenu nebo zp\u016fsob jej\u00edho ur\u010den\u00ed a term\u00edn dokon\u010den\u00ed. \u010c\u00edm p\u0159esn\u011bj\u0161\u00ed popis d\u00edla, t\u00edm snaz\u0161\u00ed je \u0159e\u0161it spory o kvalitu nebo rozsah.\"}}, {\"@type\": \"Question\", \"name\": \"Kdy pou\u017e\u00edt smlouvu o d\u00edlo m\u00edsto smlouvy o slu\u017eb\u00e1ch?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"Smlouvu o d\u00edlo pou\u017eijte tehdy, kdy\u017e v\u00fdsledkem je konkr\u00e9tn\u00ed d\u00edlo \u2014 v\u00fdrobek, stavba, software, design. Smlouvu o slu\u017eb\u00e1ch pou\u017eijte, pokud se sjedn\u00e1v\u00e1 pr\u016fb\u011b\u017en\u00e1 \u010dinnost (poradenstv\u00ed, spr\u00e1va, maintenance).\"}}, {\"@type\": \"Question\", \"name\": \"Jak zakotvit smluvn\u00ed pokutu?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"Smluvn\u00ed pokuta za prodlen\u00ed se sjedn\u00e1v\u00e1 jako % z ceny d\u00edla za ka\u017ed\u00fd den prodlen\u00ed, nebo jako pevn\u00e1 \u010d\u00e1stka. Bez smluvn\u00ed pokuty m\u00e1te n\u00e1rok pouze na n\u00e1hradu \u0161kody, kterou mus\u00edte prok\u00e1zat.\"}}, {\"@type\": \"Question\", \"name\": \"Kdo vlastn\u00ed v\u00fdsledek d\u00edla?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"V\u00fdsledek d\u00edla p\u0159ech\u00e1z\u00ed na objednatele p\u0159ed\u00e1n\u00edm a zaplacen\u00edm ceny. Pokud d\u00edlo vzniklo autorskou tvorbou (software, grafika), je vhodn\u00e9 v\u00fdslovn\u011b sjednat licenci nebo p\u0159evod autorsk\u00fdch pr\u00e1v ve smlouv\u011b.\"}}]}".replace(/</g, '\\u003c') }}
+        dangerouslySetInnerHTML={{ __html: "{\"@context\": \"https://schema.org\", \"@type\": \"FAQPage\", \"mainEntity\": [{\"@type\": \"Question\", \"name\": \"Co mus\u00ed smlouva o d\u00edlo obsahovat?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"Smlouva o d\u00edlo (\u00a7 2586 OZ) mus\u00ed p\u0159esn\u011b vymezit d\u00edlo (co m\u00e1 b\u00fdt zhotoveno). Cenu a term\u00edn dokon\u010den\u00ed doporu\u010dujeme sjednat tak\u00e9; bez ur\u010den\u00ed ceny plat\u00ed cena obvykl\u00e1. \u010c\u00edm p\u0159esn\u011bj\u0161\u00ed popis d\u00edla, t\u00edm snaz\u0161\u00ed je \u0159e\u0161it spory o kvalitu nebo rozsah.\"}}, {\"@type\": \"Question\", \"name\": \"Kdy pou\u017e\u00edt smlouvu o d\u00edlo m\u00edsto smlouvy o slu\u017eb\u00e1ch?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"Smlouvu o d\u00edlo pou\u017eijte tehdy, kdy\u017e v\u00fdsledkem je konkr\u00e9tn\u00ed d\u00edlo \u2014 v\u00fdrobek, stavba, software, design. Smlouvu o slu\u017eb\u00e1ch pou\u017eijte, pokud se sjedn\u00e1v\u00e1 pr\u016fb\u011b\u017en\u00e1 \u010dinnost (poradenstv\u00ed, spr\u00e1va, maintenance).\"}}, {\"@type\": \"Question\", \"name\": \"Jak zakotvit smluvn\u00ed pokutu?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"Smluvn\u00ed pokuta za prodlen\u00ed se sjedn\u00e1v\u00e1 jako % z ceny d\u00edla za ka\u017ed\u00fd den prodlen\u00ed, nebo jako pevn\u00e1 \u010d\u00e1stka. Bez smluvn\u00ed pokuty m\u00e1te n\u00e1rok pouze na n\u00e1hradu \u0161kody, kterou mus\u00edte prok\u00e1zat.\"}}, {\"@type\": \"Question\", \"name\": \"Kdo vlastn\u00ed v\u00fdsledek d\u00edla?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"U hmotn\u00e9 v\u011bci rozhoduje smlouva a \u00a7 2599 OZ. Pokud vzniklo autorsk\u00e9 d\u00edlo (software, grafika), sjednejte ve smlouv\u011b licenci; majetkov\u00e1 autorsk\u00e1 pr\u00e1va p\u0159ev\u00e9st nelze.\"}}]}".replace(/</g, '\\u003c') }}
       />
       <DocumentLandingPage
         path="/smlouva-o-dilo-online"
@@ -82,7 +82,7 @@ export default function SmlouvaODiloOnlinePage() {
           items: [
             { title: 'Řemeslníci a živnostníci', text: 'Stavební práce, malování, rekonstrukce, montáže. Jasná cena, termín předání a záruky.' },
             { title: 'Freelanceři a agentury', text: 'Weby, grafika, software, marketing. IP práva, milníky, podmínky revizí a předání.' },
-            { title: 'Stavební firmy', text: '5letá zákonná záruka na stavební práce. Podmínky předání, vícepráce, kolaudace.' },
+            { title: 'Stavební firmy', text: 'Podmínky předání, vícepráce, záruka a lhůty pro oznámení skrytých vad stavby.' },
             { title: 'Objednatelé', text: 'Chráníte se před nedodáním, zpožděním nebo nekvalitním výstupem — sankce v smlouvě fungují.' },
           ],
         }}
@@ -90,14 +90,14 @@ export default function SmlouvaODiloOnlinePage() {
           title: 'Co smlouva o dílo obsahuje',
           list: [
             'Přesný popis předmětu díla a specifikace výstupu',
-            'Cena díla — pevná, hodinová nebo dle ceníku',
+            'Cena díla a údaj o DPH',
             'Termín zahájení a dokončení, případné milníky',
             'Platební podmínky — záloha, splátky, doplatek po předání',
             'Podmínky předání a akceptace díla',
             'Záruční doba a odpovědnost za vady',
             'Smluvní pokuty za prodlení s předáním nebo platbou',
             'Podmínky pro vícepráce a změny rozsahu',
-            'Vlastnictví IP práv po zaplacení',
+            'Licence k výsledku po zaplacení ceny',
             'Podmínky odstoupení od smlouvy',
           ],
         }}

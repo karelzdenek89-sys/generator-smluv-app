@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { isValidMoney, parseMoney } from '@/lib/money';
+import { isCashOverLimit, isValidMoney, parseMoney } from '@/lib/money';
+import { getNonCompeteIssue } from '@/lib/non-compete';
 import {
   getDppLegalIssues,
   getEmploymentLegalIssues,
@@ -17,6 +18,8 @@ export type ContractType = (typeof CONTRACT_TYPES)[number];
 const text = z.string().trim().min(1).max(20_000);
 const shortText = z.string().trim().min(1).max(500);
 const optionalText = z.string().max(20_000).optional();
+/** Zákon č. 254/2004 Sb., § 4: nad 270 000 Kč jen bezhotovostně. */
+const CASH_LIMIT_MESSAGE = 'Platba v hotovosti nad 270 000 Kč není možná. Zvolte bankovní převod.';
 /**
  * Validates only — the original string is passed through to document rendering
  * untouched, so accepting more notations cannot change what a contract says.
@@ -53,6 +56,7 @@ const role = {
 const schemas: Record<ContractType, z.ZodType<Record<string, unknown>>> = {
   lease: base.extend({
     partnerUserRole: role.lease,
+    paymentDay: optionalNumber,
     landlordName: shortText,
     tenantName: shortText,
     flatAddress: text,
@@ -74,6 +78,10 @@ const schemas: Record<ContractType, z.ZodType<Record<string, unknown>>> = {
     if (depStr && Number(depStr.replace(',', '.')) < 0) {
       ctx.addIssue({ code: 'custom', path: ['depositAmount'], message: 'Kauce nemůže být záporná.' });
     }
+    const dayStr = String(data.paymentDay ?? '').trim();
+    if (dayStr && !(Number(dayStr) >= 5 && Number(dayStr) <= 31)) {
+      ctx.addIssue({ code: 'custom', path: ['paymentDay'], message: 'Den splatnosti nájemného musí být 5 až 31.' });
+    }
   }),
   car_sale: base.extend({
     partnerUserRole: role.car,
@@ -82,6 +90,11 @@ const schemas: Record<ContractType, z.ZodType<Record<string, unknown>>> = {
     carMake: shortText,
     carVIN: shortText,
     priceAmount: money,
+    paymentMethod: z.string().optional(),
+  }).superRefine((data, ctx) => {
+    if (data.paymentMethod === 'cash' && isCashOverLimit(data.priceAmount)) {
+      ctx.addIssue({ code: 'custom', path: ['paymentMethod'], message: CASH_LIMIT_MESSAGE });
+    }
   }),
   gift: base.extend({
     donorName: shortText,
@@ -90,6 +103,10 @@ const schemas: Record<ContractType, z.ZodType<Record<string, unknown>>> = {
     amount: optionalText,
     carVIN: optionalText,
     thingDescription: optionalText,
+    currency: z.string().optional(),
+    transferMethod: z.string().optional(),
+    withReservation: z.boolean().optional(),
+    reservationDescription: optionalText,
   }).superRefine((data, ctx) => {
     if (data.giftType === 'property') {
       ctx.addIssue({ code: 'custom', path: ['giftType'], message: 'Generátor nepřijímá nové objednávky darovacích smluv pro nemovitosti.' });
@@ -102,6 +119,12 @@ const schemas: Record<ContractType, z.ZodType<Record<string, unknown>>> = {
     } as const;
     const [field, label] = requiredByType[data.giftType];
     if (!data[field]?.trim()) ctx.addIssue({ code: 'custom', path: [field], message: `${label} je povinný údaj.` });
+    if (data.giftType === 'money' && data.transferMethod === 'cash' && isCashOverLimit(data.amount, data.currency)) {
+      ctx.addIssue({ code: 'custom', path: ['transferMethod'], message: CASH_LIMIT_MESSAGE });
+    }
+    if (data.withReservation && !data.reservationDescription?.trim()) {
+      ctx.addIssue({ code: 'custom', path: ['reservationDescription'], message: 'Popis podmínky daru je povinný.' });
+    }
   }),
   work_contract: base.extend({
     partnerUserRole: role.work,
@@ -140,7 +163,11 @@ const schemas: Record<ContractType, z.ZodType<Record<string, unknown>>> = {
     installmentAmount: z.union([z.string(), z.number()]).optional(),
     securityType: z.string().optional(),
     guarantorName: optionalText,
+    transferMethod: z.string().optional(),
   }).superRefine((data, ctx) => {
+    if (data.transferMethod === 'cash' && isCashOverLimit(data.loanAmount)) {
+      ctx.addIssue({ code: 'custom', path: ['transferMethod'], message: CASH_LIMIT_MESSAGE });
+    }
     const intRaw = String(data.interestRate ?? '').trim();
     if (intRaw && Number(intRaw.replace(',', '.')) < 0) {
       ctx.addIssue({ code: 'custom', path: ['interestRate'], message: 'Úroková sazba nemůže být záporná.' });
@@ -159,15 +186,26 @@ const schemas: Record<ContractType, z.ZodType<Record<string, unknown>>> = {
     disclosingName: shortText,
     receivingName: shortText,
     confidentialInfoDesc: text,
+  }).superRefine((data, ctx) => {
+    const issue = getNonCompeteIssue(data);
+    if (issue) ctx.addIssue({ code: 'custom', path: [issue.field], message: issue.message });
   }),
   general_sale: base.extend({
     sellerName: shortText,
     buyerName: shortText,
-    itemDescription: text,
+    itemDescription: optionalText,
     price: money,
+    currency: z.string().optional(),
+    paymentMethod: z.string().optional(),
     itemType: z.string().optional(),
     carVIN: optionalText,
   }).superRefine((data, ctx) => {
+    if (data.itemType !== 'car' && !data.itemDescription?.trim()) {
+      ctx.addIssue({ code: 'custom', path: ['itemDescription'], message: 'Popis předmětu je povinný.' });
+    }
+    if (data.paymentMethod === 'cash' && isCashOverLimit(data.price, data.currency)) {
+      ctx.addIssue({ code: 'custom', path: ['paymentMethod'], message: CASH_LIMIT_MESSAGE });
+    }
     if (data.itemType === 'car' && !data.carVIN?.trim()) {
       ctx.addIssue({ code: 'custom', path: ['carVIN'], message: 'VIN vozidla je povinné.' });
     }
@@ -183,6 +221,10 @@ const schemas: Record<ContractType, z.ZodType<Record<string, unknown>>> = {
     salary: optionalMoney,
     hourlyRate: optionalMoney,
     workHours: optionalNumber,
+    breakMinutes: optionalNumber,
+    vacationWeeks: optionalNumber,
+    nonCompete: z.boolean().optional(),
+    nonCompetePeriod: optionalNumber,
     noticePeriod: optionalNumber,
     trialPeriodMonths: optionalNumber,
     employmentType: z.enum(['fixed', 'indefinite']).optional(),
@@ -260,6 +302,7 @@ const schemas: Record<ContractType, z.ZodType<Record<string, unknown>>> = {
     hourlyRate: z.union([z.string(), z.number()]).optional(),
     monthlyFee: z.union([z.string(), z.number()]).optional(),
     totalPrice: z.union([z.string(), z.number()]).optional(),
+    confidentialityPenalty: optionalMoney,
   }).superRefine((data, ctx) => {
     if (![data.hourlyRate, data.monthlyFee, data.totalPrice].some((value) => String(value ?? '').trim())) {
       ctx.addIssue({ code: 'custom', path: ['hourlyRate'], message: 'Alespoň jeden způsob určení ceny je povinný.' });

@@ -13,6 +13,7 @@ type Props = {
     priceAmount: string;
     currency: string;
     vatIncluded: boolean;
+    vatNonPayer: boolean;
   };
   onApply: (fields: WorkPrefill) => void;
 };
@@ -62,7 +63,7 @@ export default function WorkPrefillDialog({ draft, onApply }: Props) {
   const overwritten = [
     draft.workTitle && draft.workTitle !== patch.workTitle && 'název',
     patch.workDescription && draft.workDescription && patch.workDescription !== draft.workDescription && 'popis',
-    patch.priceAmount && (draft.priceAmount || draft.currency !== 'Kč' || draft.vatIncluded) && 'cenu, měnu a DPH',
+    patch.priceAmount && (draft.priceAmount || draft.currency !== 'Kč' || draft.vatIncluded || draft.vatNonPayer) && 'cenu, měnu a DPH',
   ].filter(Boolean);
 
   function apply() {

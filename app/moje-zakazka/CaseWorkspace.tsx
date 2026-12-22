@@ -12,6 +12,7 @@ import { forgetCaseHubAccess } from '@/lib/cases/hub-client-access';
 import {
   CASE_DOCUMENT_DEFINITIONS,
   CASE_DOCUMENT_LIST,
+  isCaseFieldRequired,
   type CaseDocumentDefinition,
 } from '@/lib/cases/documents';
 import type { CaseDocumentKind, CaseStage, PublicCase } from '@/lib/cases/types';
@@ -808,10 +809,11 @@ function DocumentForm({
       <div className="mt-8 grid gap-5 sm:grid-cols-2">
         {definition.fields.map((field) => {
           const id = `doc-${definition.kind}-${field.key}`;
+          const required = isCaseFieldRequired(field, values);
           const common = {
             id,
             name: field.key,
-            required: field.required,
+            required,
             value: values[field.key] ?? '',
             onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
               setValues((current) => ({ ...current, [field.key]: event.target.value })),
@@ -820,7 +822,7 @@ function DocumentForm({
           return (
             <div key={field.key} className={field.type === 'textarea' ? 'sm:col-span-2' : ''}>
               <label htmlFor={id} className="site-form-label">
-                {field.label}{field.required ? ' *' : ''}
+                {field.label}{required ? ' *' : ''}
               </label>
               {field.type === 'textarea' ? (
                 <textarea {...common} rows={3} placeholder={field.placeholder} maxLength={4000} />

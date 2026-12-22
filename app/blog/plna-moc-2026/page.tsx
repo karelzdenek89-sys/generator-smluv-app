@@ -78,8 +78,9 @@ export default function PlnaMoc2026Page() {
         </p>
         <p>
           Zmocněnec jedná jménem zmocnitele — důsledky jeho jednání dopadají přímo na zmocnitele.
-          Pokud zmocněnec překročí rozsah plné moci, zmocnitel za takové jednání neodpovídá
-          (ledaže ho schválí dodatečně).
+          Pokud zmocněnec překročí rozsah plné moci a zmocnitel s tím nesouhlasí, musí to druhé straně
+          oznámit bez zbytečného odkladu poté, co se o jednání dozvěděl. Jinak platí, že překročení
+          schválil (§ 446 OZ).
         </p>
         <div className="rows">
           {[
@@ -113,13 +114,13 @@ export default function PlnaMoc2026Page() {
               zastoupení ve všech právních věcech. Velmi silný nástroj, vyžaduje vysokou důvěru
               ve zmocněnce.
             </p>
-            <p className="post-small">Vhodná pro dlouhodobou nepřítomnost (zahraničí, nemoc). Vyžaduje notářské ověření.</p>
+            <p className="post-small">Vhodná pro dlouhodobou nepřítomnost (zahraničí, nemoc). Musí být písemná (§ 441 odst. 2 OZ), notářský zápis zákon nevyžaduje.</p>
           </div>
         </div>
         <p className="post-note">
           <strong>Upozornění:</strong> Generální plná moc nenahrazuje opatrovnictví ani
-          správu dědictví. Na dispozici s nemovitostmi (prodej, zástavní právo) je vždy nutná speciální plná moc
-          s přesným označením nemovitosti.
+          správu dědictví. Pro dispozici s nemovitostmi (prodej, zástavní právo) doporučujeme speciální plnou moc
+          s přesným označením nemovitosti a úředně ověřeným podpisem.
         </p>
       </section>
       {/* ── SECTION 3 ───────────────────────────── */}
@@ -163,16 +164,16 @@ export default function PlnaMoc2026Page() {
           <div>
             <p><strong>Úředně ověřený podpis (Czech POINT, notář)</strong></p>
             <p>
-              Vyžaduje katastr nemovitostí při podání návrhu na vklad, soudy pro zastoupení v řízení,
-              řada správních úřadů, banky při dispozici s účtem. Ověření provede Czech POINT nebo notář.
+              Potřebujete ho zpravidla pro vklad do katastru nemovitostí, u řady správních úřadů a bank.
+              Soud ho vyžaduje, jen stanoví-li to zákon nebo rozhodne-li tak předseda senátu. Ověření provede Czech POINT nebo notář.
             </p>
           </div>
           <div>
             <p><strong>Notářsky ověřená (notářská) plná moc</strong></p>
             <p>
-              Nutná pro generální plnou moc, prodej nemovitosti jménem zmocnitele (zástavní právo,
-              darování nemovitosti) a zastoupení v zahraničí. Notář sepíše plnou moc jako notářský zápis
-              nebo ověří podpis jako zvláštní úkon.
+              Občanský zákoník ji obecně nevyžaduje, ani u generální plné moci. I pro jednání, které
+              musí mít formu veřejné listiny, stačí písemná plná moc s úředně ověřeným podpisem (§ 441
+              odst. 2 OZ). Pro použití v zahraničí si požadovanou formu ověřte předem.
             </p>
           </div>
         </div>
@@ -193,7 +194,7 @@ export default function PlnaMoc2026Page() {
         <ul>
           {[
             { t: 'Odvolání zmocnitelem', d: 'Zmocnitel může plnou moc kdykoli odvolat — i bez udání důvodu. Odvolání musí být sděleno zmocněnci.' },
-            { t: 'Výpověď zmocněncem', d: 'Zmocněnec může zmocnění odmítnout nebo vypovědět s přiměřenou lhůtou.' },
+            { t: 'Výpověď zmocněncem', d: 'Zmocněnec může zmocnění odmítnout nebo vypovědět (§ 448 OZ).' },
             { t: 'Splnění účelu', d: 'Speciální plná moc zanikne splněním úkonu, ke kterému byla udělena.' },
             { t: 'Uplynutí doby', d: 'Časově omezená plná moc zanikne uplynutím sjednané doby.' },
             { t: 'Smrt nebo zánik', d: 'Smrtí zmocnitele nebo zmocněnce (nebo zánikem právnické osoby) plná moc zaniká — pokud smlouva nestanoví jinak.' },
@@ -215,10 +216,10 @@ export default function PlnaMoc2026Page() {
         <div className="rows">
           {[
             { n: '1', title: 'Příliš obecné vymezení rozsahu', body: 'Plná moc říká „zastupuji v právních věcech" bez bližší specifikace. Třetí osoby nebo úřady ji odmítnou přijmout, protože není jasné, k čemu konkrétně zmocněnec oprávněn je.' },
-            { n: '2', title: 'Chybí ověření podpisu', body: 'Plná moc pro katastr nemovitostí nebo soud nemá úředně ověřený podpis. Řízení je zastaveno nebo návrh odmítnut. Vždy předem ověřte, jakou formu přijímá konkrétní úřad nebo instituce.' },
+            { n: '2', title: 'Chybí ověření podpisu', body: 'Plná moc pro katastr nemovitostí nebo jiný úřad nemá požadovaný úředně ověřený podpis a úřad ji nepřijme. Vždy předem ověřte, jakou formu přijímá konkrétní úřad nebo instituce.' },
             { n: '3', title: 'Plná moc bez data', body: 'Plná moc není datována. Třetí osoby nevědí, zda je aktuální, a mohou ji odmítnout. Vždy datum udělení uveďte.' },
-            { n: '4', title: 'Generální plná moc bez notáře', body: 'Zmocnitel vystaví generální plnou moc bez notářského ověření. Tato forma je pro mnohé účely (dispozice s nemovitostmi) nedostačující a zmocněnec ji nebude moci použít.' },
-            { n: '5', title: 'Zapomenutá plná moc stále platí', body: 'Zmocnitel vystaví plnou moc pro jednorázový úkon, ale po jeho splnění ji výslovně neodvolá. Plná moc nadále platí a zmocněnec může jednat dál — s reálnými důsledky pro zmocnitele.' },
+            { n: '4', title: 'Generální plná moc bez ověřeného podpisu', body: 'Zmocnitel vystaví generální plnou moc bez úředně ověřeného podpisu. Zákon ho obecně nevyžaduje, ale tam, kde ho úřad, banka nebo povaha jednání vyžaduje (typicky nemovitosti), ji zmocněnec nebude moci použít.' },
+            { n: '5', title: 'Zapomenutá plná moc stále platí', body: 'Zmocnitel vystaví plnou moc bez časového omezení a zapomene na ni. Plná moc pro jedno jednání zanikne jeho vykonáním, generální nebo opakovaně použitelná plná moc ale platí, dokud ji neodvoláte.' },
           ].map(c => (
             <div key={c.n}>
               <h3>{c.title}</h3>
@@ -233,10 +234,10 @@ export default function PlnaMoc2026Page() {
         <ul>
           {[
             'Speciální plná moc je bezpečnější — přesně vymezuje, k čemu zmocněnec oprávněn je',
-            'Pro katastr a soudy: úředně ověřený podpis (Czech POINT nebo notář)',
-            'Pro generální plnou moc a dispozice s nemovitostmi: notářský zápis',
+            'Pro katastr nemovitostí a řadu úřadů: úředně ověřený podpis (Czech POINT nebo notář)',
+            'Pro generální plnou moc: písemná forma, notářský zápis zákon nevyžaduje',
             'Vždy uveďte datum udělení — bez data je plná moc zpochybnitelná',
-            'Po splnění účelu plnou moc výslovně odvolejte — i písemně',
+            'Plnou moc, kterou už nepotřebujete, písemně odvolejte',
             'Odvolání oznamte nejen zmocněnci, ale i protistranám, se kterými jednal',
           ].map(t => (
             <li key={t}>

@@ -73,6 +73,9 @@ for (const locale of FOREIGN_LOCALES) {
   homepageLanguageAlternates[LOCALE_META[locale].htmlLang] = `${HOMEPAGE_BASE_URL}/${LOCALE_META[locale].segment}`;
 }
 
+/** Stav položek radaru se mění dnem účinnosti, stránka se proto průběžně obnovuje. */
+export const revalidate = 3600;
+
 export const metadata: Metadata = {
   title: { absolute: 'Generování smluv online podle situace | SmlouvaHned' },
   description: FREE_BASIC_DPP

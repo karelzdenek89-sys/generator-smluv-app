@@ -147,7 +147,7 @@ function PlnaMocPageContent() {
     general: fl('poaType_general', 'Obecná plná moc'),
     property: fl('poaType_property', 'Nemovitost'),
     court: fl('poaType_court', 'Soud / spor'),
-    company: fl('poaType_company', 'Jednání za firmu'),
+    company: fl('poaType_company', 'Zastoupení společníka nebo akcionáře'),
     bank: fl('poaType_bank', 'Bankovní záležitosti'),
   };
 
@@ -226,7 +226,14 @@ function PlnaMocPageContent() {
                   <div className="grid sm:grid-cols-2 gap-5">
                     <Field label={fl('companyName', 'Název firmy')}><input className={inputClass} name="companyName" value={form.companyName} onChange={set} placeholder="ABC s.r.o." /></Field>
                     <Field label={fl('companyIco', 'IČO firmy')}><input className={inputClass} name="companyIco" value={form.companyIco} onChange={set} placeholder="12345678" /></Field>
-                    <div className="sm:col-span-2"><Field label={fl('companyScope', 'Rozsah jednání')}><input className={inputClass} name="companyScope" value={form.companyScope} onChange={set} placeholder="Valná hromada, podepisování smluv, jednání s úřady…" /></Field></div>
+                    <div className="sm:col-span-2"><Field label={fl('companyScope', 'Rozsah jednání')}><input className={inputClass} name="companyScope" value={form.companyScope} onChange={set} placeholder="Účast a hlasování na valné hromadě" /></Field></div>
+                    <p className="max-w-[65ch] text-sm leading-6 text-sand-dim sm:col-span-2">
+                      {{
+                        cs: 'Plná moc platí pro více valných hromad; jen pro jednu zaškrtněte níže jednorázovou plnou moc. Má-li zmocněnec jednat za samotnou společnost, zvolte obecnou plnou moc a jako zmocnitele uveďte společnost.',
+                        en: 'The power of attorney covers more than one general meeting; for a single meeting, tick the single-use option below. If the agent is to act for the company itself, choose a general power of attorney and enter the company as the principal.',
+                        ua: 'Довіреність діє для кількох загальних зборів; лише для одних позначте нижче одноразову довіреність. Якщо повірений має діяти від імені самого товариства, оберіть загальну довіреність і вкажіть довірителем товариство.',
+                      }[builderLocale]}
+                    </p>
                   </div>
                 )}
                 {form.poaType === 'bank' && (

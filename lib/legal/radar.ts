@@ -78,7 +78,7 @@ export const LEGAL_AUDIENCE_HUBS: Record<LegalAudience, LegalAudienceHub> = {
     title: 'Změny 2027 pro OSVČ a podnikatele',
     shortTitle: 'OSVČ a podnikatelé',
     description:
-      'Minimální zálohy, paušální daň, účetnictví a smluvní vztahy podnikatelů — status, termíny a oficiální zdroje.',
+      'Minimální zálohy, paušální daň, evidence tržeb, účetnictví a smluvní vztahy podnikatelů — status, termíny a oficiální zdroje.',
     metaTitle: 'Změny 2027 pro OSVČ: zálohy, paušální daň, účetnictví',
     metaDescription:
       'Legislativní radar pro OSVČ a menší firmy: minimální zálohy na pojistné, paušální daň, nový zákon o účetnictví. Každá změna se statusem, datem a oficiálním zdrojem.',
@@ -150,7 +150,10 @@ export type LegalChange = {
   key: string;
   title: string;
   audiences: readonly LegalAudience[];
+  /** U schválené změny stačí `approved_pending`; na `in_force` se přepne sama podle effectiveFrom. */
   status: LegalChangeStatus;
+  /** Datum je lhůta, ne účinnost: na `in_force` se přepne jen ručně po ověření. */
+  manualStatus?: true;
   /** ISO datum účinnosti, nebo null, pokud není známo. */
   effectiveFrom: string | null;
   /** Lidsky čitelný termín (např. „od 1. 7. 2026“, „očekává se na podzim 2026“). */
@@ -174,10 +177,24 @@ const hourlyWage2027 = formatHourlyMinimum(LABOR_RATES_2027.hourlyMinimum);
 const dppThreshold2026 = LABOR_RATES_2026.dppMonthlyThreshold.toLocaleString('cs-CZ');
 const dppThreshold2027 = LABOR_RATES_2027.dppMonthlyThreshold.toLocaleString('cs-CZ');
 
-export const LEGAL_CHANGES: readonly LegalChange[] = [
+/**
+ * Schválená změna začne platit v den účinnosti (o půlnoci českého času),
+ * aby se stav na webu nemusel přepínat ručně.
+ */
+export function getLegalChangeStatus(
+  change: Pick<LegalChange, 'status' | 'effectiveFrom' | 'manualStatus'>,
+  now: Date = new Date(),
+): LegalChangeStatus {
+  const today = now.toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
+  return change.status === 'approved_pending' && !change.manualStatus && change.effectiveFrom !== null && change.effectiveFrom <= today
+    ? 'in_force'
+    : change.status;
+}
+
+const RADAR_ENTRIES: readonly LegalChange[] = [
   {
     key: 'minimalni-mzda-2027',
-    title: `Minimální mzda 2027: od ledna vzroste na ${wage2027} Kč měsíčně`,
+    title: `Minimální mzda 2027: od 1. ledna ${wage2027} Kč měsíčně`,
     audiences: ['employers', 'self_employed'],
     status: 'approved_pending',
     effectiveFrom: '2027-01-01',
@@ -216,6 +233,7 @@ export const LEGAL_CHANGES: readonly LegalChange[] = [
     whatChanges: [
       'Zaměstnavatel podává jedno souhrnné elektronické hlášení za měsíc místo desítek formulářů.',
       'Hlášení za leden až březen 2026 se podávalo v období od 1. 4. do 30. 6. 2026; od dubna 2026 běží řádný měsíční režim.',
+      'Od 1. 7. 2026 se zaměstnanec registruje u ČSSZ nejpozději před nástupem do práce.',
       'Údaje z hlášení sdílejí ČSSZ, Úřad práce a další úřady, což mění i některé navazující oznamovací povinnosti.',
     ],
     whatToDo: [
@@ -231,9 +249,10 @@ export const LEGAL_CHANGES: readonly LegalChange[] = [
     sources: [
       { label: 'ČSSZ — Co je JMHZ', href: 'https://www.cssz.gov.cz/co-je-jmhz-', publisher: 'ČSSZ' },
       { label: 'ČSSZ — Kdo podává JMH, způsob, lhůty a obsah', href: 'https://www.cssz.gov.cz/kdo-podava-jmh-', publisher: 'ČSSZ' },
+      { label: 'ČSSZ — Evidence zaměstnanců: přihlášení, změna, odhlášení', href: 'https://www.cssz.gov.cz/evidence-zamestnancu-prihlaseni-zmena-odhlaseni-', publisher: 'ČSSZ' },
       { label: 'MPSV — Legislativní změny účinné od 1. 1. 2026', href: 'https://mpsv.gov.cz/prehledne-legislativni-zmeny-z-gesce-mpsv-ucinne-od-1-ledna-2026', publisher: 'MPSV' },
     ],
-    verifiedAt: VERIFIED,
+    verifiedAt: '2026-12-22',
   },
   {
     key: 'dpp-rozhodna-castka-2026',
@@ -247,18 +266,22 @@ export const LEGAL_CHANGES: readonly LegalChange[] = [
     whatChanges: [
       'Rozhodná částka se odvozuje od průměrné mzdy. Hodnotu pro rok 2027 vyhlásilo sdělení MPSV č. 184/2026 Sb.',
       'Při dosažení částky vzniká odvodová povinnost zaměstnavatele i zaměstnance.',
+      'U odměny z DPP pod rozhodnou částkou bez podepsaného prohlášení k dani se od 1. 1. 2027 místo srážkové daně sráží záloha na daň (§ 6 odst. 4 zákona o daních z příjmů).',
+      'Obecný rozhodný příjem, který platí i pro dohodu o pracovní činnosti, je 4 500 Kč v roce 2026 a 5 000 Kč od 1. 1. 2027.',
     ],
     whatToDo: [
-      'V DPP uvádějte odměnu tak, aby bylo zřejmé, zda se očekává překročení rozhodné částky.',
+      'V DPP uvádějte odměnu tak, aby bylo zřejmé, zda se očekává dosažení rozhodné částky.',
       'Hlídejte součet odměn u jednoho zaměstnavatele za měsíc, nikoli jen hodiny.',
     ],
     affectedDocuments: [{ contractType: 'dpp', href: '/dpp', label: 'Dohoda o provedení práce' }],
     sources: [
       { label: 'Sdělení MPSV č. 184/2026 Sb.', href: DPP_THRESHOLD_2027_SOURCE, publisher: 'e-Sbírka' },
       { label: 'MPSV — Legislativní změny účinné od 1. 1. 2026 (sdělení o rozhodné částce)', href: 'https://mpsv.gov.cz/prehledne-legislativni-zmeny-z-gesce-mpsv-ucinne-od-1-ledna-2026', publisher: 'MPSV' },
+      { label: 'ČSSZ — Přehled údajů pro sociální zabezpečení v roce 2027', href: 'https://www.cssz.gov.cz/documents/20143/3256204/tz-prehled-nejdulezitejsich-udaju-pro-socialni-zabezpeceni-v-roce-2027.pdf/e52d1b99-8543-f0bb-e445-dc322c0ef6e9', publisher: 'ČSSZ' },
+      { label: 'Zákon o daních z příjmů, § 6 (e-Sbírka)', href: 'https://e-sbirka.gov.cz/sb/1992/586', publisher: 'e-Sbírka' },
       { label: 'Zákoník práce, § 75 a násl. (e-Sbírka)', href: 'https://e-sbirka.gov.cz/sb/2006/262', publisher: 'e-Sbírka' },
     ],
-    verifiedAt: VERIFIED_LABOR_RATES,
+    verifiedAt: '2026-12-22',
   },
   {
     key: 'flexinovela-zakoniku-prace',
@@ -331,10 +354,12 @@ export const LEGAL_CHANGES: readonly LegalChange[] = [
     whatChanges: [
       'Pokud v paušálním režimu pokračujete za stejných podmínek, neměníte pásmo ani nevolíte EET OFF, nové oznámení nepodáváte.',
       'Obecná zákonná lhůta pro vstup do paušálního režimu nebo změnu pásma je do 10. dne rozhodného zdaňovacího období. Protože 10. 1. 2027 připadá na neděli, posledním dnem lhůty je nejbližší následující pracovní den, pondělí 11. 1. 2027 (§ 33 odst. 4 daňového řádu).',
+      'Podnikatel v I. pásmu, jehož příjmy ze samostatné činnosti za předchozí rok nepřesáhly 1 milion Kč, může zvolit EET OFF: platí zálohu 11 061 Kč měsíčně (o 1 400 Kč více) a nemusí evidovat tržby.',
     ],
     whatToDo: [
       'Před koncem roku 2026 zkontrolujte, zda vám paušální režim a zvolené pásmo stále vyhovují (příjmy, DPH, zaměstnání).',
       'Pokračujete-li v I. pásmu v běžném režimu, upravte trvalý příkaz tak, aby 9 661 Kč dorazilo finančnímu úřadu nejpozději 20. 1. 2027.',
+      'Chcete-li pro rok 2027 EET OFF, přihlaste se k němu u finančního úřadu nejpozději 11. 1. 2027; volba není automatická.',
     ],
     affectedDocuments: [
       { contractType: 'cooperation', href: '/spoluprace', label: 'Smlouva o spolupráci' },
@@ -345,7 +370,31 @@ export const LEGAL_CHANGES: readonly LegalChange[] = [
       { label: 'Finanční správa — Paušální daň: obecné informace', href: 'https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/obecne-informace', publisher: 'Finanční správa' },
       { label: 'Finanční správa — Paušální daň 2027: nové zálohy a termíny', href: 'https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2026/pausalni-dan-2027-nove-zalohy-a-moznost-eet-off', publisher: 'Finanční správa' },
     ],
-    verifiedAt: '2026-12-04',
+    verifiedAt: '2026-12-22',
+  },
+  {
+    key: 'evidence-trzeb-2027',
+    title: 'Evidence tržeb od 1. 1. 2027 (EET 2.0)',
+    audiences: ['self_employed'],
+    status: 'approved_pending',
+    effectiveFrom: '2027-01-01',
+    dateLabel: 'Od 1. 1. 2027, zákon č. 180/2026 Sb.',
+    summary:
+      'Zákon č. 180/2026 Sb. znovu zavádí evidenci tržeb. Podnikatel posílá finanční správě údaje o platbách, které přijme při osobním kontaktu, v provozovně nebo v dopravním prostředku.',
+    whatChanges: [
+      'Evidují se platby na místě: v hotovosti, kartou nebo QR kódem. Platby na dálku, například přes platební bránu, se neevidují.',
+      'Zákon stanoví výjimky (§ 11 až 13). Evidovat nemusí například podnikatel v paušálním režimu, který platí zálohu s přirážkou (EET OFF).',
+    ],
+    whatToDo: [
+      'Zjistěte, zda přijímáte platby na místě a zda se na vás vztahuje některá výjimka.',
+      'Ověřte, že vaše pokladna nebo aplikace umí údaje odesílat; postup zveřejňuje Finanční správa.',
+    ],
+    affectedDocuments: [],
+    sources: [
+      { label: 'e-Sbírka — zákon č. 180/2026 Sb., o evidenci tržeb', href: 'https://e-sbirka.gov.cz/sb/2026/180', publisher: 'e-Sbírka' },
+      { label: 'Finanční správa — EET 2.0', href: 'https://financnisprava.gov.cz/assets/cs/prilohy/fs-financni-sprava-cr/ETR_EET2.0.pdf', publisher: 'Finanční správa' },
+    ],
+    verifiedAt: '2026-12-22',
   },
   {
     key: 'novy-zakon-o-ucetnictvi',
@@ -373,17 +422,17 @@ export const LEGAL_CHANGES: readonly LegalChange[] = [
   },
   {
     key: 'pravo-na-opravu-novela-ochrany-spotrebitele',
-    title: 'Právo na opravu a delší záruka po opravě (sněmovní tisk 53)',
+    title: 'Právo na opravu a delší záruka po opravě (zákon č. 271/2026 Sb.)',
     audiences: ['consumers', 'self_employed'],
     status: 'approved_pending',
-    effectiveFrom: null,
-    dateLabel: 'Prezident podepsal 7. 12. 2026; vyhlášení zatím nedoloženo',
+    effectiveFrom: '2027-01-01',
+    dateLabel: 'Od 1. 1. 2027, zákon č. 271/2026 Sb. (vyhlášen 18. 12. 2026)',
     summary:
-      'Schválená novela mění pravidla proti klamavým tvrzením o udržitelnosti a některá práva při opravě zboží. Účinnost nastane prvním dnem měsíce po vyhlášení; k 8. 12. 2026 není datum vyhlášení doloženo.',
+      'Novela mění pravidla proti klamavým tvrzením o udržitelnosti a některá práva při opravě zboží. Smlouvy uzavřené před 1. 1. 2027 se řídí dosavadní úpravou.',
     whatChanges: [
-      'Je-li vada odstraněna opravou, přijaté znění prodlužuje dobu k vytknutí vady na tři roky u standardního režimu. Nezavádí plošnou tříletou záruku.',
+      'Je-li vada odstraněna opravou, prodlužuje se doba k vytknutí vady ze dvou na tři roky od převzetí (§ 2165 odst. 4 OZ). Nezavádí se plošná tříletá záruka.',
+      'U použité věci, u které strany dobu zkrátily, se tato doba při prvním odstranění vady opravou prodlužuje o jeden rok (§ 2168 odst. 2 OZ).',
       'Zákaz klamavých ekologických tvrzení a nové informační povinnosti prodejců.',
-      'Před použitím nových pravidel ověřte datum vyhlášení a případná přechodná ustanovení.',
     ],
     whatToDo: [
       'Prodejci: připravte reklamační procesy na volbu opravy a evidenci prodloužené záruky.',
@@ -394,12 +443,13 @@ export const LEGAL_CHANGES: readonly LegalChange[] = [
       { contractType: 'car_sale', href: '/auto', label: 'Kupní smlouva na vozidlo' },
     ],
     sources: [
+      { label: 'e-Sbírka — zákon č. 271/2026 Sb.', href: 'https://e-sbirka.gov.cz/sb/2026/271', publisher: 'e-Sbírka' },
       { label: 'PSP ČR — Sněmovní tisk 53 a stav projednání', href: 'https://www.psp.cz/sqw/historie.sqw?o=10&t=53', publisher: 'PSP ČR' },
       { label: 'PSP ČR — Schválené znění, včetně účinnosti', href: 'https://www.psp.cz/sqw/text/orig2.sqw?idd=281943', publisher: 'PSP ČR' },
       { label: 'MPO — Vláda schválila novelu zákona o ochraně spotřebitele a OZ', href: 'https://mpo.gov.cz/cz/rozcestnik/pro-media/tiskove-zpravy/delsi-zarucni-doba--stopka-pro-klamava-tvrzeni-a-konec-lakovani-nazeleno--vlada-schvalila-novelu-zakona-o-ochrane-spotrebitele-a-obcanskeho-zakoniku--289118/', publisher: 'MPO' },
       { label: 'Směrnice (EU) 2024/1799 o právu na opravu (EUR-Lex)', href: 'https://eur-lex.europa.eu/eli/dir/2024/1799/oj', publisher: 'EUR-Lex' },
     ],
-    verifiedAt: '2026-12-08',
+    verifiedAt: '2026-12-22',
     escalation: 'Nové povinnosti pro prodejce mohou vyžadovat úpravu obchodních podmínek — u složitějšího sortimentu doporučujeme individuální posouzení.',
   },
   {
@@ -432,6 +482,7 @@ export const LEGAL_CHANGES: readonly LegalChange[] = [
     title: 'Evropská peněženka digitální identity (nařízení (EU) 2024/1183)',
     audiences: ['contracts_online', 'drivers', 'consumers'],
     status: 'approved_pending',
+    manualStatus: true,
     effectiveFrom: '2026-12-31',
     dateLabel: 'Nařízení platí od 20. 5. 2024; členské státy mají peněženku zpřístupnit do konce roku 2026',
     summary:
@@ -483,6 +534,14 @@ export const LEGAL_CHANGES: readonly LegalChange[] = [
     verifiedAt: VERIFIED,
   },
 ];
+
+/** Položky radaru; `status` se počítá při každém čtení podle data účinnosti. */
+export const LEGAL_CHANGES: readonly LegalChange[] = RADAR_ENTRIES.map((entry) => ({
+  ...entry,
+  get status() {
+    return getLegalChangeStatus(entry);
+  },
+}));
 
 export function getLegalChange(key: string): LegalChange | null {
   return LEGAL_CHANGES.find((change) => change.key === key) ?? null;

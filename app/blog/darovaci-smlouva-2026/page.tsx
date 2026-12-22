@@ -25,7 +25,7 @@ const faq = [
   },
   {
     q: 'Platí se daň z daru?',
-    a: 'Darování v přímé linii a mezi manželi je od daně z příjmů osvobozeno. U jiných příbuzenských vztahů nebo cizích osob mohou platit odlišná pravidla — záleží na hodnotě daru a vztahu stran.',
+    a: 'Dary mezi příbuznými v přímé linii, sourozenci, manželi a dalšími osobami uvedenými v § 10 odst. 3 písm. c) zákona o daních z příjmů jsou osvobozeny. U ostatních je osvobozen příležitostný dar, pokud dary od téhož dárce nepřesáhnou 50 000 Kč ročně. Osvobozený dar nad 5 000 000 Kč je třeba oznámit finančnímu úřadu (§ 38v).',
   },
   {
     q: 'Můžu dar po předání odvolat?',
@@ -163,7 +163,7 @@ export default function DarovaciSmlouvaVzor2026Page() {
           </li>
           <li>
             <strong>Podmínky daru (věcné břemeno / výhrada)</strong> — dárce může dar podmínit,
-            např. právem dožití v darované nemovitosti (§ 2063 OZ).
+            např. právem dožití v darované nemovitosti (služebnost bytu).
           </li>
           <li>
             <strong>Prohlášení o stavu daru</strong> — zejména u nemovitostí a vozidel: zda je dar
@@ -199,8 +199,7 @@ export default function DarovaciSmlouvaVzor2026Page() {
             <p><strong>Písemná forma POVINNÁ</strong></p>
             <ul>
               <li>Darování nemovitosti (vždy — vklad do katastru)</li>
-              <li>Darování věci, která není odevzdána zároveň s uzavřením smlouvy</li>
-              <li>Darování pohledávky nebo práva (vždy)</li>
+              <li>Darování, při kterém se dar neodevzdá hned při uzavření smlouvy (§ 2057 odst. 2 OZ)</li>
               <li>Darování vyšší hodnoty — silně doporučeno z praktických důvodů</li>
             </ul>
           </div>
@@ -230,16 +229,17 @@ export default function DarovaciSmlouvaVzor2026Page() {
           <div>
             <p><strong>Darování v rodině — osvobozeno</strong></p>
             <p>
-              Dary mezi příbuznými v přímé linii (rodiče, děti, prarodiče, vnuci) a manželi jsou
-              od daně z příjmů zcela osvobozeny. To platí bez ohledu na výši daru.
+              Dary mezi příbuznými v přímé linii (rodiče, děti, prarodiče, vnuci), manželi, sourozenci
+              a od strýce, tety, synovce nebo neteře jsou od daně z příjmů osvobozeny. Osvobozený dar
+              nad 5 000 000 Kč je třeba oznámit finančnímu úřadu (§ 38v ZDP).
             </p>
           </div>
           <div>
-            <p><strong>Darování mimo rodinu — zdaněno</strong></p>
+            <p><strong>Darování mimo rodinu — zpravidla zdaněno</strong></p>
             <p>
               Obdarovaný musí hodnotu daru zahrnout do daňového přiznání jako ostatní příjem (§ 10 ZDP)
-              a zdanit ji sazbou 15 % (fyzické osoby). Výjimka: dary do 15 000 Kč za rok od jednoho dárce
-              jsou osvobozeny.
+              a zdanit ji. Výjimka: příležitostné dary, jejichž úhrn od téhož dárce nepřevýší 50 000 Kč
+              za rok, jsou osvobozeny (§ 10 odst. 3 písm. c) ZDP).
             </p>
           </div>
           <div>
@@ -274,7 +274,7 @@ export default function DarovaciSmlouvaVzor2026Page() {
             {
               n: '2',
               title: 'Chybějící souhlas druhého manžela',
-              body: 'Pokud je předmět daru součástí společného jmění manželů (SJM), musí dar odsouhlasit oba manželé. Darování majetku ze SJM bez souhlasu druhého manžela je neplatné (§ 714 OZ). To platí i pro auto nebo finanční prostředky na společném účtu.',
+              body: 'Pokud je předmět daru součástí společného jmění manželů (SJM), potřebujete k darování, které není běžnou záležitostí, souhlas druhého manžela. Bez souhlasu se druhý manžel může dovolat neplatnosti darování (§ 714 OZ). To platí i pro auto nebo finanční prostředky na společném účtu.',
             },
             {
               n: '3',
@@ -289,7 +289,7 @@ export default function DarovaciSmlouvaVzor2026Page() {
             {
               n: '5',
               title: 'Ignorování odporovatelnosti darování',
-              body: 'Pokud dárce v době darování měl dluhy a věřitelé mohou prokázat, že darování bylo na jejich úkor, mohou se darování „odporovat" — tedy domáhat se, aby bylo relativně neúčinné vůči nim (§ 589 a násl. OZ). Darování blízkým osobám je odporovatelné do 3 let.',
+              body: 'Pokud dárce v době darování měl dluhy a věřitelé mohou prokázat, že darování bylo na jejich úkor, mohou se darování „odporovat" — tedy domáhat se, aby bylo relativně neúčinné vůči nim (§ 589 a násl. OZ). U osob blízkých jde zpravidla o jednání z posledních dvou let, při úmyslu zkrátit věřitele známém druhé straně z posledních pěti let (§ 590 OZ).',
             },
           ].map(c => (
             <div key={c.n}>
@@ -315,19 +315,19 @@ export default function DarovaciSmlouvaVzor2026Page() {
           <div>
             <p><strong>Odvolání pro nevděk (§ 2072 OZ)</strong></p>
             <p>
-              Dárce může dar odvolat, pokud obdarovaný dárci nebo jeho blízké osobě úmyslně nebo hrubě
-              ublíží. Odvolání musí být písemné a musí obsahovat konkrétní důvod.
+              Dárce může dar odvolat, pokud mu obdarovaný úmyslně nebo z hrubé nedbalosti a ve zjevném rozporu s dobrými mravy
+              ublíží. Odvolání učiňte písemně a uveďte v něm konkrétní důvod, ať ho můžete prokázat.
             </p>
             <p className="post-small">Lhůta: 1 rok od okamžiku, kdy se dárce o nevděku dozvěděl</p>
           </div>
           <div>
             <p><strong>Odvolání pro nouzi (§ 2068 OZ)</strong></p>
             <p>
-              Upadne-li dárce do takové nouze, že nemá ani na základní obživu, může požadovat, aby
-              mu obdarovaný vydal dar zpět nebo zaplatil jeho cenu — maximálně do výše, v jaké
-              obdarovaný z daru ještě prospívá.
+              Upadne-li dárce do takové nouze, že nemá ani na nutnou výživu, může dar odvolat a požadovat
+              jeho vydání nebo zaplacení obvyklé ceny — nejvýš v rozsahu, v jakém se mu na výživu
+              nedostává.
             </p>
-            <p className="post-small">Předpoklad: dar nesmí být již spotřebován</p>
+            <p className="post-small">Nemá-li obdarovaný dar ani jeho hodnotu, vydává to, co mu z obohacení zbývá (§ 2078 OZ)</p>
           </div>
         </div>
         <p className="post-note">
@@ -376,7 +376,7 @@ export default function DarovaciSmlouvaVzor2026Page() {
             'Popis předmětu daru musí být přesný — u nemovitostí katastrální označení, u vozidel VIN',
             'Při darování ze SJM musí souhlasit oba manželé',
             'Chcete-li v darované nemovitosti dožít, zakotvte výhradu dožití přímo ve smlouvě a nechte ji odborně zkontrolovat',
-            'Darování v přímé linii a mezi manželi je osvobozeno od daně z příjmů',
+            'Darování mezi příbuznými uvedenými v § 10 odst. 3 písm. c) zákona o daních z příjmů je od daně osvobozeno; nad 5 000 000 Kč se oznamuje',
             'Pro darování nemovitostí nebo darování v hodnotě nad 500 000 Kč zvažte konzultaci advokáta',
           ].map(t => (
             <li key={t}>

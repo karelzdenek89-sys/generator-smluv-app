@@ -48,3 +48,15 @@ export function parseMoney(input: unknown): number | null {
 export function isValidMoney(input: unknown): boolean {
   return parseMoney(input) !== null;
 }
+
+/** Limit pro platby v hotovosti (§ 4 zákona č. 254/2004 Sb.). */
+export const CASH_LIMIT_CZK = 270_000;
+
+export function isCzk(currency: unknown): boolean {
+  return ['', 'kč', 'kc', 'czk'].includes(String(currency ?? '').trim().toLowerCase());
+}
+
+/** Cizí měna se přepočítává kurzem ČNB ke dni platby, proto ji tu nelze posoudit. */
+export function isCashOverLimit(amount: unknown, currency?: unknown): boolean {
+  return isCzk(currency) && (parseMoney(amount) ?? 0) > CASH_LIMIT_CZK;
+}

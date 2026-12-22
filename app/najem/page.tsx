@@ -106,7 +106,6 @@ type LeaseFormData = {
   maxOccupants: string;
   businessUseAllowed: boolean;
   includeInflationIndexation: boolean;
-  lateVacatePenalty: string;
 
   notaryUpsell: boolean;
   tier: 'basic' | 'complete';
@@ -206,7 +205,6 @@ function LeaseBuilderContent() {
     maxOccupants: '2',
     businessUseAllowed: false,
     includeInflationIndexation: false,
-    lateVacatePenalty: 'jednodenního nájemného',
 
     notaryUpsell: isLandlordPackage,
     tier: isLandlordPackage ? 'complete' : ('basic' as const),
@@ -292,8 +290,10 @@ function LeaseBuilderContent() {
     if (!isValidMoney(formData.rentAmount)) missing.push(ui.validation.fields.rentAmount);
     if (!formData.startDate) missing.push(ui.validation.fields.startDate);
     if (formData.duration === 'fixed' && !formData.endDate) missing.push(ui.validation.fields.endDate);
+    const paymentDay = String(formData.paymentDay).trim();
+    if (paymentDay && (Number(paymentDay) < 5 || Number(paymentDay) > 31)) missing.push(`${ui.form.placeholders.paymentDay} (5–31)`);
     return missing;
-  }, [formData, ui.validation.fields]);
+  }, [formData, ui.validation.fields, ui.form.placeholders.paymentDay]);
 
   const canOpenCheckout = requiredFieldsMissing.length === 0;
 
@@ -922,7 +922,7 @@ function LeaseBuilderContent() {
                     value={formData.paymentDay}
                     onChange={handleChange}
                     type="number"
-                    min="1"
+                    min="5"
                     max="31"
                     name="paymentDay"
                     className={inputClass} aria-label={ui.form.placeholders.paymentDay}
@@ -1205,17 +1205,6 @@ function LeaseBuilderContent() {
                     name="maxOccupants"
                     className={inputClass} aria-label={ui.form.labels.maxOccupants}
                   />
-                </div>
-
-                <div className="mt-4">
-                  <Field label={ui.form.placeholders.lateVacatePenalty}>
-                    <input
-                      value={formData.lateVacatePenalty}
-                      onChange={handleChange}
-                      name="lateVacatePenalty"
-                      className={inputClass} aria-label={ui.form.placeholders.lateVacatePenalty}
-                    />
-                  </Field>
                 </div>
               </div>
             </details>

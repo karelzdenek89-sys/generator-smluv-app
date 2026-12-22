@@ -37,7 +37,7 @@ const faq = [
   },
   {
     q: 'Kdo vlastní výstupy vytvořené freelancerem?',
-    a: 'Bez výslovné dohody platí, že autorská práva zůstávají autorovi (freelancerovi). Pokud chcete výstupy plně vlastnit, smlouva musí obsahovat převod majetkových práv nebo licenci. To je jedna z nejčastěji opomíjených klauzulí.',
+    a: 'Bez výslovné dohody platí, že autorská práva zůstávají autorovi (freelancerovi). Majetková autorská práva převést nelze. Pokud chcete výstupy užívat naplno a výlučně, sjednejte výhradní licenci včetně práva výstupy upravovat a poskytnout podlicenci. To je jedna z nejčastěji opomíjených klauzulí.',
   },
   {
     q: 'Co by mělo SLA obsahovat?',

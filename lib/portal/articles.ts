@@ -1,4 +1,5 @@
 import type { PortalSituationKey } from '@/lib/analytics';
+import { formatHourlyMinimum, LABOR_RATES_2026, LABOR_RATES_2027 } from '@/lib/legal/labor-rates';
 import type { PortalLink } from './situations';
 import { GROWTH_ARTICLES } from './articles-growth';
 
@@ -36,6 +37,13 @@ export type AnswerFirstArticle = {
 };
 
 const UPDATED = '2026-09-17';
+const VERIFIED_LABOR = '2026-12-22';
+const wage2026 = `${LABOR_RATES_2026.monthlyMinimum.toLocaleString('cs-CZ')} Kč / ${formatHourlyMinimum(LABOR_RATES_2026.hourlyMinimum)} Kč za hodinu`;
+const wage2027 = `${LABOR_RATES_2027.monthlyMinimum.toLocaleString('cs-CZ')} Kč / ${formatHourlyMinimum(LABOR_RATES_2027.hourlyMinimum)} Kč za hodinu`;
+const hourly2026 = formatHourlyMinimum(LABOR_RATES_2026.hourlyMinimum);
+const hourly2027 = formatHourlyMinimum(LABOR_RATES_2027.hourlyMinimum);
+const dppThreshold2026 = LABOR_RATES_2026.dppMonthlyThreshold.toLocaleString('cs-CZ');
+const dppThreshold2027 = LABOR_RATES_2027.dppMonthlyThreshold.toLocaleString('cs-CZ');
 const OZ = { label: 'Občanský zákoník (zákon č. 89/2012 Sb.) — e-Sbírka', href: 'https://e-sbirka.gov.cz/sb/2012/89' };
 const ZP = { label: 'Zákoník práce (zákon č. 262/2006 Sb.) — e-Sbírka', href: 'https://e-sbirka.gov.cz/sb/2006/262' };
 const ZOZ = { label: 'Zákon o zaměstnanosti (zákon č. 435/2004 Sb.) — e-Sbírka', href: 'https://e-sbirka.gov.cz/sb/2004/435' };
@@ -149,7 +157,7 @@ const CORE_ARTICLES: readonly AnswerFirstArticle[] = [
     answer:
       'Vady oznamte zhotoviteli písemně bez zbytečného odkladu poté, co jste je zjistili nebo mohli zjistit, a uveďte, jakou nápravu požadujete (nejčastěji odstranění vady, jinak slevu). U běžného díla lze skryté vady vytknout nejpozději do 2 let od předání, u stavby do 5 let. Vady zjevné při převzetí vytkněte rovnou v předávacím protokolu.',
     context: [
-      'Práva z vadného plnění u díla se řídí přiměřeně úpravou kupní smlouvy (§ 2615 OZ). Objednatel nemá práva z vady, kterou mohl při převzetí zjistit a nevytkl (§ 2605 odst. 2 OZ).',
+      'O právech z vadného plnění u díla platí obdobně úprava kupní smlouvy (§ 2615 odst. 2 OZ). Převzal-li objednatel dílo bez výhrad, soud mu nepřizná právo ze zjevné vady, namítne-li zhotovitel, že nebylo uplatněno včas (§ 2605 odst. 2 OZ).',
       'Oznámení vad: § 2618 OZ — bez zbytečného odkladu, nejpozději do 2 let od předání; u stavby skryté vady do 5 let (§ 2629 OZ).',
     ],
     steps: [
@@ -202,12 +210,12 @@ const CORE_ARTICLES: readonly AnswerFirstArticle[] = [
       { title: 'Sjednejte tři povinné náležitosti', text: 'Druh práce, místo (nebo místa) výkonu práce a den nástupu do práce.' },
       { title: 'Doplňte praktická ujednání', text: 'Mzda (nebo mzdový výměr), zkušební doba, doba trvání (určitá/neurčitá), pracovní doba, home office.' },
       { title: 'Předejte informaci podle § 37 ZP', text: 'Písemně do 7 dnů od vzniku pracovního poměru, pokud údaje nejsou ve smlouvě.' },
-      { title: 'Splňte nástupní povinnosti', text: 'Vstupní prohlídka, BOZP, přihlášení k pojištění do 8 dnů, jednotné měsíční hlášení.' },
+      { title: 'Splňte nástupní povinnosti', text: 'Před zahájením práce přihlášení u ČSSZ a vstupní prohlídka, je-li povinná, při nástupu školení BOZP, poté oznámení zdravotní pojišťovně a jednotné měsíční hlášení.' },
     ],
     risks: [
       { title: 'Zkušební doba dodatečně', text: 'Zkušební dobu lze sjednat jen nejpozději v den nástupu; později už ne.' },
       { title: 'Doba určitá bez limitu', text: 'Pracovní poměr na dobu určitou lze sjednat nejvýše na 3 roky a opakovat nejvýše dvakrát (§ 39 ZP).' },
-      { title: 'Mzda pod minimální mzdou', text: 'Pro rok 2026 je minimální mzda 22 400 Kč / 134,40 Kč za hodinu. Zaručená mzda podle skupin prací v podnikatelské sféře od 1. 1. 2025 neplatí; nejnižší úrovně zaručeného platu zůstávají jen u zaměstnavatelů odměňujících platem (stát, obce, příspěvkové organizace).' },
+      { title: 'Mzda pod minimální mzdou', text: `Minimální mzda je ${wage2026} v roce 2026 a ${wage2027} od 1. 1. 2027. Zaručená mzda podle skupin prací v podnikatelské sféře od 1. 1. 2025 neplatí; nejnižší úrovně zaručeného platu zůstávají jen u zaměstnavatelů odměňujících platem (stát, obce, příspěvkové organizace).` },
     ],
     faq: [
       { q: 'Můžu pracovní smlouvu podepsat elektronicky?', a: 'Ano, zákoník práce umožňuje elektronické uzavření; zaměstnanec má právo od takto uzavřené smlouvy do 7 dnů odstoupit, pokud nezačal pracovat.' },
@@ -227,8 +235,8 @@ const CORE_ARTICLES: readonly AnswerFirstArticle[] = [
       { href: '/zmeny-2027/zamestnavatele', label: 'Změny 2027 pro zaměstnavatele' },
     ],
     sources: [ZP, MPSV_MZDA],
-    updatedAt: UPDATED,
-    verifiedAt: UPDATED,
+    updatedAt: VERIFIED_LABOR,
+    verifiedAt: VERIFIED_LABOR,
   },
   {
     slug: 'dpp',
@@ -237,18 +245,18 @@ const CORE_ARTICLES: readonly AnswerFirstArticle[] = [
     title: 'DPP: limity, odvody a povinnosti zaměstnavatele v roce 2026',
     metaTitle: 'DPP 2026 pro zaměstnavatele: 300 hodin, 12 000 Kč, odvody',
     metaDescription:
-      'DPP v roce 2026: limit 300 hodin, rozhodná částka 12 000 Kč pro pojištění, minimální mzda, dovolená, výpověď a měsíční hlášení. Kdy DPP použít a kdy ne.',
+      `DPP: 300 hodin ročně, rozhodná částka ${dppThreshold2026} Kč (od 1. 1. 2027 ${dppThreshold2027} Kč), minimální mzda, dovolená, výpověď a hlášení. Kdy DPP použít a kdy ne.`,
     question: 'Kdy použít DPP a co hlídat?',
     answer:
-      'DPP je vhodná pro práci do 300 hodin ročně u jednoho zaměstnavatele. Musí být písemná, odměna nesmí být pod minimální hodinovou mzdou (134,40 Kč v roce 2026) a od měsíční odměny 12 000 Kč vzniká účast na pojištění a odvody. Pro pravidelnou celoroční práci DPP nestačí — patří do pracovní smlouvy.',
+      `DPP je vhodná pro práci do 300 hodin ročně u jednoho zaměstnavatele. Musí být písemná, odměna nesmí být pod minimální hodinovou mzdou (${hourly2026} Kč v roce 2026, ${hourly2027} Kč od 1. 1. 2027) a od měsíční odměny ${dppThreshold2026} Kč (od 1. 1. 2027 ${dppThreshold2027} Kč) vzniká účast na pojištění a odvody. Pro pravidelnou celoroční práci DPP nestačí — patří do pracovní smlouvy.`,
     context: [
       'DPP upravuje § 75 ZP (limit 300 hodin), společná ustanovení o dohodách § 74 a § 77 ZP.',
-      'Rozhodná částka pro účast na pojištění se vyhlašuje každoročně; pro rok 2026 je 12 000 Kč (sdělení MPSV).',
+      `Rozhodná částka pro účast na pojištění se vyhlašuje každoročně; pro rok 2026 je ${dppThreshold2026} Kč, od 1. 1. 2027 ${dppThreshold2027} Kč (sdělení MPSV).`,
     ],
     steps: [
       { title: 'Ověřte rozsah', text: 'Součet hodin u vás za rok nepřesáhne 300; jinak zvolte DPČ nebo pracovní smlouvu.' },
       { title: 'Sjednejte písemně', text: 'Sjednaná práce, rozsah, odměna, doba trvání; jedno vyhotovení dostane zaměstnanec.' },
-      { title: 'Hlídejte měsíční odměnu', text: 'Od 12 000 Kč za měsíc vzniká účast na pojištění a odvody zaměstnavatele i zaměstnance.' },
+      { title: 'Hlídejte měsíční odměnu', text: `Od ${dppThreshold2026} Kč za měsíc (od 1. 1. 2027 od ${dppThreshold2027} Kč) vzniká účast na pojištění a odvody zaměstnavatele i zaměstnance.` },
       { title: 'Evidujte hodiny a hlaste', text: 'Evidence odpracované doby, výplata nejméně v minimální mzdě, jednotné měsíční hlášení.' },
     ],
     risks: [
@@ -267,8 +275,8 @@ const CORE_ARTICLES: readonly AnswerFirstArticle[] = [
       { href: '/blog/dpp-dpc-porovnani-2026', label: 'DPP vs. DPČ' },
     ],
     sources: [ZP, MPSV_MZDA, { label: 'MPSV — Legislativní změny účinné od 1. 1. 2026', href: 'https://mpsv.gov.cz/prehledne-legislativni-zmeny-z-gesce-mpsv-ucinne-od-1-ledna-2026' }],
-    updatedAt: UPDATED,
-    verifiedAt: UPDATED,
+    updatedAt: VERIFIED_LABOR,
+    verifiedAt: VERIFIED_LABOR,
   },
   {
     slug: 'osvc',
@@ -319,10 +327,10 @@ const CORE_ARTICLES: readonly AnswerFirstArticle[] = [
     title: 'Mlčenlivost zaměstnanců a spolupracovníků: kdy stačí zákon a kdy potřebujete NDA',
     metaTitle: 'Mlčenlivost zaměstnance a OSVČ: kdy potřebujete NDA',
     metaDescription:
-      'Zaměstnanec má mlčenlivost ze zákona, spolupracující OSVČ ne. Kdy sjednat NDA, co do ní patří, smluvní pokuta a obchodní tajemství. Průvodce pro zaměstnavatele.',
+      'Výslovnou mlčenlivost ukládá zákoník práce jen některým zaměstnancům. Kdy ji sjednat se zaměstnancem a s OSVČ, co patří do NDA a kde smluvní pokutu sjednat nelze.',
     question: 'Potřebuji od zaměstnance nebo OSVČ smlouvu o mlčenlivosti?',
     answer:
-      'U zaměstnance plyne základní mlčenlivost ze zákoníku práce a lze ji upřesnit ve smlouvě; samostatná NDA se hodí u citlivého know-how. U spolupracující OSVČ, dodavatele nebo kandidáta žádná zákonná mlčenlivost neplatí — tam je NDA se smluvní pokutou jediná účinná ochrana.',
+      'Výslovnou mlčenlivost ukládá zákoník práce jen vyjmenovaným zaměstnancům, hlavně ve veřejném sektoru (§ 303 ZP). Ostatní zaměstnanci nesmějí jednat v rozporu s oprávněnými zájmy zaměstnavatele (§ 301 ZP); mlčenlivost s nimi proto sjednejte písemně. S OSVČ, dodavatelem nebo kandidátem uzavřete NDA, u které lze sjednat i smluvní pokutu.',
     context: [
       'Zaměstnanec nesmí jednat v rozporu s oprávněnými zájmy zaměstnavatele (§ 301 ZP) a informace chráněné jako obchodní tajemství chrání § 504 OZ a § 2985 OZ (nekalá soutěž).',
       'Vůči podnikatelům platí jen to, co si sjednáte: vymezení důvěrných informací, doba trvání, výjimky, sankce.',
@@ -330,7 +338,7 @@ const CORE_ARTICLES: readonly AnswerFirstArticle[] = [
     steps: [
       { title: 'Vymezte, co je důvěrné', text: 'Ceníky, zákazníci, technologie, zdrojové kódy — konkrétně, ne „vše“.' },
       { title: 'Určete dobu a výjimky', text: 'Trvání i po skončení spolupráce; výjimky pro veřejně známé informace a zákonné povinnosti.' },
-      { title: 'Sjednejte sankci', text: 'Přiměřená smluvní pokuta a právo na náhradu škody nad její rámec.' },
+      { title: 'Sjednejte sankci', text: 'U podnikatele přiměřená smluvní pokuta a právo na náhradu škody nad její rámec. U zaměstnance smluvní pokutu za porušení mlčenlivosti sjednat nelze (§ 346d odst. 7 ZP).' },
     ],
     risks: [
       { title: 'Konkurenční doložka není mlčenlivost', text: 'Zákaz konkurence u zaměstnance vyžaduje peněžité vyrovnání (§ 310 ZP); NDA jej nenahrazuje.' },
@@ -432,7 +440,7 @@ const CORE_ARTICLES: readonly AnswerFirstArticle[] = [
       'Postup pronajímatele při neplacení nájmu: písemná výzva, kauce, výpověď bez výpovědní doby při dluhu za 3 měsíce, žaloba na vyklizení. Co nikdy nedělat.',
     question: 'Co dělat, když nájemce neplatí?',
     answer:
-      'Nejdřív písemně vyzvěte k úhradě s krátkou lhůtou a nabídněte splátky. Dluh za tři měsíce nájemného je hrubé porušení, které umožňuje výpověď bez výpovědní doby (§ 2291 OZ) — ale teprve po výzvě k nápravě. Byt nikdy nevyklízejte svépomocí ani neměňte zámky; pokud se nájemce nevystěhuje, zbývá žaloba na vyklizení.',
+      'Nejdřív písemně vyzvěte k úhradě s krátkou lhůtou a nabídněte splátky. Nezaplacené nájemné a služby za alespoň tři měsíce jsou zvlášť závažné porušení, které umožňuje výpověď bez výpovědní doby (§ 2291 OZ) — ale teprve po výzvě k nápravě. Byt nikdy nevyklízejte svépomocí ani neměňte zámky; pokud se nájemce nevystěhuje, zbývá žaloba na vyklizení.',
     context: [
       'Výpověď pro hrubé porušení povinností (§ 2288 OZ) má tříměsíční výpovědní dobu; při zvlášť závažném porušení — mj. neplacení nájemného a nákladů za dobu alespoň tří měsíců — lze vypovědět bez výpovědní doby (§ 2291 OZ), po předchozí výzvě k odstranění závadného chování.',
       'Kauci lze započíst na dlužné nájemné až při skončení nájmu, nedohodnou-li se strany jinak (§ 2254 OZ).',
@@ -445,7 +453,7 @@ const CORE_ARTICLES: readonly AnswerFirstArticle[] = [
     ],
     risks: [
       { title: 'Svépomocné vystěhování', text: 'Výměna zámků nebo vystěhování věcí je nezákonné a může být trestné — i při dluhu.' },
-      { title: 'Výpověď bez předchozí výzvy', text: 'Výpověď bez výpovědní doby vyžaduje výzvu k nápravě; bez ní je neplatná.' },
+      { title: 'Výpověď bez předchozí výzvy', text: 'Výpověď bez výpovědní doby vyžaduje výzvu k nápravě; bez ní se k výpovědi nepřihlíží (§ 2291 odst. 3 OZ).' },
       { title: 'Chybějící poučení', text: 'Výpověď pronajímatele musí obsahovat poučení o právu vznést námitky a navrhnout přezkoumání soudem.' },
     ],
     documents: [
@@ -475,9 +483,9 @@ const CORE_ARTICLES: readonly AnswerFirstArticle[] = [
       'Práva kupujícího při vadách ojetého auta: koupě od bazaru vs. od soukromé osoby, skryté vady, stočený tachometr, oznámení vad, sleva nebo odstoupení.',
     question: 'Můžu reklamovat vady ojetého auta?',
     answer:
-      'Ano, ale záleží na tom, od koho jste kupovali. Od podnikatele (bazaru) máte jako spotřebitel práva z vad v délce nejméně 12 měsíců u použité věci, podle novely OZ z roku 2023 zpravidla 2 roky s možností zkrácení na 1 rok. Od soukromé osoby odpovídá prodávající za vady, které vozidlo mělo při převzetí a nebyly uvedeny ve smlouvě; opotřebení odpovídající stáří vadou není. Vadu oznamte písemně bez zbytečného odkladu.',
+      'Ano, ale záleží na tom, od koho jste kupovali. Od podnikatele (bazaru) můžete jako spotřebitel vytknout vadu, která se projeví do dvou let od převzetí; u použité věci lze tuto dobu ve smlouvě zkrátit až na jeden rok. Od soukromé osoby odpovídá prodávající za vady, které vozidlo mělo při převzetí a nebyly uvedeny ve smlouvě; opotřebení odpovídající stáří vadou není. Vadu oznamte písemně bez zbytečného odkladu.',
     context: [
-      'Koupě od podnikatele: § 2165 a násl. OZ; u použité věci lze dobu pro uplatnění vad zkrátit (§ 2168 OZ). Koupě mezi soukromými osobami: § 2099 a násl. OZ.',
+      'Koupě od podnikatele: § 2165 a násl. OZ; u použité věci lze dobu zkrátit až na jeden rok (§ 2168 OZ). U smluv uzavřených od 1. 1. 2027 činí tato doba po odstranění vady opravou tři roky (§ 2165 odst. 4 OZ); byla-li u použité věci zkrácena, prodlužuje se při první opravě o jeden rok (§ 2168 odst. 2 OZ). Koupě mezi soukromými osobami: § 2099 a násl. OZ.',
       'Doložka „jak stojí a leží“ se týká věcí prodávaných úhrnkem; u konkrétního vozidla se prodávající nezbaví odpovědnosti za vadu, kterou lstivě zastřel, ani za vlastnost, kterou výslovně slíbil (§ 1918 a § 2103 OZ).',
     ],
     steps: [

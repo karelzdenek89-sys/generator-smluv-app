@@ -121,32 +121,34 @@ export default function KupniSmlouvaMovitaVecPage() {
       <section id="odpovdnost-za-vady">
         <h2>3. Odpovědnost za vady a záruky</h2>
         <p>
-          Zákon stanoví povinnou záruční dobu 2 roky pro spotřebitele při koupi od podnikatele (§ 2165 OZ).
-          U prodeje mezi fyzickými osobami (soukromé osoby) zákon záruční dobu nepředepisuje — platí to,
-          co si strany dohodnou.
+          Kupuje-li spotřebitel od podnikatele, může vytknout vadu, která se projeví do dvou let od převzetí
+          (§ 2165 OZ). I soukromý prodávající odpovídá za vady, které věc měla při předání. Skrytou vadu musí
+          kupující oznámit bez zbytečného odkladu, nejpozději do dvou let od odevzdání (§ 2112 OZ). Záruka
+          za jakost je něco navíc a platí jen, je-li sjednána.
         </p>
         <div className="rows">
           <div>
             <p><strong>B2C — podnikatel prodává spotřebiteli</strong></p>
             <ul>
-              <li>Zákonná záruka 2 roky</li>
-              <li>Kupující může reklamovat, opravit, vrátit</li>
+              <li>Vytknout lze vadu, která se projeví do 2 let; u použité věci lze dobu zkrátit až na 1 rok (§ 2168 OZ)</li>
+              <li>U smluv uzavřených od 1. 1. 2027 činí doba po odstranění vady opravou 3 roky; zkrácená doba se při první opravě prodlouží o rok</li>
+              <li>Kupující může žádat opravu nebo novou věc, případně slevu či odstoupit (§ 2169 a § 2171 OZ)</li>
               <li>Prodávající nemůže odpovědnost smluvně omezit</li>
             </ul>
           </div>
           <div>
             <p><strong>C2C — fyzická osoba prodává fyzické osobě</strong></p>
             <ul>
-              <li>Záruka jen pokud ji smlouva výslovně sjednává</li>
-              <li>Lze sjednat kratší záruční dobu (i nulovou)</li>
-              <li>Prodávající odpovídá za vady, o nichž věděl a mlčel</li>
+              <li>Prodávající odpovídá za vady, které věc měla při předání</li>
+              <li>Práv z vad se kupující může předem vzdát jen písemně (§ 1916 odst. 2 OZ)</li>
+              <li>Záruka za jakost platí jen, je-li sjednána</li>
             </ul>
           </div>
         </div>
         <p className="post-note">
           <strong>Důležité:</strong> Prodávající vždy odpovídá za vady, o nichž věděl a úmyslně je zatajil (§ 2103 OZ).
-          Klauzule „prodáno v daném stavu, bez nároku na reklamaci" chrání pouze před neznámými vadami,
-          nikoli před záměrně skrytými závadami.
+          K prohlášení, kterým prodávající sám předem omezí svou odpovědnost, se nepřihlíží (§ 1916 odst. 2 OZ).
+          Konkrétní známé vady proto popište přímo ve smlouvě.
         </p>
       </section>
       {/* ── SECTION 4 ───────────────────────────── */}
@@ -203,7 +205,7 @@ export default function KupniSmlouvaMovitaVecPage() {
             {
               n: '5',
               title: 'Smlouva podepsaná po předání',
-              body: 'Strany si věc předají a peníze zaplatí, smlouvu podepíší až druhý den. To může vytvářet nejistotu o tom, kdy přešlo nebezpečí škody a kdy nastaly záruční povinnosti. Smlouvu ideálně podepisujte při fyzickém předání.',
+              body: 'Strany si věc předají a peníze zaplatí, smlouvu podepíší až druhý den. To může vytvářet nejistotu o tom, kdy přešlo nebezpečí škody a které vady věc měla při předání. Smlouvu ideálně podepisujte při fyzickém předání.',
             },
           ].map(c => (
             <div key={c.n}>
@@ -226,7 +228,7 @@ export default function KupniSmlouvaMovitaVecPage() {
         <ul>
           {[
             'Popis předmětu koupě musí být přesný — výrobce, model, sériové číslo, stav, vady',
-            'U prodeje fyzická osoba → fyzická osoba zákon záruční dobu nevyžaduje — sjednejte ji smluvně nebo ji výslovně vyloučte',
+            'I soukromý prodávající odpovídá za vady, které věc měla při předání — známé vady uveďte ve smlouvě',
             'Prohlášení o stavu věci chrání prodávajícího před pozdějšími reklamacemi',
             'Platbu vždy potvrďte podpisem nebo příjmovým dokladem',
             'Veškeré příslušenství zahrňte do smlouvy — co tam není, nebylo součástí prodeje',

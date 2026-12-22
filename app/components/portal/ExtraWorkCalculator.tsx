@@ -44,28 +44,28 @@ export default function ExtraWorkCalculator({ embedded = false }: { embedded?: b
       return {
         badge: 'Pevná cena / zaručený rozpočet (§ 2620 OZ)',
         summary:
-          'Při pevné ceně nebo rozpočtu se zaručenou úplností nemá zhotovitel nárok na jednostranné navýšení ceny, i kdyby si dílo vyžádalo vyšší náklady. Vícepráce lze účtovat jen tehdy, pokud je objednatel předem písemně objedná nebo odsouhlasí změnovým listem (§ 564 OZ). Výjimkou jsou pouze zcela mimořádné nepředvídatelné okolnosti dle § 2620 odst. 2 OZ, o kterých rozhoduje soud.',
+          'Při pevné ceně nebo rozpočtu se zaručenou úplností nemá zhotovitel nárok na jednostranné navýšení ceny, i kdyby si dílo vyžádalo vyšší náklady. Vícepráce lze účtovat jen po dohodě s objednatelem; sjednejte ji předem a písemně, například změnovým listem. Výjimkou jsou pouze zcela mimořádné nepředvídatelné okolnosti dle § 2620 odst. 2 OZ, o kterých rozhoduje soud.',
       };
     }
     if (priceRegime === 'non_binding') {
       if (overrunPercent > 10) {
         return {
-          badge: `Překročení o ${overrunPercent.toLocaleString('cs-CZ', { maximumFractionDigits: 1 })} % (> 10 % limit § 2622 odst. 2 OZ)`,
+          badge: `Překročení o ${overrunPercent.toLocaleString('cs-CZ', { maximumFractionDigits: 1 })} % (> 10 % limit § 2622 odst. 3 OZ)`,
           summary:
-            'U rozpočtu s výhradou neúplnosti nebo nezávaznosti musí zhotovitel potřebu překročení oznámit písemně bez zbytečného odkladu poté, co se při provádění díla ukáže její nevyhnutelnost (§ 2622 odst. 1 OZ), jinak nárok na rozdíl v ceně zaniká. Protože navýšení přesahuje 10 % původního rozpočtu, má objednatel podle § 2622 odst. 2 OZ právo od smlouvy bez zbytečného odkladu odstoupit (s povinností uhradit poměrnou část ceny za již provedenou práci).',
+            'U rozpočtu s výhradou neúplnosti nebo nezávaznosti musí zhotovitel nutnost překročení i výši zvýšení oznámit bez zbytečného odkladu poté, co se při provádění díla ukáže nevyhnutelnost překročení (§ 2622 odst. 2 OZ), jinak nárok na zvýšení ceny zaniká. Oznámení doporučujeme písemně. Protože navýšení přesahuje 10 % původního rozpočtu, má objednatel podle § 2622 odst. 3 OZ právo od smlouvy bez zbytečného odkladu odstoupit (s povinností uhradit poměrnou část ceny za již provedenou práci).',
         };
       }
       return {
         badge: `Navýšení do 10 % (${overrunPercent.toLocaleString('cs-CZ', { maximumFractionDigits: 1 })} % — § 2621–2622 OZ)`,
         summary:
-          'Navýšení nepřesahuje 10 % původního rozpočtu. Pokud byla smlouva uzavřena s výhradou neúplnosti nebo nezávaznosti rozpočtu a zhotovitel nutnost víceprací i výši navýšení oznámí objednateli bez zbytečného odkladu, může se domáhat přiměřeného zvýšení ceny. Pokud objednatel nesouhlasí, určí zvýšení na návrh zhotovitele soud (§ 2621 odst. 2 OZ). Doporučujeme uzavřít písemný změnový list.',
+          'Navýšení nepřesahuje 10 % původního rozpočtu. Pokud byla smlouva uzavřena s výhradou neúplnosti nebo nezávaznosti rozpočtu a zhotovitel nutnost víceprací i výši navýšení oznámí objednateli bez zbytečného odkladu, může se domáhat přiměřeného zvýšení ceny. Pokud objednatel nesouhlasí, určí zvýšení na návrh zhotovitele soud (§ 2622 odst. 1 OZ). Doporučujeme uzavřít písemný změnový list.',
       };
     }
     if (overrunPercent > 15) {
       return {
-        badge: `Podstatné překročení odhadu (${overrunPercent.toLocaleString('cs-CZ', { maximumFractionDigits: 1 })} % — § 2612 OZ)`,
+        badge: `Orientačně podstatné překročení odhadu (${overrunPercent.toLocaleString('cs-CZ', { maximumFractionDigits: 1 })} % — § 2612 OZ)`,
         summary:
-          'Byla-li cena určena pouze odhadem, musí zhotovitel podstatné překročení oznámit objednateli s odůvodněním nové ceny bez zbytečného odkladu (§ 2612 odst. 1 OZ), jinak nemá právo na zaplacení rozdílu. Objednatel může od smlouvy odstoupit bez zbytečného odkladu poté, co mu byla zvýšená cena oznámena (§ 2612 odst. 2 OZ).',
+          'Zákon pro podstatné překročení odhadu nestanoví procento; hranice 15 % je jen orientační. Byla-li cena určena pouze odhadem, musí zhotovitel podstatné překročení oznámit objednateli s odůvodněním nové ceny bez zbytečného odkladu (§ 2612 odst. 1 OZ), jinak nemá právo na zaplacení rozdílu. Objednatel může od smlouvy odstoupit bez zbytečného odkladu poté, co mu byla zvýšená cena oznámena (§ 2612 odst. 2 OZ).',
       };
     }
     return {
@@ -153,7 +153,7 @@ export default function ExtraWorkCalculator({ embedded = false }: { embedded?: b
             onChange={(e) => setVatRegime(e.target.value as VatRegime)}
             className="site-input"
           >
-            <option value="reduced_12">Snížená sazba 12 % (§ 48 a § 48a ZDPH — stavby pro bydlení)</option>
+            <option value="reduced_12">Snížená sazba 12 % (§ 49 ZDPH — stavby pro bydlení)</option>
             <option value="standard_21">Základní sazba 21 % (ostatní stavby a nebytové prostory)</option>
             <option value="reverse_charge">Přenesená daňová povinnost (§ 92e ZDPH — mezi plátci DPH)</option>
             <option value="none">Neplátce DPH (cena konečná bez DPH)</option>
@@ -200,9 +200,9 @@ export default function ExtraWorkCalculator({ embedded = false }: { embedded?: b
         <p className="font-semibold text-cream">{verdict.badge}</p>
         <p>{verdict.summary}</p>
         <p className="text-sm text-sand-dim">
-          <strong className="font-medium text-sand">Stavební deník a dokumentace:</strong> U staveb podléhajících stavebnímu zákonu č. 283/2021 Sb. (§ 166)
-          a vyhlášce č. 131/2024 Sb. zapište změnu rozsahu do stavebního deníku, samotný zápis v deníku však bez
-          výslovného ujednání ve smlouvě nenahrazuje písemný dodatek o ceně (§ 564 OZ).
+          <strong className="font-medium text-sand">Stavební deník a dokumentace:</strong> U staveb, u kterých se vede stavební deník
+          (§ 166 stavebního zákona č. 283/2021 Sb.), zapište změnu rozsahu do stavebního deníku, samotný zápis v deníku však bez
+          výslovného ujednání ve smlouvě nenahrazuje dohodu stran o ceně. Tu sjednejte písemně.
         </p>
       </div>
 
