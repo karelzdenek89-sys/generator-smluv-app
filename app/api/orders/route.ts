@@ -3,6 +3,7 @@ import { redis } from '@/lib/redis';
 import { normalizePricingTier } from '@/lib/pricing';
 import { getEffectiveIncludedItems, getThematicPackageConfig, normalizePackageVersion, packageIncludesDocx } from '@/lib/packages';
 import { normalizeLocale, type AppLocale } from '@/lib/locale';
+import { getLocalizedPackagePresentation } from '@/lib/i18n/pricing-locale';
 import { getFulfilmentContractName } from '@/lib/i18n/fulfilment-email';
 import { resolveEmailFromPortalToken } from '@/lib/orders-portal';
 import {
@@ -59,7 +60,7 @@ function toOrder(sessionId: string, draft: DraftData, locale: AppLocale) {
   return {
     sessionId,
     contractName: getFulfilmentContractName(draft.contractType ?? '', locale),
-    packageLabel: packageConfig?.title ?? null,
+    packageLabel: packageConfig ? getLocalizedPackagePresentation(packageConfig.key, locale)?.title ?? packageConfig.title : null,
     paidAt: draft.paidAt ?? null,
     tier,
     lang: normalizeLocale(draft.lang ?? draft.payload?.lang),

@@ -4,6 +4,7 @@ delete process.env.RESEND_API_KEY;
 delete process.env.CRON_SECRET;
 
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import { NextRequest } from 'next/server';
 import { memoryRedis } from '@/lib/redis-memory';
 import { issueCaseAccessToken } from '@/lib/cases/access';
@@ -140,6 +141,12 @@ async function testRateLimits() {
     if (response.status === 429) linkLimited += 1;
   }
   ok(linkLimited >= 2, 'request-link is rate limited per e-mail (3 / hour) even across IPs');
+
+  for (let i = 0; i < 10; i += 1) await requestLinkRoute(post({ email: `filler${i}@example.cz` }, {}, '198.51.100.50'));
+  for (let i = 0; i < 4; i += 1) {
+    eq((await requestLinkRoute(post({ email: 'victim@example.cz' }, {}, '198.51.100.50'))).status, 429, 'exhausted sender is refused');
+  }
+  eq((await requestLinkRoute(post({ email: 'victim@example.cz' }, {}, '198.51.100.51'))).status, 200, 'an exhausted sender cannot use up the limit of another person');
   const unknownEmail = await requestLinkRoute(post({ email: 'nobody@example.cz' }, {}, '198.51.100.99'));
   eq(unknownEmail.status, 200, 'request-link answers 200 for unknown e-mail');
   eq(await unknownEmail.json(), { ok: true }, 'request-link body reveals nothing');
@@ -173,6 +180,21 @@ async function testCronAndHealth() {
   const noEmail = await cronRoute(new Request(cronUrl, { headers: { authorization: 'Bearer test-secret-value-1234567890' } }));
   eq(noEmail.status, 503, 'cron refuses to run without e-mail provider configured');
   eq(await memoryRedis.get('case:reminders:cron-lock'), null, 'no lock left behind when e-mail is unconfigured');
+
+  // Selhání úklidu se ohlásí, ale nesmí zastavit připomínky termínů.
+  process.env.RESEND_API_KEY = 'local_test_disabled';
+  const originalScan = memoryRedis.scan;
+  memoryRedis.scan = async () => { throw new Error('scan unavailable'); };
+  await memoryRedis.zadd('case:reminders:due', { score: 1, member: `${randomUUID()}:reminder` });
+  try {
+    const partial = await cronRoute(new Request(cronUrl, { headers: { authorization: 'Bearer test-secret-value-1234567890' } }));
+    const body = (await partial.json()) as { ok: boolean; purgeFailed: boolean; due: number; skipped: number };
+    eq(partial.status, 503, 'failed purge is reported');
+    eq([body.ok, body.purgeFailed, body.due, body.skipped], [false, true, 1, 1], 'reminders are processed even when the purge fails');
+  } finally {
+    memoryRedis.scan = originalScan;
+    delete process.env.RESEND_API_KEY;
+  }
   delete process.env.CRON_SECRET;
 
   const health = await healthRoute();

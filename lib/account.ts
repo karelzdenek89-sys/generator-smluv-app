@@ -6,6 +6,7 @@ import {
   timingSafeEqual,
 } from 'node:crypto';
 import { CHECKOUT_PRIVACY_VERSION, CHECKOUT_TERMS_VERSION } from '@/lib/checkout-authorization';
+import { isPlainEmailAddress } from '@/lib/email/address';
 import { redis } from '@/lib/redis';
 
 export const ACCOUNT_TERMS_VERSION = CHECKOUT_TERMS_VERSION;
@@ -17,7 +18,6 @@ const RESERVATION_TTL_SECONDS = 300;
 const MAX_ACTIVE_SESSIONS = 20;
 
 const USERNAME_RE = /^[a-zA-Z0-9._-]{3,32}$/;
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PASSWORD_MIN_LENGTH = 10;
 const PASSWORD_MAX_LENGTH = 128;
 const SCRYPT_N = 2 ** 15;
@@ -124,7 +124,7 @@ function validateUsername(value: string): string | null {
 
 function validateEmail(value: string): string | null {
   const email = normalizeEmail(value);
-  if (!EMAIL_RE.test(email) || email.length > 200) return 'Zadejte platný e-mail.';
+  if (!isPlainEmailAddress(email)) return 'Zadejte platný e-mail.';
   return null;
 }
 

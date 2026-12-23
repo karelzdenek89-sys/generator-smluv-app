@@ -1,11 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getClientIp, readFirstPartyJson } from '@/lib/api-security';
 import { createNewsletterConfirmation } from '@/lib/newsletter-subscribers';
+import { isPlainEmailAddress } from '@/lib/email/address';
 import { takeRateLimit } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 async function tryRateLimit(ip: string): Promise<boolean> {
   try {
@@ -52,7 +51,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  if (email.length > 200 || !EMAIL_RE.test(email)) {
+  if (!isPlainEmailAddress(email)) {
     return NextResponse.json({ error: 'Neplatný formát e-mailu.' }, { status: 400 });
   }
 

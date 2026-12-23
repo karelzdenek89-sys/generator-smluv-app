@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { isBoundedJsonObject, readFirstPartyJson } from '@/lib/api-security';
+import { getClientIp, isBoundedJsonObject, readFirstPartyJson } from '@/lib/api-security';
+import { isPlainEmailAddress } from '@/lib/email/address';
+import { renderEmailShell } from '@/lib/email/transactional';
 import { BROWSER_ANALYTICS_EVENT_NAMES } from '@/lib/analytics';
 
 function request(
@@ -95,6 +97,24 @@ async function main() {
     'missing Stripe checkout sessions must be classified as client/not-found responses');
   assert.match(statusRoute, /Checkout session not found[^\n]*404/,
     'missing Stripe checkout sessions must not become generic 500 responses');
+
+  const clientIp = (ip: string) => getClientIp(request('{}', { 'x-vercel-forwarded-for': ip }));
+  assert.equal(clientIp('203.0.113.7'), '203.0.113.7');
+  assert.equal(clientIp('::ffff:203.0.113.7'), '203.0.113.7', 'IPv4 written as IPv6 is the same sender');
+  assert.equal(clientIp('2001:db8:1:2:aaaa::1'), clientIp('2001:0DB8:0001:0002:ffff:1:2:3'), 'rotating addresses inside one /64 must not bypass a limit');
+  assert.equal(clientIp('2001:db8::1'), clientIp('2001:db8:0:0:9::2'));
+  assert.notEqual(clientIp('2001:db8:1:2::1'), clientIp('2001:db8:1:3::1'));
+
+  for (const address of ['jan.novak+test@email.cz', "o'neil@example.co.uk", 'jan@háčky.cz']) assert.ok(isPlainEmailAddress(address), address);
+  for (const address of ['x<jan@email.cz>', 'a@b.cz,c@d.cz', 'jan@email', 'jan@@email.cz', 'jan\u202e@email.cz', `${'a'.repeat(200)}@email.cz`]) {
+    assert.ok(!isPlainEmailAddress(address), `must be rejected: ${address}`);
+  }
+
+  for (const locale of ['en', 'ua'] as const) {
+    const html = renderEmailShell({ heading: 'X', intro: 'X', ctaLabel: 'X', ctaUrl: 'https://example.invalid', footerNote: 'X', locale });
+    assert.match(html, locale === 'en' ? /<html lang="en">/ : /<html lang="uk">/);
+    assert.doesNotMatch(html, /[ěščřžýůďťň]/i, `${locale}: Czech text leaked into the e-mail shell`);
+  }
 
   console.log('API security tests passed.');
 }

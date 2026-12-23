@@ -1,3 +1,5 @@
+import type { AppLocale } from '@/lib/locale';
+
 /**
  * Transakční e-maily portálu (návratové odkazy, připomínky).
  *
@@ -8,6 +10,9 @@
  */
 
 export const TRANSACTIONAL_EMAIL_FROM = 'SmlouvaHned <dokumenty@planstavby.cz>';
+
+/** Zaseknuté spojení nesmí zablokovat požadavek ani denní úlohu. */
+export const EMAIL_TIMEOUT_MS = 10_000;
 
 export type TransactionalEmailInput = {
   to: string;
@@ -41,6 +46,7 @@ export async function sendTransactionalEmail(input: TransactionalEmailInput): Pr
   try {
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
+      signal: AbortSignal.timeout(EMAIL_TIMEOUT_MS),
       headers: {
         Authorization: `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
@@ -66,6 +72,12 @@ export async function sendTransactionalEmail(input: TransactionalEmailInput): Pr
   }
 }
 
+const SHELL_LANG: Record<AppLocale, { html: string; disclaimer: string }> = {
+  cs: { html: 'cs', disclaimer: 'SmlouvaHned.cz je softwarový nástroj pro tvorbu standardizovaných dokumentů. Neposkytuje právní poradenství.' },
+  en: { html: 'en', disclaimer: 'SmlouvaHned.cz is a software tool for creating standardised documents. It does not provide legal advice.' },
+  ua: { html: 'uk', disclaimer: 'SmlouvaHned.cz — програмний інструмент для створення стандартизованих документів. Він не надає юридичних консультацій.' },
+};
+
 /** Jednoduchá tmavá šablona odpovídající doručovacím e-mailům. */
 export function renderEmailShell(options: {
   heading: string;
@@ -75,7 +87,9 @@ export function renderEmailShell(options: {
   footerNote: string;
   secondary?: string;
   linkItems?: readonly { label: string; url: string; detail?: string }[];
+  locale?: AppLocale;
 }): string {
+  const shell = SHELL_LANG[options.locale ?? 'cs'];
   const heading = escapeHtml(options.heading);
   const intro = escapeHtml(options.intro);
   const ctaLabel = escapeHtml(options.ctaLabel);
@@ -86,7 +100,7 @@ export function renderEmailShell(options: {
     ? `<div style="margin:0 0 24px;">${options.linkItems.map((item) => `<a href="${escapeHtml(item.url)}" style="display:block;color:#e8d092;text-decoration:none;border:1px solid #1e2940;border-radius:12px;padding:12px 14px;margin:0 0 8px;"><strong style="color:#fff;">${escapeHtml(item.label)}</strong>${item.detail ? `<span style="display:block;color:#94a3b8;font-size:12px;margin-top:3px;">${escapeHtml(item.detail)}</span>` : ''}</a>`).join('')}</div>`
     : '';
   return `<!DOCTYPE html>
-<html lang="cs">
+<html lang="${shell.html}">
 <head><meta charset="UTF-8"><title>${heading}</title></head>
 <body style="background:#05080f;font-family:Arial,sans-serif;color:#e2e8f0;padding:40px 20px;margin:0;">
   <div style="max-width:580px;margin:0 auto;background:#0c1426;border-radius:24px;border:1px solid #1e2940;padding:40px;">
@@ -100,7 +114,7 @@ export function renderEmailShell(options: {
     <a href="${ctaUrl}" style="display:block;text-align:center;background:#c9a852;color:#07111e;font-weight:800;font-size:16px;padding:16px 28px;border-radius:14px;text-decoration:none;margin-bottom:20px;">${ctaLabel}</a>
     <p style="color:#64748b;font-size:12px;line-height:1.6;text-align:center;margin:0;">${footerNote}</p>
   </div>
-  <p style="color:#334155;font-size:11px;text-align:center;margin-top:24px;">SmlouvaHned.cz je softwarový nástroj pro tvorbu standardizovaných dokumentů. Neposkytuje právní poradenství.</p>
+  <p style="color:#334155;font-size:11px;text-align:center;margin-top:24px;">${shell.disclaimer}</p>
 </body>
 </html>`;
 }

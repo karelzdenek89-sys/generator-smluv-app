@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getClientIp, readFirstPartyJson } from '@/lib/api-security';
-import { takeRateLimit } from '@/lib/rate-limit';
+import { takeSenderAndTargetLimit } from '@/lib/rate-limit';
 import { hashOwnerEmail } from '@/lib/cases/store';
 import { sendCaseHubAccessEmail } from '@/lib/cases/hub-access';
 import { isFeatureEnabled } from '@/lib/feature-flags';
@@ -21,11 +21,14 @@ export async function POST(req: Request) {
   if (!email || email.length > 200 || !EMAIL_RE.test(email)) return NextResponse.json({ error: 'Zadejte platný e-mail.' }, { status: 400 });
 
   try {
-    const [ipLimit, emailLimit] = await Promise.all([
-      takeRateLimit(`ratelimit:case-hub-link:${getClientIp(req)}`, 10, 3600),
-      takeRateLimit(`ratelimit:case-hub-email:${hashOwnerEmail(email)}`, 3, 3600),
-    ]);
-    if (!ipLimit.allowed || !emailLimit.allowed) return NextResponse.json({ error: 'Příliš mnoho požadavků. Zkuste to za hodinu.' }, { status: 429 });
+    const allowed = await takeSenderAndTargetLimit(
+      { key: `ratelimit:case-hub-link:${getClientIp(req)}`, limit: 10 },
+      { key: `ratelimit:case-hub-email:${hashOwnerEmail(email)}`, limit: 3 },
+      3600,
+    );
+    if (!allowed) {
+      return NextResponse.json({ error: 'Příliš mnoho požadavků. Zkuste to za hodinu.' }, { status: 429 });
+    }
   } catch {
     return NextResponse.json({ error: 'Službu nyní nelze bezpečně použít.' }, { status: 503 });
   }

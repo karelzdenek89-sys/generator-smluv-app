@@ -20,3 +20,16 @@ export async function takeRateLimit(
   if (!Number.isFinite(count)) throw new Error('Rate-limit counter returned an invalid value.');
   return { allowed: count <= limit, count };
 }
+
+/**
+ * Limit na odesílatele a na cílovou adresu, v tomto pořadí. Odesílatel, který
+ * svůj limit vyčerpal, už nesmí ubírat pokusy cizím adresám.
+ */
+export async function takeSenderAndTargetLimit(
+  sender: { key: string; limit: number },
+  target: { key: string; limit: number },
+  windowSeconds: number,
+): Promise<boolean> {
+  if (!(await takeRateLimit(sender.key, sender.limit, windowSeconds)).allowed) return false;
+  return (await takeRateLimit(target.key, target.limit, windowSeconds)).allowed;
+}

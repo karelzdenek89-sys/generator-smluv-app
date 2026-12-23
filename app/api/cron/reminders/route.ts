@@ -33,6 +33,7 @@ export async function GET(req: Request) {
   const summary = {
     due: 0, sent: 0, skipped: 0, failed: 0, purgedDocuments: 0,
     legislationChecked: 0, legislationChanged: 0, legislationSent: 0, legislationFailed: 0,
+    purgeFailed: false,
   };
   try {
     const now = Date.now();
@@ -42,8 +43,9 @@ export async function GET(req: Request) {
         const purge = await purgeExpiredPendingDocuments(now);
         summary.purgedDocuments = purge.purged;
       } catch (error) {
+        // Neúspěšný úklid se ohlásí na konci; připomínky termínů na něj nesmějí čekat.
+        summary.purgeFailed = true;
         console.error('[cron] pending document purge failed', error instanceof Error ? error.name : 'unknown');
-        return NextResponse.json({ ok: false, error: 'retention_cleanup_failed' }, { status: 503 });
       }
     }
 
@@ -102,5 +104,8 @@ export async function GET(req: Request) {
   }
 
   console.log(`[cron] reminders due=${summary.due} sent=${summary.sent} skipped=${summary.skipped} failed=${summary.failed} purged=${summary.purgedDocuments}; legislation checked=${summary.legislationChecked} changed=${summary.legislationChanged} sent=${summary.legislationSent} failed=${summary.legislationFailed}`);
-  return NextResponse.json({ ok: summary.failed === 0 && summary.legislationFailed === 0, ...summary }, { headers: { 'Cache-Control': 'no-store' } });
+  return NextResponse.json(
+    { ok: summary.failed === 0 && summary.legislationFailed === 0 && !summary.purgeFailed, ...summary },
+    { status: summary.purgeFailed ? 503 : 200, headers: { 'Cache-Control': 'no-store' } },
+  );
 }

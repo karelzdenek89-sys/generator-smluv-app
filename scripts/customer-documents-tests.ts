@@ -105,6 +105,16 @@ async function main() {
     assert.equal(body.orders.length, 1, 'expired order must not have a download button');
     assert.equal(body.orders[0].contractName, getFulfilmentContractName('lease', locale));
     assert.equal(body.orders[0].downloadToken, 'test-download');
+    const stored = await memoryRedis.get<Record<string, unknown>>('contract:draft:valid');
+    await memoryRedis.set('contract:draft:valid', { ...stored, tier: 'complete', packageKey: 'landlord' });
+    const packaged = await (await POST(new NextRequest('http://localhost/api/orders', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'http://localhost' },
+      body: JSON.stringify({ access, locale }),
+    }))).json();
+    await memoryRedis.set('contract:draft:valid', stored);
+    if (locale === 'cs') assert.ok(packaged.orders[0].packageLabel);
+    else assert.equal(packaged.orders[0].packageLabel, getLocalizedPackagePresentation('landlord', locale)!.title, 'package name follows the page language');
+
     if (locale !== 'cs') {
       assert.ok(!body.orders[0].includedItems.join(' ').includes('Editovatelná'));
       assert.equal(withLocale('/zakaznicka-zona', locale), `/zakaznicka-zona?lang=${locale}`);
