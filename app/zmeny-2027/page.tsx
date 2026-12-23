@@ -9,6 +9,7 @@ import {
   LEGAL_CHANGE_STATUS_DESCRIPTIONS,
   getRadarUpdatedAt, getRadarVerifiedAt,
 } from '@/lib/legal/radar';
+import { isFeatureEnabled } from '@/lib/feature-flags';
 import { DEFAULT_OG_IMAGE, canonicalUrl } from '@/lib/seo/site';
 
 /** Stav položek radaru se mění dnem účinnosti, stránka se proto průběžně obnovuje. */
@@ -37,6 +38,7 @@ function formatItemsCountCz(count: number): string {
 }
 
 export default function LegalRadarPage() {
+  const watchEnabled = isFeatureEnabled('legislationWatch');
   const verifiedAt = getRadarVerifiedAt();
   const updatedAt = getRadarUpdatedAt();
   const counts = Object.fromEntries(
@@ -50,7 +52,7 @@ export default function LegalRadarPage() {
       lead="Každá položka má status, datum, dopad na vaše dokumenty a odkaz na oficiální zdroj. Návrh zákona nikdy neprezentujeme jako platné právo."
       updatedAt={updatedAt}
       verifiedAt={verifiedAt}
-      action={<a href="#vsechny-zmeny" className="site-button-secondary">Vybrat změnu, kterou chci sledovat</a>}
+      action={<a href="#vsechny-zmeny" className="site-button-secondary">{watchEnabled ? 'Vybrat změnu, kterou chci sledovat' : 'Zobrazit všechny změny'}</a>}
     >
       <TrackView eventName="situation_viewed" eventParams={{ portal_situation: 'zmeny-2027', surface: 'legal_radar' }} />
 
@@ -72,7 +74,7 @@ export default function LegalRadarPage() {
         <PortalSection
           id="vsechny-zmeny"
           title="Všechny sledované změny"
-          lead="U každé změny si můžete zdarma zapnout e-mailové upozornění. Zprávu odešleme pouze při změně legislativního statusu nebo data účinnosti. Nejde o newsletter."
+          lead={watchEnabled ? 'U každé změny si můžete zdarma zapnout e-mailové upozornění. Zprávu odešleme pouze při změně legislativního statusu nebo data účinnosti. Nejde o newsletter.' : undefined}
         >
           <dl className="mb-10 grid gap-x-16 gap-y-5 border-t border-gold/15 pt-6 sm:grid-cols-2">
             {LEGAL_CHANGE_STATUSES.map((status) => (

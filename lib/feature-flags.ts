@@ -44,10 +44,10 @@ export function isFeatureEnabled(key: FeatureFlagKey): boolean {
       return !isExplicitlyOff(process.env.NEXT_PUBLIC_FEATURE_CASE_VEHICLE);
     case 'caseHub':
       return !isExplicitlyOff(process.env.NEXT_PUBLIC_FEATURE_CASE_HUB);
-    // Funkční legislativní watch je oddělený od newsletteru a používá stejné
-    // transakční doručování. Výslovné false/0 jej okamžitě vypne.
+    // Upozornění radaru změn jsou od 23. 12. 2026 vypnutá rozhodnutím provozovatele.
+    // Zapne je až výslovné true/1; pozor na odložené zprávy, viz DEPLOY.md.
     case 'legislationWatch':
-      return !isExplicitlyOff(process.env.NEXT_PUBLIC_FEATURE_LEGISLATION_WATCH);
+      return isOn(process.env.NEXT_PUBLIC_FEATURE_LEGISLATION_WATCH);
     case 'subscriptions':
       return isOn(process.env.NEXT_PUBLIC_FEATURE_SUBSCRIPTIONS);
     case 'commercialIntents':

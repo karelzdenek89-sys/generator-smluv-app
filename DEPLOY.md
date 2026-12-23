@@ -23,6 +23,7 @@ Nastav v **Project → Settings → Environment Variables** (Production):
 | 🔴 `NEXT_PUBLIC_BASE_URL` | Produkční doména | `https://www.smlouvahned.cz` |
 | 🟡 `CRON_SECRET` | Tajný klíč pro Vercel Cron (`/api/cron/reminders`, připomínky Moje zakázka). Bez něj cron fail-closed neposílá nic. | libovolný dlouhý náhodný řetězec |
 | ⚪ `NEXT_PUBLIC_FEATURE_CASE_ENGINE` | Kill switch Case Engine (Moje zakázka). Výchozí zapnuto; `false` vypne. | — |
+| ⚪ `NEXT_PUBLIC_FEATURE_LEGISLATION_WATCH` | Upozornění radaru změn (přihlášení i rozesílání). Výchozí vypnuto od 23. 12. 2026; `true` + nové sestavení zapne. Při prvním běhu po zapnutí odejdou naráz zprávy o všech změnách stavu, které mezitím nastaly. Odhlášení funguje vždy. | — |
 | ⚪ `NEXT_PUBLIC_FEATURE_SUBSCRIPTIONS` | Měřený zájem o předplatné (prodej není možný). Výchozí vypnuto. | — |
 | ⚪ `NEXT_PUBLIC_FEATURE_COMMERCIAL_INTENTS` | Sběr commercial intentu pro partnera. Výchozí vypnuto; fail-closed. | — |
 
