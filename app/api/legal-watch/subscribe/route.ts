@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getClientIp, readFirstPartyJson } from '@/lib/api-security';
-import { takeRateLimit } from '@/lib/rate-limit';
+import { takeSenderAndTargetLimit } from '@/lib/rate-limit';
 import { subscribeLegislationWatch } from '@/lib/legal/watch';
 import { hashOwnerEmail } from '@/lib/cases/store';
 
@@ -18,11 +18,14 @@ export async function POST(req: Request) {
   if (honeypot) return NextResponse.json({ ok: true });
   if (!email || !changeKey) return NextResponse.json({ error: 'Doplňte e-mail a sledovanou změnu.' }, { status: 400 });
   try {
-    const [ipLimit, emailLimit] = await Promise.all([
-      takeRateLimit(`ratelimit:legal-watch:${getClientIp(req)}`, 10, 3600),
-      takeRateLimit(`ratelimit:legal-watch-email:${hashOwnerEmail(email)}`, 4, 3600),
-    ]);
-    if (!ipLimit.allowed || !emailLimit.allowed) return NextResponse.json({ error: 'Příliš mnoho požadavků. Zkuste to za hodinu.' }, { status: 429 });
+    const allowed = await takeSenderAndTargetLimit(
+      { key: `ratelimit:legal-watch:${getClientIp(req)}`, limit: 10 },
+      { key: `ratelimit:legal-watch-email:${hashOwnerEmail(email)}`, limit: 4 },
+      3600,
+    );
+    if (!allowed) {
+      return NextResponse.json({ error: 'Příliš mnoho požadavků. Zkuste to za hodinu.' }, { status: 429 });
+    }
   } catch {
     return NextResponse.json({ error: 'Službu nyní nelze bezpečně použít.' }, { status: 503 });
   }

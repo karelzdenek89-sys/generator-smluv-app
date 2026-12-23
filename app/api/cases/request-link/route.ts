@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getClientIp, readFirstPartyJson } from '@/lib/api-security';
-import { takeRateLimit } from '@/lib/rate-limit';
+import { takeSenderAndTargetLimit } from '@/lib/rate-limit';
 import { isCaseEngineEnabled, sendCaseLinksForEmail } from '@/lib/cases/service';
 import { hashOwnerEmail } from '@/lib/cases/store';
 
@@ -28,11 +28,12 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Zadejte platný e-mail.' }, { status: 400 });
   }
   try {
-    const [ipLimit, emailLimit] = await Promise.all([
-      takeRateLimit(`ratelimit:case-link:${getClientIp(req)}`, 10, 3600),
-      takeRateLimit(`ratelimit:case-link-email:${hashOwnerEmail(email)}`, 3, 3600),
-    ]);
-    if (!ipLimit.allowed || !emailLimit.allowed) {
+    const allowed = await takeSenderAndTargetLimit(
+      { key: `ratelimit:case-link:${getClientIp(req)}`, limit: 10 },
+      { key: `ratelimit:case-link-email:${hashOwnerEmail(email)}`, limit: 3 },
+      3600,
+    );
+    if (!allowed) {
       return NextResponse.json({ error: 'Příliš mnoho požadavků. Zkuste to za hodinu.' }, { status: 429 });
     }
   } catch {

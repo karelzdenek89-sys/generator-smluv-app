@@ -67,6 +67,9 @@ export class MemoryRedis {
 
   async set(key: string, value: unknown, options?: { ex?: number; nx?: boolean }): Promise<'OK' | null> {
     if (options?.nx && this.live(key)) return null;
+    // Prosté SET v Redisu ruší dřívější expiraci. Bez toho by testy neodhalily
+    // zápis, po kterém osobní údaje zůstanou uložené natrvalo.
+    this.store.delete(key);
     this.write(key, structuredClone(value), options?.ex);
     return 'OK';
   }

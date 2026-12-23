@@ -465,7 +465,7 @@ async function sendDownloadEmail(
   });
 
   if (!response.ok) {
-    const body = await response.text().catch(() => '');
-    throw new Error(`Resend API error ${response.status}: ${body.slice(0, 500)}`);
+    // Tělo odpovědi může obsahovat adresu zákazníka, do logu patří jen stav.
+    throw new Error(`Resend API error ${response.status}`);
   }
 }

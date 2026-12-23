@@ -1,16 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getClientIp, readFirstPartyJson } from '@/lib/api-security';
-import { redis } from '@/lib/redis';
+import { takeRateLimit } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 
 // Rate-limit: 5 zpráv / 1 hodina / IP. Fail-closed při výpadku Redisu.
 async function tryRateLimit(ip: string): Promise<boolean> {
   try {
-    const key = `ratelimit:contact:${ip}`;
-    const count = await redis.incr(key);
-    if (count === 1) await redis.expire(key, 3600);
-    return count <= 5;
+    return (await takeRateLimit(`ratelimit:contact:${ip}`, 5, 3600)).allowed;
   } catch (err) {
     console.error('[contact] Rate-limit unavailable:', err);
     return false;

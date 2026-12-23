@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { redis } from '@/lib/redis';
 import { getClientIp, readFirstPartyJson } from '@/lib/api-security';
-import { takeRateLimit } from '@/lib/rate-limit';
+import { takeSenderAndTargetLimit } from '@/lib/rate-limit';
 import { ensurePortalAccessToken } from '@/lib/orders-portal';
 import { normalizeLocale, withLocale, type AppLocale } from '@/lib/locale';
 import { renderEmailShell, sendTransactionalEmail } from '@/lib/email/transactional';
@@ -12,7 +12,7 @@ export const runtime = 'nodejs';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-const COPY: Record<AppLocale, { subject: string; heading: string; intro: string; cta: string; note: string; text: string }> = {
+const COPY: Record<AppLocale, { subject: string; heading: string; intro: string; cta: string; note: string; text: string; footer: string }> = {
   cs: {
     subject: 'Moje dokumenty — bezpečný přístupový odkaz',
     heading: 'Bezpečný přístup k dokumentům',
@@ -20,6 +20,7 @@ const COPY: Record<AppLocale, { subject: string; heading: string; intro: string;
     cta: 'Otevřít Moje dokumenty',
     note: 'Odkaz je určený pouze vám. Pokud jste o něj nežádali, tento e-mail ignorujte.',
     text: 'Otevřít Moje dokumenty',
+    footer: 'SmlouvaHned — funkční zpráva pro obnovení přístupu k zakoupeným dokumentům.',
   },
   en: {
     subject: 'My documents — secure access link',
@@ -28,6 +29,7 @@ const COPY: Record<AppLocale, { subject: string; heading: string; intro: string;
     cta: 'Open My documents',
     note: 'This link is intended only for you. If you did not request it, ignore this e-mail.',
     text: 'Open My documents',
+    footer: 'SmlouvaHned — a service message to restore access to documents you purchased.',
   },
   ua: {
     subject: 'Мої документи — безпечне посилання доступу',
@@ -36,6 +38,7 @@ const COPY: Record<AppLocale, { subject: string; heading: string; intro: string;
     cta: 'Відкрити Мої документи',
     note: 'Це посилання призначене лише для вас. Якщо ви його не запитували, проігноруйте цей лист.',
     text: 'Відкрити Мої документи',
+    footer: 'SmlouvaHned — службове повідомлення для відновлення доступу до придбаних документів.',
   },
 };
 
@@ -74,11 +77,14 @@ export async function POST(req: Request) {
   if (!EMAIL_RE.test(email) || email.length > 200) return NextResponse.json({ error: 'Zadejte platný e-mail.' }, { status: 400 });
 
   try {
-    const [ipLimit, emailLimit] = await Promise.all([
-      takeRateLimit(`ratelimit:orders-link:${getClientIp(req)}`, 10, 3600),
-      takeRateLimit(`ratelimit:orders-link-email:${hashEmail(email)}`, 3, 3600),
-    ]);
-    if (!ipLimit.allowed || !emailLimit.allowed) return NextResponse.json({ error: 'Příliš mnoho požadavků. Zkuste to za hodinu.' }, { status: 429 });
+    const allowed = await takeSenderAndTargetLimit(
+      { key: `ratelimit:orders-link:${getClientIp(req)}`, limit: 10 },
+      { key: `ratelimit:orders-link-email:${hashEmail(email)}`, limit: 3 },
+      3600,
+    );
+    if (!allowed) {
+      return NextResponse.json({ error: 'Příliš mnoho požadavků. Zkuste to za hodinu.' }, { status: 429 });
+    }
   } catch {
     return NextResponse.json({ error: 'Službu nyní nelze bezpečně použít.' }, { status: 503 });
   }
@@ -100,7 +106,8 @@ export async function POST(req: Request) {
           ctaLabel: copy.cta,
           ctaUrl: url,
           secondary: copy.note,
-          footerNote: 'SmlouvaHned — funkční zpráva pro obnovení přístupu k zakoupeným dokumentům.',
+          footerNote: copy.footer,
+          locale,
         }),
         text: `${copy.heading}\n\n${copy.intro}\n\n${copy.text}: ${url}\n\n${copy.note}`,
       });

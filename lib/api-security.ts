@@ -110,8 +110,28 @@ export function isBoundedJsonObject(
  * `x-vercel-forwarded-for` a `x-real-ip` na svém okraji, klientskou hlavičku do
  * nich nepropisuje; bereme je proto přednostně a XFF necháváme jako poslední
  * záchranu pro lokální běh a testy.
+ *
+ * Z IPv6 se bere jen síť /64: jeden zákazník jich má 2^64 adres a střídáním
+ * by obešel každý limit.
  */
 export function getClientIp(req: Request): string {
+  return limiterAddress(readClientIp(req));
+}
+
+function limiterAddress(ip: string): string {
+  if (!ip.includes(':')) return ip;
+  const mapped = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i.exec(ip);
+  if (mapped) return mapped[1];
+  const [head, tail] = ip.toLowerCase().split('%')[0].split('::');
+  const left = head ? head.split(':') : [];
+  const right = tail ? tail.split(':') : [];
+  const groups = tail === undefined
+    ? left
+    : [...left, ...Array<string>(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right];
+  return `${groups.slice(0, 4).map((group) => group.replace(/^0+(?=.)/, '')).join(':')}::/64`;
+}
+
+function readClientIp(req: Request): string {
   const trusted =
     req.headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim() ||
     req.headers.get('x-real-ip')?.trim();

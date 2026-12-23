@@ -1,6 +1,7 @@
 import { createHash, createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { redis } from '@/lib/redis';
 import { isFeatureEnabled } from '@/lib/feature-flags';
+import { isPlainEmailAddress } from '@/lib/email/address';
 import { renderEmailShell, sendTransactionalEmail } from '@/lib/email/transactional';
 import { LEGAL_CHANGES, LEGAL_CHANGE_STATUS_LABELS, type LegalChangeStatus } from './radar';
 import { SITE_URL } from '@/lib/seo/site';
@@ -58,7 +59,7 @@ export async function subscribeLegislationWatch(changeKey: string, rawEmail: str
   const change = LEGAL_CHANGES.find((item) => item.key === changeKey);
   if (!change) return { ok: false, reason: 'unknown_change' };
   const email = rawEmail.trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) return { ok: false, reason: 'email' };
+  if (!isPlainEmailAddress(email)) return { ok: false, reason: 'email' };
   const hashed = emailHash(email);
   const existingId = await redis.get<string>(dedupeKey(hashed, changeKey));
   let watch = existingId ? await redis.get<LegislationWatch>(watchKey(existingId)) : null;
