@@ -6,7 +6,7 @@ import { useSearchParams } from 'next/navigation';
 
 type State = 'loading' | 'confirmed' | 'unsubscribed' | 'error';
 
-export default function LegislationWatchManager() {
+export default function LegislationWatchManager({ sendingEnabled }: { sendingEnabled: boolean }) {
   const searchParams = useSearchParams();
   const id = searchParams.get('id')?.trim() ?? '';
   const [token, setToken] = useState('');
@@ -102,8 +102,12 @@ export default function LegislationWatchManager() {
             ) : null}
             {state === 'confirmed' ? (
               <>
-                <h1 className="text-[2rem] leading-[1.15]">Sledování je aktivní</h1>
-                <p className="mt-4 text-base leading-relaxed text-sand">E-mail pošleme pouze při významné změně sledovaného statusu nebo data účinnosti. Nejde o newsletter ani marketingový souhlas.</p>
+                <h1 className="text-[2rem] leading-[1.15]">{sendingEnabled ? 'Sledování je aktivní' : 'Upozornění teď neposíláme'}</h1>
+                <p className="mt-4 text-base leading-relaxed text-sand">
+                  {sendingEnabled
+                    ? 'E-mail pošleme pouze při významné změně sledovaného statusu nebo data účinnosti. Nejde o newsletter ani marketingový souhlas.'
+                    : 'Aktuální stav najdete v legislativním radaru. Odběr můžete zrušit.'}
+                </p>
                 <button type="button" onClick={unsubscribe} className="site-button-secondary mt-7">Zrušit toto upozornění</button>
               </>
             ) : null}

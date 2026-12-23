@@ -130,6 +130,7 @@ async function hubPagination() {
 
 async function watches() {
   db.reset();
+  process.env.NEXT_PUBLIC_FEATURE_LEGISLATION_WATCH = 'true';
   const change = LEGAL_CHANGES[0];
   for (let i = 0; i < 501; i++) {
     const id = `audit-${String(i).padStart(4, '0')}`;

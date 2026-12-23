@@ -38,7 +38,10 @@ test('case hub and legislation watch surfaces are discoverable and private', asy
   expect(html).toContain('noindex');
 
   await page.goto('/zmeny-2027');
-  await expect(page.getByRole('button', { name: /Upozornit mě při změně stavu/i }).first()).toBeVisible();
+  // Upozornění radaru jsou vypnutá: stránka je nesmí nabízet ani slibovat.
+  await expect(page.getByRole('link', { name: 'Zobrazit všechny změny' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Upozornit mě při změně stavu/i })).toHaveCount(0);
+  await expect(page.getByText(/e-mailové upozornění/i)).toHaveCount(0);
   await expect(page.getByText(/11\. 1\. 2027/).first()).toBeVisible();
 });
 

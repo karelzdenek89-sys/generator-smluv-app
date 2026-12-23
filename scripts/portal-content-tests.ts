@@ -17,7 +17,7 @@ import {
 } from '@/lib/legal/radar';
 import { getAllDocumentLegalVersions } from '@/lib/legal/document-versions';
 import { DPP_THRESHOLD_2027_SOURCE, MINIMUM_WAGE_2027_SOURCE } from '@/lib/legal/labor-rates';
-import { processLegislationWatches, type LegislationWatch } from '@/lib/legal/watch';
+import { legalWatchAccessToken, manageLegislationWatch, processLegislationWatches, subscribeLegislationWatch, type LegislationWatch } from '@/lib/legal/watch';
 import { ANSWER_FIRST_ARTICLES, articleHref } from '@/lib/portal/articles';
 import { HOMEPAGE_SITUATIONS, PORTAL_SITUATIONS, getPortalSituation } from '@/lib/portal/situations';
 import { PORTAL_TOOLS } from '@/lib/portal/tools';
@@ -180,7 +180,7 @@ function testLegalRadar() {
 async function testLegislationWatchPagination() {
   memoryRedis.reset();
   process.env.CRON_SECRET = 'portal-watch-test-secret-1234567890';
-  delete process.env.NEXT_PUBLIC_FEATURE_LEGISLATION_WATCH;
+  process.env.NEXT_PUBLIC_FEATURE_LEGISLATION_WATCH = 'true';
 
   const change = LEGAL_CHANGES[0];
   const ids = Array.from({ length: 600 }, (_, index) => `watch-${String(index).padStart(4, '0')}`);
@@ -206,6 +206,28 @@ async function testLegislationWatchPagination() {
   eq(first.checked, 500, 'legal watch processes the first configured batch');
   eq(second.checked, 100, 'legal watch cursor reaches subscribers after the first 500 instead of repeating the same prefix');
   eq((await processLegislationWatches(500)).checked, 500, 'legal watch cursor starts the next cycle after reaching the end');
+
+  // Bez výslovného zapnutí nesmí odejít nic, ani když se stav sledované změny změnil.
+  delete process.env.NEXT_PUBLIC_FEATURE_LEGISLATION_WATCH;
+  const [changedId] = ids;
+  const changedWatch = await memoryRedis.get<LegislationWatch>(`legal:watch:${changedId}`);
+  const outdated: LegislationWatch = { ...changedWatch!, statusSnapshot: 'proposal' };
+  await memoryRedis.set(`legal:watch:${changedId}`, outdated, { ex: 86400 });
+  const originalFetch = globalThis.fetch;
+  let requests = 0;
+  globalThis.fetch = async () => { requests += 1; return new Response('{}', { status: 200 }); };
+  try {
+    const off = await processLegislationWatches(1000);
+    eq(JSON.stringify(off), JSON.stringify({ checked: 0, changed: 0, sent: 0, failed: 0 }), 'legal watch is off unless explicitly enabled');
+    const refused = await subscribeLegislationWatch(change.key, 'odberatel@example.cz');
+    ok(!refused.ok && refused.reason === 'disabled', 'legal watch refuses new subscriptions while off');
+    eq(requests, 0, 'legal watch sends no e-mail while off');
+    const token = legalWatchAccessToken(changedId)!;
+    eq(await manageLegislationWatch(changedId, token, 'unsubscribe'), 'unsubscribed', 'legal watch can be cancelled while off');
+    eq(await memoryRedis.get(`legal:watch:${changedId}`), null, 'cancelled legal watch is deleted while off');
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 
   delete process.env.CRON_SECRET;
   memoryRedis.reset();
