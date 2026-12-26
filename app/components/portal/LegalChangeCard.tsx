@@ -63,13 +63,13 @@ export default function LegalChangeCard({ change, compact = false }: { change: L
         {!compact ? (
           <div className="mt-6 grid gap-x-10 gap-y-6 xl:grid-cols-2">
             <div>
-              <h4 className="text-base">Co se konkrétně mění</h4>
+              <h3 className="text-base">Co se konkrétně mění</h3>
               <ul className="mt-2 list-disc space-y-1.5 pl-5 text-base leading-relaxed text-sand marker:text-gold">
                 {change.whatChanges.map((item) => <li key={item}>{item}</li>)}
               </ul>
             </div>
             <div>
-              <h4 className="text-base">Co máte udělat</h4>
+              <h3 className="text-base">Co máte udělat</h3>
               <ul className="mt-2 list-disc space-y-1.5 pl-5 text-base leading-relaxed text-sand marker:text-gold">
                 {change.whatToDo.map((item) => <li key={item}>{item}</li>)}
               </ul>
@@ -101,7 +101,7 @@ export default function LegalChangeCard({ change, compact = false }: { change: L
         ) : (
           <>
             <div className="mt-4">
-              <h4 className="text-base">Oficiální zdroje</h4>
+              <h3 className="text-base">Oficiální zdroje</h3>
               <div className="mt-1"><SourceLinks sources={change.sources} /></div>
             </div>
             {watchEnabled ? <LegislationWatchForm changeKey={change.key} /> : null}

@@ -7,6 +7,10 @@ import { useBuilderDraft } from '@/lib/use-builder-draft';
 import ContractPreview from '@/app/components/ContractPreview';
 import ContractLandingSection from '@/app/components/ContractLandingSection';
 import BuilderCheckoutSummary from '@/app/components/BuilderCheckoutSummary';
+import BasicTierNotice from '@/app/components/BasicTierNotice';
+import { BuilderIssuesNotice, BuilderIssuesProvider, useBuilderCheckout, type BuilderIssue } from '@/app/components/BuilderIssues';
+import { isUnfinishedYear } from '@/lib/date-order';
+import { checkoutErrorMessage, CheckoutRequestError, FREE_DOCUMENT_FAILED, leaveCheckout, postOrder, requestCheckoutUrl } from '@/lib/checkout-client';
 import BuilderTierSelector from '@/app/components/BuilderTierSelector';
 import { getDppFormUi } from '@/lib/i18n/expat-builder-forms';
 import { dppRiskWarnings, dppValidationFields } from '@/lib/i18n/expat-builder-risk';
@@ -39,6 +43,13 @@ import {
   builderLayoutClass,
   builderSectionClass,
 } from '@/app/components/BuilderFormParts';
+
+/** Bez těchto údajů objednávka neprojde; právě ony nesou hvězdičku. */
+const REQUIRED_FIELDS = [
+  'employerName', 'employeeName', 'taskDescription', 'workPlace', 'startDate', 'endDate', 'totalRemuneration', 'hourlyRate',
+] as const;
+/** U pevné odměny se podle hodin hlídá minimální mzda, proto jsou povinné. */
+const REQUIRED_WITH_FIXED_PAY = [...REQUIRED_FIELDS, 'estimatedHours'] as const;
 
 type FormData = {
   partnerUserRole: PartnerUserRole;
@@ -78,8 +89,6 @@ function DppPageContent() {
     contractDate: '', notaryUpsell: false,
     tier: 'basic' as const,
   });
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [showPreviewModal, setShowPreviewModal] = useState(false);
   const [generateAttempted, setGenerateAttempted] = useState(false);
 
   const set = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
@@ -112,44 +121,61 @@ function DppPageContent() {
     }
   }, [form, builderLocale]);
 
+  const issues = useMemo(() => {
+    const list: BuilderIssue[] = [];
+    // § 75 ZP: dohoda musí mít druh práce, místo, dobu a odměnu.
+    if (!form.employerName?.trim()) list.push({ field: 'employerName', label: validationFields.employerName });
+    if (!form.employeeName?.trim()) list.push({ field: 'employeeName', label: validationFields.employeeName });
+    if (!form.taskDescription?.trim()) list.push({ field: 'taskDescription', label: validationFields.taskDescription });
+    if (!form.workPlace?.trim()) list.push({ field: 'workPlace', label: validationFields.workPlace });
+    if (form.remunerationType !== 'hourly' && !form.estimatedHours) list.push({ field: 'estimatedHours', label: ui.fields.estimatedHours });
+    if (!form.startDate) list.push({ field: 'startDate', label: validationFields.startDate });
+    if (form.durationType === 'fixed' && !form.endDate) list.push({ field: 'endDate', label: validationFields.endDate });
+    const payField = form.remunerationType === 'hourly' ? 'hourlyRate' : 'totalRemuneration';
+    if (!isValidMoney(form[payField])) list.push({ field: payField, label: validationFields.remuneration });
+    return list;
+  }, [form, ui.fields, validationFields]);
+
+  const invalidFields = useMemo(
+    () => risk.warnings.flatMap(({ blocking, field, text }) => (blocking && field
+      ? [{ field, message: text, quiet: field === 'endDate' && isUnfinishedYear(form.endDate) }]
+      : [])),
+    [form.endDate, risk.warnings],
+  );
+
+  const {
+    issuesState,
+    isProcessing,
+    setIsProcessing,
+    showPreviewModal,
+    setShowPreviewModal,
+    paymentError,
+    setPaymentError,
+    checkForm,
+  } = useBuilderCheckout(issues, builderLocale, {
+    required: form.remunerationType === 'hourly' ? REQUIRED_FIELDS : REQUIRED_WITH_FIXED_PAY,
+    invalid: invalidFields,
+  });
+
+  const blockingMessages = risk.warnings.filter((warning) => warning.blocking).map((warning) => warning.text);
+
   const validateDocument = () => {
-    // Validace § 75 ZP — DPP musí mít druh práce, místo, dobu a odměnu.
-    const missing: string[] = [];
-    if (!form.employerName?.trim()) missing.push(validationFields.employerName);
-    if (!form.employeeName?.trim()) missing.push(validationFields.employeeName);
-    if (!form.taskDescription?.trim()) missing.push(validationFields.taskDescription);
-    if (!form.workPlace?.trim()) missing.push(validationFields.workPlace);
-    if (!form.startDate) missing.push(validationFields.startDate);
-    if (form.durationType === 'fixed' && !form.endDate) missing.push(validationFields.endDate);
-    const activePay = form.remunerationType === 'hourly' ? form.hourlyRate : form.totalRemuneration;
-    if (!isValidMoney(activePay)) {
-      missing.push(validationFields.remuneration);
+    if (issues.length === 0 && blockingMessages.length === 0) {
+      setPaymentError(null);
+      return true;
     }
-    if (missing.length > 0) {
-      alert(`${ui.form.validationPrefix} ${missing.join(', ')}.`);
-      return false;
-    }
-    const blockingWarnings = risk.warnings.filter((warning) => warning.blocking);
-    if (blockingWarnings.length > 0) {
-      alert(blockingWarnings.map((warning) => warning.text).join('\n'));
-      return false;
-    }
-    return true;
+    setShowPreviewModal(false);
+    checkForm();
+    return false;
   };
 
   const handlePayment = async (addOns: string[], authorization: CheckoutAuthorization) => {
     if (!validateDocument()) return;
     try {
       setIsProcessing(true);
-      const res = await fetch('/api/checkout', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contractType: 'dpp', deliveryEmail: authorization.deliveryEmail, consent: authorization.consent, analyticsConsentGranted: authorization.analyticsConsentGranted, analyticsAttribution: authorization.analyticsAttribution, annexLanguage: authorization.annexLanguage, tier: form.tier, addOns, notaryUpsell: form.tier !== 'basic', lang: builderLocale, payload: { ...form, contractType: 'dpp', lang: builderLocale } }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data?.url) throw new Error();
-      window.location.href = data.url;
-    } catch {
-      alert(ui.form.paymentError);
+      leaveCheckout(await requestCheckoutUrl({ contractType: 'dpp', deliveryEmail: authorization.deliveryEmail, consent: authorization.consent, analyticsConsentGranted: authorization.analyticsConsentGranted, analyticsAttribution: authorization.analyticsAttribution, annexLanguage: authorization.annexLanguage, tier: form.tier, addOns, notaryUpsell: form.tier !== 'basic', lang: builderLocale, payload: { ...form, contractType: 'dpp', lang: builderLocale } }, builderLocale));
+    } catch (error) {
+      setPaymentError(checkoutErrorMessage(error, builderLocale));
       setIsProcessing(false);
     }
   };
@@ -158,30 +184,19 @@ function DppPageContent() {
     if (!validateDocument()) return;
     try {
       setIsProcessing(true);
-      const res = await fetch('/api/contracts/free', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contractType: 'dpp',
-          tier: 'basic',
-          lang: builderLocale,
-          consent: authorization.consent,
-          analyticsConsentGranted: authorization.analyticsConsentGranted,
-          analyticsAttribution: authorization.analyticsAttribution,
-          payload: { ...form, contractType: 'dpp', tier: 'basic', lang: builderLocale },
-        }),
-      });
-      const data = await res.json().catch(() => null) as {
-        freeId?: string;
-        token?: string;
-        error?: string;
-      } | null;
-      if (!res.ok || !data?.freeId || !data.token) {
-        throw new Error(data?.error || ui.form.paymentError);
-      }
-      window.location.href = `/stahnout?free_id=${encodeURIComponent(data.freeId)}&lang=${encodeURIComponent(builderLocale)}#token=${encodeURIComponent(data.token)}`;
+      const data = await postOrder<{ freeId?: string; token?: string }>('/api/contracts/free', {
+        contractType: 'dpp',
+        tier: 'basic',
+        lang: builderLocale,
+        consent: authorization.consent,
+        analyticsConsentGranted: authorization.analyticsConsentGranted,
+        analyticsAttribution: authorization.analyticsAttribution,
+        payload: { ...form, contractType: 'dpp', tier: 'basic', lang: builderLocale },
+      }, builderLocale, FREE_DOCUMENT_FAILED[builderLocale]);
+      if (!data.freeId || !data.token) throw new CheckoutRequestError(FREE_DOCUMENT_FAILED[builderLocale]);
+      leaveCheckout(`/stahnout?free_id=${encodeURIComponent(data.freeId)}&lang=${encodeURIComponent(builderLocale)}#token=${encodeURIComponent(data.token)}`);
     } catch (error) {
-      alert(error instanceof Error ? error.message : ui.form.paymentError);
+      setPaymentError(checkoutErrorMessage(error, builderLocale));
       setIsProcessing(false);
     }
   };
@@ -204,15 +219,16 @@ function DppPageContent() {
       )
     : ui.landing.faq;
 
-  const blockingMessages = risk.warnings.filter((warning) => warning.blocking).map((warning) => warning.text);
   const openPreview = () => {
     setGenerateAttempted(true);
-    if (blockingMessages.length > 0) return;
+    const formComplete = checkForm();
+    if (!formComplete || blockingMessages.length > 0) return;
+    setPaymentError(null);
     setShowPreviewModal(true);
   };
 
   return (
-    <>
+    <BuilderIssuesProvider value={issuesState}>
       <main className="site-page contract-builder pb-24">
         <BuilderHeader docType={ui.header.docType} brand={ui.header.brand} locale={builderLocale} />
 
@@ -253,7 +269,7 @@ function DppPageContent() {
                 <SectionTitle title={ui.sections.employer.title} />
                 <div className="grid sm:grid-cols-2 gap-5">
                   <Field label={ui.fields.employerName}><input className={inputClass} name="employerName" value={form.employerName} onChange={set} placeholder={ui.page.placeholders.employerName} required /></Field>
-                  <Field label={ui.fields.employerIco}><input className={inputClass} name="employerIco" value={form.employerIco} onChange={set} placeholder={ui.page.placeholders.employerIco} /></Field>
+                  <Field label={ui.fields.employerIco}><input inputMode="numeric" className={inputClass} name="employerIco" value={form.employerIco} onChange={set} placeholder={ui.page.placeholders.employerIco} /></Field>
                   <Field label={ui.fields.employerAddress}><input className={inputClass} name="employerAddress" value={form.employerAddress} onChange={set} placeholder={ui.page.placeholders.employerAddress} /></Field>
                   <Field label={ui.fields.employerEmail}><input className={inputClass} name="employerEmail" value={form.employerEmail} onChange={set} type="email" placeholder={ui.page.placeholders.employerEmail} /></Field>
                 </div>
@@ -373,8 +389,12 @@ function DppPageContent() {
                   ]}
                 />
               )}
-              {generateAttempted && (
+              {generateAttempted && issues.length === 0 && (
                 <BuilderBlockingNotice locale={builderLocale} messages={blockingMessages} />
+              )}
+              <BuilderIssuesNotice />
+              {issues.length === 0 && (
+                <BasicTierNotice contractType="dpp" tier={form.tier} data={form} locale={builderLocale} />
               )}
               <button
                 type="button"
@@ -402,11 +422,13 @@ function DppPageContent() {
           onPay={handlePayment}
           monetizationPolicy={monetizationPolicy}
           onFreeGenerate={handleFreeGenerate}
+          contractData={form}
+          error={paymentError}
           isProcessing={isProcessing}
           onClose={() => setShowPreviewModal(false)}
         />
       )}
-    </>
+    </BuilderIssuesProvider>
   );
 }
 

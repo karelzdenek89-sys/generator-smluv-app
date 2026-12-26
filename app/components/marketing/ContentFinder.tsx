@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useSyncExternalStore } from 'react';
+import { useRef, useState, useSyncExternalStore } from 'react';
 import { Search, X } from 'lucide-react';
 import TrackedLink from '@/app/components/analytics/TrackedLink';
 import styles from './homepage.module.css';
@@ -21,6 +21,7 @@ export default function ContentFinder({ items }: { items: FinderItem[] }) {
   const [query, setQuery] = useState('');
   const id = 'homepage-content-finder';
   const hydrated = useHydrated();
+  const inputRef = useRef<HTMLInputElement>(null);
   const words = normalize(query).split(/\s+/).filter(Boolean);
   const results = words.length ? items.filter(item => words.every(word => normalize(`${item.title} ${item.keywords}`).includes(word))).slice(0, 6) : [];
   return (
@@ -28,8 +29,8 @@ export default function ContentFinder({ items }: { items: FinderItem[] }) {
       <label htmlFor={id}>Hledat dokument, návod nebo nástroj</label>
       <div className={styles.finderInput}>
         <Search size={19} aria-hidden="true" />
-        <input id={id} type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Např. nájem, vícepráce, prodej auta" autoComplete="off" disabled={!hydrated} data-hydrated={hydrated ? "true" : "false"} aria-controls={words.length ? `${id}-results` : undefined} />
-        {query ? <button type="button" onClick={() => setQuery('')} aria-label="Vymazat hledání"><X size={18} /></button> : null}
+        <input ref={inputRef} id={id} type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Např. nájem, vícepráce, prodej auta" autoComplete="off" disabled={!hydrated} data-hydrated={hydrated ? "true" : "false"} aria-controls={words.length ? `${id}-results` : undefined} />
+        {query ? <button type="button" onClick={() => { setQuery(''); inputRef.current?.focus(); }} aria-label="Vymazat hledání"><X size={18} /></button> : null}
       </div>
       <div role="status" className="sr-only">{words.length ? (results.length ? formatResultCount(results.length) : 'Žádný výsledek. Zkuste obecnější výraz.') : ''}</div>
       {words.length ? (

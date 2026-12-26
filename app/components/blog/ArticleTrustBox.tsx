@@ -16,7 +16,7 @@ export default function ArticleTrustBox({
   return (
     <section className="post-end post-scope">
       <h2>{labels?.eyebrow ?? 'Kdy služba dává smysl'}</h2>
-      <div className="grid gap-x-12 gap-y-6 text-base md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-x-12 gap-y-6 text-base md:grid-cols-2">
         <div>
           <h3 className="text-base">{labels?.generatorTitle ?? 'Vhodné pro standardní situaci'}</h3>
           <p className="mt-2">{generatorSuitable}</p>

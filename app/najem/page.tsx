@@ -8,6 +8,10 @@ import ContractLandingSection from '@/app/components/ContractLandingSection';
 import LeaseBuilderSeoSection from '@/app/components/seo/LeaseBuilderSeoSection';
 import ContractPreview from '@/app/components/ContractPreview';
 import BuilderCheckoutSummary from '@/app/components/BuilderCheckoutSummary';
+import BasicTierNotice from '@/app/components/BasicTierNotice';
+import { BuilderIssuesProvider, useBuilderCheckout, type BuilderIssue } from '@/app/components/BuilderIssues';
+import { checkoutErrorMessage, leaveCheckout, requestCheckoutUrl } from '@/lib/checkout-client';
+import { DATE_ORDER_MESSAGE, isEndBeforeStart, isUnfinishedYear } from '@/lib/date-order';
 import PaymentModal from '@/app/components/LazyPaymentModal';
 import BuilderTierSelector from '@/app/components/BuilderTierSelector';
 import { useBuilderLocale, useBuilderDocumentTitle } from '@/app/components/BuilderLocaleNotice';
@@ -25,7 +29,7 @@ import {
 } from '@/lib/i18n/lease-preview';
 import { getThematicPackageConfig } from '@/lib/packages';
 import { getPackageAppendixNotice } from '@/lib/i18n/package-upsell';
-import { isValidMoney } from '@/lib/money';
+import { isValidMoney, toAmount } from '@/lib/money';
 import BuilderUserRoleField from '@/app/components/partners/BuilderUserRoleField';
 import type { PartnerUserRole } from '@/lib/partners/types';
 import BuilderHeader from '@/app/components/BuilderHeader';
@@ -211,8 +215,6 @@ function LeaseBuilderContent() {
     disputeResolution: 'court' as const,
   });
 
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [showPreviewModal, setShowPreviewModal] = useState(false);
   const [buildPreviewSections, setBuildPreviewSections] = useState<typeof buildLeasePreviewSections>();
   const [isLoadingPreview, setIsLoadingPreview] = useState(false);
   const [previewLoadFailed, setPreviewLoadFailed] = useState(false);
@@ -251,9 +253,9 @@ function LeaseBuilderContent() {
   };
 
   const numbers = useMemo(() => {
-    const rawRent = Number(formData.rentAmount) || 0;
-    const rawUtils = Number(formData.utilityAmount) || 0;
-    const rawDeposit = Number(formData.depositAmount) || 0;
+    const rawRent = toAmount(formData.rentAmount);
+    const rawUtils = toAmount(formData.utilityAmount);
+    const rawDeposit = toAmount(formData.depositAmount);
     const rent = Math.max(0, rawRent);
     const utils = Math.max(0, rawUtils);
     const deposit = Math.max(0, rawDeposit);
@@ -282,18 +284,39 @@ function LeaseBuilderContent() {
     return Math.round((required.filter(Boolean).length / required.length) * 100);
   }, [formData]);
 
-  const requiredFieldsMissing = useMemo(() => {
-    const missing: string[] = [];
-    if (!formData.landlordName.trim()) missing.push(ui.validation.fields.landlordName);
-    if (!formData.tenantName.trim()) missing.push(ui.validation.fields.tenantName);
-    if (!formData.flatAddress.trim()) missing.push(ui.validation.fields.flatAddress);
-    if (!isValidMoney(formData.rentAmount)) missing.push(ui.validation.fields.rentAmount);
-    if (!formData.startDate) missing.push(ui.validation.fields.startDate);
-    if (formData.duration === 'fixed' && !formData.endDate) missing.push(ui.validation.fields.endDate);
+  const issues = useMemo(() => {
+    const list: BuilderIssue[] = [];
+    if (!formData.landlordName.trim()) list.push({ field: 'landlordName', label: ui.validation.fields.landlordName });
+    if (!formData.tenantName.trim()) list.push({ field: 'tenantName', label: ui.validation.fields.tenantName });
+    if (!formData.flatAddress.trim()) list.push({ field: 'flatAddress', label: ui.validation.fields.flatAddress });
+    if (!isValidMoney(formData.rentAmount)) list.push({ field: 'rentAmount', label: ui.validation.fields.rentAmount });
+    if (!formData.startDate) list.push({ field: 'startDate', label: ui.validation.fields.startDate });
+    if (formData.duration === 'fixed') {
+      if (!formData.endDate) list.push({ field: 'endDate', label: ui.validation.fields.endDate });
+      else if (isEndBeforeStart(formData.startDate, formData.endDate)) {
+        list.push({ field: 'endDate', label: ui.validation.fields.endDate, message: DATE_ORDER_MESSAGE[builderLocale], quiet: isUnfinishedYear(formData.endDate) });
+      }
+    }
     const paymentDay = String(formData.paymentDay).trim();
-    if (paymentDay && (Number(paymentDay) < 5 || Number(paymentDay) > 31)) missing.push(`${ui.form.placeholders.paymentDay} (5–31)`);
-    return missing;
-  }, [formData, ui.validation.fields, ui.form.placeholders.paymentDay]);
+    if (paymentDay && (Number(paymentDay) < 5 || Number(paymentDay) > 31)) {
+      list.push({ field: 'paymentDay', label: `${ui.form.placeholders.paymentDay} (5–31)` });
+    }
+    return list;
+  }, [formData, builderLocale, ui.validation.fields, ui.form.placeholders.paymentDay]);
+
+  const {
+    issuesState,
+    isProcessing,
+    setIsProcessing,
+    showPreviewModal,
+    setShowPreviewModal,
+    paymentError,
+    setPaymentError,
+    checkForm,
+  } = useBuilderCheckout(issues, builderLocale);
+
+  const requiredFieldsMissing = issues.map((issue) => issue.label);
+  const endDateMessage = issues.find((issue) => issue.field === 'endDate' && !issue.quiet)?.message;
 
   const canOpenCheckout = requiredFieldsMissing.length === 0;
 
@@ -361,8 +384,8 @@ function LeaseBuilderContent() {
       warnings.push({ text: ui.risk.utilities, level: 'low' });
     }
 
-    const rentNum = Number(formData.rentAmount) || 0;
-    const depositNum = Number(formData.depositAmount) || 0;
+    const rentNum = toAmount(formData.rentAmount);
+    const depositNum = toAmount(formData.depositAmount);
     if (numbers.hasNegative || (formData.rentAmount.trim() !== '' && rentNum <= 0)) {
       score -= 30;
       warnings.push({
@@ -438,6 +461,7 @@ function LeaseBuilderContent() {
     if (!canOpenCheckout || isLoadingPreview) return;
 
     setPreviewLoadFailed(false);
+    setPaymentError(null);
     if (!buildPreviewSections) {
       setIsLoadingPreview(true);
       try {
@@ -454,19 +478,12 @@ function LeaseBuilderContent() {
   };
 
   const handlePayment = async (addOns: string[], authorization: CheckoutAuthorization) => {
-    // Validace povinných polí
-    const missingFields: string[] = [];
-    if (!formData.landlordName.trim()) missingFields.push(ui.validation.fields.landlordName);
-    if (!formData.tenantName.trim()) missingFields.push(ui.validation.fields.tenantName);
-    if (!formData.flatAddress.trim()) missingFields.push(ui.validation.fields.flatAddress);
-    if (!isValidMoney(formData.rentAmount)) missingFields.push(ui.validation.fields.rentAmount);
-    if (!formData.startDate) missingFields.push(ui.validation.fields.startDate);
-    if (formData.duration === 'fixed' && !formData.endDate) missingFields.push(ui.validation.fields.endDate);
-
-    if (missingFields.length > 0) {
-      alert(`${ui.validation.alertPrefix}: ${missingFields.join(', ')}.`);
+    if (issues.length > 0) {
+      setShowPreviewModal(false);
+      checkForm();
       return;
     }
+    setPaymentError(null);
 
     try {
       setIsProcessing(true);
@@ -477,41 +494,28 @@ function LeaseBuilderContent() {
         lang: builderLocale,
       };
 
-      const res = await fetch('/api/checkout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contractType: 'lease',
-          deliveryEmail: authorization.deliveryEmail,
-          consent: authorization.consent,
-          analyticsConsentGranted: authorization.analyticsConsentGranted,
-          analyticsAttribution: authorization.analyticsAttribution,
-          annexLanguage: authorization.annexLanguage,
-          tier: formData.tier,
-          packageKey: packageConfig?.key ?? null,
-          addOns,
-          notaryUpsell: packageConfig ? true : formData.tier !== 'basic',
-          lang: builderLocale,
-          payload,
-        }),
-      });
-
-      const result = await res.json();
-
-      if (!res.ok || !result?.url) {
-        throw new Error(result?.error || ui.validation.checkoutError);
-      }
-
-      window.location.href = result.url;
+      leaveCheckout(await requestCheckoutUrl({
+        contractType: 'lease',
+        deliveryEmail: authorization.deliveryEmail,
+        consent: authorization.consent,
+        analyticsConsentGranted: authorization.analyticsConsentGranted,
+        analyticsAttribution: authorization.analyticsAttribution,
+        annexLanguage: authorization.annexLanguage,
+        tier: formData.tier,
+        packageKey: packageConfig?.key ?? null,
+        addOns,
+        notaryUpsell: packageConfig ? true : formData.tier !== 'basic',
+        lang: builderLocale,
+        payload,
+      }, builderLocale));
     } catch (error) {
-      console.error('Checkout error:', error);
-      alert(ui.validation.paymentError);
+      setPaymentError(checkoutErrorMessage(error, builderLocale));
       setIsProcessing(false);
     }
   };
 
   return (
-    <>
+    <BuilderIssuesProvider value={issuesState}>
       <main className="site-page contract-builder pb-24">
         <BuilderHeader docType={ui.header.docType} locale={builderLocale} />
 
@@ -629,7 +633,7 @@ function LeaseBuilderContent() {
                     />
                   </Field>
                   <Field label={ui.form.placeholders.phoneOptional}>
-                    <input
+                    <input type="tel"
                       value={formData.landlordPhone}
                       onChange={handleChange}
                       name="landlordPhone"
@@ -697,7 +701,7 @@ function LeaseBuilderContent() {
                     />
                   </Field>
                   <Field label={ui.form.placeholders.phoneOptional}>
-                    <input
+                    <input type="tel"
                       value={formData.tenantPhone}
                       onChange={handleChange}
                       name="tenantPhone"
@@ -850,8 +854,13 @@ function LeaseBuilderContent() {
                       name="endDate"
                       data-testid="lease-end-date"
                       className={inputClass}
+                      aria-invalid={endDateMessage ? true : undefined}
+                      aria-describedby={endDateMessage ? 'f-lease-end-date-error' : undefined}
                       required
                     />
+                    {endDateMessage ? (
+                      <p id="f-lease-end-date-error" className="mt-1.5 text-sm leading-6 text-red-400">{endDateMessage}</p>
+                    ) : null}
                   </div>
                 ) : (
                     <p className="text-sm leading-6 text-sand-dim sm:pb-3">{ui.form.duration.indefiniteHint}</p>
@@ -896,9 +905,9 @@ function LeaseBuilderContent() {
                     name="depositAmount"
                     className={inputClass}
                   />
-                  {Number(formData.rentAmount) > 0 &&
-                    Number(formData.depositAmount) > 0 &&
-                    Number(formData.depositAmount) > Number(formData.rentAmount) * 3 && (
+                  {toAmount(formData.rentAmount) > 0 &&
+                    toAmount(formData.depositAmount) > 0 &&
+                    toAmount(formData.depositAmount) > toAmount(formData.rentAmount) * 3 && (
                       <p role="alert" className="mt-1.5 text-sm leading-6 text-red-400">{ui.form.depositWarning}</p>
                   )}
                 </div>
@@ -1317,7 +1326,9 @@ function LeaseBuilderContent() {
                 onUpgrade={() => setFormData((prev) => ({ ...prev, tier: 'complete', notaryUpsell: true }))}
               />
 
-              {/* Tlačítko generování */}
+              {issues.length === 0 && (
+                <BasicTierNotice contractType="lease" tier={formData.tier} packageKey={packageConfig?.key} data={formData} locale={builderLocale} />
+              )}
               <button
                 type="button"
                 data-testid="lease-open-checkout"
@@ -1359,11 +1370,13 @@ function LeaseBuilderContent() {
           lang={builderLocale}
           paymentCopy={ui.paymentModal}
           onPay={handlePayment}
+          contractData={formData}
+          error={paymentError}
           isProcessing={isProcessing}
           onClose={() => setShowPreviewModal(false)}
         />
       )}
-    </>
+    </BuilderIssuesProvider>
   );
 }
 

@@ -1,16 +1,19 @@
 ﻿'use client';
 
-import { useState, useMemo } from 'react';
+import { useMemo } from 'react';
 import Link from 'next/link';
 import type { CheckoutAuthorization } from '@/lib/checkout-authorization';
 import { useBuilderDraft } from '@/lib/use-builder-draft';
 import ContractLandingSection from '@/app/components/ContractLandingSection';
 import ContractPreview from '@/app/components/ContractPreview';
 import BuilderCheckoutSummary from '@/app/components/BuilderCheckoutSummary';
+import BasicTierNotice from '@/app/components/BasicTierNotice';
+import { BuilderIssuesNotice, BuilderIssuesProvider, useBuilderCheckout, type BuilderIssue } from '@/app/components/BuilderIssues';
+import { checkoutErrorMessage, leaveCheckout, requestCheckoutUrl } from '@/lib/checkout-client';
 import BuilderTierSelector from '@/app/components/BuilderTierSelector';
 import { buildContractSections } from '@/lib/contracts';
 import type { StoredContractData } from '@/lib/contracts';
-import { isCashOverLimit } from '@/lib/money';
+import { isCashOverLimit, isValidMoney } from '@/lib/money';
 import PaymentModal from '@/app/components/LazyPaymentModal';
 import BuilderHeader from '@/app/components/BuilderHeader';
 import {
@@ -25,6 +28,11 @@ import {
   builderLayoutClass,
   builderSectionClass,
 } from '@/app/components/BuilderFormParts';
+
+/** Bez těchto údajů objednávka neprojde; právě ony nesou hvězdičku. */
+const REQUIRED_FIELDS = [
+  'donorName', 'doneeName', 'amount', 'carVIN', 'thingDescription', 'reservationDescription',
+] as const;
 
 type GiftType = 'money' | 'car' | 'property' | 'thing';
 type TransferMethod = 'cash' | 'transfer';
@@ -94,8 +102,6 @@ export default function GiftContractPage() {
 
   // Rozpracovaný formulář ze starší verze mohl mít předevolenou nemovitost.
   const isPropertyGift = formData.giftType === 'property';
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [showPreviewModal, setShowPreviewModal] = useState(false);
   const updateField = (field: keyof FormDataType, value: string | boolean) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
@@ -154,27 +160,38 @@ export default function GiftContractPage() {
     }
   }, [formData]);
 
+  const issues = useMemo(() => {
+    const list: BuilderIssue[] = [];
+    if (!formData.donorName.trim()) list.push({ field: 'donorName', label: 'jméno dárce' });
+    if (!formData.doneeName.trim()) list.push({ field: 'doneeName', label: 'jméno obdarovaného' });
+    if (formData.giftType === 'money' && !isValidMoney(formData.amount)) list.push({ field: 'amount', label: 'darovaná částka' });
+    if (formData.giftType === 'car' && !formData.carVIN.trim()) list.push({ field: 'carVIN', label: 'VIN vozidla' });
+    if (formData.giftType === 'thing' && !formData.thingDescription.trim()) list.push({ field: 'thingDescription', label: 'popis darované věci' });
+    if (cashOverLimit) list.push({ field: 'transferMethod', label: 'způsob předání peněz', message: 'Platba v hotovosti nad 270 000 Kč není možná. Zvolte bankovní převod.' });
+    if (formData.withReservation && !formData.reservationDescription.trim()) list.push({ field: 'reservationDescription', label: 'popis podmínky daru' });
+    return list;
+  }, [formData, cashOverLimit]);
+
+  const {
+    issuesState,
+    isProcessing,
+    setIsProcessing,
+    showPreviewModal,
+    setShowPreviewModal,
+    paymentError,
+    setPaymentError,
+    checkForm,
+    openCheckout,
+  } = useBuilderCheckout(issues, 'cs', { required: REQUIRED_FIELDS });
+
   const handlePayment = async (addOns: string[], authorization: CheckoutAuthorization) => {
     if (isPropertyGift) return;
-
-    // Validace povinných polí
-    const missingFields: string[] = [];
-    if (!formData.donorName.trim()) missingFields.push('jméno dárce');
-    if (!formData.doneeName.trim()) missingFields.push('jméno obdarovaného');
-    if (formData.giftType === 'money' && !formData.amount.trim()) missingFields.push('darovanou částku');
-    if (formData.giftType === 'car' && !formData.carVIN.trim()) missingFields.push('VIN vozidla');
-    if (formData.giftType === 'thing' && !formData.thingDescription.trim()) missingFields.push('popis darované věci');
-    if (formData.withReservation && !formData.reservationDescription.trim()) missingFields.push('popis podmínky daru');
-
-    if (missingFields.length > 0) {
-      alert(`Vyplňte prosím: ${missingFields.join(', ')}.`);
+    if (issues.length > 0) {
+      setShowPreviewModal(false);
+      checkForm();
       return;
     }
-    if (cashOverLimit) {
-      alert('Platba v hotovosti nad 270 000 Kč není možná. Zvolte bankovní převod.');
-      return;
-    }
-
+    setPaymentError(null);
     try {
       setIsProcessing(true);
 
@@ -183,38 +200,25 @@ export default function GiftContractPage() {
         contractType: 'gift' as const,
       };
 
-      const res = await fetch('/api/checkout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contractType: 'gift',
-          deliveryEmail: authorization.deliveryEmail,
-          consent: authorization.consent,
-          analyticsConsentGranted: authorization.analyticsConsentGranted,
-          analyticsAttribution: authorization.analyticsAttribution,
-          tier: formData.tier,
-          addOns,
-          notaryUpsell: formData.tier !== 'basic',
-          payload,
-        }),
-      });
-
-      const result = await res.json();
-
-      if (!res.ok || !result?.url) {
-        throw new Error(result?.error || 'Nepodařilo se vytvořit checkout session.');
-      }
-
-      window.location.href = result.url;
+      leaveCheckout(await requestCheckoutUrl({
+        contractType: 'gift',
+        deliveryEmail: authorization.deliveryEmail,
+        consent: authorization.consent,
+        analyticsConsentGranted: authorization.analyticsConsentGranted,
+        analyticsAttribution: authorization.analyticsAttribution,
+        tier: formData.tier,
+        addOns,
+        notaryUpsell: formData.tier !== 'basic',
+        payload,
+      }));
     } catch (error) {
-      console.error('Checkout error:', error);
-      alert('Chyba platební brány. Zkuste to prosím znovu.');
+      setPaymentError(checkoutErrorMessage(error));
       setIsProcessing(false);
     }
   };
 
   return (
-    <>
+    <BuilderIssuesProvider value={issuesState}>
       <main className="site-page contract-builder pb-24">
         <BuilderHeader docType="Darovací smlouva — § 2055 OZ" />
 
@@ -410,6 +414,7 @@ export default function GiftContractPage() {
                   </Field>
                   <ChoiceButtons
                     label="Způsob předání peněz"
+                    fieldName="transferMethod"
                     value={formData.transferMethod}
                     onChange={(method) => updateField('transferMethod', method)}
                     options={[
@@ -417,9 +422,6 @@ export default function GiftContractPage() {
                       { value: 'transfer', label: 'Bankovním převodem' },
                     ]}
                   />
-                  {cashOverLimit && (
-                    <p role="alert" className="text-sm leading-6 text-red-400">Platba v hotovosti nad 270 000 Kč není možná. Zvolte bankovní převod.</p>
-                  )}
                   {formData.transferMethod === 'transfer' && (
                     <Field label="Číslo účtu obdarovaného" hint="Nepovinné, lze doplnit při podpisu.">
                       <input
@@ -528,6 +530,7 @@ export default function GiftContractPage() {
                 <div className="space-y-3">
                   <Field label="Popis podmínky">
                     <textarea
+                      name="reservationDescription"
                       aria-label="Popis podmínky"
                       className={textareaClass}
                       value={formData.reservationDescription}
@@ -587,17 +590,21 @@ export default function GiftContractPage() {
                 documentLabel="Darovací smlouva"
                 onUpgrade={() => updateField('tier', 'complete')}
               />
+              <BuilderIssuesNotice />
+              {issues.length === 0 && (
+                <BasicTierNotice contractType="gift" tier={formData.tier} data={formData} />
+              )}
               <button
                 type="button"
                 data-builder-generate=""
                 disabled={isPropertyGift}
-                onClick={() => setShowPreviewModal(true)}
+                onClick={openCheckout}
                 className="site-button-primary w-full"
               >
                 Vygenerovat smlouvu
               </button>
               <p className="mt-3 text-center text-sm leading-6 text-sand-dim">
-                Zobrazí se náhled dokumentu připraveného k odemčení
+                V dalším kroku uvidíte konečnou cenu a podmínky
               </p>
             </BuilderCheckoutPanel>
           </aside>
@@ -611,11 +618,13 @@ export default function GiftContractPage() {
           onTierChange={(t) => setFormData((prev) => ({ ...prev, tier: t }))}
           contractType="gift"
           onPay={handlePayment}
+          contractData={formData}
+          error={paymentError}
           isProcessing={isProcessing}
           onClose={() => setShowPreviewModal(false)}
         />
       )}
-    </>
+    </BuilderIssuesProvider>
   );
 }
 

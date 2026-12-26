@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
+const STORAGE_KEY = 'sh_newsletter_confirm';
+
 export default function NewsletterConfirmationPage() {
   const [token, setToken] = useState('');
   const [state, setState] = useState<'ready' | 'confirming' | 'success' | 'error'>('ready');
@@ -10,7 +12,12 @@ export default function NewsletterConfirmationPage() {
 
   useEffect(() => {
     const url = new URL(window.location.href);
-    const value = new URLSearchParams(url.hash.replace(/^#/, '')).get('token')?.trim() ?? '';
+    let value = new URLSearchParams(url.hash.replace(/^#/, '')).get('token')?.trim() ?? '';
+    // Token zmizí z adresy, ale obnovení stránky před potvrzením ho nesmí ztratit.
+    try {
+      if (value) sessionStorage.setItem(STORAGE_KEY, value);
+      else value = sessionStorage.getItem(STORAGE_KEY) ?? '';
+    } catch { /* úložiště nemusí být dostupné */ }
     url.hash = '';
     window.history.replaceState(null, '', `${url.pathname}${url.search}`);
     if (!/^[a-f0-9]{64}$/.test(value)) {
@@ -34,6 +41,7 @@ export default function NewsletterConfirmationPage() {
       const payload = (await response.json().catch(() => null)) as { error?: string } | null;
       if (!response.ok) throw new Error(payload?.error || 'Odběr se nepodařilo potvrdit.');
       setToken('');
+      try { sessionStorage.removeItem(STORAGE_KEY); } catch { /* úložiště nemusí být dostupné */ }
       setState('success');
     } catch (confirmationError) {
       setError(confirmationError instanceof Error ? confirmationError.message : 'Odběr se nepodařilo potvrdit.');

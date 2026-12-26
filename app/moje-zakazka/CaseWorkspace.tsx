@@ -48,13 +48,15 @@ const ROLE_LABEL: Record<PublicCase['ownerRole'], string> = {
   unknown: 'strana smlouvy',
 };
 
+/** Výpadek sítě vrací jako neúspěch se stavem 0, aby ho obrazovka vždy ukázala. */
 async function postJson<T>(path: string, body: Record<string, unknown>): Promise<{ ok: boolean; status: number; data: T & { error?: string; field?: string } }> {
   const response = await fetch(path, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     cache: 'no-store',
     body: JSON.stringify(body),
-  });
+  }).catch(() => null);
+  if (!response) return { ok: false, status: 0, data: { error: 'Spojení se nezdařilo. Zkuste to prosím znovu.' } as T & { error?: string; field?: string } };
   const data = (await response.json().catch(() => ({}))) as T & { error?: string; field?: string };
   return { ok: response.ok, status: response.status, data };
 }
@@ -382,6 +384,8 @@ export default function CaseWorkspace() {
                           anchor.download = `${document.title.replace(/\s+/g, '-').toLowerCase()}.pdf`;
                           anchor.click();
                           URL.revokeObjectURL(url);
+                        } catch {
+                          setMessage({ tone: 'error', text: 'Spojení se nezdařilo. Zkuste to prosím znovu.' });
                         } finally {
                           setBusy(false);
                         }
@@ -533,8 +537,8 @@ export default function CaseWorkspace() {
                   type="button"
                   disabled={busy}
                   onClick={async () => {
-                    const response = await fetch('/api/cases/export', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ caseId, token }) });
-                    if (!response.ok) { setMessage({ tone: 'error', text: 'Export se nezdařil.' }); return; }
+                    const response = await fetch('/api/cases/export', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ caseId, token }) }).catch(() => null);
+                    if (!response?.ok) { setMessage({ tone: 'error', text: response ? 'Export se nezdařil.' : 'Spojení se nezdařilo. Zkuste to prosím znovu.' }); return; }
                     const blob = await response.blob();
                     const url = URL.createObjectURL(blob);
                     const anchor = window.document.createElement('a');

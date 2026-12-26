@@ -9,9 +9,10 @@ import {
 } from '@/lib/packages';
 import { getContractMeta, type StoredContractData } from '@/lib/contracts';
 import { LEGACY_LABOR_TERMS_VERSION } from '@/lib/legal/labor-rates';
+import { LEGACY_LOAN_SCHEDULE_VERSION } from '@/lib/loan-schedule';
 import { renderContractPdf } from '@/lib/pdf';
 import { renderContractDocx } from '@/lib/docx';
-import { normalizeLocale } from '@/lib/locale';
+import { isSupportedLocaleInput, normalizeLocale } from '@/lib/locale';
 import {
   getArchiveDaysWithAddons,
   hasCheckoutAddon,
@@ -61,6 +62,8 @@ type DraftRecord = {
   /** Verze obsahu balíčku zamrazená při nákupu; chybí u starších objednávek. */
   packageVersion?: number | null;
   laborTermsVersion?: number;
+  /** Verze výpočtu splátek; chybí u objednávek před 26. 12. 2026. */
+  loanScheduleVersion?: number;
   notaryUpsell?: boolean;
   payload: StoredContractData;
   paid: boolean;
@@ -85,7 +88,8 @@ export async function GET(req: NextRequest) {
     const sessionId = req.nextUrl.searchParams.get('session_id');
     const format = req.nextUrl.searchParams.get('format') === 'docx' ? 'docx' : 'pdf';
     const downloadToken = req.nextUrl.searchParams.get('token')?.trim() ?? '';
-    const requestedLang = normalizeLocale(req.nextUrl.searchParams.get('lang'));
+    const langParam = req.nextUrl.searchParams.get('lang');
+    const requestedLang = isSupportedLocaleInput(langParam) ? normalizeLocale(langParam) : null;
 
     if (!sessionId) {
       return NextResponse.json({ error: 'Missing session_id.' }, { status: 400 });
@@ -117,7 +121,7 @@ export async function GET(req: NextRequest) {
     if (!draft) {
       return NextResponse.json(
         {
-          error: 'Draft nebyl nalezen nebo expiroval.',
+          error: 'Dokument už není v online archivu, nebo jeho dostupnost vypršela.',
           hint: 'Dokument je dostupný 7 dní od zaplacení. Pro opětovné zaslání kontaktujte info@smlouvahned.cz',
         },
         { status: 404 }
@@ -196,10 +200,10 @@ export async function GET(req: NextRequest) {
       packageKey: resolvedPackageKey,
       packageVersion: resolvedPackageVersion,
       laborTermsVersion: draft.laborTermsVersion ?? LEGACY_LABOR_TERMS_VERSION,
+      loanScheduleVersion: draft.loanScheduleVersion ?? LEGACY_LOAN_SCHEDULE_VERSION,
       addOns,
-      lang: requestedLang !== 'cs'
-        ? requestedLang
-        : normalizeLocale(draft.payload.lang ?? draft.lang ?? session.metadata?.lang),
+      lang: requestedLang
+        ?? normalizeLocale(draft.payload.lang ?? draft.lang ?? session.metadata?.lang),
     };
 
     if (!fullData.contractType) {

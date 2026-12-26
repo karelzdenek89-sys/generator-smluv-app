@@ -140,24 +140,26 @@ export default function SmlouvaOSpolupraci() {
         }}
         beforeContents={(
           <LandingSection title="Rozdíl oproti jiným smlouvám" lead="Smlouva o spolupráci není náhradou pracovní smlouvy, DPP, smlouvy o dílo ani smlouvy o službách. Každý typ dokumentu řeší jiný vztah — výběr závisí na tom, zda jde o zaměstnání, dodání výsledku, průběžné služby nebo partnerskou spolupráci dvou subjektů.">
-            <table className="w-full text-left">
-              <thead className="text-sm text-sand-dim">
-                <tr>
-                  <th scope="col" className="py-3 pr-6 font-medium">Dokument</th>
-                  <th scope="col" className="py-3 font-medium">Typická situace</th>
-                </tr>
-              </thead>
-              <tbody>
-                {comparisonRows.map((row) => (
-                  <tr key={row.href} className="border-t border-[var(--line)] align-top last:border-b">
-                    <th scope="row" className="w-2/5 py-3 pr-6 font-medium md:w-1/3">
-                      <Link href={row.href} className="link-gold-elegant">{row.document}</Link>
-                    </th>
-                    <td className="py-3 leading-relaxed">{row.when}</td>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left">
+                <thead className="text-sm text-sand-dim">
+                  <tr>
+                    <th scope="col" className="py-3 pr-6 font-medium">Dokument</th>
+                    <th scope="col" className="py-3 font-medium">Typická situace</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {comparisonRows.map((row) => (
+                    <tr key={row.href} className="border-t border-[var(--line)] align-top last:border-b">
+                      <th scope="row" className="w-2/5 py-3 pr-6 font-medium md:w-1/3">
+                        <Link href={row.href} className="link-gold-elegant">{row.document}</Link>
+                      </th>
+                      <td className="py-3 leading-relaxed">{row.when}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </LandingSection>
         )}
         contents={{

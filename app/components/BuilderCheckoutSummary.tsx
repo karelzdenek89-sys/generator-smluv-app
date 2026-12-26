@@ -96,7 +96,7 @@ export default function BuilderCheckoutSummary({
     <>
       <h3 className="text-lg leading-snug">{resolvedTitle}</h3>
 
-      <div className="mt-4 flex items-baseline justify-between gap-4">
+      <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4">
         <span className="text-base font-semibold text-cream">{itemTitle}</span>
         <span className="shrink-0 text-xl font-semibold tabular-nums text-cream">{priceLabel}</span>
       </div>

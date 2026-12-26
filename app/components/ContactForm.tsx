@@ -30,13 +30,13 @@ export default function ContactForm() {
     return (
       <div className="site-content-card self-start p-6 sm:p-8" role="status">
         <h2 className="text-xl">Zpráva odeslána</h2>
-        <p className="mt-2 text-base leading-relaxed text-sand">Odpovíme zpravidla do 2 pracovních dnů na <span className="break-all text-cream">{form.email}</span>.</p>
+        <p className="mt-2 text-base leading-relaxed text-sand">Odpovíme zpravidla do 2 pracovních dnů na <span className="[overflow-wrap:anywhere] text-cream">{form.email}</span>.</p>
       </div>
     );
   }
 
   return (
-    <form onSubmit={submit} className="site-content-card space-y-5 p-5 sm:p-8">
+    <form onSubmit={submit} className="site-content-card min-w-0 space-y-5 p-5 sm:p-8">
       <h2 className="text-xl">Napište nám</h2>
 
       <div className="grid gap-5 sm:grid-cols-2">

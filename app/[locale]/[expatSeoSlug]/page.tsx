@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { locale: rawLocale, expatSeoSlug } = await params;
   const locale = normalizeLocale(rawLocale);
   const content = getExpatSeoLandingBySlug(expatSeoSlug, locale);
-  if (!content) return { title: 'SmlouvaHned' };
+  if (!content) return { title: 'Stránka nenalezena' };
 
   const localeSegment = locale === 'ua' ? 'ua' : 'en';
   const alternates = getExpatSeoPageAlternates(localeSegment, content.contractKey);

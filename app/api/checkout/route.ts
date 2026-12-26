@@ -25,6 +25,7 @@ import {
 } from '@/lib/packages';
 import { normalizeLocale } from '@/lib/locale';
 import { CURRENT_LABOR_TERMS_VERSION } from '@/lib/legal/labor-rates';
+import { CURRENT_LOAN_SCHEDULE_VERSION } from '@/lib/loan-schedule';
 import { getMonetizationPolicy } from '@/lib/monetization-policy';
 import { normalizePricingTier } from '@/lib/pricing';
 import {
@@ -402,6 +403,7 @@ export async function POST(req: Request) {
           ...((contractType === 'dpp' || contractType === 'employment')
             ? { laborTermsVersion: CURRENT_LABOR_TERMS_VERSION }
             : {}),
+          ...(contractType === 'loan' ? { loanScheduleVersion: CURRENT_LOAN_SCHEDULE_VERSION } : {}),
           payload: {
             ...payload,
             contractType,

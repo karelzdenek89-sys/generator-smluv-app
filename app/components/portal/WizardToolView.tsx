@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { trackEvent } from '@/lib/analytics';
 import type { WizardTool } from '@/lib/portal/tools';
 
@@ -14,6 +14,19 @@ export default function WizardToolView({ tool }: { tool: WizardTool }) {
   const [path, setPath] = useState<{ questionKey: string; optionLabel: string }[]>([]);
   const [current, setCurrent] = useState<string>(tool.start);
   const startedRef = useRef(false);
+  const movedRef = useRef(false);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  // Po odpovědi, kroku zpět i novém začátku musí být vidět nadpis dalšího kroku.
+  useEffect(() => {
+    if (!movedRef.current) return;
+    movedRef.current = false;
+    const heading = headingRef.current;
+    if (!heading) return;
+    heading.focus({ preventScroll: true });
+    const { top } = heading.getBoundingClientRect();
+    if (top < 72 || top > window.innerHeight / 2) heading.scrollIntoView({ block: 'start' });
+  }, [current]);
 
   const questionByKey = useMemo(() => new Map(tool.questions.map((question) => [question.key, question])), [tool.questions]);
   const outcomeByKey = useMemo(() => new Map(tool.outcomes.map((outcome) => [outcome.key, outcome])), [tool.outcomes]);
@@ -26,6 +39,7 @@ export default function WizardToolView({ tool }: { tool: WizardTool }) {
       startedRef.current = true;
       trackEvent('tool_started', { tool_key: tool.slug, tool_kind: 'wizard', portal_situation: tool.situation });
     }
+    movedRef.current = true;
     setPath((items) => [...items, { questionKey: current, optionLabel }]);
     setCurrent(next);
     if (next.startsWith('result:')) {
@@ -39,6 +53,7 @@ export default function WizardToolView({ tool }: { tool: WizardTool }) {
   };
 
   const restart = () => {
+    movedRef.current = true;
     setPath([]);
     setCurrent(tool.start);
   };
@@ -46,6 +61,7 @@ export default function WizardToolView({ tool }: { tool: WizardTool }) {
   const back = () => {
     const previous = path[path.length - 1];
     if (!previous) return;
+    movedRef.current = true;
     setPath((items) => items.slice(0, -1));
     setCurrent(previous.questionKey);
   };
@@ -64,9 +80,9 @@ export default function WizardToolView({ tool }: { tool: WizardTool }) {
       ) : null}
 
       {question ? (
-        <section aria-live="polite">
+        <section>
           <p className="text-sm text-sand-dim">Otázka {path.length + 1}</p>
-          <h2 className="mt-1 text-xl leading-snug">{question.question}</h2>
+          <h2 ref={headingRef} tabIndex={-1} className="mt-1 text-xl leading-snug">{question.question}</h2>
           {question.help ? <p className="mt-2 max-w-[65ch] text-base leading-relaxed text-sand">{question.help}</p> : null}
           <div className="mt-6 grid gap-3">
             {question.options.map((option) => (
@@ -89,9 +105,9 @@ export default function WizardToolView({ tool }: { tool: WizardTool }) {
       ) : null}
 
       {outcome ? (
-        <section aria-live="polite">
+        <section>
           <p className="text-sm text-sand-dim">Orientační doporučení</p>
-          <h2 className="mt-1 text-xl leading-snug">{outcome.title}</h2>
+          <h2 ref={headingRef} tabIndex={-1} className="mt-1 text-xl leading-snug">{outcome.title}</h2>
           <p className="mt-3 max-w-[60ch] text-lg leading-relaxed text-cream">{outcome.summary}</p>
           <ul className="mt-4 max-w-[65ch] list-disc space-y-2 pl-5 text-base leading-relaxed text-sand marker:text-gold">
             {outcome.explanation.map((line) => <li key={line}>{line}</li>)}

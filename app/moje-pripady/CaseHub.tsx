@@ -38,6 +38,8 @@ export default function CaseHub() {
   const [cases, setCases] = useState<CaseSummary[]>([]);
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
+  /** Přechodná chyba přehledu: přístup zůstává a načtení jde zopakovat. */
+  const [loadError, setLoadError] = useState('');
   const [nextOffset, setNextOffset] = useState<number | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
 
@@ -61,10 +63,14 @@ export default function CaseHub() {
         const body = (await response.json().catch(() => ({}))) as { cases?: CaseSummary[]; nextOffset?: number | null; error?: string };
         if (cancelled) return;
         if (!response.ok) {
-          forgetCaseHubAccess();
-          setAccess('');
           setState('error');
-          setMessage(body.error ?? 'Odkaz je neplatný nebo vypršel. Nechte si poslat nový.');
+          if (response.status === 403 || response.status === 400) {
+            forgetCaseHubAccess();
+            setAccess('');
+            setMessage(body.error ?? 'Odkaz je neplatný nebo vypršel. Nechte si poslat nový.');
+          } else {
+            setLoadError(response.status === 429 ? 'Příliš mnoho požadavků. Zkuste to za chvíli.' : 'Přehled se nepodařilo načíst. Zkuste to prosím znovu.');
+          }
           return;
         }
         setCases(body.cases ?? []);
@@ -73,7 +79,7 @@ export default function CaseHub() {
       } catch {
         if (!cancelled) {
           setState('error');
-          setMessage('Přehled se nepodařilo načíst. Zkuste to prosím znovu.');
+          setLoadError('Přehled se nepodařilo načíst. Zkuste to prosím znovu.');
         }
       }
     };
@@ -143,6 +149,13 @@ export default function CaseHub() {
             </div>
           ) : null}
 
+          {loadError ? (
+            <section className="mt-10">
+              <p role="alert" className="text-base leading-relaxed text-red-400">{loadError}</p>
+              <button type="button" onClick={() => { setLoadError(''); setState('loading'); }} className="site-button-primary mt-5">Zkusit znovu</button>
+            </section>
+          ) : null}
+
           {state === 'ready' ? (
             <section className="mt-12" aria-labelledby="cases-title">
               <div className="flex items-baseline justify-between gap-6">
@@ -170,9 +183,9 @@ export default function CaseHub() {
                           <span className="text-sand">{item.stageLabel}</span>
                         </p>
                         <dl className="mt-3 space-y-1 text-base text-sand">
-                          <div className="flex gap-2"><dt className="shrink-0 text-sand-dim">Další krok</dt><dd className="min-w-0">{item.nextStep}</dd></div>
-                          <div className="flex gap-2"><dt className="shrink-0 text-sand-dim">Termín</dt><dd className="tabular-nums">{formatDate(item.deadline)}</dd></div>
-                          <div className="flex gap-2"><dt className="shrink-0 text-sand-dim">Dokumenty v případu</dt><dd className="tabular-nums">{item.documentsCount}</dd></div>
+                          <div className="flex gap-2"><dt className="max-w-[55%] shrink-0 text-sand-dim">Další krok</dt><dd className="min-w-0">{item.nextStep}</dd></div>
+                          <div className="flex gap-2"><dt className="max-w-[55%] shrink-0 text-sand-dim">Termín</dt><dd className="tabular-nums">{formatDate(item.deadline)}</dd></div>
+                          <div className="flex gap-2"><dt className="max-w-[55%] shrink-0 text-sand-dim">Dokumenty v případu</dt><dd className="tabular-nums">{item.documentsCount}</dd></div>
                         </dl>
                       </div>
                       {/* Odkaz pokrývá celý řádek, aby byl na mobilu snadno trefitelný. */}

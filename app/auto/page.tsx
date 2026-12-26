@@ -1,12 +1,16 @@
 ﻿'use client';
 
-import { use, useEffect, useMemo, useRef, useState } from 'react';
+import { use, useEffect, useMemo, useRef } from 'react';
 import type { CheckoutAuthorization } from '@/lib/checkout-authorization';
 import { useBuilderDraft } from '@/lib/use-builder-draft';
+import { usePackageKeyFromUrl } from '@/lib/use-package-key';
 import Link from 'next/link';
 import ContractLandingSection from '@/app/components/ContractLandingSection';
 import ContractPreview from '@/app/components/ContractPreview';
 import BuilderCheckoutSummary from '@/app/components/BuilderCheckoutSummary';
+import BasicTierNotice from '@/app/components/BasicTierNotice';
+import { BuilderIssuesProvider, useBuilderCheckout, type BuilderIssue } from '@/app/components/BuilderIssues';
+import { checkoutErrorMessage, leaveCheckout, requestCheckoutUrl } from '@/lib/checkout-client';
 import BuilderTierSelector from '@/app/components/BuilderTierSelector';
 import type { StoredContractData } from '@/lib/contracts';
 import { getThematicPackageConfig } from '@/lib/packages';
@@ -125,7 +129,7 @@ const textareaClass = 'site-textarea';
 const cardClass = builderSectionClass;
 
 function CarSaleBuilderContent() {
-  const [packageKeyFromUrl, setPackageKeyFromUrl] = useState<string | null>(null);
+  const packageKeyFromUrl = usePackageKeyFromUrl();
   const builderLocale = useBuilderLocale();
   const ui = useMemo(() => getCarFormUi(builderLocale), [builderLocale]);
   // Balíček je aktivní nabídka i v cizojazyčném builderu — musí být v jeho jazyce.
@@ -148,11 +152,8 @@ function CarSaleBuilderContent() {
   };
   const previewLabels = useMemo(() => getExpatPreviewLabels(builderLocale), [builderLocale]);
   const packageConfig = getThematicPackageConfig(packageKeyFromUrl);
+  const packageKey = packageConfig?.key ?? null;
   const isVehiclePackage = packageConfig?.key === 'vehicle_sale';
-
-  useEffect(() => {
-    setPackageKeyFromUrl(new URLSearchParams(window.location.search).get('package'));
-  }, []);
 
   const [formData, setFormData, draftReady] = useBuilderDraft<CarSaleFormData>({
     partnerUserRole: 'unknown',
@@ -224,8 +225,6 @@ function CarSaleBuilderContent() {
     disputeResolution: 'court' as const,
   });
 
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [showPreviewModal, setShowPreviewModal] = useState(false);
   const requiredReadyTracked = useRef(false);
 
   useEffect(() => {
@@ -267,15 +266,29 @@ function CarSaleBuilderContent() {
     [builderLocale],
   );
 
-  const requiredFieldsMissing = useMemo(() => {
-    const missing: string[] = [];
-    if (!formData.sellerName.trim()) missing.push(validationFields.sellerName);
-    if (!formData.buyerName.trim()) missing.push(validationFields.buyerName);
-    if (!formData.carMake.trim()) missing.push(validationFields.carMake);
-    if (!formData.carVIN.trim()) missing.push(validationFields.carVIN);
-    if (!isValidMoney(formData.priceAmount)) missing.push(validationFields.priceAmount);
-    return missing;
+  const issues = useMemo(() => {
+    const list: BuilderIssue[] = [];
+    if (!formData.sellerName.trim()) list.push({ field: 'sellerName', label: validationFields.sellerName });
+    if (!formData.buyerName.trim()) list.push({ field: 'buyerName', label: validationFields.buyerName });
+    if (!formData.carMake.trim()) list.push({ field: 'carMake', label: validationFields.carMake });
+    if (!formData.carVIN.trim()) list.push({ field: 'carVIN', label: validationFields.carVIN });
+    if (!isValidMoney(formData.priceAmount)) list.push({ field: 'priceAmount', label: validationFields.priceAmount });
+    return list;
   }, [formData, validationFields]);
+
+  const {
+    issuesState,
+    isProcessing,
+    setIsProcessing,
+    showPreviewModal,
+    setShowPreviewModal,
+    paymentError,
+    setPaymentError,
+    checkForm,
+    openCheckout,
+  } = useBuilderCheckout(issues, builderLocale);
+
+  const requiredFieldsMissing = useMemo(() => issues.map((issue) => issue.label), [issues]);
 
   useEffect(() => {
     if (!draftReady || requiredFieldsMissing.length > 0 || requiredReadyTracked.current) return;
@@ -336,29 +349,20 @@ ${formData.knownDefects || 'Bez výslovně uvedených vad.'}`.trim();
       return buildExpatPreviewSections('car_sale', builderLocale, {
         ...formData,
         contractType: 'car_sale',
-        packageKey: packageConfig?.key ?? null,
+        packageKey,
       } as StoredContractData);
     } catch {
       return [];
     }
-  }, [formData, packageConfig?.key, builderLocale]);
+  }, [formData, packageKey, builderLocale]);
 
   async function handlePayment(addOns: string[], authorization: CheckoutAuthorization) {
-    if (riskAnalysis.checkoutBlocked) {
-      alert(
-        builderLocale === 'en'
-          ? 'Cash payment over CZK 270,000 is not allowed. Switch to bank transfer.'
-          : builderLocale === 'ua'
-            ? 'Готівка понад 270 000 Kč заборонена. Оберіть банківський переказ.'
-            : 'Hotovostní platba nad 270 000 Kč není možná. Změň způsob úhrady na bankovní převod.',
-      );
+    if (issues.length > 0 || riskAnalysis.checkoutBlocked) {
+      setShowPreviewModal(false);
+      checkForm();
       return;
     }
-
-    if (requiredFieldsMissing.length > 0) {
-      alert(`${ui.form.validationPrefix} ${requiredFieldsMissing.join(', ')}.`);
-      return;
-    }
+    setPaymentError(null);
 
     try {
       setIsProcessing(true);
@@ -370,41 +374,28 @@ ${formData.knownDefects || 'Bez výslovně uvedených vad.'}`.trim();
         lang: builderLocale,
       };
 
-      const res = await fetch('/api/checkout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contractType: 'car_sale',
-          deliveryEmail: authorization.deliveryEmail,
-          consent: authorization.consent,
-          analyticsConsentGranted: authorization.analyticsConsentGranted,
-          analyticsAttribution: authorization.analyticsAttribution,
-          annexLanguage: authorization.annexLanguage,
-          tier: packageConfig ? packageConfig.defaultTier : formData.tier,
-          packageKey: packageConfig?.key ?? null,
-          addOns,
-          notaryUpsell: packageConfig ? true : formData.tier !== 'basic',
-          lang: builderLocale,
-          payload,
-        }),
-      });
-
-      const result = await res.json();
-
-      if (!res.ok || !result?.url) {
-        throw new Error(result?.error || 'Nepodařilo se vytvořit checkout session.');
-      }
-
-      window.location.href = result.url;
+      leaveCheckout(await requestCheckoutUrl({
+        contractType: 'car_sale',
+        deliveryEmail: authorization.deliveryEmail,
+        consent: authorization.consent,
+        analyticsConsentGranted: authorization.analyticsConsentGranted,
+        analyticsAttribution: authorization.analyticsAttribution,
+        annexLanguage: authorization.annexLanguage,
+        tier: packageConfig ? packageConfig.defaultTier : formData.tier,
+        packageKey: packageConfig?.key ?? null,
+        addOns,
+        notaryUpsell: packageConfig ? true : formData.tier !== 'basic',
+        lang: builderLocale,
+        payload,
+      }, builderLocale));
     } catch (error) {
-      console.error('Checkout error:', error);
-      alert(ui.form.paymentError);
+      setPaymentError(checkoutErrorMessage(error, builderLocale));
       setIsProcessing(false);
     }
   }
 
   return (
-    <>
+    <BuilderIssuesProvider value={issuesState}>
       <main className="site-page contract-builder pb-24">
         <BuilderHeader docType={ui.header.docType} brand={ui.header.brand} locale={builderLocale} />
 
@@ -521,7 +512,7 @@ ${formData.knownDefects || 'Bez výslovně uvedených vad.'}`.trim();
                     />
                   </Field>
                   <Field label={fl('sellerPhone', 'Prodávající – telefon (volitelné)')}>
-                    <input
+                    <input type="tel"
                       name="sellerPhone"
                       value={formData.sellerPhone}
                       onChange={handleChange}
@@ -582,7 +573,7 @@ ${formData.knownDefects || 'Bez výslovně uvedených vad.'}`.trim();
                       />
                     </Field>
                     <Field label={fl('buyerPhone', 'Kupující – telefon (volitelné)')}>
-                      <input
+                      <input type="tel"
                         name="buyerPhone"
                         value={formData.buyerPhone}
                         onChange={handleChange}
@@ -1100,11 +1091,13 @@ ${formData.knownDefects || 'Bez výslovně uvedených vad.'}`.trim();
                 onUpgrade={() => setFormData((prev) => ({ ...prev, tier: 'complete', notaryUpsell: true }))}
               />
 
-              {/* Tlačítko generování */}
+              {issues.length === 0 && (
+                <BasicTierNotice contractType="car_sale" tier={formData.tier} packageKey={packageConfig?.key} data={formData} locale={builderLocale} />
+              )}
               <button
                 type="button"
                 data-builder-generate=""
-                onClick={() => setShowPreviewModal(true)}
+                onClick={openCheckout}
                 disabled={requiredFieldsMissing.length > 0 || riskAnalysis.checkoutBlocked}
                 aria-disabled={requiredFieldsMissing.length > 0 || riskAnalysis.checkoutBlocked}
                 className="site-button-primary w-full"
@@ -1139,11 +1132,13 @@ ${formData.knownDefects || 'Bez výslovně uvedených vad.'}`.trim();
           lang={builderLocale}
           packageKey={packageConfig?.key ?? null}
           onPay={handlePayment}
+          contractData={formData}
+          error={paymentError}
           isProcessing={isProcessing}
           onClose={() => setShowPreviewModal(false)}
         />
       )}
-    </>
+    </BuilderIssuesProvider>
   );
 }
 

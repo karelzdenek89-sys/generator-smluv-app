@@ -42,13 +42,15 @@ const PUBLIC_HUB: Record<CaseKind, string> = {
   vehicle_transfer: '/prodej-vozidla',
 };
 
-async function postJson<T>(path: string, body: Record<string, unknown>) {
+/** Výpadek sítě vrací jako neúspěch se stavem 0, aby ho obrazovka vždy ukázala. */
+async function postJson<T>(path: string, body: Record<string, unknown>): Promise<{ ok: boolean; status: number; data: T & { error?: string } }> {
   const response = await fetch(path, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     cache: 'no-store',
     body: JSON.stringify(body),
-  });
+  }).catch(() => null);
+  if (!response) return { ok: false, status: 0, data: { error: 'Spojení se nezdařilo. Zkuste to prosím znovu.' } as T & { error?: string } };
   const data = (await response.json().catch(() => ({}))) as T & { error?: string };
   return { ok: response.ok, status: response.status, data };
 }

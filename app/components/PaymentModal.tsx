@@ -5,6 +5,7 @@ import { useBuilderDraft } from '@/lib/use-builder-draft';
 import { PRICE_REVEAL_VARIANT } from '@/lib/price-reveal-copy';
 import { usePathname } from 'next/navigation';
 import { Check, X } from 'lucide-react';
+import BasicTierNotice from '@/app/components/BasicTierNotice';
 import { builderCheckboxClass } from '@/app/components/BuilderFormParts';
 import { PRICING_TIER_CONFIG } from '@/lib/pricing';
 import {
@@ -96,7 +97,7 @@ const GENERIC_PAYMENT_COPY: Record<AppLocale, {
     consentLoss: 'ztrácím právo na odstoupení od smlouvy',
     consentLegal: 'dle § 1837 písm. l) OZ.',
     emailInvalid: 'Zadejte platný e-mail pro doručení dokumentu.',
-    consentRequired: 'Potvrďte prosím souhlas se zpracováním osobních údajů.',
+    consentRequired: 'Zaškrtněte prosím souhlas, bez něj nelze objednávku odeslat.',
     processing: 'Přesměrování na platbu…',
     // § 1826a odst. 2 OZ: tlačítko musí jednoznačně říkat, že objednávka zavazuje k platbě.
     payCta: 'Objednávka zavazující k platbě',
@@ -129,7 +130,7 @@ const GENERIC_PAYMENT_COPY: Record<AppLocale, {
     consentLoss: 'lose my right of withdrawal',
     consentLegal: 'under Section 1837(l) of the Czech Civil Code.',
     emailInvalid: 'Enter a valid delivery email.',
-    consentRequired: 'Please confirm your consent to the processing of personal data.',
+    consentRequired: 'Please tick the consent box. The order cannot be sent without it.',
     processing: 'Redirecting to payment…',
     payCta: 'Order with obligation to pay',
     priceFinal: 'The price is final. The seller is not registered for VAT.',
@@ -161,7 +162,7 @@ const GENERIC_PAYMENT_COPY: Record<AppLocale, {
     consentLoss: 'втрачаю право на відмову від договору',
     consentLegal: 'відповідно до § 1837 літ. l) Цивільного кодексу Чехії.',
     emailInvalid: 'Введіть дійсну email-адресу для доставки.',
-    consentRequired: 'Підтвердьте згоду на обробку персональних даних.',
+    consentRequired: 'Позначте згоду: без неї замовлення не можна надіслати.',
     processing: 'Перенаправляємо до оплати…',
     payCta: 'Замовлення з обов’язком оплати',
     priceFinal: 'Ціна остаточна. Продавець не є платником ПДВ.',
@@ -182,6 +183,10 @@ interface PaymentModalProps {
   onPay: (addOns: CheckoutAddonKey[], authorization: CheckoutAuthorization) => void;
   monetizationPolicy?: PublicMonetizationPolicy | null;
   onFreeGenerate?: (authorization: CheckoutAuthorization) => void;
+  /** Vyplněný formulář: podle něj okno upozorní, co základní dokument neobsahuje. */
+  contractData: object;
+  /** Chyba při zakládání platby. */
+  error?: string | null;
   isProcessing: boolean;
   onClose: () => void;
 }
@@ -198,11 +203,18 @@ export default function PaymentModal({
   onPay,
   monetizationPolicy,
   onFreeGenerate,
+  contractData,
+  error,
   isProcessing,
   onClose,
 }: PaymentModalProps) {
   const pathname = usePathname();
   const [gdprConsent, setGdprConsent] = useState(false);
+  const [emailError, setEmailError] = useState(false);
+  const [consentError, setConsentError] = useState(false);
+  const consentInputRef = useRef<HTMLInputElement>(null);
+  const payButtonRef = useRef<HTMLButtonElement>(null);
+  const closeModalRef = useRef<(reason: 'escape' | 'back') => boolean>(() => false);
   const [checkoutDraft, setCheckoutDraft, checkoutDraftReady] = useBuilderDraft({
     deliveryEmail: '',
     selectedAddOns: [] as CheckoutAddonKey[],
@@ -248,7 +260,9 @@ export default function PaymentModal({
   // Přílohy balíčků nejsou přeložené; u cizojazyčného nákupu to musí zaznít
   // přímo u balíčku, ne jen v obecném právním upozornění pod formulářem.
   const packageAppendixNotice = getPackageAppendixNotice(locale);
-  const closeModal = (reason: 'button' | 'backdrop' | 'escape') => {
+  const closeModal = (reason: 'button' | 'backdrop' | 'escape' | 'back') => {
+    // Odeslaná objednávka už míří na platební bránu, okno proto drží otevřené.
+    if (isProcessing) return false;
     trackEvent('builder_checkout_modal_closed', {
       ...analyticsDefaults,
       source: 'checkout_modal',
@@ -265,6 +279,7 @@ export default function PaymentModal({
       cta_type: reason,
     });
     onClose();
+    return true;
   };
 
   // Klávesnice: Escape + uzamčení fokusu uvnitř modalu.
@@ -276,53 +291,21 @@ export default function PaymentModal({
             'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
           ),
         );
-        if (focusable.length > 0) {
-          const first = focusable[0];
-          const last = focusable[focusable.length - 1];
-          if (e.shiftKey && document.activeElement === first) {
-            e.preventDefault();
-            last.focus();
-          } else if (!e.shiftKey && document.activeElement === last) {
-            e.preventDefault();
-            first.focus();
-          }
-        }
+        // Safari při Tab přeskakuje odkazy a vypnuté tlačítko fokus ztratí,
+        // proto se po prvcích chodí výslovně a fokus okno nikdy neopustí.
+        e.preventDefault();
+        if (focusable.length === 0) return;
+        const current = focusable.indexOf(document.activeElement as HTMLElement);
+        const next = e.shiftKey ? (current <= 0 ? focusable.length : current) - 1 : (current + 1) % focusable.length;
+        focusable[next].focus();
         return;
       }
 
-      if (e.key !== 'Escape') return;
-
-      trackEvent('builder_checkout_modal_closed', {
-        ...analyticsDefaults,
-        source: 'checkout_modal',
-        surface: 'checkout_modal',
-        contract_type: analyticsDefaults.contract_type,
-        tier,
-        package_key: packageConfig?.key,
-        price_band: priceBand,
-        add_on_keys: validAddOnKeys,
-        addons_total_czk: addonsTotalCzk,
-        base_price_czk: basePriceCzk,
-        total_price_czk: totalPriceCzk,
-        selected_addons_count: validSelectedAddOns.length,
-        cta_type: 'escape',
-      });
-      onClose();
+      if (e.key === 'Escape') closeModalRef.current('escape');
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [
-    addonsTotalCzk,
-    analyticsDefaults,
-    basePriceCzk,
-    onClose,
-    packageConfig?.key,
-    priceBand,
-    tier,
-    totalPriceCzk,
-    validAddOnKeys,
-    validSelectedAddOns.length,
-  ]);
+  }, []);
 
   useEffect(() => {
     previousActiveElementRef.current = document.activeElement as HTMLElement | null;
@@ -332,7 +315,50 @@ export default function PaymentModal({
     );
     return () => {
       window.clearTimeout(focusTimer);
-      previousActiveElementRef.current?.focus();
+      // Safari po klepnutí tlačítko nezaostří, proto se fokus vrací na něj výslovně.
+      const previous = previousActiveElementRef.current;
+      const target = previous?.matches('button, a[href], input, select, textarea')
+        ? previous
+        : document.querySelector<HTMLElement>('[data-builder-generate]');
+      target?.focus({ preventScroll: true });
+    };
+  }, []);
+
+  // Odesílání tlačítko vypne a fokus z něj spadne; po chybě se na něj vrátí.
+  useEffect(() => {
+    if (error) payButtonRef.current?.focus({ preventScroll: true });
+  }, [error]);
+
+  useEffect(() => {
+    closeModalRef.current = closeModal;
+  });
+
+  // Tlačítko Zpět v prohlížeči zavře okno, místo aby opustilo rozepsaný formulář.
+  useEffect(() => {
+    let closedByBack = false;
+    const holdHistory = () => {
+      if (!window.history.state?.shCheckoutOpen) {
+        window.history.pushState({ ...window.history.state, shCheckoutOpen: true }, '');
+      }
+    };
+    const onPopState = () => {
+      closedByBack = closeModalRef.current('back');
+      if (!closedByBack) holdHistory();
+    };
+    // Návrat z brány může obnovit stránku i s otevřeným oknem, ale bez jeho záznamu.
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) holdHistory();
+    };
+    const timer = window.setTimeout(() => {
+      holdHistory();
+      window.addEventListener('popstate', onPopState);
+      window.addEventListener('pageshow', onPageShow);
+    }, 0);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('popstate', onPopState);
+      window.removeEventListener('pageshow', onPageShow);
+      if (!closedByBack && window.history.state?.shCheckoutOpen) window.history.back();
     };
   }, []);
 
@@ -496,11 +522,11 @@ export default function PaymentModal({
         </div>
 
         {/* Pravá strana — platební panel */}
-        <div className="flex w-full flex-col overflow-y-auto overscroll-contain md:w-[54%]">
-          <div className="flex flex-1 flex-col p-5 sm:p-8">
+        <div className="flex w-full min-w-0 flex-col pt-14 md:w-[54%]">
+          <div className="flex flex-1 flex-col overflow-y-auto overscroll-contain px-5 pb-5 sm:px-8 sm:pb-8">
 
             {/* Hlavička */}
-            <div className="mb-6 pr-10">
+            <div className="mb-6">
               <h2 id="checkout-modal-title" className="text-[1.75rem] leading-tight">{title}</h2>
               <p id="checkout-modal-description" className="mt-2 text-sm leading-6 text-sand">
                 {isFreeBasic
@@ -554,7 +580,7 @@ export default function PaymentModal({
                         {isSelected ? <span className="h-2.5 w-2.5 rounded-full bg-gold" /> : null}
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="flex items-baseline justify-between gap-4 text-base font-semibold text-cream">
+                        <span className="flex flex-wrap items-baseline justify-between gap-x-4 text-base font-semibold text-cream">
                           <span className="transition-colors group-hover:text-gold-light">
                             {copy
                               ? t === 'basic'
@@ -586,7 +612,7 @@ export default function PaymentModal({
             {/* Package info */}
             {packageConfig && (
               <div className="mb-6">
-                <div className="flex items-baseline justify-between gap-4 text-base font-semibold text-cream">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 text-base font-semibold text-cream">
                   <span>{localizedPackage?.title ?? packageConfig.title}</span>
                   <span className="shrink-0 tabular-nums">{packageConfig.priceLabel}</span>
                 </div>
@@ -600,6 +626,15 @@ export default function PaymentModal({
                 ) : null}
               </div>
             )}
+
+            <BasicTierNotice
+              contractType={contractType}
+              tier={tier}
+              packageKey={packageConfig?.key}
+              data={contractData}
+              locale={locale}
+              className="mb-6"
+            />
 
             {/* Co je součástí */}
             <div className="mb-6">
@@ -644,8 +679,8 @@ export default function PaymentModal({
                         <Check size={14} strokeWidth={3} />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="flex items-baseline justify-between gap-4 text-base font-semibold text-cream">
-                          <span className="transition-colors group-hover:text-gold-light">{addon.title}</span>
+                        <span className="flex flex-wrap items-baseline justify-between gap-x-4 text-base font-semibold text-cream">
+                          <span className="min-w-0 transition-colors group-hover:text-gold-light">{addon.title}</span>
                           <span className="shrink-0 tabular-nums">{CHECKOUT_ADDON_CONFIG[addon.key].priceLabel}</span>
                         </span>
                         <span className="mt-0.5 block text-sm leading-6 text-sand-dim">{addon.description}</span>
@@ -686,7 +721,7 @@ export default function PaymentModal({
                   </div>
                 </div>
               ) : null}
-              <div className="flex items-baseline justify-between gap-4 font-semibold text-cream">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 font-semibold text-cream">
                 <span className="text-base">{genericCopy.total}</span>
                 <span className="text-2xl tabular-nums">{checkoutPrice}</span>
               </div>
@@ -726,11 +761,19 @@ export default function PaymentModal({
                   autoComplete="email"
                   required
                   value={deliveryEmail}
-                  onChange={(event) => setCheckoutDraft((current) => ({ ...current, deliveryEmail: event.target.value }))}
+                  onChange={(event) => {
+                    setEmailError(false);
+                    setCheckoutDraft((current) => ({ ...current, deliveryEmail: event.target.value }));
+                  }}
+                  aria-invalid={emailError ? true : undefined}
+                  aria-describedby={emailError ? 'checkout-email-error checkout-email-hint' : 'checkout-email-hint'}
                   className="site-input"
                   placeholder={locale === 'cs' ? 'vas@email.cz' : 'you@email.com'}
                 />
-                <p className="mt-1.5 text-sm leading-6 text-sand-dim">
+                {emailError ? (
+                  <p id="checkout-email-error" role="alert" className="mt-1.5 text-sm leading-6 text-red-400">{genericCopy.emailInvalid}</p>
+                ) : null}
+                <p id="checkout-email-hint" className="mt-1.5 text-sm leading-6 text-sand-dim">
                   {locale === 'en'
                     ? 'The download link and customer-zone access will be sent only to this address.'
                     : locale === 'ua'
@@ -742,13 +785,19 @@ export default function PaymentModal({
               {/* Souhlas s OP + vzdání se odstoupení */}
               <label className="flex cursor-pointer items-start gap-3">
                 <input
+                  ref={consentInputRef}
                   type="checkbox"
                   data-testid="lease-checkout-consent"
                   checked={gdprConsent}
-                  onChange={(e) => setGdprConsent(e.target.checked)}
+                  onChange={(e) => {
+                    setConsentError(false);
+                    setGdprConsent(e.target.checked);
+                  }}
+                  aria-invalid={consentError ? true : undefined}
+                  aria-describedby={consentError ? 'checkout-consent-error' : undefined}
                   className={`${builderCheckboxClass} mt-0.5`}
                 />
-                <span className="text-sm leading-6 text-sand">
+                <span className="min-w-0 text-sm leading-6 text-sand [overflow-wrap:anywhere]">
                   {copy?.consentLabel ? (
                     <>
                       {copy.consentLabel}{' '}
@@ -774,16 +823,24 @@ export default function PaymentModal({
                 </span>
               </label>
 
+              {consentError ? (
+                <p id="checkout-consent-error" role="alert" className="text-sm leading-6 text-red-400">
+                  {copy?.gdprRequired ?? genericCopy.consentRequired}
+                </p>
+              ) : null}
+              {error ? (
+                <p role="alert" data-testid="checkout-payment-error" className="text-sm leading-6 text-red-400">{error}</p>
+              ) : null}
+
               {/* Platební tlačítko */}
               <button
+                ref={payButtonRef}
                 type="button"
                 data-testid="lease-checkout-pay"
                 onClick={() => {
                   const normalizedEmail = deliveryEmail.trim().toLowerCase();
                   if (!isFreeBasic && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
-                    alert(
-                      genericCopy.emailInvalid,
-                    );
+                    setEmailError(true);
                     emailInputRef.current?.focus();
                     return;
                   }
@@ -806,7 +863,8 @@ export default function PaymentModal({
                       experiment_id: monetizationPolicy?.experimentId ?? undefined,
                       variant: monetizationPolicy?.variant ?? undefined,
                     });
-                    alert(copy?.gdprRequired ?? genericCopy.consentRequired);
+                    setConsentError(true);
+                    consentInputRef.current?.focus();
                     return;
                   }
                   const authorization = createCheckoutAuthorization(

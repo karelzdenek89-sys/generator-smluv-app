@@ -1,11 +1,14 @@
 ﻿'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import type { CheckoutAuthorization } from '@/lib/checkout-authorization';
 import { useBuilderDraft } from '@/lib/use-builder-draft';
 import ContractPreview from '@/app/components/ContractPreview';
 import ContractLandingSection from '@/app/components/ContractLandingSection';
 import BuilderCheckoutSummary from '@/app/components/BuilderCheckoutSummary';
+import BasicTierNotice from '@/app/components/BasicTierNotice';
+import { BuilderIssuesNotice, BuilderIssuesProvider, useBuilderCheckout, type BuilderIssue } from '@/app/components/BuilderIssues';
+import { checkoutErrorMessage, leaveCheckout, requestCheckoutUrl } from '@/lib/checkout-client';
 import BuilderTierSelector from '@/app/components/BuilderTierSelector';
 import { buildContractSections } from '@/lib/contracts';
 import type { StoredContractData } from '@/lib/contracts';
@@ -23,6 +26,11 @@ import {
   builderLayoutClass,
   builderSectionClass,
 } from '@/app/components/BuilderFormParts';
+
+/** Bez těchto údajů objednávka neprojde; právě ony nesou hvězdičku. */
+const REQUIRED_FIELDS = [
+  'sellerName', 'buyerName', 'itemDescription', 'carVIN', 'price',
+] as const;
 
 type FormData = {
   sellerName: string; sellerId: string; sellerAddress: string; sellerEmail: string; sellerPhone: string; sellerBankAccount: string;
@@ -53,8 +61,6 @@ export default function KupniPage() {
     tier: 'basic' as const,
     disputeResolution: 'court' as const,
   });
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [showPreviewModal, setShowPreviewModal] = useState(false);
 
   const set = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value, type } = e.target;
@@ -86,30 +92,47 @@ export default function KupniPage() {
     }
   }, [form]);
 
+  const issues = useMemo(() => {
+    const list: BuilderIssue[] = [];
+    if (!form.sellerName?.trim()) list.push({ field: 'sellerName', label: 'jméno prodávajícího' });
+    if (!form.buyerName?.trim()) list.push({ field: 'buyerName', label: 'jméno kupujícího' });
+    if (form.itemType !== 'car' && !form.itemDescription?.trim()) list.push({ field: 'itemDescription', label: 'popis předmětu prodeje' });
+    if (form.itemType === 'car' && !form.carVIN?.trim()) list.push({ field: 'carVIN', label: 'VIN vozidla' });
+    if (!isValidMoney(form.price)) list.push({ field: 'price', label: 'kupní cena' });
+    if (cashOverLimit) list.push({ field: 'paymentMethod', label: 'způsob platby', message: 'Platba v hotovosti nad 270 000 Kč není možná. Zvolte bankovní převod.' });
+    return list;
+  }, [form, cashOverLimit]);
+
+  const {
+    issuesState,
+    isProcessing,
+    setIsProcessing,
+    showPreviewModal,
+    setShowPreviewModal,
+    paymentError,
+    setPaymentError,
+    checkForm,
+    openCheckout,
+  } = useBuilderCheckout(issues, 'cs', { required: REQUIRED_FIELDS });
+
   const handlePayment = async (addOns: string[], authorization: CheckoutAuthorization) => {
-    const missing: string[] = [];
-    if (!form.sellerName?.trim()) missing.push('jméno prodávajícího');
-    if (!form.buyerName?.trim()) missing.push('jméno kupujícího');
-    if (form.itemType !== 'car' && !form.itemDescription?.trim()) missing.push('popis předmětu prodeje');
-    if (!isValidMoney(form.price)) missing.push('kupní cenu');
-    if (form.itemType === 'car' && !form.carVIN?.trim()) missing.push('VIN vozidla');
-    if (missing.length > 0) { alert(`Kupní smlouva vyžaduje: ${missing.join(', ')}.`); return; }
-    if (cashOverLimit) { alert('Platba v hotovosti nad 270 000 Kč není možná. Zvolte bankovní převod.'); return; }
+    if (issues.length > 0) {
+      setShowPreviewModal(false);
+      checkForm();
+      return;
+    }
+    setPaymentError(null);
     try {
       setIsProcessing(true);
-      const res = await fetch('/api/checkout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contractType: 'general_sale', deliveryEmail: authorization.deliveryEmail, consent: authorization.consent, analyticsConsentGranted: authorization.analyticsConsentGranted, analyticsAttribution: authorization.analyticsAttribution, tier: form.tier, addOns, notaryUpsell: form.tier !== 'basic', payload: { ...form, contractType: 'general_sale' } }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data?.url) throw new Error(data?.error || 'Chyba');
-      window.location.href = data.url;
-    } catch { alert('Chyba platební brány. Zkuste to prosím znovu.'); setIsProcessing(false); }
+      leaveCheckout(await requestCheckoutUrl({ contractType: 'general_sale', deliveryEmail: authorization.deliveryEmail, consent: authorization.consent, analyticsConsentGranted: authorization.analyticsConsentGranted, analyticsAttribution: authorization.analyticsAttribution, tier: form.tier, addOns, notaryUpsell: form.tier !== 'basic', payload: { ...form, contractType: 'general_sale' } }));
+    } catch (error) {
+      setPaymentError(checkoutErrorMessage(error));
+      setIsProcessing(false);
+    }
   };
 
   return (
-    <>
+    <BuilderIssuesProvider value={issuesState}>
       <main className="site-page contract-builder pb-24">
         <BuilderHeader docType="Kupní smlouva — § 2079 OZ" />
 
@@ -173,7 +196,7 @@ export default function KupniPage() {
                 <Field label="Datum nar. / IČO *"><input className={inputClass} name="sellerId" value={form.sellerId} onChange={set} placeholder="01.01.1980 nebo 12345678" /></Field>
                 <Field label="Adresa / sídlo *"><input className={inputClass} name="sellerAddress" value={form.sellerAddress} onChange={set} placeholder="Ulice 1, Praha 1" /></Field>
                 <Field label="E-mail"><input className={inputClass} name="sellerEmail" value={form.sellerEmail} onChange={set} type="email" placeholder="jan@email.cz" /></Field>
-                <Field label="Telefon"><input className={inputClass} name="sellerPhone" value={form.sellerPhone} onChange={set} placeholder="+420 600 000 000" /></Field>
+                <Field label="Telefon"><input type="tel" className={inputClass} name="sellerPhone" value={form.sellerPhone} onChange={set} placeholder="+420 600 000 000" /></Field>
                 <Field label="Číslo účtu (pro převod)"><input className={inputClass} name="sellerBankAccount" value={form.sellerBankAccount} onChange={set} placeholder="123456789/0800" /></Field>
               </div>
             </section>
@@ -186,7 +209,7 @@ export default function KupniPage() {
                 <Field label="Datum nar. / IČO *"><input className={inputClass} name="buyerId" value={form.buyerId} onChange={set} placeholder="01.01.1985 nebo 87654321" /></Field>
                 <Field label="Adresa / sídlo *"><input className={inputClass} name="buyerAddress" value={form.buyerAddress} onChange={set} placeholder="Ulice 5, Brno" /></Field>
                 <Field label="E-mail"><input className={inputClass} name="buyerEmail" value={form.buyerEmail} onChange={set} type="email" placeholder="marie@email.cz" /></Field>
-                <Field label="Telefon"><input className={inputClass} name="buyerPhone" value={form.buyerPhone} onChange={set} placeholder="+420 700 000 000" /></Field>
+                <Field label="Telefon"><input type="tel" className={inputClass} name="buyerPhone" value={form.buyerPhone} onChange={set} placeholder="+420 700 000 000" /></Field>
                 <Field label="Typ kupujícího">
                   <select className={inputClass} name="buyerType" value={form.buyerType} onChange={set}>
                     <option value="consumer">Spotřebitel / nepodnikatel</option>
@@ -322,16 +345,20 @@ export default function KupniPage() {
                   ]}
                 />
               )}
+              <BuilderIssuesNotice />
+              {issues.length === 0 && (
+                <BasicTierNotice contractType="general_sale" tier={form.tier} data={form} />
+              )}
               <button
                 type="button"
                 data-builder-generate=""
-                onClick={() => setShowPreviewModal(true)}
+                onClick={openCheckout}
                 className="site-button-primary w-full"
               >
                 Vygenerovat smlouvu
               </button>
               <p className="mt-3 text-center text-sm leading-6 text-sand-dim">
-                Zobrazí se náhled dokumentu připraveného k odemčení
+                V dalším kroku uvidíte konečnou cenu a podmínky
               </p>
             </BuilderCheckoutPanel>
           </aside>
@@ -345,11 +372,13 @@ export default function KupniPage() {
           onTierChange={(t) => setForm((prev) => ({ ...prev, tier: t }))}
           contractType="general_sale"
           onPay={handlePayment}
+          contractData={form}
+          error={paymentError}
           isProcessing={isProcessing}
           onClose={() => setShowPreviewModal(false)}
         />
       )}
-    </>
+    </BuilderIssuesProvider>
   );
 }
 

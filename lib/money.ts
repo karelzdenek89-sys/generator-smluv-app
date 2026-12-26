@@ -88,3 +88,8 @@ export function normalizeMoneyFields<T extends object>(data: T): T {
   }
   return { ...data, ...normalized };
 }
+
+/** Částka pro součty na obrazovce; záporné číslo zůstává záporné, nečitelný vstup je nula. */
+export function toAmount(input: unknown): number {
+  return parseMoney(input) ?? (Number(input) || 0);
+}

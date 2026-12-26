@@ -6,6 +6,9 @@ import { useBuilderDraft } from '@/lib/use-builder-draft';
 import ContractPreview from '@/app/components/ContractPreview';
 import ContractLandingSection from '@/app/components/ContractLandingSection';
 import BuilderCheckoutSummary from '@/app/components/BuilderCheckoutSummary';
+import BasicTierNotice from '@/app/components/BasicTierNotice';
+import { BuilderIssuesNotice, BuilderIssuesProvider, useBuilderCheckout, type BuilderIssue } from '@/app/components/BuilderIssues';
+import { checkoutErrorMessage, leaveCheckout, requestCheckoutUrl } from '@/lib/checkout-client';
 import BuilderTierSelector from '@/app/components/BuilderTierSelector';
 import { buildContractSections } from '@/lib/contracts';
 import type { StoredContractData } from '@/lib/contracts';
@@ -35,6 +38,11 @@ import {
   builderSectionClass,
 } from '@/app/components/BuilderFormParts';
 import WorkPrefillDialog from './WorkPrefillDialog';
+
+/** Bez těchto údajů objednávka neprojde; právě ony nesou hvězdičku. */
+const REQUIRED_FIELDS = [
+  'clientName', 'contractorName', 'workTitle', 'workDescription', 'priceAmount',
+] as const;
 
 type PaymentType = 'after_completion' | 'with_deposit' | 'milestones';
 
@@ -136,8 +144,6 @@ const defaultData: WorkContractData = {
 
 export default function WorkContractPage() {
   const [formData, setFormData, draftReady] = useBuilderDraft<WorkContractData>(defaultData);
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [showPreviewModal, setShowPreviewModal] = useState(false);
   const [packageKeyFromUrl, setPackageKeyFromUrl] = useState<string | null>(null);
   const [aresStatus, setAresStatus] = useState<{ client?: string; contractor?: string }>({});
   const [aresLoading, setAresLoading] = useState<{ client?: boolean; contractor?: boolean }>({});
@@ -281,24 +287,45 @@ export default function WorkContractPage() {
     }
   }, [formData, packageConfig?.key]);
 
-  const handleSubmit = async (addOns: string[], authorization: CheckoutAuthorization) => {
-    const missing: string[] = [];
-    if (!formData.clientName?.trim()) missing.push('jméno objednatele');
-    if (!formData.contractorName?.trim()) missing.push('jméno zhotovitele');
-    if (!formData.workTitle?.trim()) missing.push('název díla');
-    if (!formData.workDescription?.trim()) missing.push('popis díla');
-    if (!isValidMoney(formData.priceAmount)) missing.push('cenu díla');
+  const issues = useMemo(() => {
+    const list: BuilderIssue[] = [];
+    if (!formData.clientName?.trim()) list.push({ field: 'clientName', label: 'jméno objednatele' });
+    if (!formData.contractorName?.trim()) list.push({ field: 'contractorName', label: 'jméno zhotovitele' });
+    if (!formData.workTitle?.trim()) list.push({ field: 'workTitle', label: 'název díla' });
+    if (!formData.workDescription?.trim()) list.push({ field: 'workDescription', label: 'popis díla' });
+    if (!isValidMoney(formData.priceAmount)) list.push({ field: 'priceAmount', label: 'cena díla' });
     if (formData.paymentType === 'with_deposit' && formData.depositAmount.trim() !== '') {
       if (!isValidMoney(formData.depositAmount)) {
-        missing.push('kladnou výši zálohy');
+        list.push({ field: 'depositAmount', label: 'výše zálohy', message: 'Záloha musí být kladná částka.' });
       } else if (Number(formData.depositAmount) > Number(formData.priceAmount)) {
-        missing.push('zálohu nepřevyšující celkovou cenu díla');
+        list.push({ field: 'depositAmount', label: 'výše zálohy', message: 'Záloha nesmí být vyšší než cena díla.' });
       }
     }
     if (String(formData.warrantyMonths ?? '').trim() !== '' && Number(formData.warrantyMonths) < 0) {
-      missing.push('nezápornou záruční dobu');
+      list.push({ field: 'warrantyMonths', label: 'záruka', message: 'Záruka nemůže být záporná.' });
     }
-    if (missing.length > 0) { alert(`Smlouva o dílo vyžaduje: ${missing.join(', ')}.`); return; }
+    return list;
+  }, [formData]);
+
+  const {
+    issuesState,
+    isProcessing,
+    setIsProcessing,
+    showPreviewModal,
+    setShowPreviewModal,
+    paymentError,
+    setPaymentError,
+    checkForm,
+    openCheckout,
+  } = useBuilderCheckout(issues, 'cs', { required: REQUIRED_FIELDS });
+
+  const handleSubmit = async (addOns: string[], authorization: CheckoutAuthorization) => {
+    if (issues.length > 0) {
+      setShowPreviewModal(false);
+      checkForm();
+      return;
+    }
+    setPaymentError(null);
     try {
       setIsProcessing(true);
 
@@ -308,40 +335,27 @@ export default function WorkContractPage() {
         packageKey: packageConfig?.key ?? null,
       };
 
-      const res = await fetch('/api/checkout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contractType: 'work_contract',
-          deliveryEmail: authorization.deliveryEmail,
-          consent: authorization.consent,
-          analyticsConsentGranted: authorization.analyticsConsentGranted,
-          analyticsAttribution: authorization.analyticsAttribution,
-          annexLanguage: authorization.annexLanguage,
-          tier: packageConfig?.defaultTier ?? formData.tier,
-          packageKey: packageConfig?.key ?? null,
-          addOns,
-          notaryUpsell: packageConfig ? true : formData.tier !== 'basic',
-          payload,
-        }),
-      });
-
-      const result = await res.json();
-
-      if (!res.ok || !result?.url) {
-        throw new Error(result?.error || 'Nepodařilo se vytvořit checkout session.');
-      }
-
-      window.location.href = result.url;
+      leaveCheckout(await requestCheckoutUrl({
+        contractType: 'work_contract',
+        deliveryEmail: authorization.deliveryEmail,
+        consent: authorization.consent,
+        analyticsConsentGranted: authorization.analyticsConsentGranted,
+        analyticsAttribution: authorization.analyticsAttribution,
+        annexLanguage: authorization.annexLanguage,
+        tier: packageConfig?.defaultTier ?? formData.tier,
+        packageKey: packageConfig?.key ?? null,
+        addOns,
+        notaryUpsell: packageConfig ? true : formData.tier !== 'basic',
+        payload,
+      }));
     } catch (error) {
-      console.error('Checkout error:', error);
-      alert('Chyba platební brány. Zkuste to prosím znovu.');
+      setPaymentError(checkoutErrorMessage(error));
       setIsProcessing(false);
     }
   };
 
   return (
-    <>
+    <BuilderIssuesProvider value={issuesState}>
       <main className="site-page contract-builder pb-24">
         <BuilderHeader docType="Smlouva o dílo — § 2586 OZ" />
         {draftReady && (
@@ -432,8 +446,7 @@ export default function WorkContractPage() {
                     subtitle="Je-li objednatel spotřebitel a smlouva se uzavírá na dálku nebo mimo provozovnu, musí před podpisem dostat informace podle § 1820 OZ včetně poučení o právu odstoupit (zpravidla do 14 dnů, § 1829 OZ). Smlouva toto poučení neobsahuje."
                   />
                   <div className="space-y-4">
-                    <div>
-                      <label htmlFor="f-dilo-client-name" className="site-form-label">Jméno / Název firmy objednatele</label>
+                    <Field label="Jméno / Název firmy objednatele">
                       <input
                         id="f-dilo-client-name"
                         name="clientName"
@@ -443,11 +456,11 @@ export default function WorkContractPage() {
                         value={formData.clientName}
                         onChange={(e) => updateField('clientName', e.target.value)}
                       />
-                    </div>
+                    </Field>
                     <div>
                       <label htmlFor="f-dilo-client-ico" className="site-form-label">IČO objednatele</label>
                       <div className="flex gap-2">
-                        <input
+                        <input inputMode="numeric"
                           id="f-dilo-client-ico"
                           type="text"
                           aria-label="IČO"
@@ -472,8 +485,7 @@ export default function WorkContractPage() {
                         </p>
                       ) : null}
                     </div>
-                    <div>
-                      <label htmlFor="f-dilo-client-addr" className="site-form-label">Adresa / Sídlo objednatele</label>
+                    <Field label="Adresa / Sídlo objednatele">
                       <input
                         id="f-dilo-client-addr"
                         type="text"
@@ -482,9 +494,8 @@ export default function WorkContractPage() {
                         value={formData.clientAddress}
                         onChange={(e) => updateField('clientAddress', e.target.value)}
                       />
-                    </div>
-                    <div>
-                      <label htmlFor="f-dilo-client-email" className="site-form-label">E-mail objednatele (nepovinné)</label>
+                    </Field>
+                    <Field label="E-mail objednatele (nepovinné)">
                       <input
                         id="f-dilo-client-email"
                         type="email"
@@ -493,15 +504,14 @@ export default function WorkContractPage() {
                         value={formData.clientEmail}
                         onChange={(e) => updateField('clientEmail', e.target.value)}
                       />
-                    </div>
+                    </Field>
                   </div>
                 </section>
 
                 <section className={cardClass}>
                   <SectionTitle title="Zhotovitel" />
                   <div className="space-y-4">
-                    <div>
-                      <label htmlFor="f-dilo-contractor-name" className="site-form-label">Jméno / Název firmy zhotovitele</label>
+                    <Field label="Jméno / Název firmy zhotovitele">
                       <input
                         id="f-dilo-contractor-name"
                         name="contractorName"
@@ -511,14 +521,14 @@ export default function WorkContractPage() {
                         value={formData.contractorName}
                         onChange={(e) => updateField('contractorName', e.target.value)}
                       />
-                    </div>
+                    </Field>
                     <div>
-                      <label htmlFor="f-dilo-contractor-ico" className="site-form-label">IČO zhotovitele (povinné)</label>
+                      <label htmlFor="f-dilo-contractor-ico" className="site-form-label">IČO zhotovitele</label>
                       <div className="flex gap-2">
-                        <input
+                        <input inputMode="numeric"
                           id="f-dilo-contractor-ico"
                           type="text"
-                          aria-label="IČO (povinné)"
+                          aria-label="IČO zhotovitele"
                           className={inputClass}
                           value={formData.contractorRegNo}
                           onChange={(e) => updateField('contractorRegNo', e.target.value)}
@@ -540,8 +550,7 @@ export default function WorkContractPage() {
                         </p>
                       ) : null}
                     </div>
-                    <div>
-                      <label htmlFor="f-dilo-contractor-addr" className="site-form-label">Adresa / Místo podnikání zhotovitele</label>
+                    <Field label="Adresa / Místo podnikání zhotovitele">
                       <input
                         id="f-dilo-contractor-addr"
                         type="text"
@@ -550,9 +559,8 @@ export default function WorkContractPage() {
                         value={formData.contractorAddress}
                         onChange={(e) => updateField('contractorAddress', e.target.value)}
                       />
-                    </div>
-                    <div>
-                      <label htmlFor="f-dilo-contractor-email" className="site-form-label">E-mail zhotovitele (nepovinné)</label>
+                    </Field>
+                    <Field label="E-mail zhotovitele (nepovinné)">
                       <input
                         id="f-dilo-contractor-email"
                         type="email"
@@ -561,7 +569,7 @@ export default function WorkContractPage() {
                         value={formData.contractorEmail}
                         onChange={(e) => updateField('contractorEmail', e.target.value)}
                       />
-                    </div>
+                    </Field>
                   </div>
                 </section>
               </div>
@@ -641,8 +649,7 @@ export default function WorkContractPage() {
                 <SectionTitle title="Cena a platební podmínky" />
                 <div className="grid md:grid-cols-2 gap-6">
                   <div className="grid grid-cols-[minmax(0,1fr)_6rem] gap-3">
-                    <div>
-                      <label htmlFor="f-dilo-price" className="site-form-label">Celková cena</label>
+                    <Field label="Celková cena">
                       <input
                         id="f-dilo-price"
                         name="priceAmount"
@@ -654,9 +661,8 @@ export default function WorkContractPage() {
                         value={formData.priceAmount}
                         onChange={(e) => updateField('priceAmount', e.target.value)}
                       />
-                    </div>
-                    <div>
-                      <label htmlFor="f-dilo-currency" className="site-form-label">Měna</label>
+                    </Field>
+                    <Field label="Měna">
                       <input
                         id="f-dilo-currency"
                         type="text"
@@ -665,7 +671,7 @@ export default function WorkContractPage() {
                         value={formData.currency}
                         onChange={(e) => updateField('currency', e.target.value)}
                       />
-                    </div>
+                    </Field>
                   </div>
 
                   <div>
@@ -685,10 +691,10 @@ export default function WorkContractPage() {
 
                   {formData.paymentType === 'with_deposit' && (
                     <>
-                      <div>
-                        <label htmlFor="f-dilo-deposit" className="site-form-label">Výše zálohy</label>
+                      <Field label="Výše zálohy">
                         <input
                           id="f-dilo-deposit"
+                          name="depositAmount"
                           type="number"
                           min="1"
                           aria-label="Záloha"
@@ -696,9 +702,8 @@ export default function WorkContractPage() {
                           value={formData.depositAmount}
                           onChange={(e) => updateField('depositAmount', e.target.value)}
                         />
-                      </div>
-                      <div>
-                        <label htmlFor="f-dilo-deposit-due" className="site-form-label">Splatnost zálohy (prac. dnů)</label>
+                      </Field>
+                      <Field label="Splatnost zálohy (prac. dnů)">
                         <input
                           id="f-dilo-deposit-due"
                           type="number"
@@ -708,12 +713,11 @@ export default function WorkContractPage() {
                           value={formData.depositDueDays}
                           onChange={(e) => updateField('depositDueDays', e.target.value)}
                         />
-                      </div>
+                      </Field>
                     </>
                   )}
 
-                  <div>
-                    <label htmlFor="f-dilo-final-due" className="site-form-label">Splatnost doplatku (dnů)</label>
+                  <Field label="Splatnost doplatku (dnů)">
                     <input
                       id="f-dilo-final-due"
                       type="number"
@@ -723,9 +727,8 @@ export default function WorkContractPage() {
                       value={formData.finalPaymentDays}
                       onChange={(e) => updateField('finalPaymentDays', e.target.value)}
                     />
-                  </div>
-                  <div>
-                    <label htmlFor="f-dilo-invoice-due" className="site-form-label">Splatnost faktur (dnů)</label>
+                  </Field>
+                  <Field label="Splatnost faktur (dnů)">
                     <input
                       id="f-dilo-invoice-due"
                       type="number"
@@ -735,9 +738,8 @@ export default function WorkContractPage() {
                       value={formData.invoiceDueDays}
                       onChange={(e) => updateField('invoiceDueDays', e.target.value)}
                     />
-                  </div>
-                  <div>
-                    <label htmlFor="f-dilo-bank" className="site-form-label">Bankovní účet zhotovitele</label>
+                  </Field>
+                  <Field label="Bankovní účet zhotovitele">
                     <input
                       id="f-dilo-bank"
                       type="text"
@@ -747,9 +749,8 @@ export default function WorkContractPage() {
                       value={formData.bankAccount}
                       onChange={(e) => updateField('bankAccount', e.target.value)}
                     />
-                  </div>
-                  <div>
-                    <label htmlFor="f-dilo-vs" className="site-form-label">Variabilní symbol</label>
+                  </Field>
+                  <Field label="Variabilní symbol">
                     <input
                       id="f-dilo-vs"
                       type="text"
@@ -758,7 +759,7 @@ export default function WorkContractPage() {
                       value={formData.variableSymbol}
                       onChange={(e) => updateField('variableSymbol', e.target.value)}
                     />
-                  </div>
+                  </Field>
                   <div className="md:col-span-2">
                     <ChoiceButtons
                       label="DPH"
@@ -772,8 +773,7 @@ export default function WorkContractPage() {
                     />
                   </div>
 
-                  <div>
-                    <label htmlFor="f-dilo-start" className="site-form-label">Zahájení prací</label>
+                  <Field label="Zahájení prací">
                     <input
                       id="f-dilo-start"
                       aria-label="Zahájení prací"
@@ -782,9 +782,8 @@ export default function WorkContractPage() {
                       value={formData.startDate}
                       onChange={(e) => updateField('startDate', e.target.value)}
                     />
-                  </div>
-                  <div>
-                    <label htmlFor="f-dilo-end" className="site-form-label">Dokončení díla</label>
+                  </Field>
+                  <Field label="Dokončení díla">
                     <input
                       id="f-dilo-end"
                       aria-label="Dokončení díla"
@@ -793,17 +792,17 @@ export default function WorkContractPage() {
                       value={formData.endDate}
                       onChange={(e) => updateField('endDate', e.target.value)}
                     />
-                  </div>
+                  </Field>
                 </div>
               </section>
 
               <section className={cardClass}>
                 <SectionTitle title="Záruka, sankce a další ujednání" />
                 <div className="grid md:grid-cols-2 gap-6">
-                  <div>
-                    <label htmlFor="f-dilo-warranty" className="site-form-label">Záruka (měsíce)</label>
+                  <Field label="Záruka (měsíce)">
                     <input
                       id="f-dilo-warranty"
+                      name="warrantyMonths"
                       aria-label="Záruka (měsíce)"
                       type="number"
                       min="0"
@@ -811,9 +810,8 @@ export default function WorkContractPage() {
                       value={formData.warrantyMonths}
                       onChange={(e) => updateField('warrantyMonths', e.target.value)}
                     />
-                  </div>
-                  <div>
-                    <label htmlFor="f-dilo-delay-pen" className="site-form-label">Pokuta za prodlení zhotovitele (%/den)</label>
+                  </Field>
+                  <Field label="Pokuta za prodlení zhotovitele (%/den)">
                     <input
                       id="f-dilo-delay-pen"
                       aria-label="Pokuta za prodlení zhotovitele"
@@ -824,9 +822,8 @@ export default function WorkContractPage() {
                       value={formData.delayPenaltyPerDay}
                       onChange={(e) => updateField('delayPenaltyPerDay', e.target.value)}
                     />
-                  </div>
-                  <div>
-                    <label htmlFor="f-dilo-client-pen" className="site-form-label">Pokuta za prodlení objednatele (%/den)</label>
+                  </Field>
+                  <Field label="Pokuta za prodlení objednatele (%/den)">
                     <input
                       id="f-dilo-client-pen"
                       aria-label="Pokuta za prodlení objednatele"
@@ -837,9 +834,8 @@ export default function WorkContractPage() {
                       value={formData.clientPenaltyPerDay}
                       onChange={(e) => updateField('clientPenaltyPerDay', e.target.value)}
                     />
-                  </div>
-                  <div>
-                    <label htmlFor="f-dilo-defect-pen" className="site-form-label">Pokuta za vady (% z ceny)</label>
+                  </Field>
+                  <Field label="Pokuta za vady (% z ceny)">
                     <input
                       id="f-dilo-defect-pen"
                       aria-label="Pokuta za vady"
@@ -849,9 +845,8 @@ export default function WorkContractPage() {
                       value={formData.defectPenaltyPercent}
                       onChange={(e) => updateField('defectPenaltyPercent', e.target.value)}
                     />
-                  </div>
-                  <div>
-                    <label htmlFor="f-dilo-max-pen" className="site-form-label">Strop pokut celkem (% z ceny)</label>
+                  </Field>
+                  <Field label="Strop pokut celkem (% z ceny)">
                     <input
                       id="f-dilo-max-pen"
                       aria-label="Strop pokut"
@@ -861,7 +856,7 @@ export default function WorkContractPage() {
                       value={formData.maxPenaltyPercent}
                       onChange={(e) => updateField('maxPenaltyPercent', e.target.value)}
                     />
-                  </div>
+                  </Field>
                 </div>
 
                 <div className="mt-8 space-y-6">
@@ -955,16 +950,20 @@ export default function WorkContractPage() {
                 documentLabel="Smlouva o dílo"
                 onUpgrade={() => setFormData((prev) => ({ ...prev, tier: 'complete', notaryUpsell: true }))}
               />
+              <BuilderIssuesNotice />
+              {issues.length === 0 && (
+                <BasicTierNotice contractType="work_contract" tier={formData.tier} packageKey={packageConfig?.key} data={formData} />
+              )}
               <button
                 type="button"
                 data-builder-generate=""
-                onClick={() => setShowPreviewModal(true)}
+                onClick={openCheckout}
                 className="site-button-primary w-full"
               >
                 Vygenerovat smlouvu
               </button>
               <p className="mt-3 text-center text-sm leading-6 text-sand-dim">
-                Zobrazí se náhled dokumentu připraveného k odemčení
+                V dalším kroku uvidíte konečnou cenu a podmínky
               </p>
             </BuilderCheckoutPanel>
           </aside>
@@ -979,11 +978,13 @@ export default function WorkContractPage() {
           contractType="work_contract"
           packageKey={packageConfig?.key ?? null}
           onPay={handleSubmit}
+          contractData={formData}
+          error={paymentError}
           isProcessing={isProcessing}
           onClose={() => setShowPreviewModal(false)}
         />
       )}
-    </>
+    </BuilderIssuesProvider>
   );
 }
 

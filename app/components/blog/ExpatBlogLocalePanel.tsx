@@ -96,7 +96,7 @@ export default function ExpatBlogLocalePanel({ locale, hub, articles }: Props) {
           </TrackedLink>
         </div>
 
-        <div className="mt-8 grid gap-x-14 gap-y-10 lg:grid-cols-2">
+        <div className="mt-8 grid grid-cols-1 gap-x-14 gap-y-10 lg:grid-cols-2">
           {topicArticles.length > 0 ? (
             <div className="min-w-0">
               <h3 className="mb-3 text-base">{copy.articlesHeading}</h3>

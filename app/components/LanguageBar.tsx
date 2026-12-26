@@ -15,7 +15,7 @@ export default function LanguageBar({ locale }: { locale: AppLocale }) {
   const alternates = getLanguageAlternates(usePathname());
   return (
     <nav aria-label={LABEL[locale]} data-language-bar className="border-b border-[var(--line)]">
-      <ul className="site-frame flex justify-end gap-6 text-sm">
+      <ul className="site-frame flex flex-wrap justify-end gap-x-6 text-sm">
         {ALL_LOCALES.map((target) => (
           <li key={target}>
             <a

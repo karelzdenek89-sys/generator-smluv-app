@@ -56,6 +56,8 @@ type PaidDownloadRequest = {
   sessionId: string;
   token: string;
   lang: AppLocale;
+  /** Jazyk je v adrese; bez něj platí jazyk objednávky. */
+  langRequested: boolean;
   format: 'pdf' | 'docx';
 };
 
@@ -104,7 +106,7 @@ export default function SecureDownloadPage() {
     if (freeId) {
       setRequest({ kind: 'free', token, freeId, lang, format: 'pdf' });
     } else {
-      setRequest({ kind: 'paid', token, sessionId, lang, format });
+      setRequest({ kind: 'paid', token, sessionId, lang, langRequested: url.searchParams.has('lang'), format });
     }
   }, []);
 
@@ -126,7 +128,7 @@ export default function SecureDownloadPage() {
           : {
               sessionId: request.sessionId,
               token: request.token,
-              lang: request.lang,
+              ...(request.langRequested ? { lang: request.lang } : {}),
               format: request.format,
             }),
         cache: 'no-store',
@@ -150,7 +152,9 @@ export default function SecureDownloadPage() {
       window.setTimeout(() => URL.revokeObjectURL(objectUrl), 30_000);
       setState('ready');
     } catch (downloadError) {
-      setError(controller.signal.aborted ? requestCopy.downloadError : downloadError instanceof Error ? downloadError.message : requestCopy.downloadError);
+      // TypeError hlásí prohlížeč při výpadku sítě, a to anglicky.
+      const ownMessage = !controller.signal.aborted && downloadError instanceof Error && !(downloadError instanceof TypeError);
+      setError(ownMessage ? downloadError.message : requestCopy.downloadError);
       setState('error');
     } finally {
       window.clearTimeout(timeout);

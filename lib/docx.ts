@@ -20,6 +20,7 @@ import {
   type ContractType,
   type StoredContractData,
 } from './contracts';
+import { buildLoanSchedule, loanScheduleSummary, LOAN_SCHEDULE_NOTE, LOAN_SCHEDULE_SUBTITLE } from './loan-schedule';
 
 const PAGE_MARGIN_TWIPS = 1440;
 const BODY_SIZE = 22;
@@ -82,8 +83,13 @@ function sectionHeading(text: string, pageBreakBefore = false): Paragraph {
   });
 }
 
-function normalizeLine(value: unknown): string {
-  return String(value ?? '').replace(/\s+/g, ' ').trim();
+/** Odstavce jednoho bodu; řádky, které zákazník oddělil Enterem, zůstávají oddělené jako v PDF. */
+function textLines(value: unknown): string[] {
+  return String(value ?? '').split(/\r?\n/).map((line) => line.replace(/\s+/g, ' ').trim()).filter(Boolean);
+}
+
+function isLoanSchedule(title: string): boolean {
+  return title.toUpperCase().includes('SPLÁTKOVÝ KALENDÁŘ');
 }
 
 function isSignatureSection(title: string): boolean {
@@ -128,7 +134,13 @@ function cell(children: Paragraph[], widthPercent: number): TableCell {
   });
 }
 
+/** Ručitel podepisuje spolu se stranami, stejně jako v PDF. */
+function guarantorName(data: StoredContractData): string | null {
+  return data.contractType === 'loan' && data.securityType === 'guarantee' && data.guarantorName ? String(data.guarantorName) : null;
+}
+
 function signatureBlock(data: StoredContractData): Table {
+  const guarantor = guarantorName(data);
   const [left, right] = signatureLabels(data.contractType);
   const line = '________________________________';
   return new Table({
@@ -146,8 +158,43 @@ function signatureBlock(data: StoredContractData): Table {
           cell([paragraph(line), paragraph(right)], 50),
         ],
       }),
+      ...(guarantor ? [
+        new TableRow({ children: [cell([paragraph('V __________________ dne ________________')], 50), cell([paragraph('')], 50)] }),
+        new TableRow({ children: [cell([paragraph(line), paragraph(`Ručitel: ${guarantor}`)], 50), cell([paragraph('')], 50)] }),
+      ] : []),
     ],
   });
+}
+
+function loanScheduleBlock(data: StoredContractData): Array<Paragraph | Table> {
+  const schedule = buildLoanSchedule(data);
+  const widths = [8, 22, 16, 18, 18, 18];
+  const amount = (value: number) => value.toLocaleString('cs-CZ');
+  const row = (values: string[], bold = false, tableHeader = false) => new TableRow({
+    tableHeader,
+    cantSplit: true,
+    children: values.map((value, index) => new TableCell({
+      width: { size: widths[index], type: WidthType.PERCENTAGE },
+      margins: { top: 40, bottom: 40, left: 80, right: 80 },
+      children: [new Paragraph({
+        alignment: index < 2 ? AlignmentType.LEFT : AlignmentType.RIGHT,
+        children: [textRun(value, { bold, size: 18 })],
+      })],
+    })),
+  });
+  return [
+    mutedParagraph(LOAN_SCHEDULE_SUBTITLE),
+    paragraph(loanScheduleSummary(schedule).join(' · ')),
+    new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      rows: [
+        row(['č.', 'Datum', 'Úrok (Kč)', 'Jistina (Kč)', 'Splátka (Kč)', 'Zůstatek (Kč)'], true, true),
+        ...schedule.rows.map((item) => row([String(item.n), item.date, amount(item.interest), amount(item.principalPart), amount(item.payment), amount(item.balance)])),
+        row(['', 'Celkem', amount(schedule.totalInterest), amount(schedule.principal), amount(schedule.totalPaid), ''], true),
+      ],
+    }),
+    mutedParagraph(LOAN_SCHEDULE_NOTE),
+  ];
 }
 
 function appendixPlaceholder(section: ContractSection): Paragraph[] {
@@ -169,8 +216,6 @@ function appendixPlaceholder(section: ContractSection): Paragraph[] {
 function buildSummaryTable(data: StoredContractData, title: string): Table {
   const rows = [
     ['Dokument', title],
-    ['Typ', String(data.contractType)],
-    ['Varianta', String(data.tier ?? 'basic')],
     ['Vygenerováno', new Date().toLocaleDateString('cs-CZ')],
   ];
 
@@ -221,6 +266,11 @@ export async function renderContractDocx(data: StoredContractData): Promise<Buff
       return;
     }
 
+    if (isLoanSchedule(section.title)) {
+      children.push(...loanScheduleBlock(data));
+      return;
+    }
+
     if (section.body.length === 0) {
       if (isAppendixSection(section.title)) {
         children.push(...appendixPlaceholder(section));
@@ -231,8 +281,7 @@ export async function renderContractDocx(data: StoredContractData): Promise<Buff
     }
 
     for (const line of section.body) {
-      const text = normalizeLine(line);
-      if (text) children.push(paragraph(text));
+      for (const text of textLines(line)) children.push(paragraph(text));
     }
   });
 

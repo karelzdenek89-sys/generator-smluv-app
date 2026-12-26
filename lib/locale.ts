@@ -75,6 +75,14 @@ export const LOCALIZED_QUERY_PATHS = [
   '/zakaznicka-zona',
 ];
 
+/** Jazyk z ?lang= na stránkách, které ho podporují (formuláře i stránky po nákupu). */
+export function readQueryLocaleFromBrowser(): 'en' | 'ua' | null {
+  if (typeof window === 'undefined') return null;
+  if (!LOCALIZED_QUERY_PATHS.includes(window.location.pathname.replace(/\/$/, ''))) return null;
+  const locale = normalizeLocale(new URLSearchParams(window.location.search).get('lang'));
+  return locale === 'cs' ? null : locale;
+}
+
 export function getBuilderLocaleFromSearchParams(searchParams: BuilderSearchParams): AppLocale {
   const raw = Array.isArray(searchParams.lang) ? searchParams.lang[0] : searchParams.lang;
   return isSupportedLocaleInput(raw) ? normalizeLocale(raw) : 'cs';

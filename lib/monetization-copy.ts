@@ -63,7 +63,7 @@ const COPY: Record<AppLocale, FreeBasicPdfCopy> = {
         'Ano. V aktivním experimentu vytvoříte základní PDF bez platby a bez registrace; odkaz ke stažení je dostupný 24 hodin.',
       landingCta: 'Vytvořit základní DPP zdarma',
       builderCta: 'Vygenerovat základní DPP zdarma →',
-      previewHint: 'Náhled před bezplatným vygenerováním',
+      previewHint: 'V dalším kroku zkontrolujete obsah a podmínky',
       whyNotGeneric:
         'Tady nejdřív doplníte údaje, projdete náhled a základní PDF zdarma vygenerujete po dokončení formuláře.',
     },
@@ -102,7 +102,7 @@ const COPY: Record<AppLocale, FreeBasicPdfCopy> = {
         'Yes. While the experiment is active, you can generate the basic PDF without payment or registration; the download link is available for 24 hours.',
       landingCta: 'Create a basic DPP for free',
       builderCta: 'Generate the basic DPP for free →',
-      previewHint: 'Preview before free generation',
+      previewHint: 'The next step shows the contents and terms',
       whyNotGeneric:
         'Here you complete the form, review the preview, and generate the basic PDF for free after finishing the form.',
     },
@@ -141,7 +141,7 @@ const COPY: Record<AppLocale, FreeBasicPdfCopy> = {
         'Так. Поки експеримент активний, базовий PDF можна створити без оплати та реєстрації; посилання для завантаження доступне 24 години.',
       landingCta: 'Створити базову DPP безкоштовно',
       builderCta: 'Створити базову DPP безкоштовно →',
-      previewHint: 'Попередній перегляд перед безкоштовним створенням',
+      previewHint: 'На наступному кроці ви побачите зміст та умови',
       whyNotGeneric:
         'Тут ви заповнюєте форму, перевіряєте попередній перегляд і безкоштовно створюєте базовий PDF після завершення форми.',
     },
