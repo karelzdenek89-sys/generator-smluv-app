@@ -8,11 +8,18 @@
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { mock } from 'node:test';
+import { NextRequest } from 'next/server';
+import { GET as downloadPaid } from '../app/api/contracts/download/route';
+import { POST as downloadFree } from '../app/api/contracts/free/download/route';
 import { type ContractType, type StoredContractData } from '../lib/contracts';
 import { renderContractDocx } from '../lib/docx';
 import { buildLoanSchedule, LEGACY_LOAN_SCHEDULE_VERSION } from '../lib/loan-schedule';
 import { renderContractPdf } from '../lib/pdf';
 import { extractPdfText } from '../lib/pdf-text';
+import { freeDocumentKey } from '../lib/free-documents';
+import { redis } from '../lib/redis';
+import { stripe } from '../lib/stripe';
 
 const ITEMS = 120;
 const people = { contractDate: '2026-12-01', tier: 'complete' } as const;
@@ -108,8 +115,66 @@ async function loanScheduleMatches() {
   assert.doesNotMatch(plainLoan, /Ručitel:/);
 }
 
+/**
+ * Rok v ID patří objednávce, ne dnešku: smlouva z prosince stažená znovu v lednu
+ * musí nést stejné ID jako podepsaný výtisk. Jde přes skutečné stahovací cesty.
+ */
+async function idKeepsOrderYear() {
+  process.env.SMLOUVAHNED_FAKE_REDIS = '1';
+  process.env.STRIPE_SECRET_KEY = 'unused-in-tests';
+  Object.assign(stripe.checkout.sessions, {
+    retrieve: async (id: string) => ({ id, payment_status: 'paid', client_reference_id: id.replace('cs_', ''), metadata: {} }),
+  });
+  const payload = { ...people, contractType: 'lease', landlordName: 'Marie Nováková', tenantName: 'Lukáš Dvořák' };
+  const headers = { 'content-type': 'application/json', host: 'www.smlouvahned.cz', origin: 'https://www.smlouvahned.cz', 'x-forwarded-for': '203.0.113.10' };
+  const idFrom = async (response: Response) => {
+    assert.equal(response.status, 200, 'stažení musí projít');
+    const text = await extractPdfText(Buffer.from(await response.arrayBuffer()));
+    const ids = new Set(text.match(/SH-\d{4}-[0-9A-F]{8}/g));
+    assert.equal(ids.size, 1, 'celý dokument nese jedno ID');
+    return [...ids][0];
+  };
+  const paid = (draftId: string) => downloadPaid(new NextRequest(`https://www.smlouvahned.cz/api/contracts/download?session_id=cs_${draftId}`)).then(idFrom);
+  const freeId = '11111111-2222-4333-8444-555555555555';
+  const free = () => downloadFree(new Request('https://www.smlouvahned.cz/api/contracts/free/download', { method: 'POST', headers, body: JSON.stringify({ freeId, token: 'token' }) })).then(idFrom);
+
+  const createdAt = '2026-12-30T10:00:00.000Z';
+  mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-30T10:05:00Z') });
+  try {
+    const order = { contractType: 'lease', tier: 'complete', payload, paid: true, createdAt };
+    await redis.set('contract:draft:december', { ...order, paidAt: createdAt });
+    // Pozdní platba: objednávka z 2026, zaplacená až po Novém roce.
+    await redis.set('contract:draft:late', { ...order, paid: false });
+    // Vznikla 31. 12. ve 23:30 UTC, v Praze už byl rok 2027.
+    await redis.set('contract:draft:midnight', { ...order, createdAt: '2026-12-31T23:30:00.000Z' });
+    // Poškozené datum nesmí zákazníkovi zablokovat stažení.
+    await redis.set('contract:draft:broken', { ...order, createdAt: 'neplatné' });
+    await redis.set(freeDocumentKey(freeId), {
+      freeId, contractType: 'lease', tier: 'basic', lang: 'cs', payload: { ...payload, tier: 'basic' }, policy: { mode: 'free_experiment' },
+      downloadToken: 'token', createdAt, expiresAt: '2027-02-01T00:00:00.000Z', downloadCount: 0,
+    });
+
+    const december = await paid('december');
+    const freeDecember = await free();
+    assert.match(december, /^SH-2026-/);
+    assert.match(freeDecember, /^SH-2026-/);
+
+    mock.timers.setTime(Date.parse('2027-01-05T10:00:00Z'));
+    assert.equal(await paid('december'), december, 'opakované stažení v lednu změnilo ID podepsané smlouvy');
+    assert.equal(await free(), freeDecember, 'dokument zdarma: opakované stažení změnilo ID');
+    const late = await paid('late');
+    assert.match(late, /^SH-2026-/);
+    assert.equal(await paid('late'), late);
+    assert.match(await paid('midnight'), /^SH-2027-/);
+    assert.match(await paid('broken'), /^SH-2027-/);
+  } finally {
+    mock.timers.reset();
+  }
+}
+
 async function main() {
   const [checks] = await Promise.all([longTextIsComplete(), loanScheduleMatches()]);
-  console.log(`document fidelity: ${checks} dlouhých textů a splátkový kalendář v pořádku`);
+  await idKeepsOrderYear();
+  console.log(`document fidelity: ${checks} dlouhých textů a splátkový kalendář i rok v ID v pořádku`);
 }
 main().catch((error) => { console.error(error.message ?? error); process.exit(1); });

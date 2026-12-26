@@ -56,7 +56,7 @@ export async function POST(req: Request) {
   const pdf = await renderContractPdf({
     ...record.payload,
     laborTermsVersion: record.laborTermsVersion ?? LEGACY_LABOR_TERMS_VERSION,
-  });
+  }, record.createdAt);
   const meta = getContractMeta(record.contractType);
   const nextRecord = { ...record, downloadCount: record.downloadCount + 1 };
   const remainingTtl = Math.max(60, Math.ceil((expiresAt - Date.now()) / 1000));
