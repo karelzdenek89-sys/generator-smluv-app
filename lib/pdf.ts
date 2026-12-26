@@ -100,13 +100,19 @@ function stableSerialize(value: unknown): string {
   return String(value);
 }
 
-function buildDocumentTrace(data: StoredContractData): { docId: string; hash: string } {
+/** Rok v ID podle pražského času. Neplatné datum nesmí zablokovat stažení, proto spadne na dnešek. */
+function documentYear(orderedAt?: string): string {
+  const date = new Date(orderedAt ?? Date.now());
+  return (Number.isNaN(date.getTime()) ? new Date() : date).toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' }).slice(0, 4);
+}
+
+function buildDocumentTrace(data: StoredContractData, orderedAt?: string): { docId: string; hash: string } {
   // Objednávky z doby před verzováním splátek tento klíč neměly. Do otisku proto nesmí,
   // jinak by znovu stažená smlouva nesla jiné ID než ta podepsaná.
   const { loanScheduleVersion, ...rest } = data;
   const traced = loanScheduleVersion === LEGACY_LOAN_SCHEDULE_VERSION ? rest : data;
   const hash = createHash('sha256').update(stableSerialize(traced)).digest('hex').toUpperCase();
-  const year = new Date().getFullYear();
+  const year = documentYear(orderedAt);
   const shortHash = hash.slice(0, 12);
   return {
     docId: `SH-${year}-${shortHash.slice(0, 8)}`,
@@ -2359,7 +2365,11 @@ function drawCompleteTierPages(
 //  MAIN RENDER
 // ─────────────────────────────────────────────
 
-export async function renderContractPdf(input: StoredContractData): Promise<Buffer> {
+/**
+ * `orderedAt` je datum vzniku objednávky (ISO). Určuje rok v ID, takže smlouva stažená
+ * znovu v dalším roce nese stejné ID. Není v datech smlouvy, aby se nezměnil otisk.
+ */
+export async function renderContractPdf(input: StoredContractData, orderedAt?: string): Promise<Buffer> {
   const data      = normalizeMoneyFields(input);
   const meta      = getContractMeta(data.contractType);
   const sections  = buildContractSections(data);
@@ -2368,7 +2378,7 @@ export async function renderContractPdf(input: StoredContractData): Promise<Buff
   // Třetí podpisový blok (zatím pouze loan + zvolený ručitel).
   const extraSigLabel = data.contractType === 'loan' && data.securityType === 'guarantee' && data.guarantorName ? 'Ručitel' : undefined;
   const extraSigName = extraSigLabel ? String(data.guarantorName) : undefined;
-  const { docId, hash } = buildDocumentTrace(data);
+  const { docId, hash } = buildDocumentTrace(data, orderedAt);
 
   const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
   await ensurePdfFonts(doc);

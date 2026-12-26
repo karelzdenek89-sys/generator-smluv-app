@@ -250,7 +250,7 @@ export async function GET(req: NextRequest) {
       contentType = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
       fileName = meta.fileName.replace(/\.pdf$/i, '.docx');
     } else {
-      output = Uint8Array.from(await renderContractPdf(fullData));
+      output = Uint8Array.from(await renderContractPdf(fullData, draft.createdAt));
       contentType = 'application/pdf';
       fileName = meta.fileName;
     }

@@ -823,16 +823,19 @@ function testPrivacySafeRevenueAttribution() {
 function testDownloadsAreRecordedOnlyAfterSuccessfulRender() {
   const paid = readFileSync(join(ROOT, 'app/api/contracts/download/route.ts'), 'utf8');
   const free = readFileSync(join(ROOT, 'app/api/contracts/free/download/route.ts'), 'utf8');
+  for (const [source, call] of [[paid, 'await renderContractDocx('], [paid, 'await renderContractPdf('], [free, 'await renderContractPdf(']]) {
+    assert.ok(source.includes(call), `download route must call ${call}`);
+  }
   assert.ok(
-    paid.indexOf('await renderContractDocx(fullData)') < paid.indexOf('const nextDownloadCount = await nextDownloadSequence'),
+    paid.indexOf('await renderContractDocx(') < paid.indexOf('const nextDownloadCount = await nextDownloadSequence'),
     'paid DOCX must render before the download counter changes',
   );
   assert.ok(
-    paid.indexOf('await renderContractPdf(fullData)') < paid.indexOf('const nextDownloadCount = await nextDownloadSequence'),
+    paid.indexOf('await renderContractPdf(') < paid.indexOf('const nextDownloadCount = await nextDownloadSequence'),
     'paid PDF must render before the download counter changes',
   );
   assert.ok(
-    free.indexOf('await renderContractPdf(record.payload)') < free.indexOf("recordAnalyticsEvent('free_document_downloaded'"),
+    free.indexOf('await renderContractPdf(') < free.indexOf("recordAnalyticsEvent('free_document_downloaded'"),
     'free PDF must render before its download event is recorded',
   );
 }
