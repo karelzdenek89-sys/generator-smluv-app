@@ -288,16 +288,22 @@ export default function PaymentModal({
       if (e.key === 'Tab' && modalRef.current) {
         const focusable = Array.from(
           modalRef.current.querySelectorAll<HTMLElement>(
-            'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+            'a[href], button:not([disabled]), summary, input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
           ),
         );
         // Safari při Tab přeskakuje odkazy a vypnuté tlačítko fokus ztratí,
         // proto se po prvcích chodí výslovně a fokus okno nikdy neopustí.
         e.preventDefault();
         if (focusable.length === 0) return;
-        const current = focusable.indexOf(document.activeElement as HTMLElement);
-        const next = e.shiftKey ? (current <= 0 ? focusable.length : current) - 1 : (current + 1) % focusable.length;
-        focusable[next].focus();
+        const step = e.shiftKey ? -1 : 1;
+        let index = focusable.indexOf(document.activeElement as HTMLElement);
+        if (index < 0 && e.shiftKey) index = 0;
+        // Prvky ve sbalených doplňcích fokus nepřijmou; jde se dál, dokud ho některý nevezme.
+        for (let tries = 0; tries < focusable.length; tries += 1) {
+          index = (index + step + focusable.length) % focusable.length;
+          focusable[index].focus();
+          if (document.activeElement === focusable[index]) break;
+        }
         return;
       }
 

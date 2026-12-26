@@ -413,3 +413,25 @@ test('nedopsaný rok se při psaní nehlásí, po pokusu pokračovat ano', async
   await expect(endDate).toHaveAttribute('aria-invalid', 'true');
   await expect(endDate).toBeFocused();
 });
+
+for (const addons of ['sbalené', 'rozbalené'] as const) {
+  test(`v platebním okně dojde Tab k platbě a zpět – doplňky ${addons}`, async ({ page }) => {
+    await openLoanCheckout(page);
+    const summary = modalOf(page).locator('summary').first();
+    if (addons === 'rozbalené') await summary.click();
+    await modalOf(page).getByRole('button').first().focus();
+    const seen: string[] = [];
+    const walk = async (key: 'Tab' | 'Shift+Tab') => {
+      for (let step = 0; step < 24; step += 1) {
+        await page.keyboard.press(key);
+        seen.push(await page.evaluate(() => document.activeElement?.getAttribute('data-testid') ?? document.activeElement?.tagName ?? ''));
+        if (seen.at(-1) === (key === 'Tab' ? 'lease-checkout-pay' : 'SUMMARY')) return;
+      }
+    };
+    await walk('Tab');
+    expect(seen).toEqual(expect.arrayContaining(['SUMMARY', 'checkout-delivery-email', 'lease-checkout-consent', 'lease-checkout-pay']));
+    seen.length = 0;
+    await walk('Shift+Tab');
+    expect(seen.at(-1)).toBe('SUMMARY');
+  });
+}
