@@ -246,7 +246,7 @@ export async function GET(req: NextRequest) {
           { status: 403 },
         );
       }
-      output = Uint8Array.from(await renderContractDocx(fullData));
+      output = Uint8Array.from(await renderContractDocx(fullData, draft.createdAt));
       contentType = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
       fileName = meta.fileName.replace(/\.pdf$/i, '.docx');
     } else {

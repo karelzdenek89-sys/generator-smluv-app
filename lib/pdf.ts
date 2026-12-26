@@ -4,6 +4,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { jsPDF } from 'jspdf';
 import { normalizeMoneyFields } from './money';
+import { contractDateKey, orderDay, withContractDate } from './order-date';
 import { getContractMeta, buildContractSections, resolveTierFeatures, type StoredContractData, type ContractType, type ContractSection } from './contracts';
 import { LEGAL_STATE_DISCLAIMER } from './legal-constants-2026';
 import { LABOR_RATES_2026, LABOR_RATES_2027 } from './legal/labor-rates';
@@ -100,19 +101,13 @@ function stableSerialize(value: unknown): string {
   return String(value);
 }
 
-/** Rok v ID podle pražského času. Neplatné datum nesmí zablokovat stažení, proto spadne na dnešek. */
-function documentYear(orderedAt?: string): string {
-  const date = new Date(orderedAt ?? Date.now());
-  return (Number.isNaN(date.getTime()) ? new Date() : date).toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' }).slice(0, 4);
-}
-
 function buildDocumentTrace(data: StoredContractData, orderedAt?: string): { docId: string; hash: string } {
   // Objednávky z doby před verzováním splátek tento klíč neměly. Do otisku proto nesmí,
   // jinak by znovu stažená smlouva nesla jiné ID než ta podepsaná.
   const { loanScheduleVersion, ...rest } = data;
   const traced = loanScheduleVersion === LEGACY_LOAN_SCHEDULE_VERSION ? rest : data;
   const hash = createHash('sha256').update(stableSerialize(traced)).digest('hex').toUpperCase();
-  const year = documentYear(orderedAt);
+  const year = (orderDay(orderedAt) ?? orderDay(new Date().toISOString())!).slice(0, 4);
   const shortHash = hash.slice(0, 12);
   return {
     docId: `SH-${year}-${shortHash.slice(0, 8)}`,
@@ -361,8 +356,9 @@ function drawSummaryBox(
   // Right-column identifiers
   const identLines: string[] = [];
 
-  const dateStr = data.contractDate
-    ? new Date(data.contractDate as string).toLocaleDateString('cs-CZ')
+  const contractDate = data[contractDateKey(data)];
+  const dateStr = contractDate
+    ? new Date(contractDate as string).toLocaleDateString('cs-CZ')
     : new Date().toLocaleDateString('cs-CZ');
   identLines.push(`Datum uzavření: ${dateStr}`);
 
@@ -2366,11 +2362,13 @@ function drawCompleteTierPages(
 // ─────────────────────────────────────────────
 
 /**
- * `orderedAt` je datum vzniku objednávky (ISO). Určuje rok v ID, takže smlouva stažená
- * znovu v dalším roce nese stejné ID. Není v datech smlouvy, aby se nezměnil otisk.
+ * `orderedAt` je datum vzniku objednávky (ISO). Určuje rok v ID a nevyplněné datum uzavření,
+ * takže smlouva stažená znovu později je stejná. Není v datech smlouvy, aby se nezměnil otisk.
  */
 export async function renderContractPdf(input: StoredContractData, orderedAt?: string): Promise<Buffer> {
-  const data      = normalizeMoneyFields(input);
+  const stored    = normalizeMoneyFields(input);
+  const { docId, hash } = buildDocumentTrace(stored, orderedAt);
+  const data      = withContractDate(stored, orderedAt);
   const meta      = getContractMeta(data.contractType);
   const sections  = buildContractSections(data);
   const [labelLeft, labelRight] = getSignatureLabels(data.contractType, data);
@@ -2378,7 +2376,6 @@ export async function renderContractPdf(input: StoredContractData, orderedAt?: s
   // Třetí podpisový blok (zatím pouze loan + zvolený ručitel).
   const extraSigLabel = data.contractType === 'loan' && data.securityType === 'guarantee' && data.guarantorName ? 'Ručitel' : undefined;
   const extraSigName = extraSigLabel ? String(data.guarantorName) : undefined;
-  const { docId, hash } = buildDocumentTrace(data, orderedAt);
 
   const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
   await ensurePdfFonts(doc);

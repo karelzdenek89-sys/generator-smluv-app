@@ -20,6 +20,7 @@ import {
   type ContractType,
   type StoredContractData,
 } from './contracts';
+import { withContractDate } from './order-date';
 import { buildLoanSchedule, loanScheduleSummary, LOAN_SCHEDULE_NOTE, LOAN_SCHEDULE_SUBTITLE } from './loan-schedule';
 
 const PAGE_MARGIN_TWIPS = 1440;
@@ -247,7 +248,9 @@ function buildSummaryTable(data: StoredContractData, title: string): Table {
   });
 }
 
-export async function renderContractDocx(data: StoredContractData): Promise<Buffer> {
+/** `orderedAt` je datum vzniku objednávky (ISO); platí jako datum uzavření, když ho zákazník nevyplnil. */
+export async function renderContractDocx(input: StoredContractData, orderedAt?: string): Promise<Buffer> {
+  const data = withContractDate(input, orderedAt);
   const meta = getContractMeta(data.contractType);
   const sections = buildContractSections(data);
 
