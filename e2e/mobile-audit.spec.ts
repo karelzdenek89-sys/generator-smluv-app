@@ -394,10 +394,13 @@ test('fokus zůstává v platebním okně a po chybě se vrátí na tlačítko',
 
 test('značka v liště je na 320 px celá', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  for (const path of ['/', '/najem?lang=ua']) {
+  for (const path of ['/', '/najem']) {
     await page.goto(path);
     expect(await page.locator('.site-shell__brand-name').first().evaluate((name) => name.scrollWidth - name.clientWidth), path).toBeLessThanOrEqual(0);
   }
+  // Cizojazyčný formulář má vlastní záhlaví, česká lišta se po načtení skryje.
+  await page.goto('/najem?lang=ua');
+  await expect(page.locator('.site-shell__brand-name')).toHaveCount(0);
 });
 
 test('nedopsaný rok se při psaní nehlásí, po pokusu pokračovat ano', async ({ page }) => {
