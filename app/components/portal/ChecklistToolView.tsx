@@ -114,7 +114,7 @@ export default function ChecklistToolView({ tool }: { tool: ChecklistTool }) {
                         <path d="m5 10.5 3.25 3.25L15 6.75" />
                       </svg>
                     </span>
-                    <span className="max-w-[65ch]">
+                    <span className="min-w-0 max-w-[65ch]">
                       <span className={`block text-base leading-normal transition-colors ${done ? 'text-sand-dim' : 'text-cream'}`}>{item.label}</span>
                       {item.detail ? <span className="mt-1 block text-sm leading-relaxed text-sand-dim">{item.detail}</span> : null}
                     </span>

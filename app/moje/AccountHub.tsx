@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 
 type User = {
   id: string;
@@ -20,6 +20,7 @@ type ApiResult = {
   user?: User;
   csrf?: string | null;
   error?: string;
+  field?: string;
   message?: string;
   emailSent?: boolean;
   alreadyVerified?: boolean;
@@ -30,6 +31,11 @@ type ApiResult = {
 
 /** Akce formulářů přihlášeného pohledu, u kterých se zpráva ukazuje přímo v dané sekci. */
 const SECTION_ACTIONS: readonly string[] = ['profile', 'password', 'logout-all', 'delete'];
+/** Chyba, která patří k jednomu poli formuláře. */
+class FieldError extends Error {
+  constructor(message: string, readonly field: string) { super(message); }
+}
+
 const hint = 'mt-1.5 text-sm leading-relaxed text-sand-dim';
 
 export default function AccountHub() {
@@ -43,6 +49,10 @@ export default function AccountHub() {
   const [error, setError] = useState('');
   /** Poslední odeslaná akce – určuje jen to, u kterého formuláře se zpráva zobrazí. */
   const [noticeArea, setNoticeArea] = useState('');
+  const [fieldError, setFieldError] = useState<{ id: string; text: string } | null>(null);
+  /** Přihlášení se nepodařilo ověřit (výpadek sítě nebo serveru), uživatel může být přihlášený. */
+  const [sessionUnknown, setSessionUnknown] = useState(false);
+  const noticeRef = useRef<HTMLDivElement>(null);
 
   const [login, setLogin] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
@@ -66,7 +76,10 @@ export default function AccountHub() {
       body: JSON.stringify({ action, ...payload }),
     });
     const body = await response.json().catch(() => ({})) as ApiResult;
-    if (!response.ok) throw new Error(body.error ?? 'Požadavek se nepodařilo dokončit.');
+    if (!response.ok) {
+      const text = body.error ?? 'Požadavek se nepodařilo dokončit.';
+      throw body.field ? new FieldError(text, body.field) : new Error(text);
+    }
     return body;
   };
 
@@ -79,13 +92,18 @@ export default function AccountHub() {
   };
 
   const loadSession = async () => {
+    setSessionUnknown(false);
     try {
       const response = await fetch('/api/account', { cache: 'no-store' });
       const body = await response.json().catch(() => ({})) as ApiResult;
       if (response.ok && body.authenticated && body.user) applySession(body);
-      else setUser(null);
+      else {
+        setUser(null);
+        if (response.status >= 500) setSessionUnknown(true);
+      }
     } catch {
       setUser(null);
+      setSessionUnknown(true);
     } finally {
       setLoading(false);
     }
@@ -121,8 +139,33 @@ export default function AccountHub() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const start = (name: string) => { setBusy(name); setNoticeArea(name); setMessage(''); setError(''); };
+  const start = (name: string) => { setBusy(name); setNoticeArea(name); setMessage(''); setError(''); setFieldError(null); setSessionUnknown(false); };
   const end = () => setBusy('');
+
+  // Výsledek akce se musí ocitnout na obrazovce i na telefonu, kde je tlačítko hluboko pod zprávou.
+  useEffect(() => {
+    const element = fieldError ? document.getElementById(fieldError.id) : message || error ? noticeRef.current : null;
+    if (!element) return;
+    if (fieldError) element.focus({ preventScroll: true });
+    const { top, bottom } = element.getBoundingClientRect();
+    if (top < 72 || bottom > window.innerHeight - 24) element.scrollIntoView({ block: 'center' });
+  }, [message, error, fieldError]);
+
+  /** Chybu u známého pole ukáže přímo u něj, ostatní nahoře u formuláře. */
+  const showFailure = (reason: unknown, fallback: string, fieldIds: Record<string, string>) => {
+    const text = reason instanceof Error ? reason.message : fallback;
+    const id = reason instanceof FieldError ? fieldIds[reason.field] : undefined;
+    if (id) setFieldError({ id, text });
+    else setError(text);
+  };
+  const fieldProps = (id: string, hintId?: string) => ({
+    id,
+    'aria-invalid': fieldError?.id === id ? true : undefined,
+    'aria-describedby': [fieldError?.id === id ? `${id}-error` : '', hintId ?? ''].filter(Boolean).join(' ') || undefined,
+  });
+  const fieldMessage = (id: string) => (fieldError?.id === id
+    ? <p id={`${id}-error`} role="alert" className="mt-1.5 text-sm leading-relaxed text-red-400">{fieldError.text}</p>
+    : null);
 
   const submitLogin = async (event: FormEvent) => {
     event.preventDefault(); start('login');
@@ -139,7 +182,7 @@ export default function AccountHub() {
       const body = await api('register', register, '');
       applySession(body);
       setMessage(body.emailSent === false ? 'Účet byl vytvořen. Ověřovací e-mail se nyní nepodařilo doručit; můžete jej z profilu odeslat znovu.' : 'Účet byl vytvořen. Pro propojení dokumentů a případů potvrďte e-mail.');
-    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Registrace se nezdařila.'); }
+    } catch (reason) { showFailure(reason, 'Registrace se nezdařila.', { username: 'register-username', email: 'register-email', password: 'register-password' }); }
     finally { end(); }
   };
 
@@ -180,7 +223,7 @@ export default function AccountHub() {
     try {
       const body = await api('profile', profile); applySession(body);
       setProfile((current) => ({ ...current, currentPassword: '' })); setMessage('Profil byl uložen.');
-    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Profil se nepodařilo uložit.'); }
+    } catch (reason) { showFailure(reason, 'Profil se nepodařilo uložit.', { username: 'profile-username', displayName: 'profile-name' }); }
     finally { end(); }
   };
 
@@ -233,7 +276,7 @@ export default function AccountHub() {
   };
 
   const notice = message || error ? (
-    <div className="space-y-3">
+    <div ref={noticeRef} className="space-y-3">
       {message ? <div role="status" className="text-base leading-relaxed text-cream">{message}</div> : null}
       {error ? <div role="alert" className="text-base leading-relaxed text-red-400">{error}</div> : null}
     </div>
@@ -280,7 +323,7 @@ export default function AccountHub() {
                       key={key}
                       type="button"
                       aria-pressed={mode === key}
-                      onClick={() => { setMode(key); setError(''); setMessage(''); }}
+                      onClick={() => { setMode(key); setError(''); setMessage(''); setFieldError(null); }}
                       className={`-mb-px min-h-11 border-b-2 text-sm transition-colors sm:text-base ${mode === key ? 'border-gold font-medium text-cream' : 'border-transparent text-sand-dim hover:text-gold-light'}`}
                     >
                       {label}
@@ -288,6 +331,12 @@ export default function AccountHub() {
                   ))}
                 </div>
 
+                {sessionUnknown ? (
+                  <div className="mb-6">
+                    <p role="alert" className="text-base leading-relaxed text-red-400">Nepodařilo se ověřit, zda jste přihlášeni. Zkontrolujte připojení.</p>
+                    <button type="button" onClick={() => { setLoading(true); void loadSession(); }} className="site-button-secondary mt-4">Zkusit znovu</button>
+                  </div>
+                ) : null}
                 {notice ? <div className="mb-6">{notice}</div> : null}
 
                 {mode === 'login' ? (
@@ -308,12 +357,14 @@ export default function AccountHub() {
                   <form onSubmit={submitRegister} className="space-y-5">
                     <div>
                       <label htmlFor="register-username" className="site-form-label">Uživatelské jméno</label>
-                      <input id="register-username" className="site-input" autoComplete="username" autoCapitalize="none" aria-describedby="register-username-hint" value={register.username} onChange={(e) => setRegister((c) => ({...c, username:e.target.value}))} required minLength={3} maxLength={32} />
+                      <input {...fieldProps('register-username', 'register-username-hint')} className="site-input" autoComplete="username" autoCapitalize="none" value={register.username} onChange={(e) => setRegister((c) => ({...c, username:e.target.value}))} required minLength={3} maxLength={32} />
                       <p id="register-username-hint" className={hint}>3–32 znaků; písmena, čísla, tečka, pomlčka nebo podtržítko.</p>
+                      {fieldMessage('register-username')}
                     </div>
                     <div>
                       <label htmlFor="register-email" className="site-form-label">E-mail</label>
-                      <input id="register-email" type="email" className="site-input" autoComplete="email" value={register.email} onChange={(e) => setRegister((c) => ({...c, email:e.target.value}))} required />
+                      <input {...fieldProps('register-email')} type="email" className="site-input" autoComplete="email" value={register.email} onChange={(e) => setRegister((c) => ({...c, email:e.target.value}))} required />
+                      {fieldMessage('register-email')}
                     </div>
                     <div>
                       <label htmlFor="register-name" className="site-form-label">Zobrazované jméno <span className="text-sand-dim">(volitelné)</span></label>
@@ -321,8 +372,9 @@ export default function AccountHub() {
                     </div>
                     <div>
                       <label htmlFor="register-password" className="site-form-label">Heslo</label>
-                      <input id="register-password" type="password" className="site-input" autoComplete="new-password" aria-describedby="register-password-hint" value={register.password} onChange={(e) => setRegister((c) => ({...c, password:e.target.value}))} required minLength={10} maxLength={128} />
+                      <input {...fieldProps('register-password', 'register-password-hint')} type="password" className="site-input" autoComplete="new-password" value={register.password} onChange={(e) => setRegister((c) => ({...c, password:e.target.value}))} required minLength={10} maxLength={128} />
                       <p id="register-password-hint" className={hint}>Alespoň 10 znaků. Použijte heslo, které nepoužíváte u jiné služby.</p>
+                      {fieldMessage('register-password')}
                     </div>
                     <label className="flex items-start gap-3 text-sm leading-relaxed text-sand">
                       <input type="checkbox" checked={register.acceptTerms} onChange={(e) => setRegister((c) => ({...c, acceptTerms:e.target.checked}))} className="mt-0.5 h-5 w-5 shrink-0 accent-gold" required />
@@ -375,7 +427,8 @@ export default function AccountHub() {
                   <div className="min-w-0">
                     <h2 className="truncate text-lg">{user.displayName || 'Zákaznický účet'}</h2>
                     <p className="truncate text-sm text-sand">{user.email}</p>
-                    <p className="truncate text-sm text-sand-dim">@{user.username} · {user.emailVerified ? 'E-mail ověřen' : 'E-mail čeká na ověření'}</p>
+                    <p className="truncate text-sm text-sand-dim">@{user.username}</p>
+                    <p className="text-sm text-sand-dim">{user.emailVerified ? 'E-mail ověřen' : 'E-mail čeká na ověření'}</p>
                   </div>
                 </div>
                 <button type="button" onClick={() => void logout()} disabled={busy === 'logout'} className="site-button-secondary shrink-0">Odhlásit se</button>
@@ -408,11 +461,13 @@ export default function AccountHub() {
                   <div className="mt-6 space-y-5">
                     <div>
                       <label htmlFor="profile-username" className="site-form-label">Uživatelské jméno</label>
-                      <input id="profile-username" className="site-input" autoComplete="username" autoCapitalize="none" value={profile.username} onChange={(e) => setProfile((c) => ({...c,username:e.target.value}))} minLength={3} maxLength={32} />
+                      <input {...fieldProps('profile-username')} className="site-input" autoComplete="username" autoCapitalize="none" value={profile.username} onChange={(e) => setProfile((c) => ({...c,username:e.target.value}))} minLength={3} maxLength={32} />
+                      {fieldMessage('profile-username')}
                     </div>
                     <div>
                       <label htmlFor="profile-name" className="site-form-label">Zobrazované jméno</label>
-                      <input id="profile-name" className="site-input" autoComplete="name" value={profile.displayName} onChange={(e) => setProfile((c) => ({...c,displayName:e.target.value}))} maxLength={80} />
+                      <input {...fieldProps('profile-name')} className="site-input" autoComplete="name" value={profile.displayName} onChange={(e) => setProfile((c) => ({...c,displayName:e.target.value}))} maxLength={80} />
+                      {fieldMessage('profile-name')}
                     </div>
                     <div>
                       <label htmlFor="profile-email" className="site-form-label">Ověřený e-mail pro propojení</label>

@@ -160,7 +160,7 @@ export default function ContractLandingSection({
 
   return (
     <>
-      <section className="site-frame grid gap-x-16 gap-y-10 pb-12 pt-12 lg:pt-16 xl:grid-cols-[minmax(0,1fr)_380px]">
+      <section className="site-frame grid grid-cols-1 gap-x-16 gap-y-10 pb-12 pt-12 lg:pt-16 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div>
           <h1 className="site-heading-xl">
             {h1Main}

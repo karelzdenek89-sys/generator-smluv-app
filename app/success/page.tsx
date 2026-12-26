@@ -22,6 +22,7 @@ type SuccessCopy = {
   paidTitle: string;
   checkingBody: string;
   readyBody: string;
+  archivedBody: string;
   generated: string;
   purchasedVariant: string;
   paidAmount: string;
@@ -52,6 +53,7 @@ const SUCCESS_COPY: Record<AppLocale, SuccessCopy> = {
     paidTitle: 'Platba přijata',
     checkingBody: 'Ověřujeme platbu, obvykle to trvá několik sekund.',
     readyBody: 'Dokument je připraven ke stažení.',
+    archivedBody: 'Dokument přes tento odkaz otevřít nejde. Odkaz mohl vypršet; zkuste Moje dokumenty nebo odkaz z potvrzovacího e-mailu.',
     generated: 'Generováno po ověřené platbě • Stripe',
     purchasedVariant: 'Zakoupená varianta',
     paidAmount: 'Zaplacená částka',
@@ -80,6 +82,7 @@ const SUCCESS_COPY: Record<AppLocale, SuccessCopy> = {
     paidTitle: 'Payment received',
     checkingBody: 'We are verifying the payment. This usually takes a few seconds.',
     readyBody: 'Your document is ready to download.',
+    archivedBody: 'This link does not open the document. It may have expired; try My documents or the link in your confirmation email.',
     generated: 'Generated after verified payment • Stripe',
     purchasedVariant: 'Purchased version',
     paidAmount: 'Amount paid',
@@ -108,6 +111,7 @@ const SUCCESS_COPY: Record<AppLocale, SuccessCopy> = {
     paidTitle: 'Платіж отримано',
     checkingBody: 'Перевіряємо платіж. Зазвичай це займає кілька секунд.',
     readyBody: 'Документ готовий до завантаження.',
+    archivedBody: 'За цим посиланням документ не відкривається. Можливо, строк його дії завершився; спробуйте розділ «Мої документи» або посилання з листа-підтвердження.',
     generated: 'Створено після підтвердженої оплати • Stripe',
     purchasedVariant: 'Придбана версія',
     paidAmount: 'Сплачена сума',
@@ -168,7 +172,7 @@ function BrandLink({ lang }: { lang: AppLocale }) {
 }
 
 const quietLink = 'link-gold-elegant inline-flex min-h-11 items-center';
-const factRow = 'flex items-baseline justify-between gap-6 py-3';
+const factRow = 'flex items-baseline justify-between gap-6 py-3 [&>*]:min-w-0';
 
 function SuccessContent() {
   const searchParams = useSearchParams();
@@ -207,6 +211,8 @@ function SuccessContent() {
     return `/stahnout?session_id=${encodedSessionId}${langQuery}&format=docx#token=${encodeURIComponent(token)}`;
   }, [encodedSessionId, lang, token]);
 
+  // Server bez ověřeného dokumentu vrací jen „zaplaceno“, bez varianty.
+  const documentAvailable = dlState === 'ready' && Boolean(orderMeta?.tier);
   const purchaseTitle =
     orderMeta?.packageLabel ?? orderMeta?.contractName ?? copy.purchaseFallback;
 
@@ -327,7 +333,7 @@ function SuccessContent() {
               {dlState === 'checking' ? copy.checkingTitle : dlState === 'ready' ? copy.paidTitle : copy.pendingTitle}
             </h1>
             <p className="site-body-lg mt-4">
-              {dlState === 'checking' ? copy.checkingBody : dlState === 'ready' ? copy.readyBody : copy.pendingBody}
+              {dlState === 'checking' ? copy.checkingBody : dlState === 'ready' ? (documentAvailable ? copy.readyBody : copy.archivedBody) : copy.pendingBody}
             </p>
           </div>
 
@@ -362,7 +368,14 @@ function SuccessContent() {
             </div>
           )}
 
-          {dlState === 'ready' && (
+          {dlState === 'ready' && !documentAvailable && (
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Link href={withLocale('/zakaznicka-zona', lang)} className="site-button-primary">{copy.myDocuments}</Link>
+              <a href="mailto:info@smlouvahned.cz" className="site-button-secondary">{copy.support}</a>
+            </div>
+          )}
+
+          {documentAvailable && (
             <div className="site-content-card mt-8 p-5 sm:p-8">
               <p className="text-lg font-semibold text-cream [overflow-wrap:anywhere]">{purchaseTitle}</p>
               <p className="mt-1 text-sm text-sand-dim">{copy.generated}</p>

@@ -128,12 +128,12 @@ const formatAmount = (amount?: unknown) => {
   return num.toLocaleString('cs-CZ');
 };
 
-const asText = (value: unknown, fallback = emptyLine, maxLength = 1000) => {
+const asText = (value: unknown, fallback = emptyLine) => {
   if (value === null || value === undefined) return fallback;
   const str = String(value).trim();
   if (str === '') return fallback;
-  // Ochrana proti přetečení textu v PDF — max 1000 znaků na pole
-  return str.length > maxLength ? str.substring(0, maxLength) + '…' : str;
+  // Délku hlídá checkout-validation; dokument zákazníkův text nikdy nezkracuje.
+  return str;
 };
 
 const yesNo = (value: unknown, yes = 'ano', no = 'ne') => (value ? yes : no);
@@ -1936,7 +1936,7 @@ function buildDppContractSections(d: StoredContractData): ContractSection[] {
         `Dohoda se uzavírá na dobu: ${d.durationType === 'fixed' && d.startDate && d.endDate
           ? `určitou od ${formatDate(d.startDate)} do ${formatDate(d.endDate)}`
           : `neurčitou${!legacyLaborTerms && d.startDate ? ` od ${formatDate(d.startDate)}` : ''}`}`,
-        d.deadline ? `Pracovní úkol musí být splněn nejpozději do: ${asText(d.deadline)}` : '',
+        d.deadline ? `Pracovní úkol musí být splněn nejpozději do: ${formatDate(d.deadline)}` : '',
         'Dohodu lze ukončit písemnou dohodou smluvních stran. Není-li sjednáno jinak, může kterákoli ze stran dohodu vypovědět z jakéhokoli důvodu nebo bez uvedení důvodu s patnáctidenní výpovědní dobou, která začíná dnem doručení výpovědi druhé straně.',
         'Dohoda dále zaniká způsoby stanovenými zákoníkem práce, zejména splněním sjednaného pracovního úkolu, uplynutím sjednané doby, dohodou stran nebo okamžitým zrušením z důvodů stanovených zákonem.',
       ].filter(Boolean) as string[],

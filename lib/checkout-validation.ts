@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { isCashOverLimit, isValidMoney, parseMoney } from '@/lib/money';
+import { DATE_ORDER_MESSAGE, isEndBeforeStart } from '@/lib/date-order';
 import { getNonCompeteIssue } from '@/lib/non-compete';
 import {
   getDppLegalIssues,
@@ -69,6 +70,9 @@ const schemas: Record<ContractType, z.ZodType<Record<string, unknown>>> = {
   }).superRefine((data, ctx) => {
     if (data.duration === 'fixed' && !data.endDate?.trim()) {
       ctx.addIssue({ code: 'custom', path: ['endDate'], message: 'Datum konce je povinné pro dobu určitou.' });
+    }
+    if (data.duration === 'fixed' && isEndBeforeStart(data.startDate, data.endDate)) {
+      ctx.addIssue({ code: 'custom', path: ['endDate'], message: DATE_ORDER_MESSAGE.cs });
     }
     const utilStr = String(data.utilityAmount ?? '').trim();
     if (utilStr && Number(utilStr.replace(',', '.')) < 0) {
@@ -303,9 +307,15 @@ const schemas: Record<ContractType, z.ZodType<Record<string, unknown>>> = {
     monthlyFee: z.union([z.string(), z.number()]).optional(),
     totalPrice: z.union([z.string(), z.number()]).optional(),
     confidentialityPenalty: optionalMoney,
+    durationType: z.string().optional(),
+    startDate: optionalText,
+    endDate: optionalText,
   }).superRefine((data, ctx) => {
     if (![data.hourlyRate, data.monthlyFee, data.totalPrice].some((value) => String(value ?? '').trim())) {
       ctx.addIssue({ code: 'custom', path: ['hourlyRate'], message: 'Alespoň jeden způsob určení ceny je povinný.' });
+    }
+    if (data.durationType === 'fixed' && isEndBeforeStart(data.startDate, data.endDate)) {
+      ctx.addIssue({ code: 'custom', path: ['endDate'], message: DATE_ORDER_MESSAGE.cs });
     }
   }),
   sublease: base.extend({
@@ -321,6 +331,9 @@ const schemas: Record<ContractType, z.ZodType<Record<string, unknown>>> = {
   }).superRefine((data, ctx) => {
     if (data.duration === 'fixed' && !data.endDate?.trim()) {
       ctx.addIssue({ code: 'custom', path: ['endDate'], message: 'Datum konce je povinné pro dobu určitou.' });
+    }
+    if (data.duration === 'fixed' && isEndBeforeStart(data.startDate, data.endDate)) {
+      ctx.addIssue({ code: 'custom', path: ['endDate'], message: DATE_ORDER_MESSAGE.cs });
     }
     const utilStr = String(data.utilityAmount ?? '').trim();
     if (utilStr && Number(utilStr.replace(',', '.')) < 0) {
@@ -351,6 +364,13 @@ const schemas: Record<ContractType, z.ZodType<Record<string, unknown>>> = {
     partyAName: shortText,
     partyBName: shortText,
     cooperationScope: text,
+    durationType: z.string().optional(),
+    startDate: optionalText,
+    endDate: optionalText,
+  }).superRefine((data, ctx) => {
+    if (data.durationType === 'fixed' && isEndBeforeStart(data.startDate, data.endDate)) {
+      ctx.addIssue({ code: 'custom', path: ['endDate'], message: DATE_ORDER_MESSAGE.cs });
+    }
   }),
 };
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 
 type PriceRegime = 'fixed' | 'non_binding' | 'estimate';
@@ -32,7 +32,10 @@ export default function ExtraWorkCalculator({ embedded = false }: { embedded?: b
   const basePrice = Number.isFinite(parsedBase) ? Math.max(0, parsedBase) : 0;
   const extraPrice = Number.isFinite(parsedExtra) ? Math.max(0, parsedExtra) : 0;
   const totalNet = basePrice + extraPrice;
-  const overrunPercent = basePrice > 0 ? (extraPrice / basePrice) * 100 : 0;
+  // Bez původní ceny nejde procento spočítat, a tedy ani určit právní režim navýšení.
+  const hasBase = basePrice > 0;
+  const overrunPercent = hasBase ? (extraPrice / basePrice) * 100 : 0;
+  const overrunLabel = hasBase ? `${overrunPercent.toLocaleString('cs-CZ', { maximumFractionDigits: 1 })} %` : '—';
 
   const vatRate = VAT_RATES[vatRegime];
   const vatAmount = totalNet * vatRate;
@@ -45,6 +48,12 @@ export default function ExtraWorkCalculator({ embedded = false }: { embedded?: b
         badge: 'Pevná cena / zaručený rozpočet (§ 2620 OZ)',
         summary:
           'Při pevné ceně nebo rozpočtu se zaručenou úplností nemá zhotovitel nárok na jednostranné navýšení ceny, i kdyby si dílo vyžádalo vyšší náklady. Vícepráce lze účtovat jen po dohodě s objednatelem; sjednejte ji předem a písemně, například změnovým listem. Výjimkou jsou pouze zcela mimořádné nepředvídatelné okolnosti dle § 2620 odst. 2 OZ, o kterých rozhoduje soud.',
+      };
+    }
+    if (!hasBase) {
+      return {
+        badge: 'Zadejte původní cenu díla',
+        summary: 'Bez ní nejde určit, o kolik procent vícepráce rozpočet navyšují a jaká pravidla pro ně platí.',
       };
     }
     if (priceRegime === 'non_binding') {
@@ -76,6 +85,15 @@ export default function ExtraWorkCalculator({ embedded = false }: { embedded?: b
   };
 
   const verdict = getRegimeVerdict();
+
+  // Čtečka ohlásí výsledek až po dopsání, ne po každé číslici.
+  const liveResult = `Navýšení rozpočtu ${overrunLabel}. ${hasBase ? `Celkem k úhradě s DPH ${formatCzk(totalGross)}. ` : ''}${verdict.badge}.`;
+  const [announced, setAnnounced] = useState('');
+  useEffect(() => {
+    if (basePriceRaw === '250000' && extraPriceRaw === '35000' && priceRegime === 'non_binding' && vatRegime === 'reduced_12') return;
+    const id = window.setTimeout(() => setAnnounced(liveResult), 700);
+    return () => window.clearTimeout(id);
+  }, [basePriceRaw, extraPriceRaw, liveResult, priceRegime, vatRegime]);
 
   return (
     <section
@@ -167,20 +185,21 @@ export default function ExtraWorkCalculator({ embedded = false }: { embedded?: b
         </p>
       ) : null}
 
+      <p role="status" className="sr-only">{announced}</p>
       <dl className="rows mt-8 text-base">
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 py-3">
           <dt className="text-sand">Navýšení rozpočtu</dt>
-          <dd className="font-medium tabular-nums text-cream">{overrunPercent.toLocaleString('cs-CZ', { maximumFractionDigits: 1 })} %</dd>
+          <dd className="font-medium tabular-nums text-cream">{overrunLabel}</dd>
           <dd className="w-full text-sm text-sand-dim">Vícepráce s DPH: {formatCzk(extraGross)}</dd>
         </div>
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 py-3">
           <dt className="text-sand">Nová cena bez DPH</dt>
-          <dd className="font-medium tabular-nums text-cream">{formatCzk(totalNet)}</dd>
-          <dd className="w-full text-sm text-sand-dim">Původně: {formatCzk(basePrice)}</dd>
+          <dd className="font-medium tabular-nums text-cream">{hasBase ? formatCzk(totalNet) : '—'}</dd>
+          <dd className="w-full text-sm text-sand-dim">Původně: {hasBase ? formatCzk(basePrice) : '—'}</dd>
         </div>
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 py-3">
           <dt className="text-sand">DPH celkem</dt>
-          <dd className="font-medium tabular-nums text-cream">{formatCzk(vatAmount)}</dd>
+          <dd className="font-medium tabular-nums text-cream">{hasBase ? formatCzk(vatAmount) : '—'}</dd>
           <dd className="w-full text-sm text-sand-dim">
             {vatRegime === 'reverse_charge'
               ? 'Daň přiznává objednatel (§ 92e ZDPH)'
@@ -191,7 +210,7 @@ export default function ExtraWorkCalculator({ embedded = false }: { embedded?: b
         </div>
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 py-4">
           <dt className="font-semibold text-cream">Celkem k úhradě s DPH</dt>
-          <dd className="text-2xl font-semibold tabular-nums text-gold-light">{formatCzk(totalGross)}</dd>
+          <dd className="text-2xl font-semibold tabular-nums text-gold-light">{hasBase ? formatCzk(totalGross) : '—'}</dd>
           <dd className="w-full text-sm text-sand-dim">Původní + schválené vícepráce</dd>
         </div>
       </dl>

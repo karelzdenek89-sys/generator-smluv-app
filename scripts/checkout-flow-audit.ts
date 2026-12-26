@@ -124,6 +124,7 @@ function testCheckoutRouteCoverage() {
 }
 
 function testBuilderPayloads() {
+  assert.match(read('lib/checkout-client.ts'), /postOrder<[^(]*\('\/api\/checkout'/, 'the shared client must call /api/checkout');
   for (const { page, contractType, hasLang } of BUILDER_CHECKOUT) {
     const src = read(page);
     assert.match(
@@ -131,7 +132,7 @@ function testBuilderPayloads() {
       new RegExp(`contractType:\\s*'${contractType}'`),
       `${page} must send contractType ${contractType}`,
     );
-    assert.match(src, /fetch\('\/api\/checkout'/, `${page} must call /api/checkout`);
+    assert.match(src, /requestCheckoutUrl\(\{/, `${page} must create the order through the shared checkout client`);
     assert.match(src, /tier:/, `${page} must send tier`);
     assert.match(src, /addOns/, `${page} must pass selected checkout add-ons`);
     assert.match(src, /deliveryEmail:\s*authorization\.deliveryEmail/, `${page} must send delivery email`);

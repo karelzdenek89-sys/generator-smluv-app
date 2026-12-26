@@ -2,10 +2,13 @@
 
 import type { CheckoutAuthorization } from '@/lib/checkout-authorization';
 import { useBuilderDraft } from '@/lib/use-builder-draft';
-import { useState, useMemo } from 'react';
+import { useMemo } from 'react';
 import ContractPreview from '@/app/components/ContractPreview';
 import ContractLandingSection from '@/app/components/ContractLandingSection';
 import BuilderCheckoutSummary from '@/app/components/BuilderCheckoutSummary';
+import BasicTierNotice, { ExtendedOnlyNote } from '@/app/components/BasicTierNotice';
+import { BuilderIssuesNotice, BuilderIssuesProvider, useBuilderCheckout, type BuilderIssue } from '@/app/components/BuilderIssues';
+import { checkoutErrorMessage, leaveCheckout, requestCheckoutUrl } from '@/lib/checkout-client';
 import BuilderTierSelector from '@/app/components/BuilderTierSelector';
 import { buildContractSections } from '@/lib/contracts';
 import type { StoredContractData } from '@/lib/contracts';
@@ -23,6 +26,11 @@ import {
   builderLayoutClass,
   builderSectionClass,
 } from '@/app/components/BuilderFormParts';
+
+/** Bez těchto údajů objednávka neprojde; právě ony nesou hvězdičku. */
+const REQUIRED_FIELDS = [
+  'lenderName', 'borrowerName', 'loanAmount', 'repaymentDate', 'installmentCount', 'installmentAmount', 'guarantorName',
+] as const;
 
 type RepaymentType = 'lump_sum' | 'installments';
 
@@ -112,8 +120,6 @@ export default function LoanBuilderPage() {
     disputeResolution: 'court' as const,
   });
 
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [showPreviewModal, setShowPreviewModal] = useState(false);
   const set = (field: keyof LoanFormData, value: string | boolean) =>
     setFormData((p) => ({ ...p, [field]: value }));
 
@@ -173,46 +179,62 @@ export default function LoanBuilderPage() {
     }
   }, [formData]);
 
+  const issues = useMemo(() => {
+    const list: BuilderIssue[] = [];
+    if (!formData.lenderName?.trim()) list.push({ field: 'lenderName', label: 'jméno věřitele' });
+    if (!formData.borrowerName?.trim()) list.push({ field: 'borrowerName', label: 'jméno dlužníka' });
+    if (!isValidMoney(formData.loanAmount)) list.push({ field: 'loanAmount', label: 'výše zápůjčky' });
+    if (cashOverLimit) list.push({ field: 'transferMethod', label: 'způsob předání', message: 'Platba v hotovosti nad 270 000 Kč není možná. Zvolte bankovní převod.' });
+    if (String(formData.interestRate ?? '').trim() !== '' && Number(formData.interestRate) < 0) {
+      list.push({ field: 'interestRate', label: 'úroková sazba', message: 'Úroková sazba nemůže být záporná.' });
+    }
+    if (formData.repaymentType === 'lump_sum' && !formData.repaymentDate) list.push({ field: 'repaymentDate', label: 'datum splatnosti' });
+    if (formData.repaymentType === 'installments' && !formData.installmentCount) list.push({ field: 'installmentCount', label: 'počet splátek' });
+    if (formData.repaymentType === 'installments' && !formData.installmentAmount) list.push({ field: 'installmentAmount', label: 'výše splátky' });
+    if (formData.securityType === 'guarantee' && !formData.guarantorName?.trim()) list.push({ field: 'guarantorName', label: 'jméno ručitele' });
+    return list;
+  }, [formData, cashOverLimit]);
+
+  const {
+    issuesState,
+    isProcessing,
+    setIsProcessing,
+    showPreviewModal,
+    setShowPreviewModal,
+    paymentError,
+    setPaymentError,
+    checkForm,
+    openCheckout,
+  } = useBuilderCheckout(issues, 'cs', { required: REQUIRED_FIELDS });
+
   const handleSubmit = async (addOns: string[], authorization: CheckoutAuthorization) => {
-    const missing: string[] = [];
-    if (!formData.lenderName?.trim()) missing.push('jméno věřitele');
-    if (!formData.borrowerName?.trim()) missing.push('jméno vydlužitele');
-    if (!isValidMoney(formData.loanAmount)) missing.push('výši zápůjčky');
-    if (String(formData.interestRate ?? '').trim() !== '' && Number(formData.interestRate) < 0) missing.push('nezápornou úrokovou sazbu');
-    if (formData.repaymentType === 'lump_sum' && !formData.repaymentDate) missing.push('datum splatnosti');
-    if (formData.repaymentType === 'installments' && (!formData.installmentCount || !formData.installmentAmount)) missing.push('počet a výši splátek');
-    if (formData.securityType === 'guarantee' && !formData.guarantorName?.trim()) missing.push('jméno ručitele');
-    if (missing.length > 0) { alert(`Smlouva o zápůjčce vyžaduje: ${missing.join(', ')}.`); return; }
-    if (cashOverLimit) { alert('Platba v hotovosti nad 270 000 Kč není možná. Zvolte bankovní převod.'); return; }
+    if (issues.length > 0) {
+      setShowPreviewModal(false);
+      checkForm();
+      return;
+    }
+    setPaymentError(null);
     setIsProcessing(true);
     try {
-      const res = await fetch('/api/checkout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contractType: 'loan',
-          deliveryEmail: authorization.deliveryEmail,
-          consent: authorization.consent,
-          analyticsConsentGranted: authorization.analyticsConsentGranted,
-          analyticsAttribution: authorization.analyticsAttribution,
-          tier: formData.tier,
-          addOns,
-          notaryUpsell: formData.tier !== 'basic',
-          payload: formData,
-        }),
-      });
-      const data = await res.json();
-      if (data.url) window.location.href = data.url;
-      else alert('Chyba při přesměrování na platbu.');
-    } catch {
-      alert('Nepodařilo se vytvořit platbu. Zkuste to prosím znovu.');
-    } finally {
+      leaveCheckout(await requestCheckoutUrl({
+        contractType: 'loan',
+        deliveryEmail: authorization.deliveryEmail,
+        consent: authorization.consent,
+        analyticsConsentGranted: authorization.analyticsConsentGranted,
+        analyticsAttribution: authorization.analyticsAttribution,
+        tier: formData.tier,
+        addOns,
+        notaryUpsell: formData.tier !== 'basic',
+        payload: formData,
+      }));
+    } catch (error) {
+      setPaymentError(checkoutErrorMessage(error));
       setIsProcessing(false);
     }
   };
 
   return (
-    <>
+    <BuilderIssuesProvider value={issuesState}>
       <main className="site-page contract-builder pb-24">
 
         <BuilderHeader docType="Smlouva o zápůjčce — § 2390 OZ" note="Platba zabezpečena přes Stripe" badge={formData.tier === 'complete' ? '199 Kč' : '99 Kč'} />
@@ -276,22 +298,18 @@ export default function LoanBuilderPage() {
               <section className={cardClass}>
                 <SectionTitle title="Věřitel (půjčující)" subtitle="Osoba nebo firma, která peníze poskytuje." />
                 <div className="grid sm:grid-cols-2 gap-5">
-                  <div>
-                    <label htmlFor="f-loan-lender-name" className="site-form-label">Jméno / název *</label>
+                  <Field label="Jméno / název *">
                     <input id="f-loan-lender-name" name="lenderName" value={formData.lenderName} onChange={e => set('lenderName', e.target.value)} placeholder="Jan Novák" aria-label="Jméno / název *" className={inputClass} />
-                  </div>
-                  <div>
-                    <label htmlFor="f-loan-lender-id" className="site-form-label">Rodné číslo / IČO</label>
+                  </Field>
+                  <Field label="Rodné číslo / IČO">
                     <input id="f-loan-lender-id" value={formData.lenderId} onChange={e => set('lenderId', e.target.value)} placeholder="760101/1234" aria-label="Rodné číslo / IČO" className={inputClass} />
-                  </div>
-                  <div>
-                    <label htmlFor="f-loan-lender-addr" className="site-form-label">Adresa / sídlo</label>
+                  </Field>
+                  <Field label="Adresa / sídlo">
                     <input id="f-loan-lender-addr" value={formData.lenderAddress} onChange={e => set('lenderAddress', e.target.value)} placeholder="Ulice 1, Praha 1" aria-label="Adresa / sídlo" className={inputClass} />
-                  </div>
-                  <div>
-                    <label htmlFor="f-loan-lender-email" className="site-form-label">E-mail</label>
+                  </Field>
+                  <Field label="E-mail">
                     <input id="f-loan-lender-email" type="email" value={formData.lenderEmail} onChange={e => set('lenderEmail', e.target.value)} placeholder="jan@email.cz" aria-label="E-mail" className={inputClass} />
-                  </div>
+                  </Field>
                 </div>
               </section>
 
@@ -299,22 +317,18 @@ export default function LoanBuilderPage() {
               <section className={cardClass}>
                 <SectionTitle title="Dlužník (přijímající)" subtitle="Osoba nebo firma, která peníze přijímá." />
                 <div className="grid sm:grid-cols-2 gap-5">
-                  <div>
-                    <label htmlFor="f-loan-borrower-name" className="site-form-label">Jméno / název *</label>
+                  <Field label="Jméno / název *">
                     <input id="f-loan-borrower-name" name="borrowerName" value={formData.borrowerName} onChange={e => set('borrowerName', e.target.value)} placeholder="Petra Svobodová" aria-label="Jméno / název *" className={inputClass} />
-                  </div>
-                  <div>
-                    <label htmlFor="f-loan-borrower-id" className="site-form-label">Rodné číslo / IČO</label>
+                  </Field>
+                  <Field label="Rodné číslo / IČO">
                     <input id="f-loan-borrower-id" value={formData.borrowerId} onChange={e => set('borrowerId', e.target.value)} placeholder="900315/5678" aria-label="Rodné číslo / IČO" className={inputClass} />
-                  </div>
-                  <div>
-                    <label htmlFor="f-loan-borrower-addr" className="site-form-label">Adresa / sídlo</label>
+                  </Field>
+                  <Field label="Adresa / sídlo">
                     <input id="f-loan-borrower-addr" value={formData.borrowerAddress} onChange={e => set('borrowerAddress', e.target.value)} placeholder="Dlouhá 5, Brno" aria-label="Adresa / sídlo" className={inputClass} />
-                  </div>
-                  <div>
-                    <label htmlFor="f-loan-borrower-email" className="site-form-label">E-mail</label>
+                  </Field>
+                  <Field label="E-mail">
                     <input id="f-loan-borrower-email" type="email" value={formData.borrowerEmail} onChange={e => set('borrowerEmail', e.target.value)} placeholder="petra@email.cz" aria-label="E-mail" className={inputClass} />
-                  </div>
+                  </Field>
                   <div className="sm:col-span-2">
                     <label htmlFor="f-loan-borrower-bank" className="site-form-label">Číslo účtu dlužníka (pro převod)</label>
                     <input id="f-loan-borrower-bank" value={formData.borrowerBankAccount} onChange={e => set('borrowerBankAccount', e.target.value)} placeholder="CZ65 0800 0000 1920 0014 5399" aria-label="Číslo účtu dlužníka (pro převod)" className={inputClass} />
@@ -326,40 +340,31 @@ export default function LoanBuilderPage() {
               <section className={cardClass}>
                 <SectionTitle title="Výše a účel zápůjčky" />
                 <div className="grid sm:grid-cols-2 gap-5">
-                  <div>
-                    <label htmlFor="f-loan-amount" className="site-form-label">Výše zápůjčky (Kč) *</label>
+                  <Field label="Výše zápůjčky (Kč) *">
                     <input id="f-loan-amount" name="loanAmount" type="number" min="1" value={formData.loanAmount} onChange={e => set('loanAmount', e.target.value)} placeholder="50 000" aria-label="Výše zápůjčky (Kč) *" className={inputClass} />
-                  </div>
-                  <div>
-                    <label htmlFor="f-loan-words" className="site-form-label">Slovně (pro smlouvu)</label>
+                  </Field>
+                  <Field label="Slovně (pro smlouvu)">
                     <input id="f-loan-words" value={formData.loanAmountWords} onChange={e => set('loanAmountWords', e.target.value)} placeholder="padesát tisíc korun českých" aria-label="Slovně (pro smlouvu)" className={inputClass} />
-                  </div>
-                  <div>
-                    <label htmlFor="f-loan-transfer" className="site-form-label">Způsob předání</label>
-                    <select id="f-loan-transfer" value={formData.transferMethod} onChange={e => set('transferMethod', e.target.value)} aria-label="Způsob předání" className={inputClass}>
+                  </Field>
+                  <Field label="Způsob předání">
+                    <select id="f-loan-transfer" name="transferMethod" value={formData.transferMethod} onChange={e => set('transferMethod', e.target.value)} aria-label="Způsob předání" className={inputClass}>
                       <option value="transfer">Bankovním převodem</option>
                       <option value="cash">V hotovosti</option>
                     </select>
-                    {cashOverLimit && (
-                      <p role="alert" className="text-sm leading-6 text-red-400">Platba v hotovosti nad 270 000 Kč není možná. Zvolte bankovní převod.</p>
-                    )}
-                  </div>
+                  </Field>
                   {formData.transferMethod === 'transfer' && (
-                    <div>
-                      <label htmlFor="f-loan-disburse-days" className="site-form-label">Odeslat do (pracovní dny)</label>
+                    <Field label="Odeslat do (pracovní dny)">
                       <input id="f-loan-disburse-days" type="number" min="0" value={formData.disbursementDays} onChange={e => set('disbursementDays', e.target.value)} placeholder="5" aria-label="Odeslat do pracovních dnů" className={inputClass} />
-                    </div>
+                    </Field>
                   )}
-                  <div>
-                    <label htmlFor="f-loan-interest" className="site-form-label">Úroková sazba (% p.a.)</label>
-                    <input id="f-loan-interest" type="number" min="0" step="0.1" value={formData.interestRate} onChange={e => set('interestRate', e.target.value)} placeholder="0" aria-label="Úroková sazba (% p.a.)" className={inputClass} />
-                    {Number(formData.interestRate) < 0
-                      ? <p role="alert" className="mt-1.5 text-sm leading-6 text-red-400">Úroková sazba nemůže být záporná.</p>
-                      : Number(formData.interestRate) > 15
-                        ? <p role="alert" className="mt-1.5 text-sm leading-6 text-red-400">Zákon pevnou hranici nestanoví, ale nepřiměřeně vysoký úrok může být v rozporu s dobrými mravy, případně lichvou (§ 1796 OZ).</p>
-                        : <p className="mt-1.5 text-sm leading-6 text-sand-dim">Bezúročná zápůjčka = 0 %</p>
-                    }
-                  </div>
+                  <Field
+                    label="Úroková sazba (% p.a.)"
+                    hint={Number(formData.interestRate) > 15
+                      ? <span role="alert" className="text-red-400">Zákon pevnou hranici nestanoví, ale nepřiměřeně vysoký úrok může být v rozporu s dobrými mravy, případně lichvou (§ 1796 OZ).</span>
+                      : 'Bezúročná zápůjčka = 0 %'}
+                  >
+                    <input id="f-loan-interest" name="interestRate" type="number" min="0" step="0.1" value={formData.interestRate} onChange={e => set('interestRate', e.target.value)} placeholder="0" aria-label="Úroková sazba (% p.a.)" className={inputClass} />
+                  </Field>
                   {Number(formData.interestRate) > 0 && (
                     <>
                       <div>
@@ -369,10 +374,9 @@ export default function LoanBuilderPage() {
                           <option value="monthly">Měsíčně spolu s jistinou</option>
                         </select>
                       </div>
-                      <div>
-                        <label htmlFor="f-loan-prepay-fee" className="site-form-label">Poplatek za předčasné splacení (%)</label>
+                      <Field label="Poplatek za předčasné splacení (%)">
                         <input id="f-loan-prepay-fee" type="number" min="0" step="0.1" value={formData.prepaymentFee} onChange={e => set('prepaymentFee', e.target.value)} placeholder="0" aria-label="Poplatek za předčasné splacení" className={inputClass} />
-                      </div>
+                      </Field>
                     </>
                   )}
                   <div className="sm:col-span-2">
@@ -398,48 +402,39 @@ export default function LoanBuilderPage() {
                     ]}
                   />
                   {formData.repaymentType === 'lump_sum' && (
-                    <div>
-                      <label htmlFor="f-loan-repay-date" className="site-form-label">Datum splatnosti *</label>
+                    <Field label="Datum splatnosti *">
                       <input id="f-loan-repay-date" name="repaymentDate" type="date" value={formData.repaymentDate} onChange={e => set('repaymentDate', e.target.value)} aria-label="Datum splatnosti *" className={inputClass} />
-                    </div>
+                    </Field>
                   )}
                   {formData.repaymentType === 'installments' && (
                     <div className="grid sm:grid-cols-2 gap-5">
-                      <div>
-                        <label htmlFor="f-loan-inst-count" className="site-form-label">Počet splátek</label>
+                      <Field label="Počet splátek">
                         <input id="f-loan-inst-count" name="installmentCount" type="number" min="1" value={formData.installmentCount} onChange={e => set('installmentCount', e.target.value)} placeholder="12" aria-label="Počet splátek" className={inputClass} />
-                      </div>
-                      <div>
-                        <label htmlFor="f-loan-inst-amount" className="site-form-label">Výše splátky (Kč)</label>
+                      </Field>
+                      <Field label="Výše splátky (Kč)">
                         <input id="f-loan-inst-amount" name="installmentAmount" type="number" min="1" value={formData.installmentAmount} onChange={e => set('installmentAmount', e.target.value)} placeholder="4 500" aria-label="Výše splátky (Kč)" className={inputClass} />
-                      </div>
-                      <div>
-                        <label htmlFor="f-loan-payday" className="site-form-label">Den splatnosti splátky</label>
+                      </Field>
+                      <Field label="Den splatnosti splátky">
                         <input id="f-loan-payday" type="number" min="1" max="31" value={formData.paymentDay} onChange={e => set('paymentDay', e.target.value)} placeholder="15" aria-label="Den splatnosti splátky" className={inputClass} />
-                      </div>
-                      <div>
-                        <label htmlFor="f-loan-first-date" className="site-form-label">Datum 1. splátky</label>
+                      </Field>
+                      <Field label="Datum 1. splátky">
                         <input id="f-loan-first-date" type="date" value={formData.firstPaymentDate} onChange={e => set('firstPaymentDate', e.target.value)} aria-label="Datum 1. splátky" className={inputClass} />
-                      </div>
+                      </Field>
                     </div>
                   )}
                   <div className="grid sm:grid-cols-2 gap-5">
-                    <div>
-                      <label htmlFor="f-loan-bank" className="site-form-label">Číslo účtu pro splácení</label>
+                    <Field label="Číslo účtu pro splácení">
                       <input id="f-loan-bank" value={formData.bankAccount} onChange={e => set('bankAccount', e.target.value)} placeholder="CZ65 0800 0000 1920 0014 5399" aria-label="Číslo účtu pro splácení" className={inputClass} />
-                    </div>
-                    <div>
-                      <label htmlFor="f-loan-vs" className="site-form-label">Variabilní symbol</label>
+                    </Field>
+                    <Field label="Variabilní symbol">
                       <input id="f-loan-vs" value={formData.variableSymbol} onChange={e => set('variableSymbol', e.target.value)} placeholder="20260001" aria-label="Variabilní symbol" className={inputClass} />
-                    </div>
-                    <div>
-                      <label htmlFor="f-loan-late-rate" className="site-form-label">Smluvní pokuta za prodlení (% z dlužné částky denně)</label>
+                    </Field>
+                    <Field label="Smluvní pokuta za prodlení (% z dlužné částky denně)">
                       <input id="f-loan-late-rate" type="number" min="0" step="0.001" value={formData.latePenaltyRate} onChange={e => set('latePenaltyRate', e.target.value)} placeholder="0.05" aria-label="Smluvní pokuta za prodlení (% z dlužné částky denně)" className={inputClass} />
-                    </div>
-                    <div>
-                      <label htmlFor="f-loan-min-penalty" className="site-form-label">Minimální pokuta za prodlení (Kč)</label>
+                    </Field>
+                    <Field label="Minimální pokuta za prodlení (Kč)">
                       <input id="f-loan-min-penalty" type="number" min="0" value={formData.minLatePenalty} onChange={e => set('minLatePenalty', e.target.value)} placeholder="100" aria-label="Minimální pokuta za prodlení" className={inputClass} />
-                    </div>
+                    </Field>
                   </div>
                 </div>
               </section>
@@ -447,6 +442,7 @@ export default function LoanBuilderPage() {
               {/* 05 Zajištění */}
               <section className={cardClass}>
                 <SectionTitle title="Zajištění pohledávky" subtitle="Doporučujeme u částek nad 50 000 Kč." />
+                <ExtendedOnlyNote tier={formData.tier} />
                 <div className="mb-6">
                   <ChoiceButtons
                     label="Zajištění pohledávky"
@@ -533,16 +529,20 @@ export default function LoanBuilderPage() {
                 documentLabel="Smlouva o zápůjčce"
                 onUpgrade={() => setFormData((prev) => ({ ...prev, tier: 'complete', notaryUpsell: true }))}
               />
+              <BuilderIssuesNotice />
+              {issues.length === 0 && (
+                <BasicTierNotice contractType="loan" tier={formData.tier} data={formData} />
+              )}
               <button
                 type="button"
                 data-builder-generate=""
-                onClick={() => setShowPreviewModal(true)}
+                onClick={openCheckout}
                 className="site-button-primary w-full"
               >
                 Vygenerovat smlouvu
               </button>
               <p className="mt-3 text-center text-sm leading-6 text-sand-dim">
-                Zobrazí se náhled dokumentu připraveného k odemčení
+                V dalším kroku uvidíte konečnou cenu a podmínky
               </p>
             </BuilderCheckoutPanel>
           </aside>
@@ -556,11 +556,13 @@ export default function LoanBuilderPage() {
           onTierChange={(t) => setFormData((prev) => ({ ...prev, tier: t }))}
           contractType="loan"
           onPay={handleSubmit}
+          contractData={formData}
+          error={paymentError}
           isProcessing={isProcessing}
           onClose={() => setShowPreviewModal(false)}
         />
       )}
-    </>
+    </BuilderIssuesProvider>
   );
 }
 

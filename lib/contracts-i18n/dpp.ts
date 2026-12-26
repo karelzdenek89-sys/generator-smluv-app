@@ -91,7 +91,7 @@ function en(d: StoredContractData, hasPremium: boolean): ParaPair[] {
       title: 'III. DURATION AND TERMINATION OF THE AGREEMENT',
       body: [
         `The Agreement is concluded for: ${d.durationType === 'fixed' && d.startDate && d.endDate ? `a fixed term from ${dateIn('en', d.startDate)} to ${dateIn('en', d.endDate)}` : `an indefinite term${!legacyLaborTerms && d.startDate ? ` starting ${dateIn('en', d.startDate)}` : ''}`}`,
-        d.deadline ? `The work task must be completed no later than: ${txt(d.deadline)}` : '',
+        d.deadline ? `The work task must be completed no later than: ${dateIn('en', d.deadline)}` : '',
         'The Agreement may be terminated by a written agreement of the contracting parties. Unless agreed otherwise, either party may terminate the Agreement by notice for any reason or without stating a reason with a fifteen-day notice period beginning on the day the notice is delivered to the other party.',
         'The Agreement also ends in the ways laid down by the Labour Code, in particular by completion of the agreed work task, expiry of the agreed term, agreement of the parties or immediate termination on the grounds laid down by law.',
       ],
@@ -217,7 +217,7 @@ function ua(d: StoredContractData, hasPremium: boolean): ParaPair[] {
       title: 'III. СТРОК ДІЇ ТА ПРИПИНЕННЯ УГОДИ',
       body: [
         `Угода укладається на: ${d.durationType === 'fixed' && d.startDate && d.endDate ? `визначений строк з ${dateIn('ua', d.startDate)} до ${dateIn('ua', d.endDate)}` : `невизначений строк${!legacyLaborTerms && d.startDate ? ` з ${dateIn('ua', d.startDate)}` : ''}`}`,
-        d.deadline ? `Робоче завдання має бути виконане не пізніше: ${txt(d.deadline)}` : '',
+        d.deadline ? `Робоче завдання має бути виконане не пізніше: ${dateIn('ua', d.deadline)}` : '',
         'Угоду можна припинити письмовою домовленістю сторін договору. Якщо не погоджено інше, будь-яка зі сторін може розірвати Угоду з будь-якої причини або без зазначення причини з п’ятнадцятиденним строком попередження, який починається в день доставки повідомлення про розірвання іншій стороні.',
         'Угода також припиняється способами, встановленими Трудовим кодексом, зокрема виконанням погодженого робочого завдання, закінченням погодженого строку, за згодою сторін або шляхом негайного розірвання з підстав, установлених законом.',
       ],

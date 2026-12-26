@@ -1,11 +1,15 @@
 ﻿'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import type { CheckoutAuthorization } from '@/lib/checkout-authorization';
 import { useBuilderDraft } from '@/lib/use-builder-draft';
 import ContractPreview from '@/app/components/ContractPreview';
 import ContractLandingSection from '@/app/components/ContractLandingSection';
 import BuilderCheckoutSummary from '@/app/components/BuilderCheckoutSummary';
+import BasicTierNotice from '@/app/components/BasicTierNotice';
+import { BuilderIssuesNotice, BuilderIssuesProvider, useBuilderCheckout, type BuilderIssue } from '@/app/components/BuilderIssues';
+import { checkoutErrorMessage, leaveCheckout, requestCheckoutUrl } from '@/lib/checkout-client';
+import { DATE_ORDER_MESSAGE, isEndBeforeStart, isUnfinishedYear } from '@/lib/date-order';
 import BuilderTierSelector from '@/app/components/BuilderTierSelector';
 import { buildContractSections } from '@/lib/contracts';
 import type { StoredContractData } from '@/lib/contracts';
@@ -25,6 +29,11 @@ import {
   builderLayoutClass,
   builderSectionClass,
 } from '@/app/components/BuilderFormParts';
+
+/** Bez těchto údajů objednávka neprojde; právě ony nesou hvězdičku. */
+const REQUIRED_FIELDS = [
+  'partyAName', 'partyBName', 'cooperationScope',
+] as const;
 
 type FormData = {
   partnerUserRole: PartnerUserRole;
@@ -63,8 +72,6 @@ export default function SpolupraceePage() {
     tier: 'basic' as const,
     disputeResolution: 'court' as const,
   });
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [showPreviewModal, setShowPreviewModal] = useState(false);
 
   const set = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value, type } = e.target;
@@ -90,26 +97,47 @@ export default function SpolupraceePage() {
     }
   }, [form]);
 
+  const issues = useMemo(() => {
+    const list: BuilderIssue[] = [];
+    if (!form.partyAName?.trim()) list.push({ field: 'partyAName', label: 'jméno strany A' });
+    if (!form.partyBName?.trim()) list.push({ field: 'partyBName', label: 'jméno strany B' });
+    if (!form.cooperationScope?.trim()) list.push({ field: 'cooperationScope', label: 'popis spolupráce' });
+    if (form.durationType === 'fixed' && isEndBeforeStart(form.startDate, form.endDate)) {
+      list.push({ field: 'endDate', label: 'konec smlouvy', message: DATE_ORDER_MESSAGE.cs, quiet: isUnfinishedYear(form.endDate) });
+    }
+    return list;
+  }, [form]);
+
+  const {
+    issuesState,
+    isProcessing,
+    setIsProcessing,
+    showPreviewModal,
+    setShowPreviewModal,
+    paymentError,
+    setPaymentError,
+    checkForm,
+    openCheckout,
+  } = useBuilderCheckout(issues, 'cs', { required: REQUIRED_FIELDS });
+
   const handlePayment = async (addOns: string[], authorization: CheckoutAuthorization) => {
-    const missing: string[] = [];
-    if (!form.partyAName?.trim()) missing.push('Stranu A');
-    if (!form.partyBName?.trim()) missing.push('Stranu B');
-    if (!form.cooperationScope?.trim()) missing.push('popis spolupráce');
-    if (missing.length > 0) { alert(`Smlouva o spolupráci vyžaduje: ${missing.join(', ')}.`); return; }
+    if (issues.length > 0) {
+      setShowPreviewModal(false);
+      checkForm();
+      return;
+    }
+    setPaymentError(null);
     try {
       setIsProcessing(true);
-      const res = await fetch('/api/checkout', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contractType: 'cooperation', deliveryEmail: authorization.deliveryEmail, consent: authorization.consent, analyticsConsentGranted: authorization.analyticsConsentGranted, analyticsAttribution: authorization.analyticsAttribution, tier: form.tier, addOns, notaryUpsell: form.tier !== 'basic', payload: { ...form, contractType: 'cooperation' } }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data?.url) throw new Error();
-      window.location.href = data.url;
-    } catch { alert('Chyba platební brány.'); setIsProcessing(false); }
+      leaveCheckout(await requestCheckoutUrl({ contractType: 'cooperation', deliveryEmail: authorization.deliveryEmail, consent: authorization.consent, analyticsConsentGranted: authorization.analyticsConsentGranted, analyticsAttribution: authorization.analyticsAttribution, tier: form.tier, addOns, notaryUpsell: form.tier !== 'basic', payload: { ...form, contractType: 'cooperation' } }));
+    } catch (error) {
+      setPaymentError(checkoutErrorMessage(error));
+      setIsProcessing(false);
+    }
   };
 
   return (
-    <>
+    <BuilderIssuesProvider value={issuesState}>
       <main className="site-page contract-builder pb-24">
         <BuilderHeader docType="Smlouva o spolupráci — § 1746 odst. 2 OZ" />
 
@@ -325,16 +353,20 @@ export default function SpolupraceePage() {
                   ]}
                 />
               )}
+              <BuilderIssuesNotice />
+              {issues.length === 0 && (
+                <BasicTierNotice contractType="cooperation" tier={form.tier} data={form} />
+              )}
               <button
                 type="button"
                 data-builder-generate=""
-                onClick={() => setShowPreviewModal(true)}
+                onClick={openCheckout}
                 className="site-button-primary w-full"
               >
                 Vygenerovat smlouvu
               </button>
               <p className="mt-3 text-center text-sm leading-6 text-sand-dim">
-                Zobrazí se náhled dokumentu připraveného k odemčení
+                V dalším kroku uvidíte konečnou cenu a podmínky
               </p>
             </BuilderCheckoutPanel>
           </aside>
@@ -348,11 +380,13 @@ export default function SpolupraceePage() {
           onTierChange={(t) => setForm((prev) => ({ ...prev, tier: t }))}
           contractType="cooperation"
           onPay={handlePayment}
+          contractData={form}
+          error={paymentError}
           isProcessing={isProcessing}
           onClose={() => setShowPreviewModal(false)}
         />
       )}
-    </>
+    </BuilderIssuesProvider>
   );
 }
 

@@ -9,7 +9,7 @@ import type { ReactNode } from 'react';
 export const legalSection = 'scroll-mt-16 pt-12 lg:scroll-mt-0';
 export const legalHeading = 'text-xl';
 export const legalNote = 'text-sm text-sand-dim';
-export const legalRow = 'flex items-baseline justify-between gap-6 py-3';
+export const legalRow = 'flex items-baseline justify-between gap-6 py-3 [&>*]:min-w-0';
 
 export type LegalTocItem = { id: string; label: string };
 

@@ -113,7 +113,7 @@ export default function SlovnikPage() {
                 {entries.map((entry) => (
                   <div key={entry.slug} id={entry.slug} className="grid scroll-mt-20 gap-x-10 gap-y-2 py-6 lg:grid-cols-[minmax(0,19rem)_minmax(0,1fr)]">
                     <dt>
-                      <a href={`#${entry.slug}`} className="text-[1.0625rem] font-medium leading-snug text-cream transition-colors hover:text-gold-light">
+                      <a href={`#${entry.slug}`} className="-my-3 inline-block py-3 text-[1.0625rem] font-medium leading-snug text-cream transition-colors hover:text-gold-light">
                         {entry.term}
                       </a>
                       {entry.aliases && entry.aliases.length > 0 ? (

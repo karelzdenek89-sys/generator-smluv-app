@@ -59,6 +59,8 @@ const COPY: Record<AppLocale, {
   support: string;
   myCases: string;
   home: string;
+  retry: string;
+  documentLanguage: string;
   tierBasic: string;
   tierComplete: string;
 }> = {
@@ -97,6 +99,8 @@ const COPY: Record<AppLocale, {
     support: 'Máte-li potíže se stažením, napište na info@smlouvahned.cz.',
     myCases: 'Moje případy',
     home: 'Zpět na SmlouvaHned',
+    retry: 'Zkusit znovu',
+    documentLanguage: 'Jazyk dokumentu',
     tierBasic: 'Základní',
     tierComplete: 'Rozšířený',
   },
@@ -135,6 +139,8 @@ const COPY: Record<AppLocale, {
     support: 'If you have trouble downloading a document, contact info@smlouvahned.cz.',
     myCases: 'My cases',
     home: 'Back to SmlouvaHned',
+    retry: 'Try again',
+    documentLanguage: 'Document language',
     tierBasic: 'Basic',
     tierComplete: 'Extended',
   },
@@ -173,6 +179,8 @@ const COPY: Record<AppLocale, {
     support: 'Якщо виникли проблеми із завантаженням, напишіть на info@smlouvahned.cz.',
     myCases: 'Мої справи',
     home: 'Назад до SmlouvaHned',
+    retry: 'Спробувати ще раз',
+    documentLanguage: 'Мова документа',
     tierBasic: 'Базовий',
     tierComplete: 'Розширений',
   },
@@ -208,6 +216,7 @@ export default function CustomerZone() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [downloadLang, setDownloadLang] = useState<Record<string, AppLocale>>({});
   const [errorMsg, setErrorMsg] = useState('');
+  const [canRetry, setCanRetry] = useState(false);
   const [linkError, setLinkError] = useState('');
   /** Jen pro zobrazení: chyba patří k formuláři, který ji vyvolal. */
   const [fallbackUsed, setFallbackUsed] = useState(false);
@@ -266,6 +275,7 @@ export default function CustomerZone() {
   const fetchWithAccess = useCallback(async (access: string) => {
     setState('loading');
     setErrorMsg('');
+    setCanRetry(false);
     try {
       const res = await fetch('/api/orders', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', body: JSON.stringify({ access, locale: urlLocale() }),
@@ -273,17 +283,21 @@ export default function CustomerZone() {
       const data = (await res.json().catch(() => ({}))) as { orders?: Order[] };
       if (res.status === 429) {
         setErrorMsg(COPY[urlLocale()].tooMany);
+        setCanRetry(true);
         setState('error');
         return;
       }
       if (!res.ok) {
-        setErrorMsg(COPY[urlLocale()].invalidLink);
+        const rejected = res.status === 400 || res.status === 401 || res.status === 403;
+        setErrorMsg(rejected ? COPY[urlLocale()].invalidLink : COPY[urlLocale()].loadFailed);
+        setCanRetry(!rejected);
         setState('error');
         return;
       }
       applyOrders(data.orders ?? []);
     } catch {
       setErrorMsg(COPY[urlLocale()].loadFailed);
+      setCanRetry(true);
       setState('error');
     }
   }, [applyOrders]);
@@ -364,7 +378,8 @@ export default function CustomerZone() {
 
   const downloadUrl = (order: Order, format: 'pdf' | 'docx' = 'pdf') => {
     const lang = downloadLang[order.sessionId] ?? normalizeDownloadLang(order.lang);
-    const langQuery = lang === 'cs' ? '' : `&lang=${encodeURIComponent(lang)}`;
+    // Čeština se do adresy píše jen u cizojazyčné objednávky, jinak by se použil její jazyk.
+    const langQuery = lang === 'cs' && normalizeDownloadLang(order.lang) === 'cs' ? '' : `&lang=${encodeURIComponent(lang)}`;
     const formatQuery = format === 'docx' ? '&format=docx' : '';
     const tokenFragment = order.downloadToken ? `#token=${encodeURIComponent(order.downloadToken)}` : '';
     return `/stahnout?session_id=${encodeURIComponent(order.sessionId)}${langQuery}${formatQuery}${tokenFragment}`;
@@ -395,7 +410,12 @@ export default function CustomerZone() {
             <p role="status" className="mt-8 text-base text-sand">{copy.loading}</p>
           ) : null}
           {portalError ? (
-            <p role="alert" className="mt-8 text-base text-red-400">{errorMsg}</p>
+            <div className="mt-8">
+              <p role="alert" className="text-base text-red-400">{errorMsg}</p>
+              {canRetry && portalAccess ? (
+                <button type="button" onClick={() => void fetchWithAccess(portalAccess)} className="site-button-secondary mt-5">{copy.retry}</button>
+              ) : null}
+            </div>
           ) : null}
 
           {state === 'done' && orders.length === 0 ? (
@@ -428,7 +448,7 @@ export default function CustomerZone() {
                       <div className="mt-4 flex flex-wrap items-center gap-3">
                         <a href={downloadUrl(order)} className={orders.length === 1 ? 'site-button-primary' : 'site-button-secondary'}>{copy.downloadPdf}</a>
                         {hasDocx ? <a href={downloadUrl(order, 'docx')} className="site-button-secondary">{copy.downloadDocx}</a> : null}
-                        <select aria-label="PDF language" value={downloadLang[order.sessionId] ?? normalizeDownloadLang(order.lang)} onChange={(event) => setDownloadLang((prev) => ({ ...prev, [order.sessionId]: normalizeDownloadLang(event.target.value) }))} className="site-input !w-auto">
+                        <select aria-label={copy.documentLanguage} value={downloadLang[order.sessionId] ?? normalizeDownloadLang(order.lang)} onChange={(event) => setDownloadLang((prev) => ({ ...prev, [order.sessionId]: normalizeDownloadLang(event.target.value) }))} className="site-input !w-auto">
                           <option value="cs">CS</option><option value="en">EN</option><option value="ua">UA</option>
                         </select>
                       </div>

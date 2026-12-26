@@ -7,9 +7,10 @@ import SiteHeader from '@/app/components/SiteHeader';
 import type { SearchItem } from '@/lib/search-index';
 import {
   getLocaleFromPathname,
-  LOCALIZED_QUERY_PATHS,
-  normalizeLocale,
+  readQueryLocaleFromBrowser,
 } from '@/lib/locale';
+
+const SKIP_LABEL = { cs: 'Přeskočit na obsah', en: 'Skip to content', ua: 'Перейти до вмісту' } as const;
 
 function subscribeToLocation(callback: () => void) {
   window.addEventListener('popstate', callback);
@@ -20,17 +21,9 @@ function subscribeToLocation(callback: () => void) {
   };
 }
 
-function getQueryLocaleSnapshot(): 'en' | 'ua' | null {
-  const pathname = window.location.pathname.replace(/\/$/, '');
-  if (!LOCALIZED_QUERY_PATHS.includes(pathname)) return null;
-  const raw = new URLSearchParams(window.location.search).get('lang');
-  const normalized = raw ? normalizeLocale(raw) : 'cs';
-  return normalized === 'en' || normalized === 'ua' ? normalized : null;
-}
-
 export default function RouteChrome({ searchItems = [] }: { searchItems?: readonly SearchItem[] }) {
   const pathname = usePathname();
-  const queryLocale = useSyncExternalStore(subscribeToLocation, getQueryLocaleSnapshot, () => null);
+  const queryLocale = useSyncExternalStore(subscribeToLocation, readQueryLocaleFromBrowser, () => null);
   const locale = getLocaleFromPathname(pathname, queryLocale ?? 'cs');
 
   useEffect(() => {
@@ -46,11 +39,12 @@ export default function RouteChrome({ searchItems = [] }: { searchItems?: readon
 
   // Cizojazyčné stránky s jazykem v adrese; formuláře (?lang=) mají přepínač ve svém obalu.
   const pathLocale = getLocaleFromPathname(pathname);
-  if (pathLocale !== 'cs') return <LanguageBar locale={pathLocale} />;
+  const skipLink = <a href="#hlavni-obsah" className="skip-link">{SKIP_LABEL[locale]}</a>;
+  if (pathLocale !== 'cs') return <>{skipLink}<LanguageBar locale={pathLocale} /></>;
 
   return showSiteHeader ? (
     <>
-      <a href="#hlavni-obsah" className="skip-link">Přeskočit na obsah</a>
+      {skipLink}
       <SiteHeader searchItems={searchItems} />
     </>
   ) : null;

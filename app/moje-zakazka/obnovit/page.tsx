@@ -14,7 +14,7 @@ export default function RequestCaseLinkPage() {
       <div className="site-frame py-16 sm:py-20">
         <div className="max-w-xl">
           <nav className="mb-8 text-sm text-sand-dim" aria-label="Drobečková navigace">
-            <Link href="/zakazka" className="transition-colors hover:text-gold-light">Řeším zakázku</Link>
+            <Link href="/zakazka" className="inline-flex min-h-11 items-center transition-colors hover:text-gold-light">Řeším zakázku</Link>
             <span className="mx-2" aria-hidden="true">/</span>
             <span>Návratový odkaz</span>
           </nav>

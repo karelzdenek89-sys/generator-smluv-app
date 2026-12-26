@@ -7,7 +7,13 @@ import {
 } from '@/lib/labor-law-validation';
 
 export type RiskLevel = 'high' | 'medium' | 'low';
-export type RiskWarning = { text: string; level: RiskLevel; blocking?: boolean };
+export type RiskWarning = {
+  text: string;
+  level: RiskLevel;
+  blocking?: boolean;
+  /** Pole, u kterého se má blokující chyba ukázat. */
+  field?: string;
+};
 
 function loc(locale: AppLocale): 'cs' | 'en' | 'ua' {
   return locale === 'en' || locale === 'ua' ? locale : 'cs';
@@ -39,7 +45,7 @@ export function employmentRiskWarnings(
   const L = loc(locale);
   const m = {
     cs: {
-      ico: 'Doplňte IČO zaměstnavatele — povinný údaj.',
+      ico: 'Doporučujeme doplnit IČO zaměstnavatele.',
       job: 'Druh práce (pozice) je povinná náležitost § 34 ZP.',
       place: 'Místo výkonu práce je povinná náležitost § 34 ZP.',
       start: 'Den nástupu je povinná náležitost § 34 ZP.',
@@ -47,7 +53,7 @@ export function employmentRiskWarnings(
       end: 'Doplňte datum konce pro smlouvu na dobu určitou.',
     },
     en: {
-      ico: 'Add the employer’s company ID (IČO) — required.',
+      ico: 'We recommend adding the employer’s company ID (IČO).',
       job: 'Job type/position is a mandatory element under Czech Labour Code § 34.',
       place: 'Place of work is mandatory under § 34.',
       start: 'Start date is mandatory under § 34.',
@@ -55,7 +61,7 @@ export function employmentRiskWarnings(
       end: 'Add the end date for a fixed-term contract.',
     },
     ua: {
-      ico: 'Додайте IČO роботодавця — обов’язково.',
+      ico: 'Рекомендуємо вказати IČO роботодавця.',
       job: 'Вид роботи (посада) — обов’язкова вимога § 34 трудового кодексу ЧР.',
       place: 'Місце виконання — обов’язкова вимога § 34.',
       start: 'День виходу на роботу — обов’язкова вимога § 34.',
@@ -76,6 +82,7 @@ export function employmentRiskWarnings(
       text: getLaborValidationMessage(issue, L),
       level: 'high',
       blocking: true,
+      field: issue.field,
     });
   }
   return warnings;
@@ -90,7 +97,7 @@ export function employmentValidationFields(locale: AppLocale): Record<string, st
       jobTitle: 'druh práce',
       workPlace: 'místo výkonu práce',
       startDate: 'den nástupu do práce',
-      salary: 'výši mzdy / hodinové sazby',
+      salary: 'výše mzdy nebo hodinové sazby',
     },
     en: {
       employerName: 'employer name',
@@ -101,12 +108,12 @@ export function employmentValidationFields(locale: AppLocale): Record<string, st
       salary: 'salary or hourly rate',
     },
     ua: {
-      employerName: 'назву роботодавця',
+      employerName: 'назва роботодавця',
       employeeName: "ім'я працівника",
       jobTitle: 'вид роботи',
       workPlace: 'місце виконання',
       startDate: 'день виходу на роботу',
-      salary: 'зарплату або погодинну ставку',
+      salary: 'зарплата або погодинна ставка',
     },
   }[L];
   return t;
@@ -183,6 +190,7 @@ export function dppRiskWarnings(
       text: getLaborValidationMessage(issue, L),
       level: 'high',
       blocking: true,
+      field: issue.field,
     });
   }
   return warnings;
@@ -192,11 +200,11 @@ export function dppValidationFields(locale: AppLocale): Record<string, string> {
   const L = loc(locale);
   return {
     cs: {
-      employerName: 'zaměstnavatele',
-      employeeName: 'zaměstnance',
+      employerName: 'zaměstnavatel',
+      employeeName: 'zaměstnanec',
       taskDescription: 'popis úkolu',
       workPlace: 'místo výkonu práce',
-      remuneration: 'výši odměny',
+      remuneration: 'výše odměny',
       startDate: 'datum začátku DPP',
       endDate: 'datum konce DPP',
     },
@@ -210,13 +218,13 @@ export function dppValidationFields(locale: AppLocale): Record<string, string> {
       endDate: 'DPP end date',
     },
     ua: {
-      employerName: 'роботодавця',
-      employeeName: 'працівника',
+      employerName: 'роботодавець',
+      employeeName: 'працівник',
       taskDescription: 'опис завдання',
       workPlace: 'місце виконання роботи',
       remuneration: 'розмір винагороди',
-      startDate: 'дату початку DPP',
-      endDate: 'дату закінчення DPP',
+      startDate: 'дата початку DPP',
+      endDate: 'дата закінчення DPP',
     },
   }[L];
 }
@@ -286,10 +294,10 @@ export function subleaseValidationFields(locale: AppLocale): Record<string, stri
   const L = loc(locale);
   return {
     cs: {
-      landlordName: 'nájemce (podnajímatele)',
+      landlordName: 'nájemce (podnajímatel)',
       tenantName: 'podnájemce',
-      flatAddress: 'adresu bytu',
-      rentAmount: 'výši podnájemného',
+      flatAddress: 'adresa bytu',
+      rentAmount: 'výše podnájemného',
     },
     en: {
       landlordName: 'sublessor (main tenant)',
@@ -298,10 +306,10 @@ export function subleaseValidationFields(locale: AppLocale): Record<string, stri
       rentAmount: 'sublease rent',
     },
     ua: {
-      landlordName: 'піднаймодавця',
-      tenantName: 'піднаймача',
-      flatAddress: 'адресу квартири',
-      rentAmount: 'піднайм',
+      landlordName: 'піднаймодавець',
+      tenantName: 'піднаймач',
+      flatAddress: 'адреса квартири',
+      rentAmount: 'плата за піднайм',
     },
   }[L];
 }
@@ -449,9 +457,9 @@ export function carValidationFields(locale: AppLocale): Record<string, string> {
     cs: {
       sellerName: 'jméno prodávajícího',
       buyerName: 'jméno kupujícího',
-      carMake: 'značku vozidla',
+      carMake: 'značka vozidla',
       carVIN: 'VIN kód',
-      priceAmount: 'kupní cenu',
+      priceAmount: 'kupní cena',
     },
     en: {
       sellerName: 'seller name',
@@ -463,9 +471,9 @@ export function carValidationFields(locale: AppLocale): Record<string, string> {
     ua: {
       sellerName: "ім'я продавця",
       buyerName: "ім'я покупця",
-      carMake: 'марку авто',
+      carMake: 'марка авто',
       carVIN: 'VIN',
-      priceAmount: 'ціну',
+      priceAmount: 'ціна',
     },
   }[L];
 }

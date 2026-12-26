@@ -1,11 +1,16 @@
 ﻿'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import type { CheckoutAuthorization } from '@/lib/checkout-authorization';
 import { useBuilderDraft } from '@/lib/use-builder-draft';
 import ContractPreview from '@/app/components/ContractPreview';
 import ContractLandingSection from '@/app/components/ContractLandingSection';
 import BuilderCheckoutSummary from '@/app/components/BuilderCheckoutSummary';
+import BasicTierNotice from '@/app/components/BasicTierNotice';
+import { BuilderIssuesNotice, BuilderIssuesProvider, useBuilderCheckout, type BuilderIssue } from '@/app/components/BuilderIssues';
+import { isValidMoney } from '@/lib/money';
+import { checkoutErrorMessage, leaveCheckout, requestCheckoutUrl } from '@/lib/checkout-client';
+import { DATE_ORDER_MESSAGE, isEndBeforeStart, isUnfinishedYear } from '@/lib/date-order';
 import BuilderTierSelector from '@/app/components/BuilderTierSelector';
 import { buildContractSections } from '@/lib/contracts';
 import type { StoredContractData } from '@/lib/contracts';
@@ -22,6 +27,11 @@ import {
   builderLayoutClass,
   builderSectionClass,
 } from '@/app/components/BuilderFormParts';
+
+/** Bez těchto údajů objednávka neprojde; právě ony nesou hvězdičku. */
+const REQUIRED_FIELDS = [
+  'providerName', 'clientName', 'serviceDescription', 'hourlyRate', 'monthlyFee', 'totalPrice',
+] as const;
 
 type FormData = {
   providerName: string; providerIco: string; providerAddress: string; providerEmail: string; providerPhone: string;
@@ -58,8 +68,6 @@ export default function SluzbyPage() {
     tier: 'basic' as const,
     disputeResolution: 'court' as const,
   });
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [showPreviewModal, setShowPreviewModal] = useState(false);
 
   const set = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value, type } = e.target;
@@ -85,30 +93,49 @@ export default function SluzbyPage() {
     }
   }, [form]);
 
+  const issues = useMemo(() => {
+    const list: BuilderIssue[] = [];
+    if (!form.providerName?.trim()) list.push({ field: 'providerName', label: 'název poskytovatele' });
+    if (!form.clientName?.trim()) list.push({ field: 'clientName', label: 'název objednatele' });
+    if (!form.serviceDescription?.trim()) list.push({ field: 'serviceDescription', label: 'popis služeb' });
+    if (form.durationType === 'fixed' && isEndBeforeStart(form.startDate, form.endDate)) {
+      list.push({ field: 'endDate', label: 'konec smlouvy', message: DATE_ORDER_MESSAGE.cs, quiet: isUnfinishedYear(form.endDate) });
+    }
+    const priceField = ({ hourly: 'hourlyRate', monthly_flat: 'monthlyFee', lump_sum: 'totalPrice' } as const)[form.pricingType];
+    if (!isValidMoney(form[priceField])) list.push({ field: priceField, label: 'cena' });
+    return list;
+  }, [form]);
+
+  const {
+    issuesState,
+    isProcessing,
+    setIsProcessing,
+    showPreviewModal,
+    setShowPreviewModal,
+    paymentError,
+    setPaymentError,
+    checkForm,
+    openCheckout,
+  } = useBuilderCheckout(issues, 'cs', { required: REQUIRED_FIELDS });
+
   const handlePayment = async (addOns: string[], authorization: CheckoutAuthorization) => {
-    const missing: string[] = [];
-    if (!form.providerName?.trim()) missing.push('název poskytovatele');
-    if (!form.clientName?.trim()) missing.push('název objednatele');
-    if (!form.serviceDescription?.trim()) missing.push('popis služeb');
-    if (!form.hourlyRate && !form.monthlyFee && !form.totalPrice) missing.push('cenu (hodinová / paušál / pevná)');
-    if (missing.length > 0) {
-      alert(`Smlouva o poskytování služeb vyžaduje: ${missing.join(', ')}.`);
+    if (issues.length > 0) {
+      setShowPreviewModal(false);
+      checkForm();
       return;
     }
+    setPaymentError(null);
     try {
       setIsProcessing(true);
-      const res = await fetch('/api/checkout', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contractType: 'service', deliveryEmail: authorization.deliveryEmail, consent: authorization.consent, analyticsConsentGranted: authorization.analyticsConsentGranted, analyticsAttribution: authorization.analyticsAttribution, tier: form.tier, addOns, notaryUpsell: form.tier !== 'basic', payload: { ...form, contractType: 'service' } }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data?.url) throw new Error();
-      window.location.href = data.url;
-    } catch { alert('Chyba platební brány.'); setIsProcessing(false); }
+      leaveCheckout(await requestCheckoutUrl({ contractType: 'service', deliveryEmail: authorization.deliveryEmail, consent: authorization.consent, analyticsConsentGranted: authorization.analyticsConsentGranted, analyticsAttribution: authorization.analyticsAttribution, tier: form.tier, addOns, notaryUpsell: form.tier !== 'basic', payload: { ...form, contractType: 'service' } }));
+    } catch (error) {
+      setPaymentError(checkoutErrorMessage(error));
+      setIsProcessing(false);
+    }
   };
 
   return (
-    <>
+    <BuilderIssuesProvider value={issuesState}>
       <main className="site-page contract-builder pb-24">
         <BuilderHeader docType="Smlouva o poskytování služeb — § 1746 OZ" />
 
@@ -165,10 +192,10 @@ export default function SluzbyPage() {
                 <SectionTitle title="Poskytovatel služeb" subtitle="Freelancer, agentura nebo firma poskytující služby." />
                 <div className="grid sm:grid-cols-2 gap-5">
                   <Field label="Jméno / název *"><input className={inputClass} name="providerName" value={form.providerName} onChange={set} placeholder="Jan Novák, webdesigner" required /></Field>
-                  <Field label="IČO (OSVČ/firma)"><input className={inputClass} name="providerIco" value={form.providerIco} onChange={set} placeholder="12345678" /></Field>
+                  <Field label="IČO (OSVČ/firma)"><input inputMode="numeric" className={inputClass} name="providerIco" value={form.providerIco} onChange={set} placeholder="12345678" /></Field>
                   <Field label="Adresa / sídlo *"><input className={inputClass} name="providerAddress" value={form.providerAddress} onChange={set} placeholder="Ulice 1, Praha 5" /></Field>
                   <Field label="E-mail *"><input className={inputClass} name="providerEmail" value={form.providerEmail} onChange={set} type="email" placeholder="jan@studio.cz" /></Field>
-                  <Field label="Telefon"><input className={inputClass} name="providerPhone" value={form.providerPhone} onChange={set} placeholder="+420 600 000 000" /></Field>
+                  <Field label="Telefon"><input type="tel" className={inputClass} name="providerPhone" value={form.providerPhone} onChange={set} placeholder="+420 600 000 000" /></Field>
                   <Field label="Plátce DPH">
                     <select className={inputClass} name="vatPayer" value={form.vatPayer} onChange={set}>
                       <option value="no">Neplátce DPH</option>
@@ -321,16 +348,20 @@ export default function SluzbyPage() {
                   ]}
                 />
               )}
+              <BuilderIssuesNotice />
+              {issues.length === 0 && (
+                <BasicTierNotice contractType="service" tier={form.tier} data={form} />
+              )}
               <button
                 type="button"
                 data-builder-generate=""
-                onClick={() => setShowPreviewModal(true)}
+                onClick={openCheckout}
                 className="site-button-primary w-full"
               >
                 Vygenerovat smlouvu
               </button>
               <p className="mt-3 text-center text-sm leading-6 text-sand-dim">
-                Zobrazí se náhled dokumentu připraveného k odemčení
+                V dalším kroku uvidíte konečnou cenu a podmínky
               </p>
             </BuilderCheckoutPanel>
           </aside>
@@ -344,11 +375,13 @@ export default function SluzbyPage() {
           onTierChange={(t) => setForm((prev) => ({ ...prev, tier: t }))}
           contractType="service"
           onPay={handlePayment}
+          contractData={form}
+          error={paymentError}
           isProcessing={isProcessing}
           onClose={() => setShowPreviewModal(false)}
         />
       )}
-    </>
+    </BuilderIssuesProvider>
   );
 }
 

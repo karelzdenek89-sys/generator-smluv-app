@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 
 type State = 'loading' | 'confirmed' | 'unsubscribed' | 'error';
@@ -12,6 +12,8 @@ export default function LegislationWatchManager({ sendingEnabled }: { sendingEna
   const [token, setToken] = useState('');
   const [state, setState] = useState<State>('loading');
   const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+  const pending = useRef(false);
 
   useEffect(() => {
     if (!id) {
@@ -71,7 +73,9 @@ export default function LegislationWatchManager({ sendingEnabled }: { sendingEna
   }, [id, token, state]);
 
   const unsubscribe = async () => {
-    if (!id || !token) return;
+    if (!id || !token || pending.current) return;
+    pending.current = true;
+    setBusy(true);
     setMessage('');
     try {
       const response = await fetch('/api/legal-watch/manage', {
@@ -85,6 +89,9 @@ export default function LegislationWatchManager({ sendingEnabled }: { sendingEna
       setState('unsubscribed');
     } catch {
       setMessage('Upozornění se nepodařilo zrušit.');
+    } finally {
+      pending.current = false;
+      setBusy(false);
     }
   };
 
@@ -108,7 +115,7 @@ export default function LegislationWatchManager({ sendingEnabled }: { sendingEna
                     ? 'E-mail pošleme pouze při významné změně sledovaného statusu nebo data účinnosti. Nejde o newsletter ani marketingový souhlas.'
                     : 'Aktuální stav najdete v legislativním radaru. Odběr můžete zrušit.'}
                 </p>
-                <button type="button" onClick={unsubscribe} className="site-button-secondary mt-7">Zrušit toto upozornění</button>
+                <button type="button" onClick={unsubscribe} disabled={busy} className="site-button-secondary mt-7">{busy ? 'Ruším…' : 'Zrušit toto upozornění'}</button>
               </>
             ) : null}
             {state === 'unsubscribed' ? (

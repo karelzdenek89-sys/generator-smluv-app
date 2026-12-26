@@ -204,4 +204,16 @@ const legacyDppSections = JSON.stringify(buildContractSections({ ...dppDocument,
 assert.match(legacyDppSections, /pro rok 2026 činí nejméně 134,40 Kč/);
 assert.doesNotMatch(legacyDppSections, /148,30|148\.30/, 'archived DPP keeps the previously issued wording');
 
+/** Konec před začátkem prošel až k platbě (mobilní audit 26. 12. 2026). */
+for (const [type, term] of [['lease', 'duration'], ['sublease', 'duration'], ['service', 'durationType'], ['cooperation', 'durationType']] as const) {
+  const dated = { ...fixtures[type], [term]: 'fixed', startDate: '2027-06-01' };
+  assert.equal(validateContractPayload(type, { ...dated, endDate: '2027-05-31' }).success, false, `${type}: konec před začátkem musí neprojít`);
+  assert.equal(validateContractPayload(type, { ...dated, endDate: '2027-06-01' }).success, true, `${type}: jednodenní smlouva projde`);
+  assert.equal(validateContractPayload(type, { ...dated, [term]: 'indefinite', endDate: '2027-05-31' }).success, true, `${type}: u doby neurčité se skryté datum neposuzuje`);
+}
+
+const dppDeadline = JSON.stringify(buildContractSections({ ...fixtures.dpp, contractType: 'dpp', contractDate: '2026-08-01', deadline: '2026-12-24' }));
+assert.doesNotMatch(dppDeadline, /2026-12-24/, 'termín úkolu v DPP nesmí zůstat ve strojovém tvaru');
+assert.match(dppDeadline.replace(/\s/g, ''), /24\.(12\.|prosince)2026/, 'termín úkolu v DPP je české datum');
+
 console.log(`Checkout validation tests passed for ${CONTRACT_TYPES.length} contract types.`);

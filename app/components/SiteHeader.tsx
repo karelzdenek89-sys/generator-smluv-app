@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore, type MouseEvent } from 'react';
 import {
   BookOpen,
   CircleHelp,
@@ -133,6 +133,18 @@ export default function SiteHeader({ searchItems = [] }: { searchItems?: readonl
   const homepageSection = useHomepageSection(onHomepage);
   const [paletteOpen, setPaletteOpen] = useState(false);
 
+  useEffect(() => {
+    const close = () => setPaletteOpen(false);
+    window.addEventListener('popstate', close);
+    return () => window.removeEventListener('popstate', close);
+  }, []);
+
+  // Safari tlačítku po klepnutí fokus nedá, hledání by ho pak nemělo kam vrátit.
+  const openPalette = (event: MouseEvent<HTMLButtonElement>) => {
+    event.currentTarget.focus({ preventScroll: true });
+    setPaletteOpen(true);
+  };
+
   const isActive = useCallback(
     (item: SiteNavItem) =>
       item.homeHref ? onHomepage && homepageSection === item.homeHref.slice(1) : isSiteNavItemActive(item, pathname),
@@ -150,7 +162,7 @@ export default function SiteHeader({ searchItems = [] }: { searchItems?: readonl
         <button
           type="button"
           className="site-shell__search"
-          onClick={() => setPaletteOpen(true)}
+          onClick={openPalette}
           aria-label="Hledat na webu"
           aria-keyshortcuts="Control+K Meta+K /"
           title={collapsed ? 'Hledat (/)' : undefined}
@@ -195,7 +207,7 @@ export default function SiteHeader({ searchItems = [] }: { searchItems?: readonl
             funguje i bez JavaScriptu; odkaz nebo pozadí ho zavře. */}
         <div className="site-shell__compact">
           <LanguageSwitcher current="cs" variant="desktop" />
-          <button type="button" className="site-shell__icon-button" onClick={() => setPaletteOpen(true)} aria-label="Hledat na webu">
+          <button type="button" className="site-shell__icon-button" onClick={openPalette} aria-label="Hledat na webu">
             <Search size={18} aria-hidden="true" />
           </button>
           <NavigationMenu className="group site-shell__drawer" shellDrawer>

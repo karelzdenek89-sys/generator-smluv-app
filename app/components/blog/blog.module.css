@@ -83,6 +83,8 @@
   .blog :global(.post) section[id] ol:not([class]) { list-style: decimal; }
   .blog :global(.post) :is(section[id], :global(.post-text)) li + li { margin-top: 0.5em; }
   .blog :global(.post) section[id] li > p + * { margin-top: 0.35em; }
+  /* Odkaz na zdroj sám v odrážce: větší dotyková plocha beze změny řádkování. */
+  .blog :global(.post) :is(section[id], :global(.post-text)) li > a:only-child { padding-block: 0.375rem; }
   .blog :global(.post) :is(section[id], :global(.post-text)) li::marker { color: var(--gold-deep); }
   .blog :global(.post) section[id] ol > li::marker { color: var(--sand-dim); }
 

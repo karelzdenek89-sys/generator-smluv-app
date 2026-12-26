@@ -192,10 +192,9 @@ for (const builder of BUILDERS) {
     const gaps: string[] = [];
     const unprobed: string[] = [];
     // Builders refuse a submit either by disabling the generate button or by
-    // alerting from their own submit handler; both count as blocking.
-    let blockedByAlert = false;
+    // listing what is missing next to it. Native alerts are gone for good.
     page.on('dialog', (dialog) => {
-      blockedByAlert = true;
+      gaps.push(`native dialog: ${dialog.message()}`);
       void dialog.accept();
     });
 
@@ -247,17 +246,18 @@ for (const builder of BUILDERS) {
       const generate = page.locator('[data-builder-generate]').first();
       await generate.scrollIntoViewIfNeeded();
       let reachedPay = false;
-      blockedByAlert = false;
+      let blockedByNotice = false;
       const builderBlockedEarly = !(await generate.isEnabled());
       if (!builderBlockedEarly) {
         await generate.click();
         // The modal is lazy-loaded, so an instant visibility check is always
         // false — that is what silently skipped every probe in the first draft.
-        const opened = await page
-          .getByTestId('lease-checkout-modal')
-          .waitFor({ state: 'visible', timeout: 5_000 })
-          .then(() => true)
-          .catch(() => false);
+        const modal = page.getByTestId('lease-checkout-modal');
+        const notice = page.locator('[data-builder-issues]');
+        await modal.or(notice).first().waitFor({ state: 'visible', timeout: 5_000 }).catch(() => undefined);
+        blockedByNotice = await notice.isVisible();
+        const opened = await modal.isVisible();
+        if (blockedByNotice && opened) gaps.push(`${probe.label}: modal opened over an incomplete form`);
         if (opened) {
           reachedPay = true;
           await page.getByTestId('checkout-delivery-email').fill('kupujici@example.com');
@@ -271,7 +271,7 @@ for (const builder of BUILDERS) {
       if (!captured) {
         // A builder that refuses to submit is the outcome we want. Only a run
         // that neither reached pay nor was refused proves nothing at all.
-        const refused = builderBlockedEarly || blockedByAlert;
+        const refused = builderBlockedEarly || blockedByNotice;
         if (!refused) {
           unprobed.push(
             reachedPay

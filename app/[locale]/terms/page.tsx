@@ -22,7 +22,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale: rawLocale } = await params;
   const locale = resolveLocale(rawLocale);
-  if (!locale) return { title: 'SmlouvaHned' };
+  if (!locale) return { title: 'Stránka nenalezena' };
   const document = getTermsDocument(locale);
   return {
     title: document.metaTitle,

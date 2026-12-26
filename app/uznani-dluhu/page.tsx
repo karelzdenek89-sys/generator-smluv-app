@@ -1,11 +1,14 @@
 ﻿'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import type { CheckoutAuthorization } from '@/lib/checkout-authorization';
 import { useBuilderDraft } from '@/lib/use-builder-draft';
 import ContractLandingSection from '@/app/components/ContractLandingSection';
 import ContractPreview from '@/app/components/ContractPreview';
 import BuilderCheckoutSummary from '@/app/components/BuilderCheckoutSummary';
+import BasicTierNotice from '@/app/components/BasicTierNotice';
+import { BuilderIssuesNotice, BuilderIssuesProvider, useBuilderCheckout, type BuilderIssue } from '@/app/components/BuilderIssues';
+import { checkoutErrorMessage, leaveCheckout, requestCheckoutUrl } from '@/lib/checkout-client';
 import BuilderTierSelector from '@/app/components/BuilderTierSelector';
 import { buildContractSections } from '@/lib/contracts';
 import type { StoredContractData } from '@/lib/contracts';
@@ -23,6 +26,11 @@ import {
   builderLayoutClass,
   builderSectionClass,
 } from '@/app/components/BuilderFormParts';
+
+/** Bez těchto údajů objednávka neprojde; právě ony nesou hvězdičku. */
+const REQUIRED_FIELDS = [
+  'creditorName', 'debtorName', 'debtAmount',
+] as const;
 
 type FormData = {
   creditorName: string; creditorId: string; creditorAddress: string; creditorEmail: string;
@@ -56,8 +64,6 @@ export default function UznanidluhuPage() {
     tier: 'basic' as const,
     disputeResolution: 'court' as const,
   });
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [showPreviewModal, setShowPreviewModal] = useState(false);
 
   const set = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value, type } = e.target;
@@ -83,22 +89,40 @@ export default function UznanidluhuPage() {
     }
   }, [form]);
 
+  const issues = useMemo(() => {
+    const list: BuilderIssue[] = [];
+    if (!form.creditorName?.trim()) list.push({ field: 'creditorName', label: 'jméno věřitele' });
+    if (!form.debtorName?.trim()) list.push({ field: 'debtorName', label: 'jméno dlužníka' });
+    if (!isValidMoney(form.debtAmount)) list.push({ field: 'debtAmount', label: 'výše dluhu' });
+    return list;
+  }, [form]);
+
+  const {
+    issuesState,
+    isProcessing,
+    setIsProcessing,
+    showPreviewModal,
+    setShowPreviewModal,
+    paymentError,
+    setPaymentError,
+    checkForm,
+    openCheckout,
+  } = useBuilderCheckout(issues, 'cs', { required: REQUIRED_FIELDS });
+
   const handlePayment = async (addOns: string[], authorization: CheckoutAuthorization) => {
-    const missing: string[] = [];
-    if (!form.creditorName?.trim()) missing.push('jméno věřitele');
-    if (!form.debtorName?.trim()) missing.push('jméno dlužníka');
-    if (!isValidMoney(form.debtAmount)) missing.push('výši dluhu');
-    if (missing.length > 0) { alert(`Uznání dluhu vyžaduje: ${missing.join(', ')}.`); return; }
+    if (issues.length > 0) {
+      setShowPreviewModal(false);
+      checkForm();
+      return;
+    }
+    setPaymentError(null);
     try {
       setIsProcessing(true);
-      const res = await fetch('/api/checkout', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contractType: 'debt_acknowledgment', deliveryEmail: authorization.deliveryEmail, consent: authorization.consent, analyticsConsentGranted: authorization.analyticsConsentGranted, analyticsAttribution: authorization.analyticsAttribution, tier: form.tier, addOns, notaryUpsell: form.tier !== 'basic', payload: { ...form, contractType: 'debt_acknowledgment' } }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data?.url) throw new Error();
-      window.location.href = data.url;
-    } catch { alert('Chyba platební brány.'); setIsProcessing(false); }
+      leaveCheckout(await requestCheckoutUrl({ contractType: 'debt_acknowledgment', deliveryEmail: authorization.deliveryEmail, consent: authorization.consent, analyticsConsentGranted: authorization.analyticsConsentGranted, analyticsAttribution: authorization.analyticsAttribution, tier: form.tier, addOns, notaryUpsell: form.tier !== 'basic', payload: { ...form, contractType: 'debt_acknowledgment' } }));
+    } catch (error) {
+      setPaymentError(checkoutErrorMessage(error));
+      setIsProcessing(false);
+    }
   };
 
   const landingProps = {
@@ -145,7 +169,7 @@ export default function UznanidluhuPage() {
   };
 
   return (
-    <>
+    <BuilderIssuesProvider value={issuesState}>
       <main className="site-page contract-builder pb-24">
         <BuilderHeader docType="Uznání dluhu — § 2053 OZ" />
 
@@ -272,16 +296,20 @@ export default function UznanidluhuPage() {
                   ]}
                 />
               )}
+              <BuilderIssuesNotice />
+              {issues.length === 0 && (
+                <BasicTierNotice contractType="debt_acknowledgment" tier={form.tier} data={form} />
+              )}
               <button
                 type="button"
                 data-builder-generate=""
-                onClick={() => setShowPreviewModal(true)}
+                onClick={openCheckout}
                 className="site-button-primary w-full"
               >
                 Vygenerovat uznání dluhu
               </button>
               <p className="mt-3 text-center text-sm leading-6 text-sand-dim">
-                Zobrazí se náhled dokumentu připraveného k odemčení
+                V dalším kroku uvidíte konečnou cenu a podmínky
               </p>
             </BuilderCheckoutPanel>
           </aside>
@@ -295,11 +323,13 @@ export default function UznanidluhuPage() {
           onTierChange={(t) => setForm((prev) => ({ ...prev, tier: t }))}
           contractType="debt_acknowledgment"
           onPay={handlePayment}
+          contractData={form}
+          error={paymentError}
           isProcessing={isProcessing}
           onClose={() => setShowPreviewModal(false)}
         />
       )}
-    </>
+    </BuilderIssuesProvider>
   );
 }
 

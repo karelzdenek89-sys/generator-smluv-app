@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import Link from 'next/link';
+import { useBuilderAttempted, useFieldIssue, useFieldRequired } from '@/app/components/BuilderIssues';
 import type { AppLocale } from '@/lib/locale';
 
 /**
@@ -74,7 +75,15 @@ function splitLabel(text: string): { label: string; example?: string } {
   return { label: text.replace(/(?:\.{3}|…)$/, '') };
 }
 
-type ControlProps = { id?: string; placeholder?: string; required?: boolean };
+type ControlProps = {
+  id?: string;
+  name?: string;
+  placeholder?: string;
+  required?: boolean;
+  'aria-required'?: boolean;
+  'aria-invalid'?: boolean;
+  'aria-describedby'?: string;
+};
 
 export function Field({
   label,
@@ -95,12 +104,16 @@ export function Field({
   const control = !htmlFor && isValidElement(children) ? (children as ReactElement<ControlProps>) : null;
   const targetId = htmlFor ?? control?.props.id ?? autoId;
   const takesPlaceholder = control?.type === 'input' || control?.type === 'textarea';
+  const issue = useFieldIssue(control?.props.name);
+  const issueId = `${targetId}-error`;
+  const listed = useFieldRequired(control?.props.name);
+  const required = listed ?? (Boolean(control?.props.required) || /\*\s*$/.test(parts.label));
 
   return (
     <div className={className}>
       <label htmlFor={targetId} className="site-form-label">
-        {parts.label}
-        {control?.props.required && !parts.label.trimEnd().endsWith('*') ? <span aria-hidden="true"> *</span> : null}
+        {parts.label.replace(/\s*\*\s*$/, '')}
+        {required ? <span aria-hidden="true"> *</span> : null}
       </label>
       {control
         ? cloneElement(control, {
@@ -108,8 +121,11 @@ export function Field({
             ...(takesPlaceholder && parts.example && !control.props.placeholder
               ? { placeholder: parts.example }
               : {}),
+            ...(listed ? { 'aria-required': true } : {}),
+            ...(issue ? { 'aria-invalid': true, 'aria-describedby': issueId } : {}),
           })
         : children}
+      {issue ? <p id={issueId} className="mt-1.5 text-sm leading-6 text-red-400">{issue}</p> : null}
       {hint ? <p className="mt-1.5 text-sm leading-6 text-sand-dim">{hint}</p> : null}
     </div>
   );
@@ -167,8 +183,9 @@ export function ChoiceButtons<T extends string>({
   onChange: (value: T) => void;
 }) {
   const labelId = useId();
+  const issue = useFieldIssue(fieldName);
   return (
-    <div role="group" aria-labelledby={labelId}>
+    <div role="group" aria-labelledby={labelId} aria-describedby={issue ? `${labelId}-error` : undefined}>
       <div id={labelId} className={hideLabel ? 'sr-only' : 'site-form-label'}>{label}</div>
       <div className="grid gap-2 sm:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
         {options.map((option) => (
@@ -200,6 +217,7 @@ export function ChoiceButtons<T extends string>({
           </button>
         ))}
       </div>
+      {issue ? <p id={`${labelId}-error`} className="mt-1.5 text-sm leading-6 text-red-400">{issue}</p> : null}
     </div>
   );
 }
@@ -366,8 +384,9 @@ export function BuilderCheckoutPanel({ children }: { children: ReactNode }) {
 
 /** Co chybí, než jde pokračovat. Prázdný seznam se nevykreslí. */
 export function BuilderMissing({ title, items }: { title: string; items: readonly (string | false | null | undefined)[] }) {
+  const attempted = useBuilderAttempted();
   const missing = items.filter(Boolean);
-  if (missing.length === 0) return null;
+  if (attempted || missing.length === 0) return null;
   return (
     <p className="mb-4 text-sm leading-6 text-sand">
       {title} {missing.join(', ')}.

@@ -99,7 +99,7 @@ export async function generateMetadata({ params }: LocalePageProps): Promise<Met
   const { locale: rawLocale } = await params;
   const locale = normalizeLocale(rawLocale);
   const publicLocale = getPublicLocalePath(locale);
-  if (locale === 'cs' || ![locale, publicLocale].includes(rawLocale as AppLocale)) return { title: 'SmlouvaHned' };
+  if (locale === 'cs' || ![locale, publicLocale].includes(rawLocale as AppLocale)) return { title: 'Stránka nenalezena' };
   const landing = LANDINGS[locale];
   const hubUrl = `${SITE_URL}/${publicLocale}`;
   const ogImage = {

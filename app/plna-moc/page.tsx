@@ -1,11 +1,14 @@
 ﻿'use client';
 
-import React, { use, useMemo, useState } from 'react';
+import React, { use, useMemo } from 'react';
 import type { CheckoutAuthorization } from '@/lib/checkout-authorization';
 import { useBuilderDraft } from '@/lib/use-builder-draft';
 import ContractLandingSection from '@/app/components/ContractLandingSection';
 import ContractPreview from '@/app/components/ContractPreview';
 import BuilderCheckoutSummary from '@/app/components/BuilderCheckoutSummary';
+import BasicTierNotice from '@/app/components/BasicTierNotice';
+import { BuilderIssuesNotice, BuilderIssuesProvider, useBuilderCheckout, type BuilderIssue } from '@/app/components/BuilderIssues';
+import { checkoutErrorMessage, leaveCheckout, requestCheckoutUrl } from '@/lib/checkout-client';
 import BuilderTierSelector from '@/app/components/BuilderTierSelector';
 import type { StoredContractData } from '@/lib/contracts';
 import { getPoaFormUi } from '@/lib/i18n/expat-builder-forms';
@@ -35,6 +38,11 @@ import {
   builderRadioClass,
   builderSectionClass,
 } from '@/app/components/BuilderFormParts';
+
+/** Bez těchto údajů objednávka neprojde; právě ony nesou hvězdičku. */
+const REQUIRED_FIELDS = [
+  'principalName', 'agentName', 'customScope',
+] as const;
 
 type FormData = {
   principalName: string; principalId: string; principalAddress: string; principalEmail: string;
@@ -77,8 +85,6 @@ function PlnaMocPageContent() {
     contractDate: '', notaryUpsell: false,
     tier: 'basic' as const,
   });
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [showPreviewModal, setShowPreviewModal] = useState(false);
 
   const set = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value, type } = e.target;
@@ -119,26 +125,38 @@ function PlnaMocPageContent() {
     }
   }, [form, builderLocale]);
 
+  const issues = useMemo(() => {
+    const list: BuilderIssue[] = [];
+    if (!form.principalName?.trim()) list.push({ field: 'principalName', label: validationFields.principalName });
+    if (!form.agentName?.trim()) list.push({ field: 'agentName', label: validationFields.agentName });
+    if (form.poaType === 'general' && !form.customScope?.trim()) list.push({ field: 'customScope', label: validationFields.customScope });
+    return list;
+  }, [form, validationFields]);
+
+  const {
+    issuesState,
+    isProcessing,
+    setIsProcessing,
+    showPreviewModal,
+    setShowPreviewModal,
+    paymentError,
+    setPaymentError,
+    checkForm,
+    openCheckout,
+  } = useBuilderCheckout(issues, builderLocale, { required: REQUIRED_FIELDS });
+
   const handlePayment = async (addOns: string[], authorization: CheckoutAuthorization) => {
-    const missing: string[] = [];
-    if (!form.principalName?.trim()) missing.push(validationFields.principalName);
-    if (!form.agentName?.trim()) missing.push(validationFields.agentName);
-    if (form.poaType === 'general' && !form.customScope?.trim()) missing.push(validationFields.customScope);
-    if (missing.length > 0) {
-      alert(`${ui.form.validationPrefix} ${missing.join(', ')}.`);
+    if (issues.length > 0) {
+      setShowPreviewModal(false);
+      checkForm();
       return;
     }
+    setPaymentError(null);
     try {
       setIsProcessing(true);
-      const res = await fetch('/api/checkout', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contractType: 'power_of_attorney', deliveryEmail: authorization.deliveryEmail, consent: authorization.consent, analyticsConsentGranted: authorization.analyticsConsentGranted, analyticsAttribution: authorization.analyticsAttribution, annexLanguage: authorization.annexLanguage, tier: form.tier, addOns, notaryUpsell: form.tier !== 'basic', lang: builderLocale, payload: { ...form, contractType: 'power_of_attorney', lang: builderLocale } }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data?.url) throw new Error();
-      window.location.href = data.url;
-    } catch {
-      alert(ui.form.paymentError);
+      leaveCheckout(await requestCheckoutUrl({ contractType: 'power_of_attorney', deliveryEmail: authorization.deliveryEmail, consent: authorization.consent, analyticsConsentGranted: authorization.analyticsConsentGranted, analyticsAttribution: authorization.analyticsAttribution, annexLanguage: authorization.annexLanguage, tier: form.tier, addOns, notaryUpsell: form.tier !== 'basic', lang: builderLocale, payload: { ...form, contractType: 'power_of_attorney', lang: builderLocale } }, builderLocale));
+    } catch (error) {
+      setPaymentError(checkoutErrorMessage(error, builderLocale));
       setIsProcessing(false);
     }
   };
@@ -168,7 +186,7 @@ function PlnaMocPageContent() {
   };
 
   return (
-    <>
+    <BuilderIssuesProvider value={issuesState}>
       <main className="site-page contract-builder pb-24">
         <BuilderHeader docType={ui.header.docType} brand={ui.header.brand} locale={builderLocale} />
 
@@ -225,7 +243,7 @@ function PlnaMocPageContent() {
                 {form.poaType === 'company' && (
                   <div className="grid sm:grid-cols-2 gap-5">
                     <Field label={fl('companyName', 'Název firmy')}><input className={inputClass} name="companyName" value={form.companyName} onChange={set} placeholder="ABC s.r.o." /></Field>
-                    <Field label={fl('companyIco', 'IČO firmy')}><input className={inputClass} name="companyIco" value={form.companyIco} onChange={set} placeholder="12345678" /></Field>
+                    <Field label={fl('companyIco', 'IČO firmy')}><input inputMode="numeric" className={inputClass} name="companyIco" value={form.companyIco} onChange={set} placeholder="12345678" /></Field>
                     <div className="sm:col-span-2"><Field label={fl('companyScope', 'Rozsah jednání')}><input className={inputClass} name="companyScope" value={form.companyScope} onChange={set} placeholder="Účast a hlasování na valné hromadě" /></Field></div>
                     <p className="max-w-[65ch] text-sm leading-6 text-sand-dim sm:col-span-2">
                       {{
@@ -310,10 +328,14 @@ function PlnaMocPageContent() {
                   ]}
                 />
               )}
+              <BuilderIssuesNotice />
+              {issues.length === 0 && (
+                <BasicTierNotice contractType="power_of_attorney" tier={form.tier} data={form} locale={builderLocale} />
+              )}
               <button
                 type="button"
                 data-builder-generate=""
-                onClick={() => setShowPreviewModal(true)}
+                onClick={openCheckout}
                 className="site-button-primary w-full"
               >
                 {ui.form.generate.replace(/\s*→$/, '')}
@@ -334,11 +356,13 @@ function PlnaMocPageContent() {
           contractType="power_of_attorney"
           lang={builderLocale}
           onPay={handlePayment}
+          contractData={form}
+          error={paymentError}
           isProcessing={isProcessing}
           onClose={() => setShowPreviewModal(false)}
         />
       )}
-    </>
+    </BuilderIssuesProvider>
   );
 }
 

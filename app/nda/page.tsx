@@ -2,10 +2,13 @@
 
 import type { CheckoutAuthorization } from '@/lib/checkout-authorization';
 import { useBuilderDraft } from '@/lib/use-builder-draft';
-import { useState, useMemo } from 'react';
+import { useMemo } from 'react';
 import ContractPreview from '@/app/components/ContractPreview';
 import ContractLandingSection from '@/app/components/ContractLandingSection';
 import BuilderCheckoutSummary from '@/app/components/BuilderCheckoutSummary';
+import BasicTierNotice, { ExtendedOnlyNote } from '@/app/components/BasicTierNotice';
+import { BuilderIssuesNotice, BuilderIssuesProvider, useBuilderCheckout, type BuilderIssue } from '@/app/components/BuilderIssues';
+import { checkoutErrorMessage, leaveCheckout, requestCheckoutUrl } from '@/lib/checkout-client';
 import BuilderTierSelector from '@/app/components/BuilderTierSelector';
 import { buildContractSections } from '@/lib/contracts';
 import type { StoredContractData } from '@/lib/contracts';
@@ -25,6 +28,11 @@ import {
 } from '@/app/components/BuilderFormParts';
 
 import { getNonCompeteIssue } from '@/lib/non-compete';
+
+/** Bez těchto údajů objednávka neprojde; právě ony nesou hvězdičku. */
+const REQUIRED_FIELDS = [
+  'disclosingName', 'receivingName', 'confidentialInfoDesc', 'nonCompetePeriod', 'nonCompeteScope', 'nonCompeteTerritory',
+] as const;
 
 type NdaFormData = {
   ndaType: 'unilateral' | 'bilateral';
@@ -85,8 +93,6 @@ export default function NdaBuilderPage() {
     disputeResolution: 'court' as const,
   });
 
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [showPreviewModal, setShowPreviewModal] = useState(false);
   const set = (field: keyof NdaFormData, value: string | boolean) =>
     setFormData((p) => ({ ...p, [field]: value }));
 
@@ -131,50 +137,56 @@ export default function NdaBuilderPage() {
   }, [formData]);
 
   const nonCompeteIssue = getNonCompeteIssue(formData);
-  const nonCompeteHint = (field: string) => (nonCompeteIssue?.field === field ? nonCompeteIssue.message : undefined);
+
+  const issues = useMemo(() => {
+    const list: BuilderIssue[] = [];
+    if (!formData.disclosingName.trim()) list.push({ field: 'disclosingName', label: 'jméno poskytující strany' });
+    if (!formData.receivingName.trim()) list.push({ field: 'receivingName', label: 'jméno přijímající strany' });
+    if (!formData.confidentialInfoDesc.trim()) list.push({ field: 'confidentialInfoDesc', label: 'popis důvěrných informací' });
+    if (nonCompeteIssue) list.push({ field: nonCompeteIssue.field, label: 'zákaz konkurence', message: nonCompeteIssue.message });
+    return list;
+  }, [formData, nonCompeteIssue]);
+
+  const {
+    issuesState,
+    isProcessing,
+    setIsProcessing,
+    showPreviewModal,
+    setShowPreviewModal,
+    paymentError,
+    setPaymentError,
+    checkForm,
+    openCheckout,
+  } = useBuilderCheckout(issues, 'cs', { required: REQUIRED_FIELDS });
 
   const handleSubmit = async (addOns: string[], authorization: CheckoutAuthorization) => {
-    if (!formData.disclosingName || !formData.receivingName) {
-      alert('Vyplňte prosím jména obou smluvních stran.');
+    if (issues.length > 0) {
+      setShowPreviewModal(false);
+      checkForm();
       return;
     }
-    if (!formData.confidentialInfoDesc.trim()) {
-      alert('Vyplňte prosím popis důvěrných informací.');
-      return;
-    }
-    if (nonCompeteIssue) {
-      alert(nonCompeteIssue.message);
-      return;
-    }
+    setPaymentError(null);
     setIsProcessing(true);
     try {
-      const res = await fetch('/api/checkout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contractType: 'nda',
-          deliveryEmail: authorization.deliveryEmail,
-          consent: authorization.consent,
-          analyticsConsentGranted: authorization.analyticsConsentGranted,
-          analyticsAttribution: authorization.analyticsAttribution,
-          tier: formData.tier,
-          addOns,
-          notaryUpsell: formData.tier !== 'basic',
-          payload: formData,
-        }),
-      });
-      const data = await res.json();
-      if (data.url) window.location.href = data.url;
-      else alert('Chyba při přesměrování na platbu.');
-    } catch {
-      alert('Nepodařilo se vytvořit platbu. Zkuste to prosím znovu.');
-    } finally {
+      leaveCheckout(await requestCheckoutUrl({
+        contractType: 'nda',
+        deliveryEmail: authorization.deliveryEmail,
+        consent: authorization.consent,
+        analyticsConsentGranted: authorization.analyticsConsentGranted,
+        analyticsAttribution: authorization.analyticsAttribution,
+        tier: formData.tier,
+        addOns,
+        notaryUpsell: formData.tier !== 'basic',
+        payload: formData,
+      }));
+    } catch (error) {
+      setPaymentError(checkoutErrorMessage(error));
       setIsProcessing(false);
     }
   };
 
   return (
-    <>
+    <BuilderIssuesProvider value={issuesState}>
       <main className="site-page contract-builder pb-24">
 
         <BuilderHeader docType="NDA — § 1746 odst. 2 OZ" note="Platba zabezpečena přes Stripe" badge="od 99 Kč" />
@@ -323,6 +335,7 @@ export default function NdaBuilderPage() {
               {/* 06 Volitelné doložky */}
               <section className={cardClass}>
                 <SectionTitle title="Volitelné doložky" subtitle="Rozšiřte ochranu o zákaz přetahování zaměstnanců nebo zákaz konkurence." />
+                <ExtendedOnlyNote tier={formData.tier} />
                 <div className="rows">
                   <CheckRow checked={formData.nonSolicitation} onChange={e => set('nonSolicitation', e.target.checked)} label="Zákaz přetahování zaměstnanců / klientů" />
                   {formData.nonSolicitation && (
@@ -335,14 +348,14 @@ export default function NdaBuilderPage() {
                   <CheckRow checked={formData.nonCompete} onChange={e => set('nonCompete', e.target.checked)} label="Zákaz konkurence" />
                   {formData.nonCompete && (
                     <div className="space-y-4 pb-4 pl-8 pt-4">
-                      <Field label="Délka zákazu konkurence *" hint={nonCompeteHint('nonCompetePeriod') ?? 'Nejvýše 5 let (§ 2975 OZ).'}>
-                        <input value={formData.nonCompetePeriod} onChange={e => set('nonCompetePeriod', e.target.value)} placeholder="24 měsíců" aria-label="Délka zákazu konkurence" className={inputClass} />
+                      <Field label="Délka zákazu konkurence *" hint="Nejvýše 5 let (§ 2975 OZ).">
+                        <input name="nonCompetePeriod" value={formData.nonCompetePeriod} onChange={e => set('nonCompetePeriod', e.target.value)} placeholder="24 měsíců" aria-label="Délka zákazu konkurence" className={inputClass} />
                       </Field>
-                      <Field label="Zakázaná činnost / odvětví *" hint={nonCompeteHint('nonCompeteScope')}>
-                        <input value={formData.nonCompeteScope} onChange={e => set('nonCompeteScope', e.target.value)} placeholder="Vývoj CRM softwaru pro pojišťovny v ČR" aria-label="Zakázaná činnost / odvětví" className={inputClass} />
+                      <Field label="Zakázaná činnost / odvětví *">
+                        <input name="nonCompeteScope" value={formData.nonCompeteScope} onChange={e => set('nonCompeteScope', e.target.value)} placeholder="Vývoj CRM softwaru pro pojišťovny v ČR" aria-label="Zakázaná činnost / odvětví" className={inputClass} />
                       </Field>
-                      <Field label="Územní rozsah *" hint={nonCompeteHint('nonCompeteTerritory')}>
-                        <input value={formData.nonCompeteTerritory} onChange={e => set('nonCompeteTerritory', e.target.value)} placeholder="Česká republika" aria-label="Územní rozsah" className={inputClass} />
+                      <Field label="Územní rozsah *">
+                        <input name="nonCompeteTerritory" value={formData.nonCompeteTerritory} onChange={e => set('nonCompeteTerritory', e.target.value)} placeholder="Česká republika" aria-label="Územní rozsah" className={inputClass} />
                       </Field>
                     </div>
                   )}
@@ -393,16 +406,20 @@ export default function NdaBuilderPage() {
                 documentLabel="NDA smlouva"
                 onUpgrade={() => setFormData((prev) => ({ ...prev, tier: 'complete', notaryUpsell: true }))}
               />
+              <BuilderIssuesNotice />
+              {issues.length === 0 && (
+                <BasicTierNotice contractType="nda" tier={formData.tier} data={formData} />
+              )}
               <button
                 type="button"
                 data-builder-generate=""
-                onClick={() => setShowPreviewModal(true)}
+                onClick={openCheckout}
                 className="site-button-primary w-full"
               >
                 Vygenerovat smlouvu
               </button>
               <p className="mt-3 text-center text-sm leading-6 text-sand-dim">
-                Zobrazí se náhled dokumentu připraveného k odemčení
+                V dalším kroku uvidíte konečnou cenu a podmínky
               </p>
             </BuilderCheckoutPanel>
           </aside>
@@ -416,11 +433,13 @@ export default function NdaBuilderPage() {
           onTierChange={(t) => setFormData((prev) => ({ ...prev, tier: t }))}
           contractType="nda"
           onPay={handleSubmit}
+          contractData={formData}
+          error={paymentError}
           isProcessing={isProcessing}
           onClose={() => setShowPreviewModal(false)}
         />
       )}
-    </>
+    </BuilderIssuesProvider>
   );
 }
 

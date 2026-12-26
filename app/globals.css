@@ -12,7 +12,7 @@ body:has([data-localized-builder-shell]) [data-site-footer="global"] {
   /* Revize tohoto souboru. Při každé změně globals.css zvedněte hodnotu —
      scripts/build-integrity-check.mjs po buildu ověří, že zkompilované CSS
      nese aktuální revizi (ochrana proti zastaralé build cache). */
-  --sh-css-revision: sh20261222g;
+  --sh-css-revision: sh20261226d;
 
   /* ─── Paleta (DESIGN.md › Paleta) ──────────────────────────────────────── */
   --navy: #0b1a30;
@@ -132,11 +132,21 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* Dokud je vidět lišta cookies, patička ani psané pole pod ní nezmizí. */
+html:has([data-cookie-banner]) { scroll-padding-bottom: 11.5rem; }
+html:has([data-cookie-banner]) body { padding-bottom: 11.5rem; }
+@media (min-width: 768px) {
+  html:has([data-cookie-banner]) { scroll-padding-bottom: 8.5rem; }
+  html:has([data-cookie-banner]) body { padding-bottom: 8.5rem; }
+}
+
 body {
   background: var(--navy);
   color: var(--sand);
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   min-height: 100vh;
+  /* Dlouhé slovo nebo adresa se při zvětšeném písmu zalomí, místo aby roztáhlo stránku. */
+  overflow-wrap: break-word;
 }
 
 ::selection {
@@ -242,6 +252,7 @@ body {
   .fold[open] > summary::after { transform: translateY(2px) rotate(225deg); }
   .fold > summary:hover .fold__title { color: var(--gold-light); }
   .fold__title {
+    min-width: 0;
     display: block;
     font-size: 1.0625rem;
     font-weight: 500;
@@ -482,6 +493,7 @@ h2:is(.text-xs, .text-sm, .text-base, .text-lg, .text-xl) {
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--sand);
+  overflow-wrap: anywhere;
 }
 .site-input,
 .site-textarea {
@@ -510,13 +522,17 @@ h2:is(.text-xs, .text-sm, .text-base, .text-lg, .text-xl) {
    sections only when they need them. */
 .builder-mobile-disclosure > .builder-mobile-disclosure-summary {
   display: flex;
+  flex-wrap: wrap;
+  min-height: 2.75rem;
   cursor: pointer;
   list-style: none;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.25rem 1rem;
   color: var(--cream);
 }
+/* Popisek akce se zalomí pod název, až když se vedle něj při zvětšeném písmu nevejde. */
+.builder-mobile-disclosure > .builder-mobile-disclosure-summary > :first-child { flex: 1 1 8rem; min-width: 0; }
 .builder-mobile-disclosure > .builder-mobile-disclosure-summary::-webkit-details-marker { display: none; }
 .builder-mobile-disclosure-index {
   display: block;
@@ -574,8 +590,13 @@ h2:is(.text-xs, .text-sm, .text-base, .text-lg, .text-xl) {
   font-size: 1.375rem;
   line-height: 1.3;
   color: var(--gold);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Nejužší telefony: celý název vedle tří tlačítek. */
+@media (max-width: 343px) { .site-shell__brand-name { font-size: 1.1875rem; } }
 .site-shell__mark { display: none; }
 
 .site-shell__search,
@@ -633,6 +654,8 @@ h2:is(.text-xs, .text-sm, .text-base, .text-lg, .text-xl) {
   animation: shell-sheet-in 280ms var(--ease-out);
 }
 .site-shell__sheet-head { display: flex; align-items: center; justify-content: space-between; padding-left: 0.75rem; }
+.site-shell__sheet-head .site-shell__icon-button { flex-shrink: 0; }
+.site-shell__sheet .site-shell__label { white-space: normal; }
 .site-shell__sheet-nav { display: flex; flex-direction: column; gap: 1.25rem; }
 @keyframes shell-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes shell-sheet-in { from { transform: translate3d(-100%, 0, 0); } to { transform: none; } }

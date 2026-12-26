@@ -74,7 +74,7 @@ export default function BuilderHeader({
           <span className="truncate text-sand">{docType}</span>
           {note ? <span className="hidden text-sand-dim md:inline">{note}</span> : null}
         </div>
-        <div className="flex shrink-0 items-center gap-5">
+        <div className="flex flex-wrap items-center gap-x-5">
           {badge ? <span className="text-sand-dim">{badge}</span> : null}
           <Link href={backHref} prefetch={false} className="flex min-h-11 items-center text-sand transition-colors hover:text-cream">
             {copy.back}

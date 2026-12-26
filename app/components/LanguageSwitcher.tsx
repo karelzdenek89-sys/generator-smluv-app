@@ -32,9 +32,12 @@ export default function LanguageSwitcher({
     }
     document.addEventListener('mousedown', onDoc);
     document.addEventListener('keydown', onEsc);
+    const onBack = () => setOpen(false);
+    window.addEventListener('popstate', onBack);
     return () => {
       document.removeEventListener('mousedown', onDoc);
       document.removeEventListener('keydown', onEsc);
+      window.removeEventListener('popstate', onBack);
     };
   }, [open]);
 
@@ -100,8 +103,8 @@ export default function LanguageSwitcher({
                 onClick={() => setOpen(false)}
                 className={
                   isCurrent
-                    ? 'flex items-center gap-2 min-h-10 rounded-md px-3 py-2 text-sm text-cream bg-navy-high'
-                    : 'flex items-center gap-2 min-h-10 rounded-md px-3 py-2 text-sm text-sand hover:bg-navy-high hover:text-cream'
+                    ? 'flex items-center gap-2 min-h-11 rounded-md px-3 py-2 text-sm text-cream bg-navy-high'
+                    : 'flex items-center gap-2 min-h-11 rounded-md px-3 py-2 text-sm text-sand hover:bg-navy-high hover:text-cream'
                 }
               >
                 <span aria-hidden className="text-base">{m.flag}</span>

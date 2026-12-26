@@ -56,13 +56,13 @@ export default function KontaktPage() {
       lead="Máte dotaz k objednávce, fakturaci, reklamaci nebo technickému zpřístupnění dokumentu? Napište nám, odpovídáme zpravidla do 2 pracovních dnů."
     >
       <PortalStack>
-        <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
           <ContactForm />
 
           <div className="space-y-8">
             <section aria-labelledby="contact-email-title">
               <h2 id="contact-email-title" className="text-xl">Přímo e-mailem</h2>
-              <a href="mailto:info@smlouvahned.cz" className="link-gold-elegant mt-1 inline-flex min-h-11 items-center text-lg">info@smlouvahned.cz</a>
+              <a href="mailto:info@smlouvahned.cz" className="link-gold-elegant mt-1 inline-flex min-h-11 items-center [overflow-wrap:anywhere] text-lg">info@smlouvahned.cz</a>
               <p className="text-base leading-relaxed text-sand">Objednávky, reklamace, technická podpora. Obvykle do 2 pracovních dnů, Po–Pá.</p>
             </section>
             <p className="border-t border-gold/15 pt-6 text-sm leading-relaxed text-sand-dim">

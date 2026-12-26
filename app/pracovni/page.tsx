@@ -3,9 +3,14 @@
 import React, { use, useEffect, useId, useMemo, useState } from 'react';
 import type { CheckoutAuthorization } from '@/lib/checkout-authorization';
 import { useBuilderDraft } from '@/lib/use-builder-draft';
+import { usePackageKeyFromUrl } from '@/lib/use-package-key';
 import ContractPreview from '@/app/components/ContractPreview';
 import ContractLandingSection from '@/app/components/ContractLandingSection';
 import BuilderCheckoutSummary from '@/app/components/BuilderCheckoutSummary';
+import BasicTierNotice from '@/app/components/BasicTierNotice';
+import { BuilderIssuesNotice, BuilderIssuesProvider, useBuilderCheckout, type BuilderIssue } from '@/app/components/BuilderIssues';
+import { isUnfinishedYear } from '@/lib/date-order';
+import { checkoutErrorMessage, leaveCheckout, requestCheckoutUrl } from '@/lib/checkout-client';
 import BuilderTierSelector from '@/app/components/BuilderTierSelector';
 import type { StoredContractData } from '@/lib/contracts';
 import PaymentModal from '@/app/components/LazyPaymentModal';
@@ -44,6 +49,15 @@ import {
   builderSectionClass,
 } from '@/app/components/BuilderFormParts';
 
+/** Bez těchto údajů objednávka neprojde; právě ony nesou hvězdičku. */
+const REQUIRED_FIELDS = [
+  'employerName', 'employeeName', 'jobTitle', 'workPlace', 'startDate', 'endDate', 'salary', 'hourlyRate',
+] as const;
+const REQUIRED_PACKAGE_FIELDS = [
+  ...REQUIRED_FIELDS, 'employerAddress', 'employeeAddress', 'socialSecurityAuthority', 'payMethod',
+  'professionalDevelopment', 'overtimeRules', 'collectiveAgreement', 'workEquipment', 'remoteWorkPlace', 'remoteWorkSchedule',
+] as const;
+
 type FormData = {
   partnerUserRole: PartnerUserRole;
   employerName: string; employerIco: string; employerAddress: string; employerEmail: string;
@@ -69,11 +83,12 @@ const inputClass = 'site-input';
 const cardClass = builderSectionClass;
 
 function PracovniPageContent() {
-  const [packageKeyFromUrl, setPackageKeyFromUrl] = useState<string | null>(null);
+  const packageKeyFromUrl = usePackageKeyFromUrl();
   const trialWarningId = useId();
   const builderLocale = useBuilderLocale();
   const ui = useMemo(() => getEmploymentFormUi(builderLocale), [builderLocale]);
   const packageConfig = getThematicPackageConfig(packageKeyFromUrl);
+  const packageKey = packageConfig?.key ?? null;
   // Nabídka balíčku musí být v jazyce builderu; v nepodporovaném jazyce se
   // nevykreslí vůbec, aby cizojazyčný zákazník neviděl český upsell.
   const packageUpsell = useMemo(
@@ -118,13 +133,7 @@ function PracovniPageContent() {
       tier: 'basic' as const,
     };
   });
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [showPreviewModal, setShowPreviewModal] = useState(false);
   const [generateAttempted, setGenerateAttempted] = useState(false);
-
-  useEffect(() => {
-    setPackageKeyFromUrl(new URLSearchParams(window.location.search).get('package'));
-  }, []);
 
   useEffect(() => {
     if (!isEmployerStart) return;
@@ -170,70 +179,86 @@ function PracovniPageContent() {
       return buildExpatPreviewSections('employment', builderLocale, {
         ...form,
         contractType: 'employment',
-        packageKey: packageConfig?.key ?? null,
+        packageKey,
       } as StoredContractData);
     } catch {
       return [];
     }
-  }, [form, builderLocale, packageConfig?.key]);
+  }, [form, builderLocale, packageKey]);
+
+  const issues = useMemo(() => {
+    const list: BuilderIssue[] = [];
+    if (!form.employerName?.trim()) list.push({ field: 'employerName', label: validationFields.employerName });
+    if (isEmployerStart && !form.employerAddress.trim()) list.push({ field: 'employerAddress', label: ui.fields.employerAddress });
+    if (!form.employeeName?.trim()) list.push({ field: 'employeeName', label: validationFields.employeeName });
+    if (isEmployerStart && !form.employeeAddress.trim()) list.push({ field: 'employeeAddress', label: ui.fields.employeeAddress });
+    if (!form.jobTitle?.trim()) list.push({ field: 'jobTitle', label: validationFields.jobTitle });
+    if (!form.workPlace?.trim()) list.push({ field: 'workPlace', label: validationFields.workPlace });
+    if (!form.startDate) list.push({ field: 'startDate', label: validationFields.startDate });
+    if (form.employmentType === 'fixed' && !form.endDate) list.push({ field: 'endDate', label: ui.fields.endDate });
+    const payField = form.salaryType === 'hourly' ? 'hourlyRate' : 'salary';
+    if (!form[payField]) list.push({ field: payField, label: validationFields.salary });
+    if (isEmployerStart) {
+      const packageFields = [
+        'socialSecurityAuthority', 'payMethod', 'professionalDevelopment', 'overtimeRules', 'collectiveAgreement', 'workEquipment',
+        ...(usesRemoteWork ? (['remoteWorkPlace', 'remoteWorkSchedule'] as const) : []),
+      ] as const;
+      for (const field of packageFields) {
+        if (!form[field].trim()) list.push({ field, label: ui.fields[field] });
+      }
+    }
+    return list;
+  }, [form, isEmployerStart, usesRemoteWork, ui.fields, validationFields]);
+
+  const invalidFields = useMemo(
+    () => risk.warnings.flatMap(({ blocking, field, text }) => (blocking && field
+      ? [{ field, message: text, quiet: field === 'endDate' && isUnfinishedYear(form.endDate) }]
+      : [])),
+    [form.endDate, risk.warnings],
+  );
+
+  const {
+    issuesState,
+    isProcessing,
+    setIsProcessing,
+    showPreviewModal,
+    setShowPreviewModal,
+    paymentError,
+    setPaymentError,
+    checkForm,
+  } = useBuilderCheckout(issues, builderLocale, {
+    required: isEmployerStart ? REQUIRED_PACKAGE_FIELDS : REQUIRED_FIELDS,
+    invalid: invalidFields,
+  });
+
+  const blockingMessages = risk.warnings.filter((warning) => warning.blocking).map((warning) => warning.text);
 
   const handlePayment = async (addOns: string[], authorization: CheckoutAuthorization) => {
-    // Validace § 34 ZP — pracovní smlouva BEZ druhu práce, místa a dne nástupu
-    // je ze zákona neplatná. Tato pole jsou zde tvrdě povinná.
-    const missing: string[] = [];
-    if (!form.employerName?.trim()) missing.push(validationFields.employerName);
-    if (!form.employeeName?.trim()) missing.push(validationFields.employeeName);
-    if (!form.jobTitle?.trim()) missing.push(validationFields.jobTitle);
-    if (!form.workPlace?.trim()) missing.push(validationFields.workPlace);
-    if (!form.startDate) missing.push(validationFields.startDate);
-    if (form.employmentType === 'fixed' && !form.endDate) missing.push(ui.fields.endDate);
-    const activePay = form.salaryType === 'hourly' ? form.hourlyRate : form.salary;
-    if (!activePay) missing.push(validationFields.salary);
-    if (isEmployerStart) {
-      if (!form.employerAddress.trim()) missing.push(ui.fields.employerAddress);
-      if (!form.employeeAddress.trim()) missing.push(ui.fields.employeeAddress);
-      if (!form.professionalDevelopment.trim()) missing.push(ui.fields.professionalDevelopment);
-      if (!form.overtimeRules.trim()) missing.push(ui.fields.overtimeRules);
-      if (!form.collectiveAgreement.trim()) missing.push(ui.fields.collectiveAgreement);
-      if (!form.socialSecurityAuthority.trim()) missing.push(ui.fields.socialSecurityAuthority);
-      if (!form.payMethod.trim()) missing.push(ui.fields.payMethod);
-      if (!form.workEquipment.trim()) missing.push(ui.fields.workEquipment);
-      if (usesRemoteWork && !form.remoteWorkPlace.trim()) missing.push(ui.fields.remoteWorkPlace);
-      if (usesRemoteWork && !form.remoteWorkSchedule.trim()) missing.push(ui.fields.remoteWorkSchedule);
-    }
-    if (missing.length > 0) {
-      alert(`${ui.form.validationPrefix} ${missing.join(', ')}.`);
+    if (issues.length > 0 || blockingMessages.length > 0) {
+      setShowPreviewModal(false);
+      checkForm();
       return;
     }
-    const blockingWarnings = risk.warnings.filter((warning) => warning.blocking);
-    if (blockingWarnings.length > 0) {
-      alert(blockingWarnings.map((warning) => warning.text).join('\n'));
-      return;
-    }
+    setPaymentError(null);
     try {
       setIsProcessing(true);
-      const res = await fetch('/api/checkout', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contractType: 'employment', deliveryEmail: authorization.deliveryEmail, consent: authorization.consent, analyticsConsentGranted: authorization.analyticsConsentGranted, analyticsAttribution: authorization.analyticsAttribution, annexLanguage: authorization.annexLanguage, tier: packageConfig?.defaultTier ?? form.tier, packageKey: packageConfig?.key ?? null, addOns, notaryUpsell: packageConfig ? true : form.tier !== 'basic', lang: builderLocale, payload: { ...form, contractType: 'employment', packageKey: packageConfig?.key ?? null, lang: builderLocale } }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data?.url) throw new Error();
-      window.location.href = data.url;
-    } catch {
-      alert(ui.form.paymentError);
+      leaveCheckout(await requestCheckoutUrl({ contractType: 'employment', deliveryEmail: authorization.deliveryEmail, consent: authorization.consent, analyticsConsentGranted: authorization.analyticsConsentGranted, analyticsAttribution: authorization.analyticsAttribution, annexLanguage: authorization.annexLanguage, tier: packageConfig?.defaultTier ?? form.tier, packageKey: packageConfig?.key ?? null, addOns, notaryUpsell: packageConfig ? true : form.tier !== 'basic', lang: builderLocale, payload: { ...form, contractType: 'employment', packageKey: packageConfig?.key ?? null, lang: builderLocale } }, builderLocale));
+    } catch (error) {
+      setPaymentError(checkoutErrorMessage(error, builderLocale));
       setIsProcessing(false);
     }
   };
 
-  const blockingMessages = risk.warnings.filter((warning) => warning.blocking).map((warning) => warning.text);
   const openPreview = () => {
     setGenerateAttempted(true);
-    if (blockingMessages.length > 0) return;
+    const formComplete = checkForm();
+    if (!formComplete || blockingMessages.length > 0) return;
+    setPaymentError(null);
     setShowPreviewModal(true);
   };
 
   return (
-    <>
+    <BuilderIssuesProvider value={issuesState}>
       <main className="site-page contract-builder pb-24">
         <BuilderHeader docType={ui.header.docType} brand={ui.header.brand} locale={builderLocale} />
 
@@ -291,7 +316,7 @@ function PracovniPageContent() {
                 <SectionTitle title={ui.sections.employer.title} subtitle={ui.sections.employer.subtitle} />
                 <div className="grid sm:grid-cols-2 gap-5">
                   <Field label={ui.fields.employerName}><input className={inputClass} name="employerName" value={form.employerName} onChange={set} placeholder={ui.page.placeholders.employerName} required /></Field>
-                  <Field label={ui.fields.employerIco}><input className={inputClass} name="employerIco" value={form.employerIco} onChange={set} placeholder={ui.page.placeholders.employerIco} /></Field>
+                  <Field label={ui.fields.employerIco}><input inputMode="numeric" className={inputClass} name="employerIco" value={form.employerIco} onChange={set} placeholder={ui.page.placeholders.employerIco} /></Field>
                   <Field label={ui.fields.employerAddress}><input className={inputClass} name="employerAddress" value={form.employerAddress} onChange={set} placeholder={ui.page.placeholders.employerAddress} /></Field>
                   <Field label={ui.fields.employerEmail}><input className={inputClass} name="employerEmail" value={form.employerEmail} onChange={set} type="email" placeholder={ui.page.placeholders.employerEmail} /></Field>
                 </div>
@@ -522,8 +547,12 @@ function PracovniPageContent() {
                   ]}
                 />
               )}
-              {generateAttempted && (
+              {generateAttempted && issues.length === 0 && (
                 <BuilderBlockingNotice locale={builderLocale} messages={blockingMessages} />
+              )}
+              <BuilderIssuesNotice />
+              {issues.length === 0 && (
+                <BasicTierNotice contractType="employment" tier={form.tier} packageKey={packageConfig?.key} data={form} locale={builderLocale} />
               )}
               <button
                 type="button"
@@ -550,11 +579,13 @@ function PracovniPageContent() {
           contractType="employment"
           lang={builderLocale}
           onPay={handlePayment}
+          contractData={form}
+          error={paymentError}
           isProcessing={isProcessing}
           onClose={() => setShowPreviewModal(false)}
         />
       )}
-    </>
+    </BuilderIssuesProvider>
   );
 }
 

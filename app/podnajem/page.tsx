@@ -3,10 +3,14 @@
 import type { CheckoutAuthorization } from '@/lib/checkout-authorization';
 import { useBuilderDraft } from '@/lib/use-builder-draft';
 import { getPriceRevealCopy } from '@/lib/price-reveal-copy';
-import React, { use, useMemo, useState } from 'react';
+import React, { use, useMemo } from 'react';
 import ContractLandingSection from '@/app/components/ContractLandingSection';
 import ContractPreview from '@/app/components/ContractPreview';
 import BuilderCheckoutSummary from '@/app/components/BuilderCheckoutSummary';
+import BasicTierNotice from '@/app/components/BasicTierNotice';
+import { BuilderIssuesNotice, BuilderIssuesProvider, useBuilderCheckout, type BuilderIssue } from '@/app/components/BuilderIssues';
+import { checkoutErrorMessage, leaveCheckout, requestCheckoutUrl } from '@/lib/checkout-client';
+import { DATE_ORDER_MESSAGE, isEndBeforeStart, isUnfinishedYear } from '@/lib/date-order';
 import BuilderTierSelector from '@/app/components/BuilderTierSelector';
 import type { StoredContractData } from '@/lib/contracts';
 import { getSubleaseFormUi } from '@/lib/i18n/expat-builder-forms';
@@ -35,6 +39,11 @@ import {
   builderLayoutClass,
   builderSectionClass,
 } from '@/app/components/BuilderFormParts';
+
+/** Bez těchto údajů objednávka neprojde; právě ony nesou hvězdičku. */
+const REQUIRED_FIELDS = [
+  'landlordName', 'tenantName', 'flatAddress', 'startDate', 'endDate', 'rentAmount',
+] as const;
 
 type FormData = {
   landlordName: string; landlordId: string; landlordAddress: string; landlordEmail: string;
@@ -82,8 +91,6 @@ function PodnajemuPageContent() {
     tier: 'basic',
     disputeResolution: 'court' as const,
   });
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [showPreviewModal, setShowPreviewModal] = useState(false);
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value, type } = e.target;
     const val = type === 'checkbox' ? (e.target as HTMLInputElement).checked : value;
@@ -122,65 +129,70 @@ function PodnajemuPageContent() {
     }
   }, [form, builderLocale]);
 
-  const handlePayment = async (addOns: string[], authorization: CheckoutAuthorization) => {
-    const missing: string[] = [];
-    if (!form.landlordName.trim()) missing.push(validationFields.landlordName);
-    if (!form.tenantName.trim()) missing.push(validationFields.tenantName);
-    if (!form.flatAddress.trim()) missing.push(validationFields.flatAddress);
-    if (!isValidMoney(form.rentAmount)) missing.push(validationFields.rentAmount);
+  const issues = useMemo(() => {
+    const list: BuilderIssue[] = [];
+    if (!form.landlordName.trim()) list.push({ field: 'landlordName', label: validationFields.landlordName });
+    if (!form.tenantName.trim()) list.push({ field: 'tenantName', label: validationFields.tenantName });
+    if (!form.flatAddress.trim()) list.push({ field: 'flatAddress', label: validationFields.flatAddress });
     if (!form.startDate) {
-      missing.push(
-        builderLocale === 'cs'
-          ? 'datum začátku podnájmu'
-          : builderLocale === 'en'
-            ? 'sublease start date'
-            : 'дату початку піднайму',
-      );
+      list.push({
+        field: 'startDate',
+        label: { cs: 'datum začátku podnájmu', en: 'sublease start date', ua: 'дата початку піднайму' }[builderLocale],
+      });
     }
-    if (form.duration === 'fixed' && !form.endDate) {
-      missing.push(
-        builderLocale === 'cs'
-          ? 'datum konce podnájmu'
-          : builderLocale === 'en'
-            ? 'sublease end date'
-            : 'дату закінчення піднайму',
-      );
+    if (form.duration === 'fixed') {
+      const label = { cs: 'datum konce podnájmu', en: 'sublease end date', ua: 'дата закінчення піднайму' }[builderLocale];
+      if (!form.endDate) list.push({ field: 'endDate', label });
+      else if (isEndBeforeStart(form.startDate, form.endDate)) {
+        list.push({ field: 'endDate', label, message: DATE_ORDER_MESSAGE[builderLocale], quiet: isUnfinishedYear(form.endDate) });
+      }
     }
-    if (missing.length > 0) {
-      alert(`${ui.form.validationPrefix} ${missing.join(', ')}.`);
+    if (!isValidMoney(form.rentAmount)) list.push({ field: 'rentAmount', label: validationFields.rentAmount });
+    return list;
+  }, [form, validationFields, builderLocale]);
+
+  const {
+    issuesState,
+    isProcessing,
+    setIsProcessing,
+    showPreviewModal,
+    setShowPreviewModal,
+    paymentError,
+    setPaymentError,
+    checkForm,
+    openCheckout,
+  } = useBuilderCheckout(issues, builderLocale, { required: REQUIRED_FIELDS });
+
+  const handlePayment = async (addOns: string[], authorization: CheckoutAuthorization) => {
+    if (issues.length > 0) {
+      setShowPreviewModal(false);
+      checkForm();
       return;
     }
-
+    setPaymentError(null);
     setIsProcessing(true);
     try {
-      const res = await fetch('/api/checkout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contractType: 'sublease',
-          deliveryEmail: authorization.deliveryEmail,
-          consent: authorization.consent,
-          analyticsConsentGranted: authorization.analyticsConsentGranted,
-          analyticsAttribution: authorization.analyticsAttribution,
-          annexLanguage: authorization.annexLanguage,
-          tier: form.tier,
-          addOns,
-          notaryUpsell: form.tier !== 'basic',
-          lang: builderLocale,
-          payload: { ...form, contractType: 'sublease', lang: builderLocale },
-        }),
-      });
-      const data = await res.json();
-      if (data.url) window.location.href = data.url;
-      else throw new Error(data.error || 'Nepodařilo se vytvořit platbu.');
-    } catch (err) {
-      alert(err instanceof Error ? err.message : ui.form.paymentError);
+      leaveCheckout(await requestCheckoutUrl({
+        contractType: 'sublease',
+        deliveryEmail: authorization.deliveryEmail,
+        consent: authorization.consent,
+        analyticsConsentGranted: authorization.analyticsConsentGranted,
+        analyticsAttribution: authorization.analyticsAttribution,
+        annexLanguage: authorization.annexLanguage,
+        tier: form.tier,
+        addOns,
+        notaryUpsell: form.tier !== 'basic',
+        lang: builderLocale,
+        payload: { ...form, contractType: 'sublease', lang: builderLocale },
+      }, builderLocale));
+    } catch (error) {
+      setPaymentError(checkoutErrorMessage(error, builderLocale));
       setIsProcessing(false);
     }
   };
 
   return (
-    <>
+    <BuilderIssuesProvider value={issuesState}>
       <main className="site-page contract-builder pb-24">
         <BuilderHeader docType={ui.header.docType} brand={ui.header.brand} locale={builderLocale} badge={getPriceRevealCopy(builderLocale).short} />
 
@@ -387,10 +399,14 @@ function PodnajemuPageContent() {
                 documentLabel={ui.form.documentLabel}
                 onUpgrade={() => setForm((prev) => ({ ...prev, tier: 'complete' }))}
               />
+              <BuilderIssuesNotice />
+              {issues.length === 0 && (
+                <BasicTierNotice contractType="sublease" tier={form.tier} data={form} locale={builderLocale} />
+              )}
               <button
                 type="button"
                 data-builder-generate=""
-                onClick={() => setShowPreviewModal(true)}
+                onClick={openCheckout}
                 className="site-button-primary w-full"
               >
                 {ui.form.generate.replace(/\s*→$/, '')}
@@ -411,11 +427,13 @@ function PodnajemuPageContent() {
           contractType="sublease"
           lang={builderLocale}
           onPay={handlePayment}
+          contractData={form}
+          error={paymentError}
           isProcessing={isProcessing}
           onClose={() => setShowPreviewModal(false)}
         />
       )}
-    </>
+    </BuilderIssuesProvider>
   );
 }
 

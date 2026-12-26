@@ -18,7 +18,7 @@ export function txt(value: unknown, fallback: string = EMPTY): string {
   if (value === null || value === undefined) return fallback;
   const str = String(value).trim();
   if (str === '') return fallback;
-  return str.length > 1000 ? `${str.substring(0, 1000)}…` : str;
+  return str;
 }
 
 /** Mirrors the Czech `formatAmount` (cs-CZ digit grouping, em dash when empty). */

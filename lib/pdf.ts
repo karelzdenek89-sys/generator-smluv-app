@@ -1,3 +1,4 @@
+import { buildLoanSchedule, loanScheduleSummary, LEGACY_LOAN_SCHEDULE_VERSION, LOAN_SCHEDULE_NOTE, LOAN_SCHEDULE_SUBTITLE } from './loan-schedule';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
@@ -100,7 +101,11 @@ function stableSerialize(value: unknown): string {
 }
 
 function buildDocumentTrace(data: StoredContractData): { docId: string; hash: string } {
-  const hash = createHash('sha256').update(stableSerialize(data)).digest('hex').toUpperCase();
+  // Objednávky z doby před verzováním splátek tento klíč neměly. Do otisku proto nesmí,
+  // jinak by znovu stažená smlouva nesla jiné ID než ta podepsaná.
+  const { loanScheduleVersion, ...rest } = data;
+  const traced = loanScheduleVersion === LEGACY_LOAN_SCHEDULE_VERSION ? rest : data;
+  const hash = createHash('sha256').update(stableSerialize(traced)).digest('hex').toUpperCase();
   const year = new Date().getFullYear();
   const shortHash = hash.slice(0, 12);
   return {
@@ -628,30 +633,65 @@ function renderExpatTranslationAnnex(
     y += 4;
     y = drawSectionTitle(doc, section.title, y, contentWidth, false);
 
-    const bodyLines = section.body.slice(0, 80);
-    for (let i = 0; i < bodyLines.length; i++) {
-      const raw = bodyLines[i] != null ? String(bodyLines[i]) : '';
-      const safe = raw.length > 800 ? `${raw.substring(0, 800)}…` : raw.trim() || ' ';
-      const split = doc.splitTextToSize(safe, contentWidth);
-      const lh = split.length * BODY_LEAD + 2;
-      const isLast = i === bodyLines.length - 1;
-      const needsBreak = isLast ? y + lh > 268 : y + lh + 8 > 268;
-
-      if (needsBreak) {
-        doc.addPage();
-        drawHeader(doc, meta.header, false, docId);
-        y = 22;
-        doc.setFont('Roboto', 'normal');
-        doc.setFontSize(10);
-        doc.setTextColor(BODY_R, BODY_G, BODY_B);
-      }
-
-      doc.text(split, MARGIN, y, { align: 'justify', maxWidth: contentWidth });
-      y += lh;
-    }
+    y = drawBodyLines(doc, section.body, y, contentWidth, 268, () => drawHeader(doc, meta.header, false, docId));
 
     y += SECTION_GAP;
   }
+}
+
+/** Skutečný řádkový proklad jsPDF pro text velikosti 10 (BODY_LEAD je rezerva pro krátké odstavce). */
+const FLOW_LEAD = 4.2;
+
+function setBodyFont(doc: jsPDF): void {
+  doc.setFont('Roboto', 'normal');
+  doc.setFontSize(10);
+  doc.setTextColor(BODY_R, BODY_G, BODY_B);
+}
+
+/**
+ * Vysází odstavce sekce. Text zákazníka se nikdy nezkracuje: krátký odstavec se
+ * přesune na další stranu celý, dlouhý přes ni plynule přejde.
+ */
+function drawBodyLines(
+  doc: jsPDF,
+  body: readonly string[],
+  y: number,
+  contentWidth: number,
+  bottom: number,
+  drawPageHeader: () => void,
+): number {
+  const nextPage = () => {
+    doc.addPage();
+    drawPageHeader();
+    setBodyFont(doc);
+    y = 22;
+  };
+
+  body.forEach((line, index) => {
+    const raw = line != null ? String(line) : '';
+    const split: string[] = doc.splitTextToSize(raw.trim() || ' ', contentWidth);
+
+    if (raw.length <= 800 && split.length <= 12) {
+      const height = split.length * BODY_LEAD + 2;
+      if (y + height + (index === body.length - 1 ? 0 : 8) > bottom) nextPage();
+      doc.text(split, MARGIN, y, { align: 'justify', maxWidth: contentWidth });
+      y += height;
+      return;
+    }
+
+    for (let offset = 0; offset < split.length;) {
+      if (y + 3 * FLOW_LEAD > bottom) nextPage();
+      const count = Math.min(split.length - offset, Math.floor((bottom - y) / FLOW_LEAD) + 1);
+      for (const text of split.slice(offset, offset + count)) {
+        doc.text(text, MARGIN, y);
+        y += FLOW_LEAD;
+      }
+      offset += count;
+    }
+    y += BODY_LEAD - FLOW_LEAD + 2;
+  });
+
+  return y;
 }
 
 // ─────────────────────────────────────────────
@@ -828,48 +868,8 @@ function drawLoanSchedule(
   const pageWidth = doc.internal.pageSize.getWidth();
   const contentWidth = pageWidth - MARGIN * 2;
 
-  const principal = Number(data.loanAmount);
-  const installmentAmount = Number(data.installmentAmount);
-  const installmentCount = Math.min(Math.max(Math.trunc(Number(data.installmentCount)), 1), 360);
-  const annualRate = Number(data.interestRate ?? 0);
-  const monthlyRate = annualRate / 12 / 100;
-  const firstDate = String(data.firstPaymentDate ?? '');
-
-  // Spočítej rozpad
-  type Row = { n: number; date: string; interest: number; principalPart: number; payment: number; balance: number };
-  const rows: Row[] = [];
-  let balance = principal;
-  let startDate: Date | null = null;
-  if (/^\d{4}-\d{2}-\d{2}$/.test(firstDate)) {
-    const [y, m, d] = firstDate.split('-').map(Number);
-    startDate = new Date(y, m - 1, d);
-  }
-  for (let i = 1; i <= installmentCount; i += 1) {
-    const interest = Math.max(0, Math.round(balance * monthlyRate));
-    let principalPart: number;
-    let payment: number;
-    if (i === installmentCount) {
-      // Poslední splátka — vyrovná zůstatek + úrok
-      principalPart = balance;
-      payment = principalPart + interest;
-    } else {
-      payment = installmentAmount;
-      principalPart = Math.max(0, payment - interest);
-      if (principalPart > balance) principalPart = balance;
-    }
-    balance = Math.max(0, balance - principalPart);
-    const date = startDate
-      ? new Date(startDate.getFullYear(), startDate.getMonth() + (i - 1), startDate.getDate()).toLocaleDateString('cs-CZ')
-      : `splátka ${i}`;
-    rows.push({ n: i, date, interest, principalPart, payment, balance });
-    if (balance <= 0 && i < installmentCount) {
-      // Předčasně doplaceno
-      break;
-    }
-  }
-
-  const totalPaid = rows.reduce((a, r) => a + r.payment, 0);
-  const totalInterest = rows.reduce((a, r) => a + r.interest, 0);
+  const schedule = buildLoanSchedule(data);
+  const { principal, rows, totalPaid, totalInterest } = schedule;
 
   doc.addPage();
   drawHeader(doc, contractTitle, false, docId);
@@ -886,7 +886,7 @@ function drawLoanSchedule(
   doc.setFont('Roboto', 'normal');
   doc.setFontSize(8);
   doc.setTextColor(META_R, META_G, META_B);
-  doc.text('Splátkový kalendář při řádném a včasném splácení dle čl. IV smlouvy o zápůjčce', MARGIN, y);
+  doc.text(LOAN_SCHEDULE_SUBTITLE, MARGIN, y);
   y += 8;
 
   // Souhrn
@@ -898,13 +898,7 @@ function drawLoanSchedule(
   doc.setFont('Roboto', 'normal');
   doc.setFontSize(8.5);
   doc.setTextColor(BODY_R, BODY_G, BODY_B);
-  const summaryParts = [
-    `Jistina: ${principal.toLocaleString('cs-CZ')} Kč`,
-    `Úroková sazba: ${annualRate.toLocaleString('cs-CZ', { maximumFractionDigits: 2 })} % p. a.`,
-    `Počet splátek: ${rows.length}`,
-    `Pravidelná splátka: ${installmentAmount.toLocaleString('cs-CZ')} Kč`,
-  ];
-  const summaryText = summaryParts.join('   ·   ');
+  const summaryText = loanScheduleSummary(schedule).join('   ·   ');
   doc.text(summaryText, MARGIN, y);
   y += 8;
 
@@ -976,8 +970,7 @@ function drawLoanSchedule(
   doc.setFont('Roboto', 'normal');
   doc.setFontSize(7.5);
   doc.setTextColor(META_R, META_G, META_B);
-  const note = 'Poznámka: Splátkový kalendář vychází z předpokladu, že splátky budou hrazeny řádně a včas podle sjednaných termínů. Při prodlení, předčasném splacení nebo mimořádných splátkách se výše úroků a zůstatku přepočítá podle skutečného data úhrady. Úrok je počítán z nesplaceného zůstatku jistiny měsíční sazbou (roční sazba / 12); při řádném splácení se každá splátka započítává nejprve na úroky. Výše poslední splátky je upravena tak, aby přesně odpovídala skutečně nesplacené jistině a úroku ke dni její splatnosti.';
-  const noteLines = doc.splitTextToSize(note, contentWidth);
+  const noteLines = doc.splitTextToSize(LOAN_SCHEDULE_NOTE, contentWidth);
   doc.text(noteLines, MARGIN, y);
 
   doc.setTextColor(0);
@@ -2490,28 +2483,7 @@ export async function renderContractPdf(input: StoredContractData): Promise<Buff
     y += 4;
     y = drawSectionTitle(doc, section.title, y, contentWidth, inProtocol);
 
-    const bodyLines = section.body.slice(0, 80);
-    for (let i = 0; i < bodyLines.length; i++) {
-      const raw  = bodyLines[i] != null ? String(bodyLines[i]) : '';
-      const safe = raw.length > 800 ? raw.substring(0, 800) + '…' : (raw.trim() || ' ');
-      const split = doc.splitTextToSize(safe, contentWidth);
-
-      const lh     = split.length * BODY_LEAD + 2;
-      const isLast = i === bodyLines.length - 1;
-      const needsBreak = isLast ? y + lh > 272 : y + lh + 8 > 272;
-
-      if (needsBreak) {
-        doc.addPage();
-        drawHeader(doc, meta.title, false, docId);
-        y = 22;
-        doc.setFont('Roboto', 'normal');
-        doc.setFontSize(10);
-        doc.setTextColor(BODY_R, BODY_G, BODY_B);
-      }
-
-      doc.text(split, MARGIN, y, { align: 'justify', maxWidth: contentWidth });
-      y += lh;
-    }
+    y = drawBodyLines(doc, section.body, y, contentWidth, 272, () => drawHeader(doc, meta.title, false, docId));
 
     y += SECTION_GAP;
   }

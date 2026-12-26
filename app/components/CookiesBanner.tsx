@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useBuilderLocale } from '@/app/components/BuilderLocaleNotice';
-import { getLocaleFromPathname, type AppLocale } from '@/lib/locale';
+import { getLocaleFromPathname, readQueryLocaleFromBrowser, type AppLocale } from '@/lib/locale';
 import { privacyHref } from '@/lib/legal/links';
 import { isGoogleAnalyticsConfigured } from '@/lib/google-analytics';
 import {
@@ -53,7 +53,7 @@ const COPY: Record<AppLocale, BannerCopy> = {
 const FOCUS_RING = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-light';
 
 /** Obě volby mají záměrně stejnou váhu. */
-const CHOICE_BUTTON = `min-h-11 whitespace-nowrap rounded-lg border border-[var(--line-strong)] px-3 text-sm font-medium text-cream transition-colors hover:border-gold hover:text-gold-light ${FOCUS_RING}`;
+const CHOICE_BUTTON = `min-h-11 rounded-lg border border-[var(--line-strong)] px-2 py-1.5 text-sm font-medium leading-tight text-cream transition-colors hover:border-gold hover:text-gold-light ${FOCUS_RING}`;
 
 export default function CookiesBanner() {
   const pathname = usePathname();
@@ -61,7 +61,8 @@ export default function CookiesBanner() {
   const [visible, setVisible] = useState(false);
   const focusOnOpen = useRef(false);
   const firstButton = useRef<HTMLButtonElement>(null);
-  const locale = getLocaleFromPathname(pathname, builderLocale);
+  // Lišta se kreslí až v prohlížeči, takže čtení adresy nerozhodí hydrataci.
+  const locale = getLocaleFromPathname(pathname, (visible ? readQueryLocaleFromBrowser() : null) ?? builderLocale);
   const copy = COPY[locale];
   const text = isGoogleAnalyticsConfigured() ? copy.textWithGoogleAnalytics : copy.text;
 
@@ -100,9 +101,10 @@ export default function CookiesBanner() {
       role="dialog"
       aria-live="polite"
       aria-label={copy.ariaLabel}
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-50 px-3 py-3 sm:px-4 lg:left-[var(--shell-offset)]"
+      data-cookie-banner
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-50 px-3 py-2 sm:px-4 sm:py-3 lg:left-[var(--shell-offset)]"
     >
-      <div className="lg-panel pointer-events-auto mx-auto flex max-w-4xl flex-col gap-3 rounded-2xl px-4 py-3 md:flex-row md:items-center md:gap-6 md:px-5">
+      <div className="lg-panel pointer-events-auto mx-auto flex max-w-4xl flex-col gap-2 rounded-2xl px-4 py-2.5 sm:gap-3 sm:py-3 md:flex-row md:items-center md:gap-6 md:px-5">
         <p className="flex-1 text-xs leading-[1.45] text-sand sm:text-sm">
           {text}{' '}
           <Link
