@@ -18,6 +18,7 @@ import { buildLoanSchedule, LEGACY_LOAN_SCHEDULE_VERSION } from '../lib/loan-sch
 import { renderContractPdf } from '../lib/pdf';
 import { extractPdfText } from '../lib/pdf-text';
 import { freeDocumentKey } from '../lib/free-documents';
+import { hasExpatTranslationAnnex } from '../lib/i18n/expat-translation-registry';
 import { redis } from '../lib/redis';
 import { stripe } from '../lib/stripe';
 
@@ -40,9 +41,10 @@ const LONG_FIELDS: Array<{ type: ContractType; fields: string[]; data: Record<st
   { type: 'cooperation', fields: ['cooperationDetails', 'partyAContribution', 'partyBContribution'], data: { partyAName: 'Alfa s.r.o.', partyBName: 'Beta s.r.o.', cooperationDescription: 'Projekt', cooperationGoal: 'Prodej', feeMode: 'fixed', fixedFee: '20000' } },
 ];
 
-async function docxText(data: StoredContractData): Promise<string> {
+const docxText = async (data: StoredContractData) => docxBufferText(await renderContractDocx(data));
+async function docxBufferText(buffer: Buffer): Promise<string> {
   const { default: JSZip } = await import('jszip');
-  const zip = await JSZip.loadAsync(await renderContractDocx(data));
+  const zip = await JSZip.loadAsync(buffer);
   const xml = await zip.file('word/document.xml')!.async('string');
   return xml.replace(/<\/w:p>/g, '\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\u00a0/g, ' ');
 }
@@ -119,12 +121,15 @@ async function loanScheduleMatches() {
  * Rok v ID patří objednávce, ne dnešku: smlouva z prosince stažená znovu v lednu
  * musí nést stejné ID jako podepsaný výtisk. Jde přes skutečné stahovací cesty.
  */
-async function idKeepsOrderYear() {
+function fakeOrderStorage() {
   process.env.SMLOUVAHNED_FAKE_REDIS = '1';
   process.env.STRIPE_SECRET_KEY = 'unused-in-tests';
   Object.assign(stripe.checkout.sessions, {
     retrieve: async (id: string) => ({ id, payment_status: 'paid', client_reference_id: id.replace('cs_', ''), metadata: {} }),
   });
+}
+
+async function idKeepsOrderYear() {
   const payload = { ...people, contractType: 'lease', landlordName: 'Marie Nováková', tenantName: 'Lukáš Dvořák' };
   const headers = { 'content-type': 'application/json', host: 'www.smlouvahned.cz', origin: 'https://www.smlouvahned.cz', 'x-forwarded-for': '203.0.113.10' };
   const idFrom = async (response: Response) => {
@@ -172,9 +177,59 @@ async function idKeepsOrderYear() {
   }
 }
 
+/**
+ * Datum uzavření smlouvy, na které formulář nemá pole, patří objednávce. Kopie stažená
+ * později se od podepsané smí lišit jen datem vygenerování.
+ */
+async function contractDateKeepsOrderDay() {
+  const types = [...LONG_FIELDS, { type: 'loan', data: { lenderName: 'Marie Věřitelová', borrowerName: 'Lukáš Dlužník', loanAmount: '100000', repaymentDate: '2027-12-31' } }, { type: 'debt_acknowledgment', data: { creditorName: 'Marie Věřitelová', debtorName: 'Lukáš Dlužník', debtAmount: '50000' } }];
+  assert.equal(new Set(types.map(({ type }) => type)).size, 14, 'test musí pokrýt všechny typy smluv');
+  const cases = types.flatMap(({ type, data }) => (['cs', 'en', 'ua'] as const).filter((lang) => lang === 'cs' || hasExpatTranslationAnnex(type as ContractType, lang)).map((lang) => ({ id: `date-${type}-${lang}`, type, lang, data })));
+  const ordered = '30. 12. 2026';
+  const download = async (id: string, format: 'pdf' | 'docx') => {
+    const response = await downloadPaid(new NextRequest(`https://www.smlouvahned.cz/api/contracts/download?session_id=cs_${id}&format=${format}`));
+    assert.equal(response.status, 200, `${id} ${format}: stažení musí projít`);
+    const file = Buffer.from(await response.arrayBuffer());
+    const text = (format === 'pdf' ? await extractPdfText(file) : await docxBufferText(file)).replace(/\u00a0/g, ' ');
+    return text.replace(/(Vygenerováno|Generováno)(:?\s*)\d+\. ?\d+\. ?\d{4}/g, '$1');
+  };
+  const downloadAll = () => Promise.all(cases.flatMap(({ id }) => (['pdf', 'docx'] as const).map((format) => download(id, format))));
+
+  mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-30T10:05:00Z') });
+  try {
+    for (const { id, type, lang, data } of cases) {
+      const payload = { ...data, contractType: type, lang, annexLanguage: lang === 'cs' ? undefined : lang, contractDate: '' };
+      await redis.set(`contract:draft:${id}`, { contractType: type, tier: 'complete', lang, payload, addOns: ['docx', 'bilingual_annex'], paid: true, createdAt: '2026-12-30T10:00:00.000Z', paidAt: '2026-12-30T10:01:00.000Z' });
+    }
+    // Vyplněné datum má přednost, i v rámečku na první straně.
+    const gift = { donorName: 'Jan Novák', doneeName: 'Petr Svoboda', giftType: 'thing', contractType: 'gift', giftDate: '2026-12-20' };
+    await redis.set('contract:draft:gift-dated', { contractType: 'gift', tier: 'basic', payload: gift, paid: true, createdAt: '2026-12-30T10:00:00.000Z' });
+
+    // Doplněné datum nesmí do otisku, jinak by dřívější objednávky dostaly jiné ID.
+    const undated = { ...gift, giftDate: '' } as unknown as StoredContractData;
+    const idOf = async (orderedAt?: string) => (await extractPdfText(await renderContractPdf(undated, orderedAt))).match(/SH-\d{4}-[0-9A-F]{8}/)?.[0];
+    assert.equal(await idOf('2026-06-01T10:00:00.000Z'), await idOf());
+
+    const december = await downloadAll();
+    for (const text of december) assert.ok(text.includes(ordered), 'dokument musí nést den objednávky');
+    mock.timers.setTime(Date.parse('2027-01-05T10:00:00Z'));
+    const january = await downloadAll();
+    january.forEach((text, i) => assert.equal(text, december[i], `${cases[i >> 1].id} ${i % 2 ? 'DOCX' : 'PDF'}: kopie stažená v lednu se liší od podepsané`));
+
+    const dated = await download('gift-dated', 'pdf');
+    assert.equal(dated.match(/20\. 12\. 2026/g)?.length, 2, 'darovací smlouva: vyplněné datum v rámečku i v textu');
+    assert.doesNotMatch(dated, /30\. 12\. 2026|5\. 1\. 2027/);
+  } finally {
+    mock.timers.reset();
+  }
+  return cases.length * 2;
+}
+
 async function main() {
   const [checks] = await Promise.all([longTextIsComplete(), loanScheduleMatches()]);
+  fakeOrderStorage();
   await idKeepsOrderYear();
-  console.log(`document fidelity: ${checks} dlouhých textů a splátkový kalendář i rok v ID v pořádku`);
+  const copies = await contractDateKeepsOrderDay();
+  console.log(`document fidelity: ${checks} dlouhých textů a splátkový kalendář i rok v ID v pořádku, ${copies} pozdějších kopií beze změny`);
 }
 main().catch((error) => { console.error(error.message ?? error); process.exit(1); });
