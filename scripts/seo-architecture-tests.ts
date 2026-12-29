@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { NextRequest } from 'next/server';
@@ -15,6 +15,10 @@ import {
 } from '../lib/i18n/expat-hreflang';
 import { getExpatBlogArticle } from '../lib/i18n/expat-blog-articles';
 import { getBlogHreflangAlternates } from '../lib/seo/blog-hreflang-clusters';
+import { CZECH_BLOG_ARTICLES } from '../lib/blog-articles';
+import { blogArticlePageMetadata } from '../lib/seo/blog-page-metadata';
+import { czechDateToIso } from '../lib/seo/czech-date';
+import { PORTAL_SITUATIONS } from '../lib/portal/situations';
 import { SITE_URL } from '../lib/seo/site';
 import { LEGAL_AUDIENCE_LIST } from '../lib/legal/radar';
 import { ANSWER_FIRST_ARTICLES, articleHref } from '../lib/portal/articles';
@@ -22,7 +26,7 @@ import { PORTAL_TOOLS } from '../lib/portal/tools';
 import { buildLlmsFullTxt, buildLlmsTxt } from '../lib/seo/llms-txt';
 import { DOCUMENT_CATALOG } from '../lib/document-catalog';
 import { PRICING_TIER_CONFIG } from '../lib/pricing';
-import { contractOfferSchema } from '../lib/schemas';
+import { articleSchema, contractOfferSchema } from '../lib/schemas';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CANONICAL_ORIGIN = 'https://www.smlouvahned.cz';
@@ -88,6 +92,30 @@ function assertSitemapArchitecture() {
       getExpatHreflangLanguages(contract),
       `${path}: Czech SEO landing must expose the reciprocal sitemap hreflang cluster`,
     );
+  }
+}
+
+function assertBlogMetadata() {
+  const entries = new Map(sitemap().map((entry) => [entry.url, entry]));
+  for (const article of CZECH_BLOG_ARTICLES) {
+    const dir = join(ROOT, 'app/blog', article.slug);
+    const page = readFileSync(join(dir, 'page.tsx'), 'utf8');
+    const published = czechDateToIso(article.date);
+    const modified = article.dateModified ?? published;
+    assert.equal(page.match(/dateTime=["']([^"']+)["']/)?.[1], published, article.slug);
+    const entry = entries.get(SITE_URL + article.href);
+    assert.equal(new Date(entry!.lastModified!).toISOString().slice(0, 10), modified, article.slug);
+
+    const imagePath = existsSync(join(dir, 'opengraph-image.tsx'))
+      ? article.href + '/opengraph-image'
+      : '/blog/opengraph-image';
+    const metadata = blogArticlePageMetadata(article.slug);
+    assert.deepEqual(entry?.images, [SITE_URL + imagePath], article.slug);
+    assert.deepEqual(metadata.twitter?.images, [imagePath], article.slug);
+    const schema = articleSchema({
+      title: article.title, description: article.excerpt, url: article.href, datePublished: published,
+    });
+    assert.equal(schema.image, SITE_URL + imagePath, article.slug);
   }
 }
 
@@ -277,6 +305,13 @@ function assertPortalArchitecture() {
   for (const tool of PORTAL_TOOLS) {
     assert.ok(urls.has(`/nastroje/${tool.slug}`), `tool /nastroje/${tool.slug} must be in the sitemap`);
   }
+  const packageLinks = [
+    ...PORTAL_SITUATIONS.flatMap((situation) => situation.documents),
+    ...ANSWER_FIRST_ARTICLES.flatMap((article) => article.documents),
+    ...PORTAL_TOOLS.flatMap((tool) => tool.related),
+  ].filter((link) => link.href === '/balicek-zakazka');
+  assert.equal(packageLinks.length > 0, urls.has('/balicek-zakazka'), 'package links must follow availability');
+
   for (const hub of LEGAL_AUDIENCE_LIST) {
     assert.ok(urls.has(hub.href), `radar hub ${hub.href} must be in the sitemap`);
   }
@@ -324,6 +359,7 @@ function assertLlmsTxt() {
 }
 
 assertSitemapArchitecture();
+assertBlogMetadata();
 assertContractOfferSchema();
 assertRedirectArchitecture();
 assertContentLanguageArchitecture();

@@ -1,27 +1,13 @@
-﻿import type { Metadata } from 'next';
-import { DEFAULT_OG_IMAGE } from '@/lib/seo/site';
+﻿import { landingPageMetadata } from '@/lib/seo/landing-page-metadata';
 import GuideLandingPage from '@/app/components/GuideLandingPage';
 
-export const metadata: Metadata = {
-  title: 'Kupní smlouva vzor 2026',
+export const metadata = landingPageMetadata({
+  path: '/kupni-smlouva',
+  title: 'Kupní smlouva na auto nebo jinou movitou věc',
   description:
-    'Průvodce kupní smlouvou pro rok 2026. Co dokument obvykle obsahuje, kdy je vhodný pro prodej vozidla nebo jiné věci a kdy už nestačí standardní postup.',
+    'Prodáváte auto, elektroniku nebo vybavení? Vyberte správnou kupní smlouvu a zjistěte, jak popsat stav věci, platbu a předání kupujícímu.',
   keywords: ['kupní smlouva', 'kupní smlouva vzor', 'kupní smlouva 2026', 'kupní smlouva auto'],
-  alternates: { canonical: 'https://www.smlouvahned.cz/kupni-smlouva' },
-  openGraph: {
-    title: 'Kupní smlouva vzor 2026',
-    description: 'Přehledná průvodcová stránka ke kupní smlouvě pro běžné převody movitých věcí a vozidel.',
-    url: 'https://www.smlouvahned.cz/kupni-smlouva',
-    type: 'website',
-    images: [DEFAULT_OG_IMAGE],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Kupní smlouva vzor 2026',
-    description: 'Přehledná průvodcová stránka ke kupní smlouvě pro běžné převody movitých věcí a vozidel.',
-    images: ['/og-image.png'],
-  },
-};
+});
 
 const faq = [
   {
@@ -52,23 +38,10 @@ const faqSchema = {
   })),
 };
 
-const breadcrumbSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'BreadcrumbList',
-  itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'SmlouvaHned', item: 'https://www.smlouvahned.cz' },
-    { '@type': 'ListItem', position: 2, name: 'Kupní smlouva', item: 'https://www.smlouvahned.cz/kupni-smlouva' },
-  ],
-};
-
 export default function KupniSmlouvaPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema).replace(/</g, '\\u003c') }} />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema).replace(/</g, '\\u003c') }}
-      />
       <GuideLandingPage
         breadcrumbLabel="Kupní smlouva"
         differentiationHint="u kupní smlouvy"

@@ -72,9 +72,6 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'SmlouvaHned | Smluvní dokumenty online',
-    description: '14 typů dokumentů. Strukturovaný formulář, PDF ihned a volitelné add-ony podle potřeby.',
-    images: [OG_IMAGE_PATH],
   },
   robots: {
     index: true,

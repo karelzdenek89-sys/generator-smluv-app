@@ -1,27 +1,13 @@
-﻿import type { Metadata } from 'next';
-import { DEFAULT_OG_IMAGE } from '@/lib/seo/site';
+﻿import { landingPageMetadata } from '@/lib/seo/landing-page-metadata';
 import GuideLandingPage from '@/app/components/GuideLandingPage';
 
-export const metadata: Metadata = {
-  title: 'Darovací smlouva vzor 2026',
+export const metadata = landingPageMetadata({
+  path: '/darovaci-smlouva',
+  title: 'Darovací smlouva na peníze, auto a další věci',
   description:
-    'Průvodce darovací smlouvou pro rok 2026. Co dokument obvykle obsahuje, pro jaké situace je vhodný a kdy už je lepší řešit věc individuálně.',
+    'Darujete v rodině peníze, auto nebo jinou movitou věc? Zjistěte, jak dar popsat, doložit jeho předání a potvrdit přijetí obdarovaným.',
   keywords: ['darovací smlouva', 'darovací smlouva vzor', 'darovací smlouva 2026', 'darovací smlouva online'],
-  alternates: { canonical: 'https://www.smlouvahned.cz/darovaci-smlouva' },
-  openGraph: {
-    title: 'Darovací smlouva vzor 2026',
-    description: 'Průvodcová stránka k darovací smlouvě pro běžné převody mezi známými nebo rodinnými příslušníky.',
-    url: 'https://www.smlouvahned.cz/darovaci-smlouva',
-    type: 'website',
-    images: [DEFAULT_OG_IMAGE],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Darovací smlouva vzor 2026',
-    description: 'Průvodcová stránka k darovací smlouvě pro běžné převody mezi známými nebo rodinnými příslušníky.',
-    images: ['/og-image.png'],
-  },
-};
+});
 
 const faq = [
   {
@@ -52,23 +38,10 @@ const faqSchema = {
   })),
 };
 
-const breadcrumbSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'BreadcrumbList',
-  itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'SmlouvaHned', item: 'https://www.smlouvahned.cz' },
-    { '@type': 'ListItem', position: 2, name: 'Darovací smlouva', item: 'https://www.smlouvahned.cz/darovaci-smlouva' },
-  ],
-};
-
 export default function DarovaciSmlouvaPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema).replace(/</g, '\\u003c') }} />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema).replace(/</g, '\\u003c') }}
-      />
       <GuideLandingPage
         breadcrumbLabel="Darovací smlouva"
         title="Darovací smlouva"

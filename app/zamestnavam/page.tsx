@@ -29,7 +29,7 @@ const EMPLOYER_START = THEMATIC_PACKAGE_CONFIG.employer_start;
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: { absolute: 'Zaměstnávám: pracovní smlouva, DPP, OSVČ, ukončení — co potřebujete vyřešit | SmlouvaHned' },
+  title: 'Pracovní smlouva, DPP nebo OSVČ pro firmy',
   description:
     'Rozcestník pro zaměstnavatele: pracovní smlouva, DPP nebo OSVČ, mlčenlivost, změna podmínek, ukončení pracovního poměru a změny 2027. Průvodce a dokumenty online.',
   alternates: { canonical: canonicalUrl('/zamestnavam') },

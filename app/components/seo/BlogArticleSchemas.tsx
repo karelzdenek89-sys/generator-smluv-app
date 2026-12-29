@@ -23,7 +23,7 @@ export default function BlogArticleSchemas({
   if (!article) return null;
 
   const published = datePublished ?? czechDateToIso(article.date);
-  const modified = dateModified ?? published;
+  const modified = dateModified ?? article.dateModified ?? published;
 
   const schema = articleSchema({
     title: article.title,

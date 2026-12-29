@@ -1,3 +1,4 @@
+import { faqPageSchema, jsonLdScript } from '@/lib/schemas';
 import type { Metadata } from 'next';
 import { DEFAULT_OG_IMAGE } from '@/lib/seo/site';
 import DocumentLandingPage from '@/app/components/landing/DocumentLandingPage';
@@ -66,7 +67,9 @@ export default function SmlouvaODiloOnlinePage() {
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: "{\"@context\": \"https://schema.org\", \"@type\": \"FAQPage\", \"mainEntity\": [{\"@type\": \"Question\", \"name\": \"Co mus\u00ed smlouva o d\u00edlo obsahovat?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"Smlouva o d\u00edlo (\u00a7 2586 OZ) mus\u00ed p\u0159esn\u011b vymezit d\u00edlo (co m\u00e1 b\u00fdt zhotoveno). Cenu a term\u00edn dokon\u010den\u00ed doporu\u010dujeme sjednat tak\u00e9; bez ur\u010den\u00ed ceny plat\u00ed cena obvykl\u00e1. \u010c\u00edm p\u0159esn\u011bj\u0161\u00ed popis d\u00edla, t\u00edm snaz\u0161\u00ed je \u0159e\u0161it spory o kvalitu nebo rozsah.\"}}, {\"@type\": \"Question\", \"name\": \"Kdy pou\u017e\u00edt smlouvu o d\u00edlo m\u00edsto smlouvy o slu\u017eb\u00e1ch?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"Smlouvu o d\u00edlo pou\u017eijte tehdy, kdy\u017e v\u00fdsledkem je konkr\u00e9tn\u00ed d\u00edlo \u2014 v\u00fdrobek, stavba, software, design. Smlouvu o slu\u017eb\u00e1ch pou\u017eijte, pokud se sjedn\u00e1v\u00e1 pr\u016fb\u011b\u017en\u00e1 \u010dinnost (poradenstv\u00ed, spr\u00e1va, maintenance).\"}}, {\"@type\": \"Question\", \"name\": \"Jak zakotvit smluvn\u00ed pokutu?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"Smluvn\u00ed pokuta za prodlen\u00ed se sjedn\u00e1v\u00e1 jako % z ceny d\u00edla za ka\u017ed\u00fd den prodlen\u00ed, nebo jako pevn\u00e1 \u010d\u00e1stka. Bez smluvn\u00ed pokuty m\u00e1te n\u00e1rok pouze na n\u00e1hradu \u0161kody, kterou mus\u00edte prok\u00e1zat.\"}}, {\"@type\": \"Question\", \"name\": \"Kdo vlastn\u00ed v\u00fdsledek d\u00edla?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"U hmotn\u00e9 v\u011bci rozhoduje smlouva a \u00a7 2599 OZ. Pokud vzniklo autorsk\u00e9 d\u00edlo (software, grafika), sjednejte ve smlouv\u011b licenci; majetkov\u00e1 autorsk\u00e1 pr\u00e1va p\u0159ev\u00e9st nelze.\"}}]}".replace(/</g, '\\u003c') }}
+        dangerouslySetInnerHTML={{
+          __html: jsonLdScript(faqPageSchema(faq.map(({ q, a }) => ({ question: q, answer: a })))),
+        }}
       />
       <DocumentLandingPage
         path="/smlouva-o-dilo-online"

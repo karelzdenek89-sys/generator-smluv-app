@@ -27,7 +27,7 @@ const situation = getPortalSituation('zakazka');
 const WORK_ORDER = THEMATIC_PACKAGE_CONFIG.work_order;
 
 export const metadata: Metadata = {
-  title: { absolute: 'Řeším zakázku: smlouva o dílo, vícepráce, předání a vady na jednom místě | SmlouvaHned' },
+  title: 'Smlouva o dílo, vícepráce a předání zakázky',
   description:
     'Zakázka od smlouvy po předání: smlouva o dílo, změnový list, vícepráce, předávací protokol a evidence vad s termíny a připomínkami. Bez registrace.',
   alternates: { canonical: canonicalUrl('/zakazka') },
@@ -42,6 +42,7 @@ export const metadata: Metadata = {
   },
 };
 
+const zakazkaPlus = isFeatureEnabled('zakazkaPlus');
 const faq = [
   {
     question: 'Co je „Moje zakázka“?',
@@ -50,7 +51,9 @@ const faq = [
   },
   {
     question: 'Kolik to stojí?',
-    answer: `Smlouva o dílo stojí ${PRICING_TIER_CONFIG.basic.priceLabel} (základní) nebo ${PRICING_TIER_CONFIG.complete.priceLabel} (rozšířená). Balíček Zakázka Plus za ${WORK_ORDER.priceLabel} obsahuje smlouvu i všechny navazující dokumenty. U samostatné smlouvy stojí každý navazující dokument v zakázce ${CASE_DOCUMENT_PRICE_LABEL}. Založení zakázky, termíny a připomínky jsou zdarma.`,
+    answer: `Smlouva o dílo stojí ${PRICING_TIER_CONFIG.basic.priceLabel} (základní) nebo ${PRICING_TIER_CONFIG.complete.priceLabel} (rozšířená).`
+      + (zakazkaPlus ? ` Balíček Zakázka Plus za ${WORK_ORDER.priceLabel} obsahuje smlouvu i všechny navazující dokumenty.` : '')
+      + ` U samostatné smlouvy stojí každý navazující dokument v zakázce ${CASE_DOCUMENT_PRICE_LABEL}. Založení zakázky, termíny a připomínky jsou zdarma.`,
   },
   {
     question: 'Musím se registrovat?',
@@ -64,7 +67,6 @@ const faq = [
 
 export default function ZakazkaHubPage() {
   const caseEngine = isFeatureEnabled('caseEngine');
-  const zakazkaPlus = isFeatureEnabled('zakazkaPlus');
   const tools = getPortalToolsForSituation('zakazka');
 
   return (

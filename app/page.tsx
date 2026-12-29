@@ -76,17 +76,18 @@ for (const locale of FOREIGN_LOCALES) {
 /** Stav položek radaru se mění dnem účinnosti, stránka se proto průběžně obnovuje. */
 export const revalidate = 3600;
 
+const HOME_TITLE = 'Generátor smluv online – 14 typů dokumentů v PDF';
+const HOME_DESCRIPTION = FREE_BASIC_DPP
+  ? `Vytvořte si nájemní smlouvu, kupní smlouvu na auto nebo DPP. Náhled před objednávkou, základní DPP zdarma, další dokumenty ${HOME_BASIC_PRICE_LABEL}.`
+  : `Vytvořte si nájemní smlouvu, kupní smlouvu na auto nebo DPP. Náhled před objednávkou, PDF ${HOME_BASIC_PRICE_LABEL} bez registrace a předplatného.`;
+
 export const metadata: Metadata = {
-  title: { absolute: 'Generování smluv online podle situace | SmlouvaHned' },
-  description: FREE_BASIC_DPP
-    ? 'Generování smluv online podle situace: pronájem, práce, zakázka, auto i půjčka. 14 typů dokumentů, náhled před dokončením a základní DPP zdarma.'
-    : 'Generování smluv online podle situace: pronájem, práce, zakázka, auto i půjčka. 14 typů dokumentů, náhled před dokončením a ceny od 99 Kč.',
+  title: { absolute: `${HOME_TITLE} | SmlouvaHned` },
+  description: HOME_DESCRIPTION,
   alternates: { canonical: HOMEPAGE_BASE_URL, languages: homepageLanguageAlternates },
   openGraph: {
-    title: 'Smlouvy online pro životní a podnikatelské situace — PDF ihned',
-    description: FREE_BASIC_DPP
-      ? 'Vyberte, co právě řešíte. 14 typů smluv dle OZ 2026, základní DPP zdarma, další od 99 Kč. Nástroje zdarma a pokračování zakázky.'
-      : 'Vyberte, co právě řešíte. 14 typů smluv dle OZ 2026 od 99 Kč, PDF ihned. Nástroje zdarma, radar změn 2027 a pokračování zakázky.',
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
     url: HOMEPAGE_BASE_URL,
     siteName: 'SmlouvaHned',
     type: 'website',
@@ -95,10 +96,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Smlouvy online pro životní a podnikatelské situace',
-    description: FREE_BASIC_DPP
-      ? '14 typů smluv dle OZ 2026 — základní DPP zdarma, další dokumenty od 99 Kč. Nástroje zdarma.'
-      : '14 typů smluv dle OZ 2026 — formulář → PDF ihned. Od 99 Kč. Nástroje zdarma.',
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
     images: ['/og-image.png'],
   },
 };

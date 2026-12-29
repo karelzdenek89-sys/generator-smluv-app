@@ -24,7 +24,6 @@ const minimumHourlyWage2026 = MIN_WAGE_HOURLY_2026_CZK.toLocaleString('cs-CZ', {
 
 export const metadata = blogArticlePageMetadata("dpp-vzor-zdarma-2026", {
   title: "DPP vzor zdarma 2026 — co v něm chybí a proč na tom záleží",
-  description: "Stáhnete vzor DPP zdarma — ale je správně pro rok 2026? Porovnáme, co volné šablony vynechávají a kdy se vyplatí použít generátor s citacemi zákoníku práce.",
   keywords: ['DPP vzor zdarma 2026',
     'vzor dpp 2026',
     'dohoda o provedení práce vzor zdarma',

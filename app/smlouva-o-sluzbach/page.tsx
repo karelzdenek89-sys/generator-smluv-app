@@ -1,11 +1,11 @@
-import type { Metadata } from 'next';
-import { DEFAULT_OG_IMAGE } from '@/lib/seo/site';
+import { landingPageMetadata } from '@/lib/seo/landing-page-metadata';
 import DocumentLandingPage from '@/app/components/landing/DocumentLandingPage';
 
-export const metadata: Metadata = {
-  title: 'Smlouva o poskytování služeb vzor 2026 | Co má obsahovat',
+export const metadata = landingPageMetadata({
+  path: '/smlouva-o-sluzbach',
+  title: 'Smlouva o poskytování služeb pro OSVČ a firmy',
   description:
-    'Praktický průvodce smlouvou o poskytování služeb: rozsah služby, cena, odpovědnost, termíny, ukončení spolupráce a nejčastější chyby.',
+    'Domlouváte správu webu, marketing nebo konzultace? Zjistěte, jak ve smlouvě vymezit rozsah služeb, cenu, odpovědnost a ukončení spolupráce.',
   keywords: [
     'smlouva o poskytování služeb',
     'smlouva o službách vzor 2026',
@@ -14,21 +14,7 @@ export const metadata: Metadata = {
     'smlouva IT služby',
     'smlouva o konzultačních službách',
   ],
-  alternates: { canonical: 'https://www.smlouvahned.cz/smlouva-o-sluzbach' },
-  openGraph: {
-    title: 'Smlouva o poskytování služeb vzor 2026 | Co má obsahovat',
-    description:
-      'Praktický průvodce smlouvou o poskytování služeb: rozsah služby, cena, odpovědnost, termíny, ukončení spolupráce a nejčastější chyby.',
-    url: 'https://www.smlouvahned.cz/smlouva-o-sluzbach',
-    images: [DEFAULT_OG_IMAGE],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Smlouva o poskytování služeb vzor 2026 | Co má obsahovat',
-    description: 'Praktický průvodce smlouvou o poskytování služeb: rozsah, cena, odpovědnost, termíny a ukončení.',
-    images: ['/og-image.png'],
-  },
-};
+});
 
 const faq = [
   {

@@ -1,3 +1,4 @@
+import { workOrderPackageLinks } from './situations';
 import { formatHourlyMinimum, LABOR_RATES_2026, LABOR_RATES_2027 } from '@/lib/legal/labor-rates';
 import type { AnswerFirstArticle } from './articles';
 
@@ -62,7 +63,7 @@ export const GROWTH_ARTICLES: readonly AnswerFirstArticle[] = [
     ],
     documents: [
       { href: '/smlouva-o-dilo', label: 'Vytvořit smlouvu o dílo se zálohou a milníky' },
-      { href: '/balicek-zakazka', label: 'Zakázka Plus — s platebním harmonogramem' },
+      ...workOrderPackageLinks('Zakázka Plus — s platebním harmonogramem'),
     ],
     tools: [
       { href: '/nastroje/checklist-pred-smlouvou-o-dilo', label: 'Checklist před smlouvou o dílo' },
@@ -108,7 +109,7 @@ export const GROWTH_ARTICLES: readonly AnswerFirstArticle[] = [
     ],
     documents: [
       { href: '/zakazka#moje-zakazka', label: 'Připravit změnový list nebo potvrzení víceprací v zakázce' },
-      { href: '/balicek-zakazka', label: 'Zakázka Plus — formulář víceprací v ceně' },
+      ...workOrderPackageLinks('Zakázka Plus — formulář víceprací v ceně'),
     ],
     tools: [{ href: '/nastroje/pruvodce-vicepracemi', label: 'Průvodce vícepracemi' }],
     related: [
@@ -149,7 +150,7 @@ export const GROWTH_ARTICLES: readonly AnswerFirstArticle[] = [
     ],
     documents: [
       { href: '/zakazka#moje-zakazka', label: 'Vytvořit potvrzení víceprací v zakázce' },
-      { href: '/balicek-zakazka', label: 'Zakázka Plus — formulář víceprací a změnový list' },
+      ...workOrderPackageLinks('Zakázka Plus — formulář víceprací a změnový list'),
     ],
     tools: [{ href: '/nastroje/pruvodce-vicepracemi', label: 'Průvodce vícepracemi' }],
     related: [
@@ -232,7 +233,7 @@ export const GROWTH_ARTICLES: readonly AnswerFirstArticle[] = [
     ],
     documents: [
       { href: '/zakazka#moje-zakazka', label: 'Připravit předávací protokol v zakázce' },
-      { href: '/balicek-zakazka', label: 'Zakázka Plus — protokol s evidencí vad v ceně' },
+      ...workOrderPackageLinks('Zakázka Plus — protokol s evidencí vad v ceně'),
     ],
     tools: [{ href: '/nastroje/checklist-predani-zakazky', label: 'Checklist předání zakázky' }],
     related: [

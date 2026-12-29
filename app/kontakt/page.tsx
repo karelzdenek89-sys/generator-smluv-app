@@ -1,4 +1,5 @@
 ﻿import type { Metadata } from 'next';
+import Link from 'next/link';
 import ContactForm from '@/app/components/ContactForm';
 import PortalShell, { FaqFolds, PortalStack } from '@/app/components/portal/PortalShell';
 import { SITE_URL } from '@/lib/seo/site';
@@ -64,6 +65,7 @@ export default function KontaktPage() {
               <h2 id="contact-email-title" className="text-xl">Přímo e-mailem</h2>
               <a href="mailto:info@smlouvahned.cz" className="link-gold-elegant mt-1 inline-flex min-h-11 items-center [overflow-wrap:anywhere] text-lg">info@smlouvahned.cz</a>
               <p className="text-base leading-relaxed text-sand">Objednávky, reklamace, technická podpora. Obvykle do 2 pracovních dnů, Po–Pá.</p>
+              <Link href="/partneri" className="link-gold-elegant inline-flex min-h-11 items-center">Možnosti partnerství se SmlouvaHned</Link>
             </section>
             <p className="border-t border-gold/15 pt-6 text-sm leading-relaxed text-sand-dim">
               <strong className="font-medium text-sand">Upozornění:</strong>{' '}

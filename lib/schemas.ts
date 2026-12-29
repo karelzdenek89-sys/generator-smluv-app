@@ -1,7 +1,7 @@
 import { getContractTypeByPath } from '@/lib/locale';
 import { getAvailableThematicPackages } from '@/lib/packages';
 import { PRICING_TIERS } from '@/lib/pricing';
-import { absoluteUrl, SITE_URL } from '@/lib/seo/site';
+import { absoluteUrl, blogImagePath, OG_IMAGE_PATH, SITE_URL } from '@/lib/seo/site';
 
 const BASE_URL = SITE_URL;
 
@@ -88,11 +88,7 @@ export function articleSchema({
       '@type': 'WebPage',
       '@id': url.startsWith('http') ? url : `${BASE_URL}${url}`,
     },
-    image: image
-      ? image.startsWith('http')
-        ? image
-        : `${BASE_URL}${image}`
-      : `${BASE_URL}/og-image.png`,
+    image: absoluteUrl(image || (url.startsWith('/blog/') ? blogImagePath(url) : OG_IMAGE_PATH)),
     datePublished: toIsoDateTimeCz(datePublished),
     dateModified: toIsoDateTimeCz(dateModified || datePublished),
     author,

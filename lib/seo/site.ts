@@ -19,3 +19,20 @@ export function absoluteUrl(path: string): string {
 export function canonicalUrl(path: string): string {
   return absoluteUrl(path);
 }
+
+// Tyto články zatím nemají vlastní soubor opengraph-image.tsx.
+const SHARED_BLOG_IMAGE_PATHS = new Set([
+  '/blog/limit-dpp-2027',
+  '/blog/vyuctovani-sluzeb-najem',
+  '/blog/zruseni-pracovniho-pomeru-ve-zkusebni-dobe',
+  '/blog/dovolena-dpp-2026',
+  '/blog/vypovedni-doba-pracovni-pomer-2026',
+  '/blog/trvaly-pobyt-v-najmu-2026',
+  '/blog/zkusebni-doba-2026',
+  '/blog/prodej-auta-prodavajici-2026',
+  '/blog/najem-na-dobu-urcitou-neurcitou-2026',
+]);
+
+export function blogImagePath(href: string): string {
+  return SHARED_BLOG_IMAGE_PATHS.has(href) ? '/blog/opengraph-image' : `${href}/opengraph-image`;
+}

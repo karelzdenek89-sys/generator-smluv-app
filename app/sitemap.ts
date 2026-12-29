@@ -49,6 +49,7 @@ function staticPage(
 export default function sitemap(): MetadataRoute.Sitemap {
   const foreignEntries: MetadataRoute.Sitemap = FOREIGN_LOCALES.map((l) => ({
     url: `${BASE_URL}/${LOCALE_META[l].segment}`,
+    images: [`${BASE_URL}/${LOCALE_META[l].segment}/opengraph-image`],
     changeFrequency: 'weekly' as const,
     priority: 0.9,
     alternates: { languages: localeAlternates },
@@ -70,7 +71,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     staticPage('/sluzby', 0.88),
     staticPage('/uznani-dluhu', 0.85),
     staticPage('/spoluprace', 0.85),
-    staticPage('/blog', 0.8, 'weekly'),
+    { ...staticPage('/blog', 0.8, 'weekly'), images: [`${BASE_URL}/blog/opengraph-image`] },
     ...czechBlogSitemapEntries(),
     staticPage('/smlouva-o-dilo-online', 0.95),
     staticPage('/kupni-smlouva', 0.95),
@@ -129,6 +130,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         const languages = contractKey ? getExpatSeoPageHreflangAlternates(contractKey) : undefined;
         return {
           url: `${BASE_URL}/${locale}/${slug}`,
+          images: [`${BASE_URL}/${locale}/${slug}/opengraph-image`],
           changeFrequency: 'weekly' as const,
           priority: locale === 'en' ? 0.9 : 0.88,
           ...(languages ? { alternates: { languages } } : {}),
@@ -137,6 +139,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ),
     ...expatBlogSitemapEntries().map(({ slug, alternates, lastModified }) => ({
       url: getExpatBlogCanonical(slug),
+      images: [`${getExpatBlogCanonical(slug)}/opengraph-image`],
       lastModified,
       changeFrequency: 'monthly' as const,
       priority: slug.includes('foreigners-czech-contracts-guide')

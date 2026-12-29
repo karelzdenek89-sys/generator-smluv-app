@@ -1,6 +1,6 @@
 import type { PortalSituationKey } from '@/lib/analytics';
 import { formatHourlyMinimum, LABOR_RATES_2026, LABOR_RATES_2027 } from '@/lib/legal/labor-rates';
-import type { PortalLink } from './situations';
+import { workOrderPackageLinks, type PortalLink } from './situations';
 import { GROWTH_ARTICLES } from './articles-growth';
 
 /**
@@ -85,7 +85,7 @@ const CORE_ARTICLES: readonly AnswerFirstArticle[] = [
     ],
     documents: [
       { href: '/smlouva-o-dilo', label: 'Vytvořit smlouvu o dílo' },
-      { href: '/balicek-zakazka', label: 'Zakázka Plus — smlouva + protokoly + vícepráce' },
+      ...workOrderPackageLinks('Zakázka Plus — smlouva + protokoly + vícepráce'),
     ],
     tools: [
       { href: '/nastroje/checklist-pred-smlouvou-o-dilo', label: 'Checklist před smlouvou o dílo' },
@@ -177,7 +177,7 @@ const CORE_ARTICLES: readonly AnswerFirstArticle[] = [
     ],
     documents: [
       { href: '/zakazka#moje-zakazka', label: 'Připravit oznámení vad a výzvu v zakázce' },
-      { href: '/balicek-zakazka', label: 'Zakázka Plus — včetně evidence vad' },
+      ...workOrderPackageLinks('Zakázka Plus — včetně evidence vad'),
     ],
     tools: [{ href: '/nastroje/checklist-predani-zakazky', label: 'Checklist předání zakázky' }],
     related: [

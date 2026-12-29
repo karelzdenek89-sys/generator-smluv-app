@@ -1,11 +1,11 @@
-﻿import type { Metadata } from 'next';
-import { DEFAULT_OG_IMAGE } from '@/lib/seo/site';
+﻿import { landingPageMetadata } from '@/lib/seo/landing-page-metadata';
 import GuideLandingPage from '@/app/components/GuideLandingPage';
 
-export const metadata: Metadata = {
-  title: 'NDA smlouva vzor 2026',
+export const metadata = landingPageMetadata({
+  path: '/nda-smlouva',
+  title: 'Dohoda o mlčenlivosti – jaký typ NDA zvolit?',
   description:
-    'Průvodce NDA smlouvou pro rok 2026. Co dokument obvykle obsahuje, kdy je vhodný a kdy už je lepší řešit situaci individuálně.',
+    'Kdy stačí jednostranná NDA a kdy se k mlčenlivosti zavázat vzájemně? Ujasněte si, které informace chránit, na jak dlouho a jak sjednat sankce.',
   keywords: [
     'NDA smlouva',
     'smlouva o mlčenlivosti',
@@ -13,22 +13,7 @@ export const metadata: Metadata = {
     'NDA 2026',
     'smlouva o mlčenlivosti online',
   ],
-  alternates: { canonical: 'https://www.smlouvahned.cz/nda-smlouva' },
-  openGraph: {
-    title: 'NDA smlouva vzor 2026',
-    description:
-      'Přehledná průvodcová stránka k NDA smlouvě pro běžné situace, kdy potřebujete zachytit mlčenlivost a ochranu důvěrných informací.',
-    url: 'https://www.smlouvahned.cz/nda-smlouva',
-    type: 'website',
-    images: [DEFAULT_OG_IMAGE],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'NDA smlouva vzor 2026',
-    description: 'Průvodcová stránka k NDA smlouvě pro ochranu důvěrných informací.',
-    images: ['/og-image.png'],
-  },
-};
+});
 
 const faq = [
   {
@@ -59,25 +44,12 @@ const faqSchema = {
   })),
 };
 
-const breadcrumbSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'BreadcrumbList',
-  itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'SmlouvaHned', item: 'https://www.smlouvahned.cz' },
-    { '@type': 'ListItem', position: 2, name: 'NDA smlouva', item: 'https://www.smlouvahned.cz/nda-smlouva' },
-  ],
-};
-
 export default function NdaSmlouvaGuidePage() {
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema).replace(/</g, '\\u003c') }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema).replace(/</g, '\\u003c') }}
       />
       <GuideLandingPage
         breadcrumbLabel="NDA smlouva"

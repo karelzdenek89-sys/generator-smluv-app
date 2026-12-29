@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { isFeatureEnabled } from '@/lib/feature-flags';
 
 type PriceRegime = 'fixed' | 'non_binding' | 'estimate';
 type VatRegime = 'none' | 'reduced_12' | 'standard_21' | 'reverse_charge';
@@ -229,9 +230,11 @@ export default function ExtraWorkCalculator({ embedded = false }: { embedded?: b
         <Link href="/smlouva-o-dilo" className="site-button-secondary">
           Vytvořit smlouvu o dílo
         </Link>
-        <Link href="/balicek-zakazka" className="link-gold-elegant inline-flex min-h-11 items-center">
-          Zakázka Plus (smlouva + změnový list + předávací protokol)
-        </Link>
+        {isFeatureEnabled('zakazkaPlus') ? (
+          <Link href="/balicek-zakazka" className="link-gold-elegant inline-flex min-h-11 items-center">
+            Zakázka Plus (smlouva + změnový list + předávací protokol)
+          </Link>
+        ) : null}
       </div>
     </section>
   );

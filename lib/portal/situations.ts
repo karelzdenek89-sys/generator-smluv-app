@@ -1,3 +1,4 @@
+import { isFeatureEnabled } from '@/lib/feature-flags';
 import type { PortalSituationKey } from '@/lib/analytics';
 
 /**
@@ -21,6 +22,10 @@ export const PORTAL_AREAS = [
 export type PortalAreaKey = (typeof PORTAL_AREAS)[number]['key'];
 
 export type PortalLink = { href: string; label: string; note?: string };
+
+export function workOrderPackageLinks(label: string): PortalLink[] {
+  return isFeatureEnabled('zakazkaPlus') ? [{ href: '/balicek-zakazka', label }] : [];
+}
 
 export type PortalSituation = {
   key: PortalSituationKey;
@@ -56,7 +61,7 @@ export const PORTAL_SITUATIONS: readonly PortalSituation[] = [
     secondaryCta: { href: '/zakazka', label: 'Průběh zakázky' },
     documents: [
       { href: '/smlouva-o-dilo', label: 'Smlouva o dílo' },
-      { href: '/balicek-zakazka', label: 'Zakázka Plus — celá dokumentace' },
+      ...workOrderPackageLinks('Zakázka Plus — celá dokumentace'),
       { href: '/spoluprace', label: 'Smlouva o spolupráci' },
     ],
     tools: [

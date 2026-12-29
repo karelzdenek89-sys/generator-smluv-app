@@ -178,7 +178,7 @@ test('trust and mobile disclosure wording stays accurate', async ({ page }) => {
   await expect(page.locator('main')).toContainText('Platnost a právní účinky konkrétní smlouvy');
 
   await page.goto('/');
-  await expect(page).toHaveTitle('Generování smluv online podle situace | SmlouvaHned');
+  await expect(page).toHaveTitle('Generátor smluv online – 14 typů dokumentů v PDF | SmlouvaHned');
 
   await page.goto('/blog/pracovni-smlouva-2026');
   await expect(page.getByText('Potřebujete tento dokument připravit?').first()).toBeVisible();

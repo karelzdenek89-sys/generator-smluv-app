@@ -16,7 +16,7 @@ import { DEFAULT_OG_IMAGE, canonicalUrl } from '@/lib/seo/site';
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: { absolute: 'Změny 2027: legislativní radar pro zaměstnavatele, OSVČ, spotřebitele a řidiče | SmlouvaHned' },
+  title: 'Legislativní změny 2027 a termíny účinnosti',
   description:
     'Legislativní radar 2027: každá změna se statusem (platí / schváleno / projednává se), datem účinnosti, dopadem na dokumenty a oficiálním zdrojem. Bez marketingu.',
   alternates: { canonical: canonicalUrl('/zmeny-2027') },

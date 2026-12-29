@@ -154,10 +154,10 @@ export function renderBrandOgImage() {
               color: '#f3e6c6',
             }}
           >
-            Generování smluv online 2026
+            Generátor smluv online
           </div>
           <div style={{ fontSize: 28, lineHeight: 1.35, color: '#dfcfa8' }}>
-            Formulář → PDF s citacemi § · Od 99 Kč · Dle legislativy 2026
+            Náhled před objednávkou · PDF bez registrace
           </div>
         </div>
 
@@ -270,7 +270,7 @@ export function renderBlogOgImage({
           }}
         >
           <div>smlouvahned.cz/blog</div>
-          <div style={{ color: '#d9b36c', fontWeight: 600 }}>Pravni pruvodce 2026</div>
+          <div style={{ color: '#d9b36c', fontWeight: 600 }}>SmlouvaHned</div>
         </div>
       </div>
     ),

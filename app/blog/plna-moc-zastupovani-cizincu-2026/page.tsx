@@ -28,7 +28,7 @@ export default function PlnaMocCizinci2026Page() {
         title: 'Potřebujete plnou moc hned?',
         body: 'Vygenerujte si plnou moc online. Nabízíme přehledný formulář s možností vedení v češtině, angličtině či ukrajinštině. Výstupní PDF je v češtině pro bezproblémové přijetí úřady.',
         buttonLabel: 'Zobrazit plnou moc online',
-        href: '/plna-moc-online',
+        href: '/plna-moc',
       }}
       trustBox={{
         generatorSuitable:
@@ -40,7 +40,7 @@ export default function PlnaMocCizinci2026Page() {
         title: 'Chcete plnou moc připravit rovnou?',
         body: 'Vyplňte údaje online a stáhněte si hotový formální dokument splňující požadavky pro rok 2026.',
         buttonLabel: 'Sestavit plnou moc',
-        href: '/plna-moc-online',
+        href: '/plna-moc',
       }}
       relatedLinks={[
         { href: '/plna-moc-online', label: 'Plná moc online' },
@@ -74,7 +74,7 @@ export default function PlnaMocCizinci2026Page() {
         title="Vygenerujte plnou moc s cizojazyčným vedením"
         body="Formulář vám umožní vyplnit údaje s nápovědou v angličtině nebo ukrajinštině. Výsledný dokument obdržíte v bezchybné právní češtině."
         buttonLabel="Pokračovat k plné moci"
-        href="/plna-moc-online"
+        href="/plna-moc"
         variant="subtle"
       />
       <section id="uredni-overeni-podpisu">

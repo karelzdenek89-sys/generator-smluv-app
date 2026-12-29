@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { getBlogArticleBySlug } from '@/lib/blog-articles';
-import { canonicalUrl, DEFAULT_OG_IMAGE, OG_IMAGE_PATH } from '@/lib/seo/site';
+import { blogImagePath, canonicalUrl, DEFAULT_OG_IMAGE } from '@/lib/seo/site';
 
 export type BlogPageMetadataOptions = {
   title?: string;
@@ -16,6 +16,7 @@ export function blogArticlePageMetadata(
   const article = getBlogArticleBySlug(slug);
   const href = article?.href ?? `/blog/${slug}`;
   const url = canonicalUrl(href);
+  const image = blogImagePath(href);
   const title = options.title ?? article?.title ?? 'SmlouvaHned — Blog';
   const description =
     options.description ??
@@ -34,13 +35,13 @@ export function blogArticlePageMetadata(
       type: 'article',
       siteName: 'SmlouvaHned',
       locale: 'cs_CZ',
-      images: [DEFAULT_OG_IMAGE],
+      images: [{ ...DEFAULT_OG_IMAGE, url: image, alt: title }],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: [OG_IMAGE_PATH],
+      images: [image],
     },
   };
 }
@@ -64,7 +65,7 @@ export function blogIndexMetadata(): Metadata {
       card: 'summary_large_image',
       title: 'Blog — Průvodce smlouvami a legislativou',
       description: 'Praktické průvodce k nájmu, pracovním smlouvám, DPP a dalším smluvním situacím.',
-      images: [OG_IMAGE_PATH],
+      images: ['/blog/opengraph-image'],
     },
   };
 }

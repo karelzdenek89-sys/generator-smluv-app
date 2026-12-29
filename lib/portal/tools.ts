@@ -1,6 +1,6 @@
 import type { PortalSituationKey } from '@/lib/analytics';
 import { DPP_THRESHOLD_2027_SOURCE, formatHourlyMinimum, LABOR_RATES_2026, LABOR_RATES_2027, MINIMUM_WAGE_2027_SOURCE } from '@/lib/legal/labor-rates';
-import type { PortalLink } from './situations';
+import { workOrderPackageLinks, type PortalLink } from './situations';
 
 /**
  * Bezplatné nástroje portálu. Každý nástroj dává použitelný výsledek bez
@@ -104,7 +104,7 @@ export const PORTAL_TOOLS: readonly PortalTool[] = [
     related: [
       { href: '/zakazka/smlouva-s-remeslnikem', label: 'Smlouva s řemeslníkem — co si ohlídat' },
       { href: '/nastroje/pruvodce-vicepracemi', label: 'Průvodce vícepracemi' },
-      { href: '/balicek-zakazka', label: 'Zakázka Plus — celá dokumentace' },
+      ...workOrderPackageLinks('Zakázka Plus — celá dokumentace'),
     ],
     updatedAt: UPDATED,
     sections: [
