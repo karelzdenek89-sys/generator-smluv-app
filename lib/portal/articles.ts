@@ -1,3 +1,4 @@
+import { DPP_SOURCES, dppThreshold2026, dppThreshold2027, hourlyMinimums } from '@/lib/legal/dpp-guide';
 import type { PortalSituationKey } from '@/lib/analytics';
 import { formatHourlyMinimum, LABOR_RATES_2026, LABOR_RATES_2027 } from '@/lib/legal/labor-rates';
 import { workOrderPackageLinks, type PortalLink } from './situations';
@@ -40,10 +41,6 @@ const UPDATED = '2026-09-17';
 const VERIFIED_LABOR = '2026-12-22';
 const wage2026 = `${LABOR_RATES_2026.monthlyMinimum.toLocaleString('cs-CZ')} Kč / ${formatHourlyMinimum(LABOR_RATES_2026.hourlyMinimum)} Kč za hodinu`;
 const wage2027 = `${LABOR_RATES_2027.monthlyMinimum.toLocaleString('cs-CZ')} Kč / ${formatHourlyMinimum(LABOR_RATES_2027.hourlyMinimum)} Kč za hodinu`;
-const hourly2026 = formatHourlyMinimum(LABOR_RATES_2026.hourlyMinimum);
-const hourly2027 = formatHourlyMinimum(LABOR_RATES_2027.hourlyMinimum);
-const dppThreshold2026 = LABOR_RATES_2026.dppMonthlyThreshold.toLocaleString('cs-CZ');
-const dppThreshold2027 = LABOR_RATES_2027.dppMonthlyThreshold.toLocaleString('cs-CZ');
 const OZ = { label: 'Občanský zákoník (zákon č. 89/2012 Sb.) — e-Sbírka', href: 'https://e-sbirka.gov.cz/sb/2012/89' };
 const ZP = { label: 'Zákoník práce (zákon č. 262/2006 Sb.) — e-Sbírka', href: 'https://e-sbirka.gov.cz/sb/2006/262' };
 const ZOZ = { label: 'Zákon o zaměstnanosti (zákon č. 435/2004 Sb.) — e-Sbírka', href: 'https://e-sbirka.gov.cz/sb/2004/435' };
@@ -242,27 +239,27 @@ const CORE_ARTICLES: readonly AnswerFirstArticle[] = [
     slug: 'dpp',
     section: 'zamestnavam',
     situation: 'zamestnavam',
-    title: 'DPP: limity, odvody a povinnosti zaměstnavatele v roce 2026',
-    metaTitle: 'DPP 2026 pro zaměstnavatele: 300 hodin, 12 000 Kč, odvody',
+    title: 'DPP pro zaměstnavatele v letech 2026 a 2027',
+    metaTitle: 'DPP pro zaměstnavatele 2026 a 2027: limity a hlášení',
     metaDescription:
-      `DPP: 300 hodin ročně, rozhodná částka ${dppThreshold2026} Kč (od 1. 1. 2027 ${dppThreshold2027} Kč), minimální mzda, dovolená, výpověď a hlášení. Kdy DPP použít a kdy ne.`,
+      `DPP: 300 hodin ročně, pojistné od ${dppThreshold2026} Kč v roce 2026 a od ${dppThreshold2027} Kč v roce 2027, minimální mzda, dovolená, výpověď a hlášení. Kdy DPP použít a kdy ne.`,
     question: 'Kdy použít DPP a co hlídat?',
     answer:
-      `DPP je vhodná pro práci do 300 hodin ročně u jednoho zaměstnavatele. Musí být písemná, odměna nesmí být pod minimální hodinovou mzdou (${hourly2026} Kč v roce 2026, ${hourly2027} Kč od 1. 1. 2027) a od měsíční odměny ${dppThreshold2026} Kč (od 1. 1. 2027 ${dppThreshold2027} Kč) vzniká účast na pojištění a odvody. Pro pravidelnou celoroční práci DPP nestačí — patří do pracovní smlouvy.`,
+      `DPP uzavřete písemně na nejvýše 300 hodin za kalendářní rok u stejného zaměstnavatele. Hodiny ze všech jeho DPP s daným zaměstnancem se sčítají. Při stanovené týdenní pracovní době 40 hodin činí hodinové minimum ${hourlyMinimums}.`,
     context: [
       'DPP upravuje § 75 ZP (limit 300 hodin), společná ustanovení o dohodách § 74 a § 77 ZP.',
-      `Rozhodná částka pro účast na pojištění se vyhlašuje každoročně; pro rok 2026 je ${dppThreshold2026} Kč, od 1. 1. 2027 ${dppThreshold2027} Kč (sdělení MPSV).`,
+      `U DPP vzniká účast na pojištění při dosažení měsíčního příjmu ${dppThreshold2026} Kč v roce 2026 a ${dppThreshold2027} Kč v roce 2027.`,
     ],
     steps: [
       { title: 'Ověřte rozsah', text: 'Součet hodin u vás za rok nepřesáhne 300; jinak zvolte DPČ nebo pracovní smlouvu.' },
       { title: 'Sjednejte písemně', text: 'Sjednaná práce, rozsah, odměna, doba trvání; jedno vyhotovení dostane zaměstnanec.' },
-      { title: 'Hlídejte měsíční odměnu', text: `Od ${dppThreshold2026} Kč za měsíc (od 1. 1. 2027 od ${dppThreshold2027} Kč) vzniká účast na pojištění a odvody zaměstnavatele i zaměstnance.` },
+      { title: 'Hlídejte měsíční odměnu', text: 'Sečtěte započitatelné příjmy ze všech DPP zaměstnance u vás za daný měsíc. Při dosažení hranice se pojistné odvádí z celého vyměřovacího základu.' },
       { title: 'Evidujte hodiny a hlaste', text: 'Evidence odpracované doby, výplata nejméně v minimální mzdě, jednotné měsíční hlášení.' },
     ],
     risks: [
-      { title: 'DPP jako náhrada pracovního poměru', text: 'Celoroční práce každý týden na DPP může být posouzena jako obcházení zákona.' },
-      { title: 'Nárok na dovolenou', text: 'Při trvání dohody alespoň 28 dní a odpracování 80 hodin vzniká nárok na dovolenou.' },
-      { title: 'Ukončení', text: 'DPP lze vypovědět i bez důvodu s 15denní výpovědní dobou; sjednat lze i jiný způsob.' },
+      { title: 'Více dohod', text: 'Uzavřením další DPP u stejného zaměstnavatele se roční limit hodin neobnoví.' },
+      { title: 'Nárok na dovolenou', text: 'V kalendářním roce musí vztah trvat nepřetržitě alespoň 28 dní a zaměstnanec musí pro účely dovolené odpracovat alespoň 80 hodin.' },
+      { title: 'Ukončení', text: 'Pokud není sjednán způsob zrušení, lze dát písemnou výpověď i bez důvodu. Výpovědní doba 15 dní běží ode dne doručení.' },
     ],
     documents: [{ href: '/dpp', label: 'Vytvořit dohodu o provedení práce' }],
     tools: [
@@ -270,13 +267,13 @@ const CORE_ARTICLES: readonly AnswerFirstArticle[] = [
       { href: '/nastroje/jaky-vztah-potrebuji', label: 'Průvodce: Jaký vztah potřebuji?' },
     ],
     related: [
-      { href: '/blog/dpp-dohoda-provedeni-prace', label: 'DPP 2026: limit 300 hodin, odvody a povinnosti' },
+      { href: '/blog/dpp-dohoda-provedeni-prace', label: 'DPP 2026 a 2027: limit 300 hodin, odvody a daně' },
       { href: '/blog/dovolena-dpp-2026', label: 'Dovolená u DPP' },
       { href: '/blog/dpp-dpc-porovnani-2026', label: 'DPP vs. DPČ' },
     ],
-    sources: [ZP, MPSV_MZDA, { label: 'MPSV — Legislativní změny účinné od 1. 1. 2026', href: 'https://mpsv.gov.cz/prehledne-legislativni-zmeny-z-gesce-mpsv-ucinne-od-1-ledna-2026' }],
-    updatedAt: VERIFIED_LABOR,
-    verifiedAt: VERIFIED_LABOR,
+    sources: DPP_SOURCES,
+    updatedAt: '2026-12-30',
+    verifiedAt: '2026-12-30',
   },
   {
     slug: 'osvc',

@@ -1,19 +1,18 @@
 /**
  * Kontrola změny roku.
  *
- * `npm run test:year-rollover` běží v CI. Od 1. ledna neprojde, dokud se obsah
- * neprojde a `lib/current-year.ts` neposune. Samotné přepsání konstanty nestačí:
- * níže jsou věty, které v dalším roce přestanou platit nebo zavádějí.
+ * Kontrola v CI platí i při prosincové revizi následujícího roku.
+ * Po konci ověřeného období je před nasazením potřeba nová revize.
  *
  * `npm run test:year-rollover -- --plan` vypíše, co zbývá, a nic neblokuje.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CURRENT_YEAR, LAST_CONTENT_REVISION_ISO } from '@/lib/current-year';
+import { REVIEWED_THROUGH_YEAR, LAST_CONTENT_REVISION_ISO } from '@/lib/current-year';
 
 type YearBoundText = { file: string; text: string; why: string };
 
-/** Platí jen v roce 2026. Po úpravě textu řádek smažte. */
+/** Regresní kontrola původních 25 formulací. Nesmí se do obsahu vrátit. */
 const VALID_ONLY_IN_2026: readonly YearBoundText[] = [
   { file: 'app/blog/dpp-vzor-zdarma-2026/page.tsx', text: 'U DPP vzniká účast při dosažení příjmu ${dppThreshold2026}', why: 'částka bez roku; od 1. 1. 2027 je 12 500 Kč' },
   { file: 'app/blog/dpp-vzor-zdarma-2026/page.tsx', text: 'Pro rok 2026 sledujte rozhodný příjem', why: 'chybí hranice pro rok 2027' },
@@ -43,27 +42,28 @@ const VALID_ONLY_IN_2026: readonly YearBoundText[] = [
 ];
 
 const planOnly = process.argv.includes('--plan');
-const actualYear = Number(
-  new Intl.DateTimeFormat('en', { timeZone: 'Europe/Prague', year: 'numeric' }).format(new Date()),
-);
+const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
+const actualYear = Number(today.slice(0, 4));
 const isOpen = (item: YearBoundText) => readFileSync(item.file, 'utf8').includes(item.text);
 const describe = (items: readonly YearBoundText[]) => items.map((item) => `- ${item.file}: „${item.text}“ — ${item.why}`).join('\n');
 const open = VALID_ONLY_IN_2026.filter(isOpen);
 
 if (planOnly) {
-  console.log(`Před změnou roku na 2027 zbývá upravit ${open.length} textů:\n${describe(open)}`);
+  console.log(`Revize pro rok ${REVIEWED_THROUGH_YEAR}, zbývá upravit ${open.length} textů.\n${describe(open)}`);
   process.exit(0);
 }
 
-const resolved = VALID_ONLY_IN_2026.filter((item) => !isOpen(item));
-assert.equal(resolved.length, 0, `Tyto texty už v souboru nejsou, smažte je ze seznamu ve scripts/year-rollover-check.ts:\n${describe(resolved)}`);
-
-assert.equal(
-  CURRENT_YEAR,
-  actualYear,
-  `CURRENT_YEAR=${CURRENT_YEAR}, ale v Praze je rok ${actualYear}. Před nasazením projděte obsah: npm run test:year-rollover -- --plan`,
+assert.equal(open.length, 0, `Zastaralé formulace z roku 2026:\n${describe(open)}`);
+assert.equal(new Date(LAST_CONTENT_REVISION_ISO).toISOString().slice(0, 10), LAST_CONTENT_REVISION_ISO);
+assert.ok(LAST_CONTENT_REVISION_ISO <= today, 'Revize nesmí být datovaná do budoucna.');
+const revisionYear = Number(LAST_CONTENT_REVISION_ISO.slice(0, 4));
+assert.ok(
+  REVIEWED_THROUGH_YEAR === revisionYear ||
+    REVIEWED_THROUGH_YEAR === revisionYear + 1,
+  'Revize se vztahuje na rok kontroly nebo bezprostředně následující rok.',
 );
-assert.match(LAST_CONTENT_REVISION_ISO, new RegExp(`^${CURRENT_YEAR}-\\d{2}-\\d{2}$`), 'LAST_CONTENT_REVISION_ISO musí být den skutečné revize v tomto roce.');
-if (CURRENT_YEAR > 2026) assert.equal(open.length, 0, `Texty platné jen v roce 2026:\n${describe(open)}`);
-
-console.log(`Year rollover check passed for ${CURRENT_YEAR} (content revision ${LAST_CONTENT_REVISION_ISO}, ${open.length} texts to update for 2027).`);
+assert.ok(
+  actualYear <= REVIEWED_THROUGH_YEAR,
+  `Obsah je ověřený do roku ${REVIEWED_THROUGH_YEAR}, v Praze je rok ${actualYear}. Před nasazením projděte texty pro nový rok.`,
+);
+console.log(`Year rollover passed through ${REVIEWED_THROUGH_YEAR} (revision ${LAST_CONTENT_REVISION_ISO}, ${VALID_ONLY_IN_2026.length} regression checks).`);

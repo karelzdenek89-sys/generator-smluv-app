@@ -63,6 +63,7 @@ export default async function ExpatBlogArticlePage({ params }: PageProps) {
       <BlogArticleSchemas
         slug={`expat/${slug}`}
         datePublished={article.dateTime}
+        dateModified={article.dateModified}
         inLanguage={lang}
       />
       <ExpatBlogArticleView article={article} />

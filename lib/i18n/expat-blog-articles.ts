@@ -26,6 +26,7 @@ export type ExpatBlogArticle = {
   readTime: string;
   dateLabel: string;
   dateTime: string;
+  dateModified?: string;
   title: string;
   excerpt: string;
   seoTitle?: string;

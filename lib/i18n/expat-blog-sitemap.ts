@@ -42,7 +42,7 @@ export function expatBlogSitemapEntries(): Array<{
     return [{
       slug,
       alternates: getExpatBlogHreflangAlternates(slug),
-      lastModified: article.dateTime,
+      lastModified: article.dateModified ?? article.dateTime,
     }];
   });
 }

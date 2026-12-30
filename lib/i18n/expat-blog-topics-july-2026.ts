@@ -1,12 +1,17 @@
 import type { ExpatBlogArticle, ExpatBlogContractKey, ExpatBlogSection } from '@/lib/i18n/expat-blog-articles';
 import { getExpatSeoHref } from '@/lib/i18n/expat-seo-landings';
 import { withLocale } from '@/lib/locale';
+import { DPP_MAX_HOURS_PER_YEAR } from '@/lib/legal-constants-2026';
 import {
-  DPP_MAX_HOURS_PER_YEAR,
-  DPP_MONTHLY_THRESHOLD_2026_CZK,
-  MIN_WAGE_HOURLY_2026_CZK,
-  MIN_WAGE_MONTHLY_2026_CZK,
-} from '@/lib/legal-constants-2026';
+  LABOR_RATES_2026,
+  LABOR_RATES_2027,
+  MINIMUM_WAGE_2027_SOURCE,
+  formatHourlyMinimum,
+} from '@/lib/legal/labor-rates';
+
+const MINIMUM_WAGE_MPSV_URL = 'https://ppropo.mpsv.cz/XVIII1Minimalnimzdaanejnizsiurov';
+const DPP_MPSV_URL = 'https://ppropo.mpsv.cz/VII2Dohodaoprovedeniprace';
+const INSURANCE_VZP_URL = 'https://www.vzp.cz/o-nas/tiskove-centrum/otazky-tydne/zmeny-u-odvodu-na-zdravotnim-pojisteni-pro-dpp-a-dpc-2027';
 
 const HUB_EN = 'foreigners-czech-contracts-guide-en';
 const HUB_UA = 'foreigners-czech-contracts-guide-ua';
@@ -31,6 +36,8 @@ function topicEn(
     primaryCta: ExpatBlogArticle['primaryCta'];
     finalCta?: ExpatBlogArticle['finalCta'];
     trust: ExpatBlogArticle['trustBox'];
+    dateModified?: string;
+    officialSources?: ExpatBlogArticle['officialSources'];
     relatedSlugs: string[];
   },
 ): ExpatBlogArticle {
@@ -79,6 +86,8 @@ function topicEn(
       backToExpats: 'Expat contract overview',
       contractLinksTitle: 'Create this document',
     },
+    dateModified: opts.dateModified,
+    officialSources: opts.officialSources,
     relatedSlugs: opts.relatedSlugs,
   };
 }
@@ -100,6 +109,8 @@ function topicUa(
     primaryCta: ExpatBlogArticle['primaryCta'];
     finalCta?: ExpatBlogArticle['finalCta'];
     trust: ExpatBlogArticle['trustBox'];
+    dateModified?: string;
+    officialSources?: ExpatBlogArticle['officialSources'];
     relatedSlugs: string[];
   },
 ): ExpatBlogArticle {
@@ -148,6 +159,8 @@ function topicUa(
       backToExpats: 'Огляд договорів для іноземців',
       contractLinksTitle: 'Створити документ',
     },
+    dateModified: opts.dateModified,
+    officialSources: opts.officialSources,
     relatedSlugs: opts.relatedSlugs,
   };
 }
@@ -156,18 +169,19 @@ function topicUa(
 export const EXPAT_BLOG_TOPICS_JULY_2026: ExpatBlogArticle[] = [
   topicEn('employment', {
     slug: 'minimum-wage-dpp-czechia-2026-guide-en',
-    title: 'Minimum Wage 2026 in Czech Work Contracts and DPP: What to Check Before Signing',
+    dateModified: '2026-12-30',
+    title: 'Czech minimum wage in 2026 and 2027 for employment contracts and DPP',
     excerpt:
-      `From 1 January 2026 the Czech minimum wage is CZK ${MIN_WAGE_MONTHLY_2026_CZK.toLocaleString('en-US')} monthly (CZK ${MIN_WAGE_HOURLY_2026_CZK} per hour at a 40-hour week). It affects employment contracts and DPP agreements — not only the headline amount but also hours, reporting and insurance thresholds.`,
-    seoTitle: 'Czech Minimum Wage 2026: DPP Rules',
+      `From 1 January 2027, the Czech minimum wage for a standard 40-hour week is CZK ${LABOR_RATES_2027.monthlyMinimum.toLocaleString('en-GB')} per month or CZK ${formatHourlyMinimum(LABOR_RATES_2027.hourlyMinimum, 'en-GB')} per hour. Check how this affects your DPP.`,
+    seoTitle: 'Czech minimum wage and DPP limits 2027',
     seoDescription:
-      `Czech minimum wage in 2026: CZK ${MIN_WAGE_MONTHLY_2026_CZK.toLocaleString('en-US')} monthly and CZK ${MIN_WAGE_HOURLY_2026_CZK} per hour at a 40-hour week. Check DPP limits and contract pay.`,
+      `Czech minimum wage in 2027 for a 40-hour week is CZK ${LABOR_RATES_2027.monthlyMinimum.toLocaleString('en-GB')} a month or CZK ${formatHourlyMinimum(LABOR_RATES_2027.hourlyMinimum, 'en-GB')} an hour. Compare 2026 rates and DPP insurance thresholds.`,
     intro:
-      `If you work in Czechia on an employment contract or DPP (agreement to perform work), your gross pay must meet the legal minimum where the law applies. For 2026, verify the monthly minimum (CZK ${MIN_WAGE_MONTHLY_2026_CZK.toLocaleString('en-US')}), hourly rate, the ${DPP_MAX_HOURS_PER_YEAR}-hour annual DPP cap per employer, and the CZK ${DPP_MONTHLY_THRESHOLD_2026_CZK.toLocaleString('en-US')} monthly threshold that can trigger social/health insurance on DPP.`,
+      'If your agreement runs into January, check your gross pay for each month separately. For a DPP (dohoda o provedení práce), the employer must top up your pay if it falls below the applicable hourly minimum, even when you earn too little to trigger insurance contributions.',
     keywords: [
-      'minimum wage Czech Republic 2026',
+      'minimum wage Czech Republic 2027',
       'DPP agreement foreigners Czechia',
-      'hourly wage Czechia 2026',
+      'hourly wage Czechia 2026 and 2027',
       'employment contract minimum wage',
     ],
     readTime: '7 min',
@@ -176,18 +190,20 @@ export const EXPAT_BLOG_TOPICS_JULY_2026: ExpatBlogArticle[] = [
     sections: [
       {
         id: 'amounts-2026',
-        title: '2026 minimum wage figures',
+        title: 'Gross minimum pay for a standard 40-hour week',
         paragraphs: [
-          `Monthly minimum for full-time work: CZK ${MIN_WAGE_MONTHLY_2026_CZK.toLocaleString('en-US')} gross.`,
-          `Hourly minimum (40-hour week): CZK ${MIN_WAGE_HOURLY_2026_CZK}. Part-time rates are proportional to agreed working time.`,
+          `In 2026 the minimum is CZK ${LABOR_RATES_2026.monthlyMinimum.toLocaleString('en-GB')} per month or CZK ${formatHourlyMinimum(LABOR_RATES_2026.hourlyMinimum, 'en-GB')} per hour.`,
+          `From 1 January 2027 it rises to CZK ${LABOR_RATES_2027.monthlyMinimum.toLocaleString('en-GB')} per month or CZK ${formatHourlyMinimum(LABOR_RATES_2027.hourlyMinimum, 'en-GB')} per hour.`,
+          'If you agree to work 20 hours a week where full time is 40, the monthly minimum is halved. The hourly minimum stays the same.',
         ],
       },
       {
         id: 'dpp-rules',
         title: 'DPP for foreign workers',
         paragraphs: [
-          `DPP is capped at ${DPP_MAX_HOURS_PER_YEAR} hours per calendar year with one employer. Written schedule and ČSSZ reporting duties apply.`,
-          `If gross pay from DPP with one employer reaches CZK ${DPP_MONTHLY_THRESHOLD_2026_CZK.toLocaleString('en-US')} in a month, insurance participation rules may apply — plan hours and pay accordingly.`,
+          `The standard limit is ${DPP_MAX_HOURS_PER_YEAR} hours of work per calendar year across all your DPP agreements with the same employer.`,
+          `Under Czech insurance rules, add up your gross DPP earnings for each calendar month with the same employer. Social and public health insurance apply if the total reaches CZK ${LABOR_RATES_2026.dppMonthlyThreshold.toLocaleString('en-GB')} in 2026 or CZK ${LABOR_RATES_2027.dppMonthlyThreshold.toLocaleString('en-GB')} from 1 January 2027.`,
+          'Below that threshold, check with your health insurer how you are covered. If you also work abroad, ask which country’s rules apply.',
         ],
       },
       {
@@ -195,7 +211,7 @@ export const EXPAT_BLOG_TOPICS_JULY_2026: ExpatBlogArticle[] = [
         title: 'Checklist before you sign',
         bullets: [
           'Is pay stated clearly (monthly, hourly or calculable)?',
-          'Does the hourly rate meet the 2026 minimum?',
+          'Does the rate meet the minimum for the month you work?',
           'For DPP: will you stay under the annual hour cap?',
           'Does the document type match the relationship (employment vs DPP vs B2B)?',
         ],
@@ -203,8 +219,8 @@ export const EXPAT_BLOG_TOPICS_JULY_2026: ExpatBlogArticle[] = [
       },
     ],
     primaryCta: {
-      title: 'Create a DPP agreement with 2026 Labour Code elements',
-      body: 'English form — Czech PDF + complete English translation, with schedule, limits and mandatory clauses.',
+      title: 'Create a Czech DPP agreement',
+      body: 'Complete the form in English to generate a Czech PDF with an English translation.',
       buttonLabel: 'Open DPP form (EN) →',
     },
     trust: {
@@ -213,39 +229,51 @@ export const EXPAT_BLOG_TOPICS_JULY_2026: ExpatBlogArticle[] = [
     },
     finalCta: {
       title: 'Need a full employment contract instead?',
-      body: 'English employment form — Czech PDF + complete English translation, with mandatory Labour Code elements for 2026.',
+      body: 'Complete the employment form in English to generate a Czech PDF with an English translation.',
       buttonLabel: 'Open employment contract form (EN) →',
       href: withLocale('/pracovni', 'en'),
     },
+    officialSources: [
+      { label: 'MPSV – minimum wage and top-ups in 2026 and 2027', href: MINIMUM_WAGE_MPSV_URL },
+      { label: 'e-Sbírka – official minimum wage for 2027', href: MINIMUM_WAGE_2027_SOURCE },
+      { label: 'MPSV – annual DPP limit', href: DPP_MPSV_URL },
+      { label: 'VZP – DPP and DPČ insurance thresholds', href: INSURANCE_VZP_URL },
+    ],
     relatedSlugs: [HUB_EN, 'dpp-agreement-czech-republic-guide-en', 'flexinovela-labor-law-czechia-2026-guide-en'],
   }),
 
   topicUa('employment', {
     slug: 'minimum-wage-dpp-czechia-2026-guide-ua',
-    title: 'Мінімальна зарплата 2026 у чеських договорах і DPP: що перевірити перед підписом',
+    dateModified: '2026-12-30',
+    title: 'Мінімальна зарплата в Чехії у 2026 та 2027 роках за трудовим договором і DPP',
     excerpt:
-      `З 1 січня 2026 мінімальна зарплата в Чехії — ${MIN_WAGE_MONTHLY_2026_CZK.toLocaleString('cs-CZ')} Kč на місяць (${MIN_WAGE_HOURLY_2026_CZK} Kč/год при 40-годинному тижні). Це стосується трудових договорів і DPP — не лише суми, а й годин, обліку та порогів страхування.`,
+      `З 1 січня 2027 року мінімальна зарплата в Чехії за стандартного 40-годинного тижня становить ${LABOR_RATES_2027.monthlyMinimum.toLocaleString('uk-UA')} Kč на місяць або ${formatHourlyMinimum(LABOR_RATES_2027.hourlyMinimum, 'uk-UA')} Kč за годину. Як це впливає на оплату за DPP?`,
+    seoTitle: 'Мінімальна зарплата й DPP у Чехії 2027',
+    seoDescription:
+      `Мінімальна зарплата в Чехії у 2027 році за 40-годинного тижня — ${LABOR_RATES_2027.monthlyMinimum.toLocaleString('uk-UA')} Kč на місяць або ${formatHourlyMinimum(LABOR_RATES_2027.hourlyMinimum, 'uk-UA')} Kč за годину. Порівняйте пороги внесків DPP з 2026 роком.`,
     intro:
-      `Якщо ви працюєте в Чехії за трудовим договором або DPP, брутто-оплата має відповідати закону. На 2026 рік перевірте місячний мінімум (${MIN_WAGE_MONTHLY_2026_CZK.toLocaleString('cs-CZ')} Kč), погодинну ставку, річний ліміт ${DPP_MAX_HOURS_PER_YEAR} годин DPP у одного роботодавця та поріг ${DPP_MONTHLY_THRESHOLD_2026_CZK.toLocaleString('cs-CZ')} Kč/міс., після якого можуть виникнути зобов’язання зі страхування.`,
-    keywords: ['мінімальна зарплата Чехія 2026', 'DPP іноземці', 'трудовий договір Чехія', 'погодинна оплата 2026'],
+      'Якщо договір діє і в січні, перевірте оплату до вирахування податків і внесків окремо за кожен місяць. За DPP (dohoda o provedení práce) роботодавець зобов’язаний доплатити різницю до мінімальної погодинної ставки, навіть якщо дохід нижчий за поріг страхових внесків.',
+    keywords: ['мінімальна зарплата Чехія 2027', 'DPP іноземці', 'трудовий договір Чехія', 'погодинна оплата 2026 і 2027'],
     readTime: '7 хв',
     builderHref: withLocale('/dpp', 'ua'),
     seoLandingHref: getExpatSeoHref('ua', 'dpp'),
     sections: [
       {
         id: 'amounts-2026',
-        title: 'Суми на 2026 рік',
+        title: 'Мінімальна зарплата брутто за стандартного 40-годинного тижня',
         paragraphs: [
-          `Місячний мінімум при повному робочому часі: ${MIN_WAGE_MONTHLY_2026_CZK.toLocaleString('cs-CZ')} Kč брутто.`,
-          `Погодинний мінімум (40 год/тиждень): ${MIN_WAGE_HOURLY_2026_CZK} Kč. При неповному — пропорційно.`,
+          `У 2026 році мінімум становить ${LABOR_RATES_2026.monthlyMinimum.toLocaleString('uk-UA')} Kč на місяць або ${formatHourlyMinimum(LABOR_RATES_2026.hourlyMinimum, 'uk-UA')} Kč за годину.`,
+          `З 1 січня 2027 року мінімум зростає до ${LABOR_RATES_2027.monthlyMinimum.toLocaleString('uk-UA')} Kč на місяць або ${formatHourlyMinimum(LABOR_RATES_2027.hourlyMinimum, 'uk-UA')} Kč за годину.`,
+          'Якщо ви домовилися працювати 20 годин на тиждень замість стандартних 40, місячний мінімум зменшується вдвічі. Погодинна ставка залишається такою самою.',
         ],
       },
       {
         id: 'dpp-rules',
         title: 'DPP для іноземних працівників',
         paragraphs: [
-          `Ліміт DPP — ${DPP_MAX_HOURS_PER_YEAR} годин на рік у одного роботодавця. Потрібен письмовий розклад і повідомлення до ČSSZ.`,
-          `При досягненні ${DPP_MONTHLY_THRESHOLD_2026_CZK.toLocaleString('cs-CZ')} Kč брутто на місяць у одного роботодавця можуть виникнути правила страхування — плануйте години та оплату.`,
+          `Загальний ліміт роботи за всіма DPP в одного роботодавця становить ${DPP_MAX_HOURS_PER_YEAR} годин за календарний рік.`,
+          `За чеськими правилами додайте доходи брутто за всіма DPP в одного роботодавця за календарний місяць. Соціальне та державне медичне страхування діють, коли сума досягає ${LABOR_RATES_2026.dppMonthlyThreshold.toLocaleString('uk-UA')} Kč у 2026 році або ${LABOR_RATES_2027.dppMonthlyThreshold.toLocaleString('uk-UA')} Kč з 1 січня 2027 року.`,
+          'Якщо дохід нижчий за поріг, з’ясуйте в медичній страховій компанії, на якій підставі ви застраховані. Якщо працюєте також за кордоном, уточніть, правила якої країни застосовуються.',
         ],
       },
       {
@@ -253,7 +281,7 @@ export const EXPAT_BLOG_TOPICS_JULY_2026: ExpatBlogArticle[] = [
         title: 'Чеклист перед підписом',
         bullets: [
           'Чи чітко вказана оплата (місячна, погодинна)?',
-          'Чи відповідає ставка мінімуму 2026?',
+          'Чи відповідає ставка мінімуму за місяць, у якому ви працюєте?',
           'Для DPP: чи не перевищите річний ліміт годин?',
           'Чи тип документа відповідає відносинам (найм vs DPP vs B2B)?',
         ],
@@ -261,8 +289,8 @@ export const EXPAT_BLOG_TOPICS_JULY_2026: ExpatBlogArticle[] = [
       },
     ],
     primaryCta: {
-      title: 'Створити DPP з елементами трудового кодексу 2026',
-      body: 'Форма українською → чеський PDF з розкладом і лімітами.',
+      title: 'Підготувати чеську DPP',
+      body: 'Заповніть форму українською, щоб отримати PDF чеською мовою.',
       buttonLabel: 'Форма DPP (UA) →',
     },
     trust: {
@@ -271,10 +299,16 @@ export const EXPAT_BLOG_TOPICS_JULY_2026: ExpatBlogArticle[] = [
     },
     finalCta: {
       title: 'Потрібен класичний трудовий договір?',
-      body: 'Форма трудового договору українською → чеський PDF з обов’язковими елементами на 2026 рік.',
+      body: 'Заповніть форму трудового договору українською, щоб отримати PDF чеською мовою.',
       buttonLabel: 'Форма трудового договору (UA) →',
       href: withLocale('/pracovni', 'ua'),
     },
+    officialSources: [
+      { label: 'MPSV – мінімальна зарплата та доплата у 2026 і 2027 роках', href: MINIMUM_WAGE_MPSV_URL },
+      { label: 'e-Sbírka – офіційна мінімальна зарплата на 2027 рік', href: MINIMUM_WAGE_2027_SOURCE },
+      { label: 'MPSV – річний ліміт за DPP', href: DPP_MPSV_URL },
+      { label: 'VZP – страхові пороги для DPP і DPČ', href: INSURANCE_VZP_URL },
+    ],
     relatedSlugs: [HUB_UA, 'dpp-agreement-czech-republic-guide-ua', 'flexinovela-labor-law-czechia-2026-guide-ua'],
   }),
 

@@ -34,7 +34,7 @@ const organizationSchema = {
   description:
     'Informace o provozovateli, metodice tvorby šablon a povaze softwarového nástroje SmlouvaHned.cz.',
   datePublished: '2024-01-01T08:00:00+01:00',
-  dateModified: '2026-01-01T08:00:00+01:00',
+  dateModified: '2026-12-30',
   mainEntity: {
     '@type': 'Organization',
     name: 'SmlouvaHned',
@@ -140,7 +140,7 @@ export default function OProjektuPage() {
               Každý typ dokumentu prošel při tvorbě strukturální analýzou: jaké náležitosti zákon pro daný typ smlouvy vyžaduje, jaká ujednání jsou obvyklá v praxi a kde jsou nejčastější mezery v ručně přepisovaných vzorech. Výsledkem je modulární šablona — algoritmus sestavuje konkrétní dokument na základě toho, co uživatel do formuláře zadá.
             </p>
             <p>
-              Při relevantní změně zákona aktualizujeme dotčené šablony. Tento nástroj byl připraven pro českou legislativu platnou v roce 2026 a je průběžně udržován.
+              Šablony průběžně upravujeme podle změn českých předpisů. U DPP například rozlišujeme minimální odměnu a hranici pojistného pro roky 2026 a 2027. Změny se do již stažených dokumentů nepromítnou.
             </p>
           </div>
         </PortalSection>

@@ -109,11 +109,11 @@ function testLegalRadar() {
     ok(change.audiences.length > 0, `${ctx}: audience`);
     ok(change.sources.length > 0, `${ctx}: at least one official source`);
     for (const source of change.sources) {
-      ok(/^https:\/\/(www\.)?(e-sbirka\.(?:gov\.)?cz|mpsv\.gov\.cz|cssz\.gov\.cz|financnisprava\.gov\.cz|psp\.cz|mpo\.gov\.cz|eur-lex\.europa\.eu|ec\.europa\.eu|transport\.ec\.europa\.eu|mfcr\.gov\.cz)\//.test(source.href), `${ctx}: source ${source.href} is an official domain`);
+      ok(/^https:\/\/(www\.)?(e-sbirka\.(?:gov\.)?cz|mpsv\.gov\.cz|cssz\.gov\.cz|financnisprava\.gov\.cz|psp\.cz|mpo\.gov\.cz|eur-lex\.europa\.eu|ec\.europa\.eu|transport\.ec\.europa\.eu|mfcr\.gov\.cz|dia\.gov\.cz|digital-strategy\.ec\.europa\.eu)\//.test(source.href), `${ctx}: source ${source.href} is an official domain`);
     }
     ok(/^\d{4}-\d{2}-\d{2}$/.test(change.verifiedAt), `${ctx}: verifiedAt ISO`);
     ok(change.whatChanges.length > 0 && change.whatToDo.length > 0, `${ctx}: what changes / what to do`);
-    if (change.status === 'in_force') ok(change.effectiveFrom !== null && Date.parse(change.effectiveFrom) <= Date.now(), `${ctx}: in_force must have a past effective date`);
+    if (change.status === 'in_force') ok(change.effectiveFrom !== null && change.effectiveFrom <= new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' }), `${ctx}: in_force must have a past effective date`);
     if (change.status === 'in_progress' || change.status === 'proposal') ok(change.effectiveFrom === null, `${ctx}: unapproved change must not carry an effective date`);
     if (change.status === 'approved_pending') {
       if (change.effectiveFrom === null) ok(change.dateLabel.length > 0, `${ctx}: unknown effective date is explained`);

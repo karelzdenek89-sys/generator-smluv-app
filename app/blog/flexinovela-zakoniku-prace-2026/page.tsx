@@ -2,9 +2,9 @@
 import ArticlePageLayout from '@/app/components/blog/ArticlePageLayout';
 
 export const metadata = blogArticlePageMetadata('flexinovela-zakoniku-prace-2026', {
-  title: 'Flexinovela zákoníku práce 2026: co se mění',
+  title: 'Flexinovela zákoníku práce a limity dohod 2026 a 2027',
   description:
-    'Přehled hlavních změn, které přinesla novela zákoníku práce (flexinovela) — povinnosti zaměstnavatelů u DPP, oznamovací povinnosti a dopady na zaměstnance.',
+    'Co přinesla flexinovela zákoníku práce a jaká pravidla platí pro DPP a DPČ v letech 2026 a 2027. Rozvrh směn, registrace a hranice pojistného.',
 });
 
 export default function FlexinovelaZakonikuPrace2026Page() {
@@ -14,12 +14,12 @@ export default function FlexinovelaZakonikuPrace2026Page() {
       readTime="11 min"
       dateTime="2026-05-29"
       dateLabel="29. května 2026"
-      dateModified="2026-05-29"
-      dateModifiedLabel="29. května 2026"
-      breadcrumbLabel="Flexinovela zákoníku práce 2026"
+      dateModified="2026-12-30"
+      dateModifiedLabel="30. prosince 2026"
+      breadcrumbLabel="Flexinovela zákoníku práce"
       slug="flexinovela-zakoniku-prace-2026"
-      title="Flexinovela zákoníku práce 2026: co se mění"
-      intro="Novela zákoníku práce známá jako flexinovela nabyla účinnosti 1. června 2025. Některé informační povinnosti, pravidla pro dohodáře a home office ale souvisí i s dřívější transpoziční novelou a postupnými změnami. Pro rok 2026 je praktické sledovat nejen samotnou flexinovelu, ale i navazující pravidla pro DPP, DPČ, evidenci dohod a limity pro odvody. Tento průvodce shrnuje hlavní změny u běžných situací."
+      title="Flexinovela zákoníku práce a limity dohod 2026 a 2027"
+      intro="Novela zákoníku práce známá jako flexinovela nabyla účinnosti 1. června 2025. Některé informační povinnosti, pravidla pro dohodáře a home office ale souvisí i s dřívější transpoziční novelou a postupnými změnami. V letech 2026 a 2027 je praktické sledovat nejen samotnou flexinovelu, ale i navazující pravidla pro DPP, DPČ, evidenci dohod a limity pro odvody. Tento průvodce shrnuje hlavní změny u běžných situací."
       toc={[
         { href: '#proc-flexinovela', label: 'Proč flexinovela vznikla a co řeší' },
         { href: '#dpp-zmeny', label: 'Klíčové změny u DPP' },
@@ -31,13 +31,13 @@ export default function FlexinovelaZakonikuPrace2026Page() {
       ]}
       primaryAction={{
         title: 'Vytváříte novou DPP nebo pracovní smlouvu?',
-        body: 'Šablony SmlouvaHned jsou aktualizované pro stav zákoníku práce platný v roce 2026 — formulář vás provede povinnými náležitostmi.',
+        body: 'Formulář vás provede sjednáním práce, doby trvání a odměny.',
         buttonLabel: 'Vybrat typ dohody',
         href: '/dpp',
       }}
       finalAction={{
         title: 'Pracovní dokument za 5 minut',
-        body: 'Strukturovaný formulář pokryje povinné náležitosti dle zákoníku práce platného v roce 2026.',
+        body: 'Strukturovaný formulář pokryje povinné náležitosti podle zákoníku práce.',
         buttonLabel: 'Vytvořit dokument',
         href: '/pracovni',
       }}
@@ -73,8 +73,7 @@ export default function FlexinovelaZakonikuPrace2026Page() {
           V praxi se ale často míchají dvě vrstvy změn. Samotná flexinovela upravila řadu
           institutů přímo v zákoníku práce. Část pravidel pro informační povinnosti, dohodáře
           nebo práci na dálku ale souvisí i s dřívější transpoziční novelou (evropské směrnice
-          2019/1152 a 2019/1158) a s postupnou účinností jednotlivých ustanovení. Pro rok 2026
-          je bezpečnější vycházet z aktuálního znění zákona, ne z obecného označení „flexinovela".
+          2019/1152 a 2019/1158) a s postupnou účinností jednotlivých ustanovení. Rozhodující je znění zákona účinné v době, které se daná situace týká.
         </p>
         <p>
           Pro zaměstnavatele a OSVČ to znamená tři typy změn:
@@ -98,15 +97,15 @@ export default function FlexinovelaZakonikuPrace2026Page() {
         </ul>
         <p className="post-note">
           <strong>Pozn.:</strong> Tento článek shrnuje obecný stav
-          po flexinovele účinné od 1. 6. 2025 a souvisejících pravidlech pro rok 2026. Konkrétní
+          po flexinovele účinné od 1. 6. 2025 a souvisejících pravidlech pro roky 2026 a 2027. Konkrétní
           paragrafy a lhůty se mohou v detailu lišit podle stavu předpisu k datu, kdy věc
           řešíte — vždy se vyplatí ověřit aktuální znění na portálu{' '}
           <a
-            href="https://www.zakonyprolidi.cz/cs/2006-262"
+            href="https://e-sbirka.gov.cz/sb/2006/262"
             target="_blank"
             rel="noopener noreferrer"
           >
-            zakonyprolidi.cz
+            e-Sbírka
           </a>
           .
         </p>
@@ -123,15 +122,14 @@ export default function FlexinovelaZakonikuPrace2026Page() {
         <h3>Povinný písemný rozvrh pracovní doby</h3>
         <p>
           Zaměstnavatel musí dohodáři předem písemně sdělit rozvrh pracovní doby — kdy bude
-          práci konat. Pravidlo má kořeny v požadavku evropské směrnice na předvídatelnost
-          pracovních podmínek. Rozvrh nemusí být na celý kalendářní rok, lze ho stanovovat na
-          kratší období, vždy ale s dostatečným předstihem.
+          práci konat. S rozvrhem nebo jeho změnou musí zaměstnance seznámit nejpozději
+          3 dny před začátkem směny nebo období, na něž je práce rozvržena, pokud si nesjednají jinou lhůtu.
         </p>
         <h3>Oznamovací povinnost vůči ČSSZ</h3>
         <p>
-          U DPP přibyla povinnost oznamovat skutečnosti rozhodné pro účast na nemocenském
-          pojištění a pro vznik / zánik tohoto vztahu. Oznámení je elektronické a má pevně
-          stanovené lhůty.
+          Od 1. července 2026 se před začátkem práce přihlašují i zaměstnanci na DPP bez účasti na pojištění.
+          U občanů ČR lze využít předregistraci a zbývající údaje doplnit do 8 dnů od nástupu.
+          Zahraničního zaměstnance je nutné předem přihlásit v plném rozsahu.
         </p>
         <h3>Dovolená u dohodářů</h3>
         <p>
@@ -139,16 +137,13 @@ export default function FlexinovelaZakonikuPrace2026Page() {
           při dlouhodobé a pravidelné spolupráci přes DPP nelze tento nárok ignorovat. Konkrétní
           výpočet vychází z odpracovaných hodin a obecné úpravy dovolené v zákoníku práce.
         </p>
-        <h3>Limity příjmu pro zdanění a pojištění (2026)</h3>
+        <h3>Hranice pojistného v letech 2026 a 2027</h3>
         <p>
-          Pro účast na sociálním a zdravotním pojištění z DPP platí měsíční limit — v roce 2026
-          jde o rozhodnou částku <strong>12 000 Kč</strong> hrubého
-          příjmu u jednoho zaměstnavatele. Její dosažení vede k povinné účasti na
-          pojištění a k odpovídajícím odvodům. U klasického zaměstnání platí pro rok 2026
-          obecná rozhodná částka <strong>4 500 Kč</strong>. Od 1. 1. 2027 se částky zvyšují na
-          12 500 Kč u DPP a 5 000 Kč u ostatních zaměstnání.
-          Konkrétní částky se každoročně mění — aktuální hodnoty lze ověřit na stránkách ČSSZ
-          a finanční správy.
+          U DPP se sčítají započitatelné příjmy ze všech DPP za kalendářní měsíc u jednoho
+          zaměstnavatele. Sociální a zdravotní pojištění se odvádí už při dosažení
+          <strong> 12 000 Kč v roce 2026</strong> a <strong>12 500 Kč v roce 2027</strong>.
+          U DPČ je pro zdravotní pojištění měsíční hranicí 4 500 Kč v roce 2026 a 5 000 Kč v roce 2027.
+          Podrobnosti uvádí <a href="https://www.vzp.cz/o-nas/tiskove-centrum/otazky-tydne/zmeny-u-odvodu-na-zdravotnim-pojisteni-pro-dpp-a-dpc-2027">VZP v přehledu odvodů u dohod</a>.
         </p>
         <div className="post-note">
           <p>

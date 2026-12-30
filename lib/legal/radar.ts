@@ -143,7 +143,7 @@ export type LegalSource = {
   label: string;
   href: string;
   /** Kdo zdroj vydává — pomáhá odlišit primární předpis od výkladu úřadu. */
-  publisher: 'e-Sbírka' | 'MPSV' | 'ČSSZ' | 'Finanční správa' | 'PSP ČR' | 'MPO' | 'EUR-Lex' | 'Evropská komise' | 'MF ČR';
+  publisher: 'e-Sbírka' | 'MPSV' | 'ČSSZ' | 'Finanční správa' | 'PSP ČR' | 'MPO' | 'EUR-Lex' | 'Evropská komise' | 'MF ČR' | 'DIA';
 };
 
 export type LegalChange = {
@@ -346,31 +346,33 @@ const RADAR_ENTRIES: readonly LegalChange[] = [
     key: 'pausalni-dan-2027',
     title: 'Paušální režim 2027: termín oznámení a výše záloh',
     audiences: ['self_employed'],
-    status: 'in_force',
-    effectiveFrom: '2026-01-01',
-    dateLabel: 'Vstup nebo změna pásma pro rok 2027: nejpozději 11. 1. 2027 (10. 1. je neděle)',
+    status: 'approved_pending',
+    effectiveFrom: '2027-01-01',
+    dateLabel: '11. 1. 2027 – poslední den pro oznámení vstupu nebo změny pásma od začátku roku',
     summary:
       'Od ledna 2027 činí běžná měsíční záloha v I. pásmu 9 661 Kč. Ve II. pásmu zůstává 16 745 Kč a ve III. pásmu 27 139 Kč.',
     whatChanges: [
-      'Pokud v paušálním režimu pokračujete za stejných podmínek, neměníte pásmo ani nevolíte EET OFF, nové oznámení nepodáváte.',
-      'Obecná zákonná lhůta pro vstup do paušálního režimu nebo změnu pásma je do 10. dne rozhodného zdaňovacího období. Protože 10. 1. 2027 připadá na neděli, posledním dnem lhůty je nejbližší následující pracovní den, pondělí 11. 1. 2027 (§ 33 odst. 4 daňového řádu).',
-      'Podnikatel v I. pásmu, jehož příjmy ze samostatné činnosti za předchozí rok nepřesáhly 1 milion Kč, může zvolit EET OFF: platí zálohu 11 061 Kč měsíčně (o 1 400 Kč více) a nemusí evidovat tržby.',
+      'Pokud splňujete podmínky a pokračujete ve stejném pásmu, nové oznámení o vstupu nepodáváte. Volba EET OFF v takovém případě vyžaduje samostatné oznámení o přihlášení k přirážce.',
+      'Pro vstup, dobrovolné vystoupení, změnu pásma nebo volbu EET OFF od začátku roku 2027 je posledním dnem lhůty pondělí 11. 1. 2027. Stejná lhůta platí pro oznámení jiné výše paušální daně za rok 2026. Běžný termín 10. ledna připadá na neděli (§ 33 odst. 4 daňového řádu).',
+      'EET OFF mohou zvolit OSVČ v I. pásmu s příjmy ze samostatné činnosti za rok 2026 nejvýše 1 milion Kč. Nemusejí pak evidovat tržby a v jedné měsíční platbě odvádějí 11 061 Kč včetně přirážky 1 400 Kč.',
     ],
     whatToDo: [
-      'Před koncem roku 2026 zkontrolujte, zda vám paušální režim a zvolené pásmo stále vyhovují (příjmy, DPH, zaměstnání).',
-      'Pokračujete-li v I. pásmu v běžném režimu, upravte trvalý příkaz tak, aby 9 661 Kč dorazilo finančnímu úřadu nejpozději 20. 1. 2027.',
-      'Chcete-li pro rok 2027 EET OFF, přihlaste se k němu u finančního úřadu nejpozději 11. 1. 2027; volba není automatická.',
+      'Ověřte příjmy pro zvolené pásmo, povinnosti k DPH a případný souběh se zaměstnáním. Máte-li datovou schránku zřízenou ze zákona, oznámení o vstupu podejte elektronicky.',
+      'Zkontrolujte trvalý příkaz. Běžná záloha musí být na účtu finančního úřadu do 20. dne daného měsíce. Při pokračování v I. pásmu bez EET OFF je lednová záloha 9 661 Kč splatná 20. 1. 2027.',
+      'Začínáte-li podnikat až během roku a splňujete podmínky, oznamte vstup i případnou volbu EET OFF nejpozději v den zahájení činnosti. První zálohu zaplaťte spolu s další do 20. dne následujícího měsíce.',
     ],
     affectedDocuments: [
       { contractType: 'cooperation', href: '/spoluprace', label: 'Smlouva o spolupráci' },
       { contractType: 'service', href: '/sluzby', label: 'Smlouva o poskytování služeb' },
     ],
     sources: [
-      { label: 'Nařízení vlády č. 177/2026 Sb. a výpočet průměrné mzdy 2027', href: 'https://e-sbirka.gov.cz/sb/2026/177/2027-01-01?zalozka=duvodovazprava', publisher: 'e-Sbírka' },
-      { label: 'Finanční správa — Paušální daň: obecné informace', href: 'https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/obecne-informace', publisher: 'Finanční správa' },
       { label: 'Finanční správa — Paušální daň 2027: nové zálohy a termíny', href: 'https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2026/pausalni-dan-2027-nove-zalohy-a-moznost-eet-off', publisher: 'Finanční správa' },
+      { label: 'Finanční správa — Tiskopisy pro EET OFF v roce 2027', href: 'https://financnisprava.gov.cz/cs/financni-sprava/novinky/novinky-2026/eet-off-pro-rok-2027-ktery-tiskopis', publisher: 'Finanční správa' },
+      { label: 'Finanční správa — Podmínky vstupu a splatnost první zálohy', href: 'https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/obecne-informace', publisher: 'Finanční správa' },
+      { label: 'Zákon č. 180/2026 Sb., o evidenci tržeb', href: 'https://e-sbirka.gov.cz/sb/2026/180/2027-01-01', publisher: 'e-Sbírka' },
+      { label: 'Nařízení vlády č. 177/2026 Sb. a výpočet průměrné mzdy 2027', href: 'https://e-sbirka.gov.cz/sb/2026/177/2027-01-01?zalozka=duvodovazprava', publisher: 'e-Sbírka' },
     ],
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-30',
   },
   {
     key: 'evidence-trzeb-2027',
@@ -479,21 +481,21 @@ const RADAR_ENTRIES: readonly LegalChange[] = [
   },
   {
     key: 'eudi-penezenka-digitalni-identity',
-    title: 'Evropská peněženka digitální identity (nařízení (EU) 2024/1183)',
+    title: 'Evropská peněženka digitální identity a česká Valetka',
     audiences: ['contracts_online', 'drivers', 'consumers'],
-    status: 'approved_pending',
-    manualStatus: true,
-    effectiveFrom: '2026-12-31',
-    dateLabel: 'Nařízení platí od 20. 5. 2024; členské státy mají peněženku zpřístupnit do konce roku 2026',
+    status: 'in_force',
+    effectiveFrom: '2024-05-20',
+    dateLabel: 'Nařízení (EU) 2024/1183 platí od 20. 5. 2024. Česká aplikace se připravuje.',
     summary:
-      'Nařízení eIDAS 2.0 ukládá členským státům zpřístupnit občanům evropskou peněženku digitální identity (EUDI Wallet) do konce roku 2026. V Česku na ni navazuje aplikace eDoklady. Od roku 2027 tak lze očekávat širší využití při identifikaci a elektronickém podepisování na dálku.',
+      'Digitální a informační agentura plánuje zpřístupnit českou peněženku Valetka do konce roku 2027. Její používání bude dobrovolné. Aplikace eDoklady funguje dál.',
     whatChanges: [
-      'Jednotný evropský nástroj pro prokazování totožnosti a podepisování online, uznávaný napříč EU.',
-      'Poskytovatelé služeb budou moci ověřovat totožnost a přijímat elektronické podpisy z peněženky.',
+      'Unijní lhůta pro zpřístupnění alespoň jedné evropské peněženky v každém členském státě připadá na prosinec 2026. Český harmonogram počítá s pozdějším spuštěním.',
+      'Valetka má umožnit prokázání totožnosti i podpis smlouvy na dálku. Samotným přihlášením do služby smlouvu nepodepisujete.',
+      'Nejpozději v prosinci 2027 musí evropské peněženky na žádost uživatele začít přijímat i soukromí poskytovatelé služeb, pokud jim právní předpis nebo smlouva ukládá silnou autentizaci uživatele při online identifikaci. Podle čl. 5f odst. 2 se tato povinnost nevztahuje na mikropodniky a malé podniky.',
     ],
     whatToDo: [
-      'Při uzavírání smluv na dálku sledujte, zda protistrana může použít kvalifikovaný elektronický podpis — písemná forma tím bude jednodušší.',
-      'Zatím platí: prostý elektronický podpis stačí u většiny běžných soukromoprávních smluv, ověřený podpis vyžadují jen vybrané situace (např. převod nemovitosti).',
+      'Před podpisem si ověřte, jakou formu konkrétní smlouva vyžaduje. Kvalifikovaný elektronický podpis má stejné právní účinky jako vlastnoruční podpis.',
+      'Pokud potřebujete úředně ověřený podpis, ověřte si předem u příjemce dokumentu postup pro elektronické podání.',
     ],
     affectedDocuments: [
       { href: '/blog/elektronicky-podpis-elegalizace-2026', label: 'Elektronický podpis a eLegalizace' },
@@ -501,9 +503,11 @@ const RADAR_ENTRIES: readonly LegalChange[] = [
     ],
     sources: [
       { label: 'Nařízení (EU) 2024/1183 (EUR-Lex)', href: 'https://eur-lex.europa.eu/legal-content/CS/TXT/?uri=CELEX%3A32024R1183', publisher: 'EUR-Lex' },
-      { label: 'Evropská komise — EU Digital Identity Wallet', href: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/EUDIGITALIDENTITYWALLET/pages/694487738/EU+Digital+Identity+Wallet+Home', publisher: 'Evropská komise' },
+      { label: 'Nařízení eIDAS (EU) č. 910/2014, čl. 5a, 5f a 25', href: 'https://eur-lex.europa.eu/legal-content/CS/TXT/?uri=CELEX%3A02014R0910-20241018', publisher: 'EUR-Lex' },
+      { label: 'Evropská komise — lhůta pro zpřístupnění peněženek', href: 'https://digital-strategy.ec.europa.eu/en/policies/eudi-regulation', publisher: 'Evropská komise' },
+      { label: 'DIA — plán spuštění české peněženky Valetka', href: 'https://www.dia.gov.cz/cs/aktuality/stat-vybral-dodavatele-evropske-penezenky-digitalni-identity', publisher: 'DIA' },
     ],
-    verifiedAt: VERIFIED,
+    verifiedAt: '2026-12-30',
   },
   {
     key: 'smernice-ridicske-prukazy-2025-2205',

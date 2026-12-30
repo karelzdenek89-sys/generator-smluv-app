@@ -148,7 +148,7 @@ export function getContextualOffer(key: ContextualOfferKey): ContextualOffer {
         product: 'dpp_document',
         title: freeBasic ? 'Vytvořte základní DPP zdarma' : 'Potřebujete dohodu o provedení práce?',
         description:
-          'Formulář hlídá limit 300 hodin, odměnu, rozhodný příjem i povinnosti při registraci zaměstnance podle pravidel roku 2026.',
+          'Formulář hlídá limit 300 hodin, kontroluje minimální odměnu podle období práce a upozorní na hranici pojistného i registraci zaměstnance.',
         price: freeBasic
           ? `Základní PDF 0 Kč · rozšířená varianta ${COMPLETE.priceLabel}`
           : SINGLE_DOCUMENT_RANGE,

@@ -9,25 +9,15 @@ import { ArticleBreadcrumb, ArticleCta, ArticleLinks, ArticleMeta, ArticleToc } 
 import RelatedArticles from '@/app/components/blog/RelatedArticles';
 import { getContextualOffer } from '@/lib/marketing/contextual-offers';
 import { getMonetizationPolicy } from '@/lib/monetization-policy';
-import {
-  DPP_MONTHLY_THRESHOLD_2026_CZK,
-  MIN_WAGE_HOURLY_2026_CZK,
-  MIN_WAGE_MONTHLY_2026_CZK,
-} from '@/lib/legal-constants-2026';
-
-const dppThreshold2026 = DPP_MONTHLY_THRESHOLD_2026_CZK.toLocaleString('cs-CZ');
-const minimumMonthlyWage2026 = MIN_WAGE_MONTHLY_2026_CZK.toLocaleString('cs-CZ');
-const minimumHourlyWage2026 = MIN_WAGE_HOURLY_2026_CZK.toLocaleString('cs-CZ', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
+import OfficialSources from '@/app/components/blog/OfficialSources';
+import { DPP_SOURCES, dppThreshold2026, dppThreshold2027, hourlyMinimums } from '@/lib/legal/dpp-guide';
 
 export const metadata = blogArticlePageMetadata("dpp-vzor-zdarma-2026", {
-  title: "DPP vzor zdarma 2026 — co v něm chybí a proč na tom záleží",
-  keywords: ['DPP vzor zdarma 2026',
-    'vzor dpp 2026',
+  title: "DPP vzor zdarma: co ověřit pro roky 2026 a 2027",
+  keywords: ['DPP vzor zdarma',
+    'vzor DPP 2027',
     'dohoda o provedení práce vzor zdarma',
-    'DPP šablona 2026',
+    'DPP šablona',
     'dohoda o provedení práce ke stažení',
     'generátor DPP online',],
 });
@@ -40,27 +30,29 @@ export default function DppVzorZdarmaPage() {
     <article className="site-frame post">
       <BlogArticleSchemas slug="dpp-vzor-zdarma-2026" />
       {/* Breadcrumb */}
-      <ArticleBreadcrumb current="DPP vzor zdarma 2026" />
+      <ArticleBreadcrumb current="DPP vzor zdarma" />
       {/* Header */}
       <header>
         <h1>
-          DPP vzor zdarma 2026 — co v něm chybí a proč na tom záleží
+          DPP vzor zdarma: co ověřit pro roky 2026 a 2027
         </h1>
         <p className="post-lead">
-          Hledáte vzor dohody o provedení práce ke stažení zdarma? Volné šablony existují — ale většina
-          z nich nepočítá se změnami platnými od roku 2024 a 2026. Ukážeme vám konkrétně, co v typickém
-          vzoru chybí a kdy to může zaměstnavatele nebo brigádníka skutečně poškodit.
+          Hledáte vzor dohody o provedení práce ke stažení zdarma? Před podpisem si ověřte,
+          na jak dlouho dohodu uzavíráte a jak se počítá odměna. Ukážeme, které údaje ve vzoru
+          zkontrolovat a co se od ledna 2027 mění v odvodech a daních.
         </p>
         <ArticleMeta
           category="Práce a zaměstnání"
           readTime="7 min čtení"
           dateTime="2026-05-20"
           dateLabel="20. května 2026"
+          dateModified="2026-12-30"
+          dateModifiedLabel="30. prosince 2026"
         />
         <ArticleCta title="Vytvořte DPP přímo pro váš případ">
           <p>
-            Zadáte jméno, druh práce a odměnu — systém sestaví dohodu se správnými paragrafovými
-            citacemi zákoníku práce aktuálními pro rok 2026. PDF ke stažení ihned.
+            Zadáte druh práce, dobu trvání a odměnu. Formulář zkontroluje hodinovou sazbu
+            podle období práce a připraví dohodu v PDF.
           </p>
           <p className="post-cta__action">
             <Link
@@ -78,7 +70,7 @@ export default function DppVzorZdarmaPage() {
           items={[
             { href: '#vzory-zdarma', label: 'Kde vzory DPP zdarma najdete' },
             { href: '#co-chybi', label: 'Co volné vzory typicky vynechávají' },
-            { href: '#zmeny-2026', label: 'Změny v DPP pro rok 2026' },
+            { href: '#zmeny-2026', label: 'DPP v letech 2026 a 2027' },
             { href: '#porovnani', label: 'Vzor zdarma vs. generátor — srovnání' },
             { href: '#kdy-zdarma-staci', label: 'Kdy vzor zdarma stačí' },
             { href: '#checklist', label: 'Checklist správné DPP' },
@@ -95,9 +87,8 @@ export default function DppVzorZdarmaPage() {
           odměnu a datum. Problém je v detailech.
         </p>
         <p>
-          Většina volně dostupných šablon pochází z let 2019–2022 a nebyla aktualizována po legislativních
-          změnách v roce 2024, které zavedly nová pravidla pro zdravotní pojištění a oznamovací povinnost
-          zaměstnavatele vůči správě sociálního zabezpečení.
+          Při použití starší šablony zkontrolujte zejména minimální hodinovou odměnu.
+          Přihlášení zaměstnance k ČSSZ musíte vyřídit samostatně.
         </p>
         <ArticleTrustBox
           generatorSuitable="Pravidelná brigáda, přivýdělek nebo jednorázový úkol — DPP se vyplatí vytvořit přesně pro vaši situaci, nikoliv přepisovat obecnou šablonu."
@@ -108,7 +99,7 @@ export default function DppVzorZdarmaPage() {
       <section id="co-chybi">
         <h2>2. Co volné vzory typicky vynechávají</h2>
         <p>
-          Prošli jsme desítky volně dostupných šablon. Tady jsou nejčastější mezery:
+          Před podpisem prověřte zejména následující body.
         </p>
         <div className="rows">
           {[
@@ -121,16 +112,16 @@ export default function DppVzorZdarmaPage() {
               dopad: 'Odměna musí být v dohodě sjednána písemně (§ 138 ZP). Vzory bez konkrétní hodinové nebo úkolové sazby jsou právně problematické.',
             },
             {
-              problem: 'Chybí ochrana osobních údajů / GDPR doložka',
-              dopad: 'Zaměstnavatel zpracovává osobní údaje brigádníka — bez zákonného základu hrozí pokuta od ÚOOÚ.',
+              problem: 'Zbytečné osobní údaje',
+              dopad: 'Do dohody doplňte údaje potřebné k identifikaci stran. Údaje pro zákonná hlášení může zaměstnavatel shromáždit zvlášť.',
             },
             {
               problem: 'Není zmíněn limit 300 hodin ročně u jednoho zaměstnavatele',
-              dopad: 'Zákon limit nestanovuje přímo do smlouvy, ale vynechání může vést k nedorozuměním — zejm. při DPP u více zaměstnavatelů.',
+              dopad: 'Sčítají se hodiny odpracované na všech DPP u stejného zaměstnavatele v kalendářním roce. U každého zaměstnavatele se limit posuzuje zvlášť.',
             },
             {
               problem: 'Zastaralé sazby pro odvody',
-              dopad: 'Vzory z roku 2022 pracují se starým hraničním příjmem pro zdravotní pojištění. Od roku 2024 platí jiná pravidla.',
+              dopad: 'Ověřte hranici pro příslušný rok. Při jejím dosažení už z DPP vzniká účast na pojištění.',
             },
           ].map(item => (
             <div key={item.problem}>
@@ -142,25 +133,26 @@ export default function DppVzorZdarmaPage() {
       </section>
       {/* SECTION 3 */}
       <section id="zmeny-2026">
-        <h2>3. Změny v DPP pro rok 2026</h2>
+        <h2>3. DPP v letech 2026 a 2027</h2>
         <p>
-          Od roku 2024 platí pro dohody o provedení práce nová pravidla, která zůstávají v platnosti i v roce 2026:
+          Pro výši pojistného a daně záleží na měsíci zúčtování příjmů. U minimální odměny rozhoduje období výkonu práce.
         </p>
-        <div className="post-table" role="region" aria-label="Změny v DPP pro rok 2026" tabIndex={0}>
-          <table>
+        <div className="post-table" role="region" aria-label="DPP v letech 2026 a 2027" tabIndex={0}>
+          <table className="min-w-0">
             <thead>
               <tr>
                 <th scope="col">Oblast</th>
-                <th scope="col">Pravidlo 2026</th>
+                <th scope="col">Co zkontrolovat</th>
               </tr>
             </thead>
             <tbody>
               {[
                 ['Limit hodin', '300 hodin ročně u jednoho zaměstnavatele (§ 75 ZP)'],
-                ['Pojistné a daň', `Pro rok 2026 sledujte rozhodný příjem ${dppThreshold2026} Kč/měsíc; daňový režim závisí na prohlášení poplatníka a konkrétní situaci`],
-                ['Zdravotní pojištění', `U DPP vzniká účast při dosažení příjmu ${dppThreshold2026} Kč za měsíc u jednoho zaměstnavatele; hranice 4 500 Kč platí pro DPČ`],
-                ['Oznamovací povinnost', 'Od 1. 7. 2026 registrace nebo předregistrace před zahájením práce; úplná registrace do 8 dnů od nástupu'],
-                ['Minimální odměna', `Hodinová odměna nesmí být nižší než minimální mzda pro rok 2026 (${minimumMonthlyWage2026} Kč/měs. → ${minimumHourlyWage2026} Kč/hod.)`],
+                ['Pojistné', `Sečtěte započitatelné příjmy ze všech DPP za měsíc u jednoho zaměstnavatele. Sociální a zdravotní pojištění se odvádí od ${dppThreshold2026} Kč v roce 2026 a od ${dppThreshold2027} Kč v roce 2027 včetně.`],
+                ['Daň u DPP', 'Pod hranicí pojistného bez prohlášení poplatníka se v roce 2026 uplatní 15% srážková daň, v roce 2027 pak 15% záloha ze samostatného základu daně bez měsíčních slev. Při dosažení hranice nebo s prohlášením se uplatní běžná záloha.'],
+                ['DPČ', 'U zdravotního pojištění je měsíční hranice pro DPČ 4 500 Kč v roce 2026 a 5 000 Kč v roce 2027.'],
+                ['ČSSZ', 'Od 1. 7. 2026 přihlaste zaměstnance před zahájením práce i u DPP bez pojistného. U občana ČR lze využít předregistraci a údaje doplnit do 8 dnů od nástupu. Zahraničního zaměstnance přihlaste předem v plném rozsahu.'],
+                ['Odměna', `Při stanovené týdenní pracovní době 40 hodin činí hodinové minimum ${hourlyMinimums}. U úkolové odměny ověřte přepočet na odpracovanou hodinu.`],
               ].map(([oblast, pravidlo]) => (
                 <tr key={oblast}>
                   <td>{oblast}</td>
@@ -171,7 +163,7 @@ export default function DppVzorZdarmaPage() {
           </table>
         </div>
         <p>
-          Volné vzory tyto změny zpravidla nezohledňují — jsou statické a neaktualizují se automaticky.
+          Při přechodu mezi roky pozor na prosincovou odměnu. Pokud je zúčtovaná za prosinec 2026 a vyplacená v běžném lednovém termínu, může ještě podléhat srážkové dani.
         </p>
       </section>
       {/* SECTION 4 */}
@@ -182,12 +174,10 @@ export default function DppVzorZdarmaPage() {
             <p><strong>Vzor ke stažení zdarma</strong></p>
             <ul>
             {[
-              'Blanketní text — nevyplní se automaticky',
-              'Zastaralé sazby a pravidla',
-              'Chybí citace zákonných paragrafů',
-              'Žádná varování u rizikových situací',
-              'Nelze přizpůsobit bez znalosti práva',
-              'Nelze ověřit datum poslední aktualizace',
+              'Údaje o stranách a práci doplníte ručně',
+              'Sazby a pravidla ověřte pro období práce',
+              'Případné odkazy na zákon porovnejte s aktuálním zněním',
+              'Zkontrolujte datum poslední aktualizace',
             ].map(line => (
               <li key={line}>{line}</li>
             ))}
@@ -198,7 +188,7 @@ export default function DppVzorZdarmaPage() {
             <ul>
             {[
               'Dokument sestavený z vašich konkrétních údajů',
-              'Průběžně aktualizováno pro rok 2026',
+              'Kontrola minimální sazby pro roky 2026 a 2027',
               'Citace § 75 a dalších ustanovení ZP přímo v textu',
               'Varování při překročení limitu nebo rizikových volbách',
               'Přizpůsobí se druhu práce, odměně i době trvání',
@@ -214,7 +204,7 @@ export default function DppVzorZdarmaPage() {
         <ArticleInlineCta
           href="/dpp"
           title={dppOffer.title}
-          body="Vyplníte formulář za 3 minuty — systém sestaví dohodu s aktuálními paragrafovými citacemi a správnými náležitostmi pro rok 2026."
+          body="Formulář vás provede sjednáním práce, délky dohody a odměny."
           buttonLabel={dppOffer.cta}
           articleSlug="dpp-vzor-zdarma-2026"
         />
@@ -226,7 +216,7 @@ export default function DppVzorZdarmaPage() {
           Chceme být féroví — volný vzor může v určitých situacích posloužit:
         </p>
         <ul>
-          <li>Jde o jednorázovou výpomoc v rodině nebo mezi přáteli na minimální odměnu.</li>
+          <li>Jde o jednorázovou práci s jasným rozsahem a způsobem odměňování.</li>
           <li>Obě strany si jsou vědomy limitů a podmínek a vzor slouží jen jako písemné zachycení ústní dohody.</li>
           <li>Zaměstnavatel má vlastního HR právníka, který vzor před podpisem zkontroluje.</li>
         </ul>
@@ -238,20 +228,20 @@ export default function DppVzorZdarmaPage() {
       </section>
       {/* SECTION 6 */}
       <section id="checklist">
-        <h2>6. Checklist správné DPP pro rok 2026</h2>
+        <h2>6. Kontrolní seznam před podpisem DPP</h2>
         <p>
           Ať použijete jakýkoliv vzor, zkontrolujte před podpisem těchto 8 bodů:
         </p>
           <ol>
             {[
-              'Jméno, adresa a rodné číslo / datum narození obou stran',
-              'Přesný druh práce nebo popis pracovního úkolu',
+              'Jednoznačná identifikace zaměstnance a zaměstnavatele',
+              'Sjednané práce a doba, na kterou se dohoda uzavírá',
               'Místo nebo oblast výkonu práce',
-              `Výše odměny — hodinová nebo úkolová sazba (min. ${minimumHourlyWage2026} Kč/hod. v roce 2026)`,
+              `Odměna a podmínky jejího poskytování. Hodinové minimum při stanovených 40 hodinách týdně je ${hourlyMinimums}`,
               'Maximální rozsah práce — ideálně s odkazem na limit 300 hodin ročně (§ 75 ZP)',
               'Způsob a termín vyplacení odměny',
               'Datum uzavření dohody a podpisy obou stran',
-              'Registrace nebo předregistrace na ČSSZ před zahájením práce a úplná registrace do 8 dnů od nástupu',
+              'Přihlášení na ČSSZ před zahájením práce podle pravidel výše',
             ].map((item) => (
               <li key={item}>{item}</li>
             ))}
@@ -260,9 +250,7 @@ export default function DppVzorZdarmaPage() {
       {/* Final CTA */}
       <ArticleCta title="Vytvořte DPP správně napoprvé">
         <p>
-          Systém sestaví dohodu o provedení práce přímo z vašich údajů — s citacemi zákoníku práce,
-          správnou odměnou a všemi náležitostmi platnými pro rok 2026. Žádné kopírování, žádné
-          přepisování jmen v šabloně.
+          Z vyplněných údajů získáte dohodu o provedení práce s popisem práce, dobou trvání a odměnou.
         </p>
         <p className="post-cta__action">
           <Link
@@ -274,10 +262,11 @@ export default function DppVzorZdarmaPage() {
         </p>
       </ArticleCta>
       {/* Related */}
+      <OfficialSources sources={DPP_SOURCES} />
       <ArticleLinks
         title="Související články"
         links={[
-          { href: '/blog/dpp-dohoda-provedeni-prace', label: 'DPP 2026 — limity, odvody a jak ji správně napsat' },
+          { href: '/blog/dpp-dohoda-provedeni-prace', label: 'DPP 2026 a 2027: limit 300 hodin, odvody a daně' },
           { href: '/blog/dpp-dpc-porovnani-2026', label: 'DPP vs. DPČ — kdy použít kterou dohodu' },
         ]}
       />

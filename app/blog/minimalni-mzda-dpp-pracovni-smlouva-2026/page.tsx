@@ -1,11 +1,13 @@
 import { blogArticlePageMetadata } from '@/lib/seo/blog-page-metadata';
 import ArticlePageLayout from '@/app/components/blog/ArticlePageLayout';
+import { DPP_MAX_HOURS_PER_YEAR } from '@/lib/legal-constants-2026';
 import {
-  DPP_MAX_HOURS_PER_YEAR,
-  DPP_MONTHLY_THRESHOLD_2026_CZK,
-  MIN_WAGE_HOURLY_2026_CZK,
-  MIN_WAGE_MONTHLY_2026_CZK,
-} from '@/lib/legal-constants-2026';
+  DPP_THRESHOLD_2027_SOURCE,
+  LABOR_RATES_2026,
+  LABOR_RATES_2027,
+  MINIMUM_WAGE_2027_SOURCE,
+  formatHourlyMinimum,
+} from '@/lib/legal/labor-rates';
 import { getBlogHreflangAlternates } from '@/lib/seo/blog-hreflang-clusters';
 import { canonicalUrl } from '@/lib/seo/site';
 
@@ -13,9 +15,9 @@ const SLUG = 'minimalni-mzda-dpp-pracovni-smlouva-2026';
 
 export const metadata = {
   ...blogArticlePageMetadata(SLUG, {
-    title: 'Minimální mzda 2026: částky a DPP',
+    title: 'Minimální mzda 2026 a 2027: DPP a pracovní smlouva',
     description:
-      'Minimální mzda 2026 je 22 400 Kč měsíčně a 134,40 Kč za hodinu při 40hodinové týdenní pracovní době. Přehled dopadů na DPP a pracovní smlouvu.',
+      `Minimální mzda v roce 2027 při 40 hodinách týdně činí ${LABOR_RATES_2027.monthlyMinimum.toLocaleString('cs-CZ')} Kč měsíčně nebo ${formatHourlyMinimum(LABOR_RATES_2027.hourlyMinimum)} Kč za hodinu. Porovnejte sazby a hranice pojištění u DPP s rokem 2026.`,
   }),
   alternates: {
     canonical: canonicalUrl(`/blog/${SLUG}`),
@@ -30,39 +32,41 @@ export default function MinimalniMzdaDppPracovniSmlouva2026Page() {
       readTime="7 min"
       dateTime="2026-06-13"
       dateLabel="13. června 2026"
-      breadcrumbLabel="Minimální mzda 2026"
+      dateModified="2026-12-30"
+      dateModifiedLabel="30. prosince 2026"
+      breadcrumbLabel="Minimální mzda 2026 a 2027"
       slug="minimalni-mzda-dpp-pracovni-smlouva-2026"
-      title="Minimální mzda 2026: 22 400 Kč, DPP a pracovní smlouva"
-      intro={`Minimální mzda od 1. ledna 2026 činí ${MIN_WAGE_MONTHLY_2026_CZK.toLocaleString('cs-CZ')} Kč měsíčně, tedy ${MIN_WAGE_HOURLY_2026_CZK.toLocaleString('cs-CZ')} Kč za hodinu při 40hodinovém pracovním týdnu. Ovlivňuje pracovní smlouvy, DPP i DPČ — nejde jen o částku v dokumentu, ale také o správné sjednání odměny, pracovní doby, evidence a navazujících povinností.`}
+      title="Minimální mzda 2026 a 2027: DPP a pracovní smlouva"
+      intro={`Od 1. ledna 2027 činí minimální mzda při stanovené pracovní době 40 hodin týdně ${LABOR_RATES_2027.monthlyMinimum.toLocaleString('cs-CZ')} Kč hrubého měsíčně nebo ${formatHourlyMinimum(LABOR_RATES_2027.hourlyMinimum)} Kč za hodinu. U dohody o provedení práce (DPP) rozhoduje pro doplatek hodinové minimum. Platí i pro krátkou brigádu s odměnou pod hranicí pojištění.`}
       toc={[
-        { href: '#castky-2026', label: 'Aktuální částky minimální mzdy pro rok 2026' },
+        { href: '#castky-2026', label: 'Měsíční a hodinové minimum v letech 2026 a 2027' },
         { href: '#dpp-brigady', label: 'Co to znamená pro DPP a krátké brigády' },
         { href: '#pracovni-smlouva', label: 'Co zkontrolovat v pracovní smlouvě' },
         { href: '#kontrolni-seznam', label: 'Kontrolní seznam před podpisem' },
         { href: '#oficialni-zdroje', label: 'Oficiální zdroje' },
       ]}
       primaryAction={{
-        title: 'Připravujete DPP nebo pracovní smlouvu?',
-        body: 'Generátor SmlouvaHned pracuje s aktuálními limity pro rok 2026 — včetně rozhodného příjmu u DPP a povinných náležitostí dle zákoníku práce.',
-        buttonLabel: 'Vytvořit pracovní dokument',
+        title: 'Připravujete dohodu o provedení práce?',
+        body: 'Ve formuláři vyplníte druh práce, dobu trvání dohody, rozsah práce a odměnu.',
+        buttonLabel: 'Vytvořit DPP',
         href: '/dpp',
       }}
       trustBox={{
         generatorSuitable:
-          'Běžná DPP, DPČ nebo pracovní smlouva u malého zaměstnavatele, kde je potřeba správně zachytit odměnu, rozsah práce a základní povinnosti stran.',
+          'Běžná DPP nebo pracovní smlouva s jasným rozsahem práce a způsobem odměňování.',
         lawyerSuitable:
           'Složité mzdové struktury, více zaměstnavatelů u jednoho dohodáře, spory o doplatek do minimální mzdy nebo kontrola inspekce práce.',
       }}
       finalAction={{
         title: 'Potřebujete i pracovní smlouvu?',
-        body: 'Pro hlavní pracovní poměr použijte generátor pracovní smlouvy s náležitostmi dle zákoníku práce pro rok 2026.',
+        body: 'Ve formuláři pracovní smlouvy vyplníte druh práce, místo výkonu a den nástupu.',
         buttonLabel: 'Vytvořit pracovní smlouvu',
         href: '/pracovni',
       }}
       relatedLinks={[
         { href: '/dpp', label: 'DPP — formulář online' },
         { href: '/pracovni', label: 'Pracovní smlouva' },
-        { href: '/blog/flexinovela-zakoniku-prace-2026', label: 'Flexinovela 2026' },
+        { href: '/blog/flexinovela-zakoniku-prace-2026', label: 'Flexinovela zákoníku práce' },
         { href: '/blog/dpp-dpc-porovnani-2026', label: 'DPP nebo DPČ' },
         { href: '/blog/dpp-dohoda-provedeni-prace', label: 'Průvodce DPP' },
         { href: '/blog/expat/minimum-wage-dpp-czechia-2026-guide-en', label: 'English guide (expats)' },
@@ -71,18 +75,23 @@ export default function MinimalniMzdaDppPracovniSmlouva2026Page() {
     >
       <section id="castky-2026">
         <h2>
-          1. Aktuální částky minimální mzdy pro rok 2026
+          1. Měsíční a hodinové minimum v letech 2026 a 2027
         </h2>
+        <p>Pro stanovenou pracovní dobu 40 hodin týdně platí tyto hrubé částky.</p>
+        <ul>
+          {[LABOR_RATES_2026, LABOR_RATES_2027].map((rates) => (
+            <li key={rates.year}>
+              <strong>Rok {rates.year}</strong> — {rates.monthlyMinimum.toLocaleString('cs-CZ')} Kč měsíčně
+              nebo {formatHourlyMinimum(rates.hourlyMinimum)} Kč za hodinu.
+            </li>
+          ))}
+        </ul>
         <p>
-          Pro rok 2026 byla minimální mzda vyhlášena sdělením MPSV č. 356/2025 Sb. Měsíční minimum odpovídá{' '}
-          {MIN_WAGE_MONTHLY_2026_CZK.toLocaleString('cs-CZ')} Kč hrubého při plném pracovním úvazku.
-          Hodinová sazba vychází z 40hodinového pracovního týdnu a činí{' '}
-          {MIN_WAGE_HOURLY_2026_CZK.toLocaleString('cs-CZ')} Kč za hodinu.
-        </p>
-        <p>
-          U kratšího úvazku se minimální mzda poměrně snižuje — rozhoduje skutečně sjednaný rozsah
-          pracovní doby, ne jen text ve smlouvě. Zaměstnavatel musí doplatit rozdíl, pokud
-          skutečně vyplacená odměna nedosáhne zákonného minima.
+          Při sjednaném kratším úvazku se měsíční minimum poměrně snižuje. Například při 20 hodinách
+          týdně místo 40 a odpracování celého měsíce činí v roce 2027{' '}
+          {(LABOR_RATES_2027.monthlyMinimum / 2).toLocaleString('cs-CZ')} Kč. Hodinové minimum
+          zůstává {formatHourlyMinimum(LABOR_RATES_2027.hourlyMinimum)} Kč. Pokud je však pro daný
+          provoz stanovena kratší týdenní pracovní doba přímo zákonem, hodinové minimum se úměrně zvýší.
         </p>
       </section>
       <section id="dpp-brigady">
@@ -90,38 +99,41 @@ export default function MinimalniMzdaDppPracovniSmlouva2026Page() {
           2. Co to znamená pro DPP a krátké brigády
         </h2>
         <p>
-          U dohody o provedení práce platí vedle minimální mzdy také roční limit{' '}
-          {DPP_MAX_HOURS_PER_YEAR} hodin u jednoho zaměstnavatele a rozhodný příjem pro pojištění{' '}
-          {DPP_MONTHLY_THRESHOLD_2026_CZK.toLocaleString('cs-CZ')} Kč hrubého měsíčně. Při dosažení
-          rozhodného příjmu vznikají odvodové povinnosti — proto nestačí jen správně spočítat
-          hodinovou sazbu, ale i celkový měsíční rozsah.
+          U DPP přepočítejte odměnu na jednu odpracovanou hodinu, i když jste sjednali částku za celý úkol.
+          Pokud odměna nedosáhne příslušného hodinového minima, zaměstnavatel musí rozdíl doplatit.
+          Do porovnání se nezahrnují například příplatky za noční práci, práci ve svátek nebo o víkendu.
         </p>
         <ul>
-          {[
-            'Odměna za hodinu musí odpovídat minimální mzdě — i u jednorázové brigády.',
-            'Ve smlouvě by měl být jasný rozsah práce nebo způsob, jak se odměna počítá.',
-            'Při opakovaných DPP u téhož zaměstnavatele sledujte kumulaci hodin i příjmu.',
-            'Po novele zákoníku práce platí u DPP také pravidla pro dovolenou a oznamovací povinnosti.',
-          ].map((item) => (
-            <li key={item}>
-              {item}
-            </li>
-          ))}
+          <li>
+            <strong>Hodiny za kalendářní rok.</strong> U stejného zaměstnavatele se sčítají hodiny práce ze všech
+            DPP. Běžný limit je {DPP_MAX_HOURS_PER_YEAR} hodin. Doba čerpání dovolené se do něj nezapočítává.
+          </li>
+          <li>
+            <strong>Příjmy za kalendářní měsíc.</strong> Sečtěte započitatelné hrubé příjmy ze všech DPP
+            u stejného zaměstnavatele. Účast na sociálním a zdravotním pojištění vzniká už při dosažení{' '}
+            {LABOR_RATES_2026.dppMonthlyThreshold.toLocaleString('cs-CZ')} Kč v roce 2026 nebo{' '}
+            {LABOR_RATES_2027.dppMonthlyThreshold.toLocaleString('cs-CZ')} Kč od 1. ledna 2027.
+            Příjmy z DPP u různých zaměstnavatelů se pro tento účel nesčítají.
+          </li>
         </ul>
+        <p>
+          Do písemné DPP uveďte sjednané práce, dobu trvání dohody, výši odměny a podmínky jejího poskytování.
+          U dohody přes přelom roku ověřte, že odměna za lednovou práci splní nové minimum.
+        </p>
       </section>
       <section id="pracovni-smlouva">
         <h2>
           3. Co zkontrolovat v pracovní smlouvě
         </h2>
         <p>
-          Pracovní smlouva musí obsahovat druh práce, místo výkonu a den nástupu. Mzdové
-          ujednání by mělo být srozumitelné — buď jako měsíční mzda, hodinová sazba, nebo
-          jiný transparentní způsob výpočtu, který v součtu dosahuje minimální mzdy.
+          Písemná pracovní smlouva musí obsahovat druh práce, místo nebo místa výkonu práce a den nástupu.
+          Mzdu lze sjednat ve smlouvě, stanovit vnitřním předpisem nebo určit mzdovým výměrem.
+          Musí být jasná před začátkem práce, za kterou přísluší.
         </p>
         <p>
-          Pozor na smlouvy, kde je uvedena pouze „odměna dle dohody" bez konkrétní částky, nebo
-          kde jsou k mzde vázány podmínky, které fakticky snižují výplatu pod zákonné minimum.
-          Taková ujednání mohou být problematická.
+          Pro případný doplatek ke mzdě se předem sjedná, stanoví nebo určí, zda se použije měsíční,
+          nebo hodinové minimum. Pokud se způsob porovnání předem neurčí, použije se hodinové minimum.
+          Zaměstnavatel musí případný rozdíl doplatit.
         </p>
       </section>
       <section id="kontrolni-seznam">
@@ -130,12 +142,12 @@ export default function MinimalniMzdaDppPracovniSmlouva2026Page() {
         </h2>
         <ul>
           {[
-            'Je ve smlouvě uvedena konkrétní odměna nebo způsob výpočtu?',
-            'Odpovídá hodinová sazba minimální mzdě pro rok 2026?',
-            'U DPP: nepřekračujete roční limit hodin u téhož zaměstnavatele?',
-            'U DPP: počítáte s rozhodným příjmem pro pojištění?',
-            'Jsou ve smlouvě povinné náležitosti dle zákoníku práce?',
-            'Existuje evidence odpracované doby a výplatní termíny?',
+            'Je jasné, jaká je výše mzdy nebo odměny a jak se počítá?',
+            'Odpovídá částka minimu platnému v měsíci, kdy práci vykonáváte?',
+            'Vejdete se se všemi DPP u stejného zaměstnavatele do ročního limitu hodin?',
+            'Dosáhne součet příjmů z těchto DPP v daném měsíci hranice pojištění?',
+            'Obsahuje smlouva nebo dohoda povinné údaje?',
+            'Víte, jak se eviduje pracovní doba a kdy dostanete zaplaceno?',
           ].map((item) => (
             <li key={item}>
               {item}
@@ -147,30 +159,32 @@ export default function MinimalniMzdaDppPracovniSmlouva2026Page() {
         <h2>5. Oficiální zdroje</h2>
         <ul>
           <li>
-            <a
-              href="https://www.mpsv.cz/minimalni-mzda"
-              rel="noopener noreferrer"
-              target="_blank"
-            >
-              MPSV — minimální mzda
+            <a href="https://ppropo.mpsv.cz/XVIII1Minimalnimzdaanejnizsiurov" rel="noopener noreferrer" target="_blank">
+              MPSV — minimální mzda v letech 2026 a 2027 a pravidla doplatku
+            </a>
+          </li>
+          <li>
+            <a href="https://ppropo.mpsv.cz/zakon_262_2006" rel="noopener noreferrer" target="_blank">
+              Zákoník práce — zejména § 34, 75, 77, 111, 113 a 138
+            </a>
+          </li>
+          <li>
+            <a href={MINIMUM_WAGE_2027_SOURCE} rel="noopener noreferrer" target="_blank">
+              e-Sbírka — minimální mzda pro rok 2027 (č. 171/2026 Sb.)
+            </a>
+          </li>
+          <li>
+            <a href={DPP_THRESHOLD_2027_SOURCE} rel="noopener noreferrer" target="_blank">
+              e-Sbírka — rozhodný příjem u DPP pro rok 2027 (č. 184/2026 Sb.)
             </a>
           </li>
           <li>
             <a
-              href="https://www.zakonyprolidi.cz/cs/2006-262"
+              href="https://www.vzp.cz/o-nas/tiskove-centrum/otazky-tydne/zmeny-u-odvodu-na-zdravotnim-pojisteni-pro-dpp-a-dpc-2027"
               rel="noopener noreferrer"
               target="_blank"
             >
-              Zákoník práce (262/2006 Sb.)
-            </a>
-          </li>
-          <li>
-            <a
-              href="https://www.suip.cz"
-              rel="noopener noreferrer"
-              target="_blank"
-            >
-              Státní úřad inspekce práce
+              VZP — hranice zdravotního pojištění v letech 2026 a 2027
             </a>
           </li>
         </ul>

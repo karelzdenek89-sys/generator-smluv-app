@@ -18,20 +18,20 @@ const ADDONS_RANGE = `Volitelné doplňky v pokladně stojí ${Math.min(...ADDON
 const PRICE_FOOTER = `${ADDONS_RANGE} Ceny jsou konečné, provozovatel není plátcem DPH; žádné předplatné ani skryté poplatky. Kompletní přehled je v ceníku na ${SITE_URL}/cenik.`;
 
 export const metadata: Metadata = {
-  title: 'Časté dotazy (FAQ) 2026',
+  title: 'Časté dotazy ke smlouvám online (FAQ)',
   description:
-    'Odpovědi na časté otázky o tvorbě smluv online v roce 2026 — platnost a použitelnost dokumentů, ceny, ochrana údajů podle GDPR i vrácení peněz.',
+    'Odpovědi na časté otázky o tvorbě smluv online — platnost a použitelnost dokumentů, ceny, ochrana údajů podle GDPR i vrácení peněz.',
   alternates: { canonical: `${BASE_URL}/faq` },
   openGraph: {
-    title: 'Časté dotazy (FAQ) 2026',
-    description: 'Odpovědi na časté otázky o smluvních dokumentech 2026, cenách a GDPR.',
+    title: 'Časté dotazy ke smlouvám online (FAQ)',
+    description: 'Odpovědi na časté otázky o smluvních dokumentech, cenách a GDPR.',
     url: `${BASE_URL}/faq`,
     type: 'website',
     images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'SmlouvaHned — časté dotazy' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Časté dotazy 2026',
+    title: 'Časté dotazy ke smlouvám online',
     description: 'Ceny, doručení, platnost odkazu, GDPR a použití smluvních dokumentů ze SmlouvaHned.',
     images: ['/og-image.png'],
   },
@@ -80,7 +80,7 @@ const FAQ_GROUPS: FaqGroup[] = [
       {
         question: 'Jsou tu šablony aktualizované?',
         answer:
-          'Ano. Šablony jsou udržované pro českou legislativu k roku 2026, včetně aktualizací občanského zákoníku, zákoníku práce a souvisejících předpisů.',
+          'Šablony průběžně upravujeme podle změn českých předpisů. Například u DPP formulář zohledňuje minimální odměnu pro roky 2026 a 2027. U dříve staženého PDF si před podpisem ověřte, zda údaje stále odpovídají období práce.',
       },
       {
         question: 'Můžu dokument použít opakovaně?',
@@ -156,7 +156,7 @@ export default function FaqPage() {
   return (
     <PortalShell
       crumbs={[{ label: 'SmlouvaHned', href: '/' }, { label: 'Časté dotazy', href: '/faq' }]}
-      title="Časté dotazy 2026"
+      title="Časté dotazy ke smlouvám online"
       lead={
         <p>
           Ceny, platnost dokumentů, technika a ochrana údajů. Všechny ceny přehledně najdete v{' '}

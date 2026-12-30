@@ -53,6 +53,13 @@ export default function ExpatBlogArticleView({ article }: Props) {
           readTime={`${article.readTime} ${article.ui.readTime}`}
           dateTime={article.dateTime}
           dateLabel={article.dateLabel}
+          dateModified={article.dateModified}
+          dateModifiedLabel={article.dateModified && new Date(article.dateModified).toLocaleDateString(
+            locale === 'en' ? 'en-GB' : 'uk-UA',
+            { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' },
+          )}
+          updatedPrefix={locale === 'en' ? 'Updated' : 'Оновлено'}
+          updatedTitle={locale === 'en' ? 'Last content review' : 'Дата останнього перегляду'}
           withAuthor={false}
         />
         <div className="mt-3 flex flex-wrap gap-x-7 text-base">

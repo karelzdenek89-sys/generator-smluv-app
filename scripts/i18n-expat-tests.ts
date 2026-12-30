@@ -364,7 +364,7 @@ function testLegalAccuracyRegressions() {
   assert.match(dppGuide, /Od 1\. července 2026|předregistraci/);
   assert.match(dppGuide, /účast na nemocenském pojištění|výkonu rozhodnutí či exekuci/);
   assert.doesNotMatch(dppFreeGuide, /Odvod od příjmu 4 500 Kč\/měsíc/);
-  assert.match(dppFreeGuide, /hranice 4 500 Kč platí pro DPČ/);
+  assert.match(dppFreeGuide, /hranice pro DPČ 4 500 Kč v roce 2026 a 5 000 Kč v roce 2027/);
   assert.match(dppFreeGuide, /před zahájením práce/);
   assert.doesNotMatch(dppBuilder, /m\?sto|v\?\?i|\?{4,}|Tla\?\?/);
 }

@@ -140,14 +140,23 @@ const mainArticleText = visibleText(mainArticleHtml);
 const comparisonArticleText = visibleText(readBuiltHtml('blog/dpp-dpc-porovnani-2026.html'));
 const freeTemplateArticleHtml = readBuiltHtml('blog/dpp-vzor-zdarma-2026.html');
 const freeTemplateArticleText = visibleText(freeTemplateArticleHtml);
+for (const article of [mainArticleText, freeTemplateArticleText]) {
+  const text = article.replace(/\s+/g, ' ');
+  for (const amount of ['12 000 Kč', '12 500 Kč', '134,40 Kč', '148,30 Kč']) {
+    assert.ok(text.includes(amount), `Missing DPP amount: ${amount}`);
+  }
+  assert.match(text, /záloha ze samostatného základu daně bez měsíčních slev/);
+  assert.match(text, /prosinec 2026/);
+}
+
 const faqText = visibleText(readBuiltHtml('faq.html'));
 
 assert.match(mainArticleHtml, /<time[^>]+dateTime="2026-03-18"[^>]*>18\. března 2026<\/time>/);
 assert.match(mainArticleHtml, /"datePublished":"2026-03-18T/);
-assert.match(mainArticleHtml, /"dateModified":"2026-03-18T/);
+assert.match(mainArticleHtml, /"dateModified":"2026-12-30T/);
 assert.match(freeTemplateArticleHtml, /<time[^>]+dateTime="2026-05-20"[^>]*>20\. května 2026<\/time>/);
 assert.match(freeTemplateArticleHtml, /"datePublished":"2026-05-20T/);
-assert.match(freeTemplateArticleHtml, /"dateModified":"2026-05-20T/);
+assert.match(freeTemplateArticleHtml, /"dateModified":"2026-12-30T/);
 
 for (const [sourcePath, articleSlug] of [
   ['app/blog/dpp-dpc-porovnani-2026/page.tsx', 'dpp-dpc-porovnani-2026'],

@@ -591,13 +591,14 @@ export const PORTAL_TOOLS: readonly PortalTool[] = [
       { label: 'Minimální mzda pro rok 2027 — sdělení MPSV č. 171/2026 Sb.', href: MINIMUM_WAGE_2027_SOURCE },
       { label: 'Rozhodná částka u DPP — sdělení MPSV č. 184/2026 Sb.', href: DPP_THRESHOLD_2027_SOURCE },
       { label: 'ČSSZ — JMHZ', href: 'https://www.cssz.gov.cz/co-je-jmhz-' },
+      { label: 'Finanční správa — Zálohy a lhůty paušální daně pro rok 2027', href: 'https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2026/pausalni-dan-2027-nove-zalohy-a-moznost-eet-off' },
     ],
     primaryDocument: { href: '/zmeny-2027', label: 'Otevřít legislativní radar 2027' },
     related: [
       { href: '/zmeny-2027/zamestnavatele', label: 'Změny 2027 pro zaměstnavatele' },
       { href: '/zmeny-2027/osvc-a-podnikatele', label: 'Změny 2027 pro OSVČ' },
     ],
-    updatedAt: '2026-11-26',
+    updatedAt: '2026-12-30',
     sections: [
       {
         title: 'Zaměstnavatel',
@@ -612,7 +613,7 @@ export const PORTAL_TOOLS: readonly PortalTool[] = [
         title: 'OSVČ a podnikatel',
         items: [
           { key: 'osvc', label: 'Zálohy na pojistné od července 2026 odpovídají novému minimu (35 % průměrné mzdy).', link: { href: '/zmeny-2027/osvc-a-podnikatele#osvc-minimalni-zalohy-35-procent', label: 'Zálohy OSVČ' } },
-          { key: 'pausal', label: 'Do 11. 1. 2027 podám případné oznámení o vstupu do paušálního režimu nebo změně pásma.', link: { href: '/zmeny-2027/osvc-a-podnikatele#pausalni-dan-2027', label: 'Paušální daň' } },
+          { key: 'pausal', label: 'Mám ověřené podmínky paušálního režimu pro rok 2027, zvolené pásmo, lhůty pro oznámení i výši a splatnost záloh.', link: { href: '/zmeny-2027/osvc-a-podnikatele#pausalni-dan-2027', label: 'Paušální daň' } },
           { key: 'accounting', label: 'Sleduji projednávání nového zákona o účetnictví (zatím beze změny povinností).', link: { href: '/zmeny-2027/osvc-a-podnikatele#novy-zakon-o-ucetnictvi', label: 'Zákon o účetnictví' } },
         ],
       },

@@ -251,7 +251,7 @@ function assertPriorityCtrCopy() {
   const expectedCopy: Record<string, string> = {
     'app/dpp/layout.tsx': 'DPP online 2026 — dohoda o provedení práce v PDF',
     'app/blog/dpp-dohoda-provedeni-prace/page.tsx':
-      'DPP 2026: limit 300 hodin, odvody a povinnosti',
+      'DPP 2026 a 2027: limit 300 hodin, odvody a daně',
     'app/blog/zkusebni-doba-2026/page.tsx':
       'Zkušební doba 2027: délka, 4 nebo 8 měsíců',
     'app/blog/plna-moc-2026/page.tsx':
@@ -259,7 +259,7 @@ function assertPriorityCtrCopy() {
     'app/blog/smlouva-o-dilo-2026/page.tsx':
       'Smlouva o dílo 2026: vzor, náležitosti a chyby',
     'app/blog/minimalni-mzda-dpp-pracovni-smlouva-2026/page.tsx':
-      'Minimální mzda 2026: částky a DPP',
+      'Minimální mzda 2026 a 2027: DPP a pracovní smlouva',
     'app/blog/valorizace-najemneho-2026/page.tsx':
       'Valorizace nájemného 2026: inflační doložka',
     'app/blog/vraceni-kauce-po-skonceni-najmu-2026/page.tsx':

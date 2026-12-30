@@ -1,6 +1,16 @@
 import type { ExpatBlogArticle, ExpatBlogContractKey, ExpatBlogSection } from '@/lib/i18n/expat-blog-articles';
 import { getExpatSeoHref } from '@/lib/i18n/expat-seo-landings';
 import { withLocale } from '@/lib/locale';
+import {
+  DPC_MONTHLY_THRESHOLD_2026_CZK,
+  DPC_MONTHLY_THRESHOLD_2027_CZK,
+  DPP_MAX_HOURS_PER_YEAR,
+} from '@/lib/legal-constants-2026';
+import { DPP_THRESHOLD_2027_SOURCE, LABOR_RATES_2026, LABOR_RATES_2027 } from '@/lib/legal/labor-rates';
+
+const FLEXINOVELA_MPSV_URL = 'https://mpsv.gov.cz/jake-zmeny-prinasi-flexibilni-novela-zakoniku-prace-';
+const LABOUR_CODE_MPSV_URL = 'https://ppropo.mpsv.cz/zakon_262_2006';
+const INSURANCE_VZP_URL = 'https://www.vzp.cz/o-nas/tiskove-centrum/otazky-tydne/zmeny-u-odvodu-na-zdravotnim-pojisteni-pro-dpp-a-dpc-2027';
 
 const HUB_EN = 'foreigners-czech-contracts-guide-en';
 const HUB_UA = 'foreigners-czech-contracts-guide-ua';
@@ -23,6 +33,8 @@ function topicEn(
     primaryCta: ExpatBlogArticle['primaryCta'];
     finalCta?: ExpatBlogArticle['finalCta'];
     trust: ExpatBlogArticle['trustBox'];
+    dateModified?: string;
+    officialSources?: ExpatBlogArticle['officialSources'];
     relatedSlugs: string[];
   },
 ): ExpatBlogArticle {
@@ -83,6 +95,8 @@ function topicEn(
       backToExpats: 'Expat contract overview',
       contractLinksTitle: 'Create this document',
     },
+    dateModified: opts.dateModified,
+    officialSources: opts.officialSources,
     relatedSlugs: opts.relatedSlugs,
   };
 }
@@ -102,6 +116,8 @@ function topicUa(
     primaryCta: ExpatBlogArticle['primaryCta'];
     finalCta?: ExpatBlogArticle['finalCta'];
     trust: ExpatBlogArticle['trustBox'];
+    dateModified?: string;
+    officialSources?: ExpatBlogArticle['officialSources'];
     relatedSlugs: string[];
   },
 ): ExpatBlogArticle {
@@ -162,6 +178,8 @@ function topicUa(
       backToExpats: 'Огляд договорів для іноземців',
       contractLinksTitle: 'Створити документ',
     },
+    dateModified: opts.dateModified,
+    officialSources: opts.officialSources,
     relatedSlugs: opts.relatedSlugs,
   };
 }
@@ -170,14 +188,15 @@ function topicUa(
 export const EXPAT_BLOG_TOPICS_2026: ExpatBlogArticle[] = [
   topicEn('employment', {
     slug: 'flexinovela-labor-law-czechia-2026-guide-en',
-    title: 'Czech Labour Code “Flexinovela” 2026: What Foreign Employers and Workers Should Know',
+    dateModified: '2026-12-30',
+    title: 'Czech flexinovela and 2027 DPP/DPČ limits',
     excerpt:
-      'Overview of the 2025 flexinovela (effective 1 June 2025), DPP/DPČ changes, home office rules and 2026 contribution thresholds for foreigners working in Czechia.',
+      'Compare Czech DPP and DPČ insurance thresholds for 2026 and 2027. Check probation periods, working hours and remote work rules before signing.',
     intro:
-      'The Czech labour law reform known as the flexinovela took effect on 1 June 2025. Some rules for agreements outside a standard employment relationship and for remote work also stem from earlier transposition of EU directives. For 2026, employers and workers should track both the flexinovela and ongoing DPP/DPČ limits — not only the nickname of the reform.',
+      'If you work in Czechia, check which agreement you are signing. The flexinovela changed probation limits for employment contracts in 2025. The insurance thresholds for DPP and DPČ agreements change separately on 1 January 2027.',
     keywords: [
       'flexinovela Czech Republic',
-      'labour code Czechia 2026',
+      'labour code Czechia 2027',
       'DPP agreement foreigners',
       'employment contract Czechia',
     ],
@@ -189,34 +208,35 @@ export const EXPAT_BLOG_TOPICS_2026: ExpatBlogArticle[] = [
         id: 'timeline',
         title: 'What changed and when',
         paragraphs: [
-          'The 2025 flexinovela changed several Labour Code areas. Some remote-work and information-duty rules also stem from earlier EU-transposition changes, so employers should follow the current Labour Code wording rather than the nickname of the reform.',
-          'When you rely on a single label, details can be missed — always verify the statute text as it applies on the date of your agreement.',
+          'For probation periods agreed from 1 June 2025, the maximum you can agree in an employment contract is four months, or eight months for a managerial employee. For fixed-term employment, the agreed probation period also cannot exceed half the contract term.',
+          'For example, on a six-month employment contract you can agree to at most three months of probation.',
         ],
       },
       {
         id: 'dpp-dpc',
         title: 'DPP and DPČ in practice',
         paragraphs: [
-          'DPP (agreement to perform work) still has a 300-hour annual cap per employer. Employers must provide a written work schedule in advance and meet electronic reporting duties to the Czech Social Security Administration (ČSSZ).',
-          'DPČ (agreement on work activity) remains suitable for regular but part-time collaboration, with its own average weekly hour limits and information duties.',
+          `The standard DPP limit is ${DPP_MAX_HOURS_PER_YEAR} hours of work per calendar year across all your DPP agreements with one employer. On a DPČ you can work up to half the standard weekly hours on average, measured over the agreement term or a maximum of 52 weeks.`,
+          'For either agreement, the employer normally has to share the written schedule or any change at least three days before the shift or scheduled period starts. You can agree on a different notice period.',
+          'For Czech health insurance, add up your gross earnings for the calendar month from agreements of the same type with the same employer. Check DPP and DPČ separately.',
         ],
         bullets: [
-          '2026 indicative threshold for DPP social/health insurance participation: CZK 12,000 gross per month with one employer.',
-          'General decisive amount for employment in 2026: CZK 4,500. From 1 January 2027 the thresholds are CZK 12,500 for DPP and CZK 5,000 for other employment — verify current figures on ČSSZ and tax authority websites.',
+          `DPP – social and public health insurance apply from CZK ${LABOR_RATES_2026.dppMonthlyThreshold.toLocaleString('en-GB')} in 2026 and from CZK ${LABOR_RATES_2027.dppMonthlyThreshold.toLocaleString('en-GB')} starting 1 January 2027.`,
+          `DPČ – the public health insurance threshold is CZK ${DPC_MONTHLY_THRESHOLD_2026_CZK.toLocaleString('en-GB')} in 2026 and CZK ${DPC_MONTHLY_THRESHOLD_2027_CZK.toLocaleString('en-GB')} from 1 January 2027. Reaching the threshold is enough.`,
         ],
       },
       {
         id: 'remote-work',
         title: 'Home office and remote work',
         paragraphs: [
-          'Remote work should be agreed in writing — place of performance, communication, schedule, cost reimbursement and how the arrangement ends.',
-          'Certain groups (e.g. carers, pregnant employees) may request remote work; refusal must be justified in writing where the law applies.',
+          'Remote work generally requires a written agreement. Include the workplace, schedule, communication, expenses and how to end the arrangement.',
+          'If you are pregnant or care for a child under nine, for example, your employer must give written reasons for refusing your written request to work remotely.',
         ],
       },
     ],
     primaryCta: {
       title: 'Create a DPP agreement (agreement to perform work)',
-      body: 'English DPP form — Czech PDF + complete English translation, with schedule, limits and 2026 Labour Code elements.',
+      body: 'Complete the DPP form in English and receive a Czech PDF with an English translation.',
       buttonLabel: 'Open DPP form (EN) →',
     },
     finalCta: {
@@ -231,17 +251,24 @@ export const EXPAT_BLOG_TOPICS_2026: ExpatBlogArticle[] = [
       lawyerSuitable:
         'Labour inspections, suspected dependent work, collective issues, international assignments or disputed terminations.',
     },
+    officialSources: [
+      { label: 'MPSV – flexinovela and probation periods', href: FLEXINOVELA_MPSV_URL },
+      { label: 'MPSV – Czech Labour Code, §§ 74–76, 241a and 317', href: LABOUR_CODE_MPSV_URL },
+      { label: 'e-Sbírka – 2027 DPP insurance threshold', href: DPP_THRESHOLD_2027_SOURCE },
+      { label: 'VZP – DPP and DPČ thresholds in 2026 and 2027', href: INSURANCE_VZP_URL },
+    ],
     relatedSlugs: [HUB_EN, 'employment-contract-czech-republic-guide-en', 'dpp-agreement-czech-republic-guide-en'],
   }),
 
   topicUa('employment', {
     slug: 'flexinovela-labor-law-czechia-2026-guide-ua',
-    title: 'Flexinovela трудового кодексу Чехії 2026: що важливо іноземцям',
+    dateModified: '2026-12-30',
+    title: 'Flexinovela й ліміти DPP/DPČ у Чехії 2027',
     excerpt:
-      'Огляд flexinovela (з 1 червня 2025), змін для DPP/DPČ, home office та порогів внесків на 2026 рік для працівників-іноземців у Чехії.',
+      'Порівняйте пороги страхових внесків за DPP і DPČ у Чехії у 2026 та 2027 роках. Перевірте випробувальний строк, графік і умови дистанційної роботи.',
     intro:
-      'Реформа трудового законодавства Чехії (flexinovela) набула чинності 1 червня 2025 року. Частина правил для договорів поза класичним трудовим наймом і для дистанційної роботи також пов’язана з ранішою транспозицією директив ЄС. На 2026 рік варто стежити і за flexinovela, і за лімітами для DPP/DPČ.',
-    keywords: ['flexinovela Чехія', 'трудовий кодекс 2026', 'DPP іноземці', 'трудовий договір Чехія'],
+      'Якщо працюєте в Чехії, перевірте, який договір підписуєте. У 2025 році реформа трудового кодексу (flexinovela) змінила граничний випробувальний строк за трудовими договорами. Окремо з 1 січня 2027 року змінюються пороги страхових внесків за DPP і DPČ.',
+    keywords: ['flexinovela Чехія', 'трудовий кодекс 2027', 'DPP іноземці', 'трудовий договір Чехія'],
     readTime: '8 хв',
     builderHref: withLocale('/dpp', 'ua'),
     seoLandingHref: getExpatSeoHref('ua', 'employment'),
@@ -250,34 +277,35 @@ export const EXPAT_BLOG_TOPICS_2026: ExpatBlogArticle[] = [
         id: 'timeline',
         title: 'Що змінилося і коли',
         paragraphs: [
-          'Flexinovela 2025 змінила кілька сфер трудового кодексу. Частина правил для віддаленої роботи та інформаційних обов’язків походить також з ранішої транспозиції директив ЄС — орієнтуйтеся на актуальний текст закону, а не лише на назву реформи.',
-          'Якщо покладатися лише на одну назву, легко пропустити деталі — завжди перевіряйте текст закону на дату укладення договору.',
+          'З 1 червня 2025 року сторони трудового договору можуть погодити випробувальний строк до чотирьох місяців, а для керівників — до восьми. За строковим договором погоджений випробувальний строк також не може перевищувати половини строку договору.',
+          'Наприклад, за трудовим договором на шість місяців можна погодити щонайбільше три місяці випробування.',
         ],
       },
       {
         id: 'dpp-dpc',
         title: 'DPP та DPČ на практиці',
         paragraphs: [
-          'DPP (договір про виконання роботи) — ліміт 300 годин на рік у одного роботодавця, письмовий розклад роботи та електронні повідомлення до ČSSZ.',
-          'DPČ — для регулярної, але неповної зайнятості, з власними лімітами годин та інформаційними обов’язками.',
+          `Стандартний ліміт за всіма DPP в одного роботодавця становить ${DPP_MAX_HOURS_PER_YEAR} годин роботи за календарний рік. За DPČ можна працювати в середньому до половини встановленої тижневої норми. Середнє обчислюють за строк дії угоди, але щонайбільше за 52 тижні.`,
+          'За обома видами угод роботодавець зазвичай має ознайомити вас із письмовим графіком або його змінами щонайменше за три дні до початку зміни чи запланованого періоду. Можна домовитися про інший строк повідомлення.',
+          'Для чеського медичного страхування підсумуйте дохід брутто за календарний місяць за всіма угодами одного типу в одного роботодавця. DPP і DPČ рахуйте окремо.',
         ],
         bullets: [
-          'Орієнтовний поріг для соціального/медичного страхування з DPP у 2026: 12 000 Kč брутто на місяць у одного роботодавця.',
-          'Загальна вирішальна сума для найму у 2026: 4 500 Kč. З 1 січня 2027 року пороги становлять 12 500 Kč для DPP і 5 000 Kč для інших видів зайнятості — перевіряйте на сайтах ČSSZ та податкової.',
+          `DPP — соціальне та державне медичне страхування діють від ${LABOR_RATES_2026.dppMonthlyThreshold.toLocaleString('uk-UA')} Kč у 2026 році та від ${LABOR_RATES_2027.dppMonthlyThreshold.toLocaleString('uk-UA')} Kč з 1 січня 2027 року.`,
+          `DPČ — поріг державного медичного страхування становить ${DPC_MONTHLY_THRESHOLD_2026_CZK.toLocaleString('uk-UA')} Kč у 2026 році та ${DPC_MONTHLY_THRESHOLD_2027_CZK.toLocaleString('uk-UA')} Kč з 1 січня 2027 року. Достатньо досягти цієї суми.`,
         ],
       },
       {
         id: 'remote-work',
         title: 'Home office та віддалена робота',
         paragraphs: [
-          'Віддалену роботу слід погодити письмово — місце, графік, комунікація, витрати та припинення режиму.',
-          'Окремі категорії працівників можуть просити про home office; відмова за певних умов має бути обґрунтована письмово.',
+          'Дистанційна робота за загальним правилом потребує письмової угоди. Вкажіть місце, графік, спосіб зв’язку, відшкодування витрат та умови припинення такої роботи.',
+          'Наприклад, якщо ви вагітні або доглядаєте за дитиною до дев’яти років, роботодавець має письмово обґрунтувати відмову у відповідь на вашу письмову заяву про дистанційну роботу.',
         ],
       },
     ],
     primaryCta: {
       title: 'Створити DPP (договір про виконання роботи)',
-      body: 'Форма DPP українською → чеський PDF з розкладом, лімітами та елементами трудового кодексу 2026.',
+      body: 'Заповніть форму DPP українською, щоб отримати PDF чеською мовою.',
       buttonLabel: 'Форма DPP (UA) →',
     },
     finalCta: {
@@ -290,6 +318,12 @@ export const EXPAT_BLOG_TOPICS_2026: ExpatBlogArticle[] = [
       generatorSuitable: 'Типовий трудовий договір або DPP для звичайного найму.',
       lawyerSuitable: 'Перевірки інспекції праці, спори про звільнення, міжнародні відрядження.',
     },
+    officialSources: [
+      { label: 'MPSV – flexinovela та випробувальний строк', href: FLEXINOVELA_MPSV_URL },
+      { label: 'MPSV – Трудовий кодекс Чехії, §§ 74–76, 241a і 317', href: LABOUR_CODE_MPSV_URL },
+      { label: 'e-Sbírka – поріг страхування за DPP на 2027 рік', href: DPP_THRESHOLD_2027_SOURCE },
+      { label: 'VZP – пороги для DPP і DPČ у 2026 та 2027 роках', href: INSURANCE_VZP_URL },
+    ],
     relatedSlugs: [HUB_UA, 'employment-contract-czech-republic-guide-ua', 'dpp-agreement-czech-republic-guide-ua'],
   }),
 
