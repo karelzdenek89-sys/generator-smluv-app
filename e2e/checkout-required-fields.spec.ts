@@ -64,6 +64,8 @@ const BUILDERS: Builder[] = [
       { field: 'repaymentDate', value: '', label: 'repaymentDate prázdné při jednorázovém splacení' },
       { field: 'installmentCount', value: '', label: 'installmentCount prázdné při splátkách', setup: [{ field: 'repaymentType', value: 'installments' }] },
       { field: 'installmentAmount', value: '', label: 'installmentAmount prázdné při splátkách', setup: [{ field: 'repaymentType', value: 'installments' }] },
+      { field: 'firstPaymentDate', value: '', label: 'chybí první splátka', setup: [{ field: 'repaymentType', value: 'installments' }] },
+      { field: 'paymentDay', value: '32', label: 'neplatný den splátky', setup: [{ field: 'repaymentType', value: 'installments' }] },
       { field: 'guarantorName', value: '', label: 'guarantorName prázdné při ručení', setup: [{ field: 'securityType', value: 'guarantee' }] },
     ],
   },
@@ -106,7 +108,11 @@ const BUILDERS: Builder[] = [
     required: ['principalName', 'agentName'],
     conditional: [{ field: 'customScope', value: '', label: 'customScope prázdné při obecné plné moci' }],
   },
-  { route: '/uznani-dluhu', contractType: 'debt_acknowledgment', required: ['creditorName', 'debtorName', 'debtAmount'], money: ['debtAmount'] },
+  { route: '/uznani-dluhu', contractType: 'debt_acknowledgment', required: ['creditorName', 'debtorName', 'debtAmount', 'debtDate', 'repaymentDate'], money: ['debtAmount'],
+    conditional: [
+      { field: 'invoiceNumber', value: '', label: 'chybí číslo faktury', setup: [{ field: 'debtOrigin', value: 'invoice' }] },
+      { field: 'debtOriginCustom', value: '', label: 'chybí popis škody', setup: [{ field: 'debtOrigin', value: 'damage' }] },
+    ] },
   { route: '/spoluprace', contractType: 'cooperation', required: ['partyAName', 'partyBName', 'cooperationScope'] },
 ];
 

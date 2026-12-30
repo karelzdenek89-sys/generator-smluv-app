@@ -26,39 +26,60 @@ export const LOAN_SCHEDULE_NOTE = 'Poznámka: Splátkový kalendář vychází z
  * každém stažení, takže už zaplacená smlouva musí dostat stejná data a částky,
  * jaké strany podepsaly, i když je původní výpočet horší.
  */
-export const CURRENT_LOAN_SCHEDULE_VERSION = 2;
+export const CURRENT_LOAN_SCHEDULE_VERSION = 3;
 export const LEGACY_LOAN_SCHEDULE_VERSION = 1;
 
+export function loanUsesCurrentTerms(data: StoredContractData): boolean {
+  return data.legalTemplateVersion !== 1 && Number(data.loanScheduleVersion ?? CURRENT_LOAN_SCHEDULE_VERSION) >= 3;
+}
+
+export function loanScheduleNote(data: StoredContractData): string {
+  if (!loanUsesCurrentTerms(data)) return LOAN_SCHEDULE_NOTE;
+  const allocation = data.interestPayment === 'end'
+    ? 'Průběžné splátky snižují jistinu. Sloupec úrok uvádí částku splatnou až s poslední splátkou.'
+    : 'Splátka kryje nejprve splatný úrok a poté jistinu.';
+  return 'Kalendář předpokládá řádné měsíční splácení. ' +
+    (Number(String(data.interestRate).replace(',', '.')) > 0 ? allocation + ' ' : '') +
+    'Poslední splátka vyrovná zbývající dluh. Při odchylce od kalendáře se zohlední skutečné platby.';
+}
+
 /** Splatnost i-té splátky; 31. den se v kratším měsíci posune na jeho konec, ne do dalšího měsíce. */
-function installmentDate(firstDate: string, index: number, legacy: boolean): string | null {
+function installmentDate(firstDate: string, index: number, legacy: boolean, paymentDay: number): string | null {
   const match = firstDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (!match) return null;
   const [year, month, day] = match.slice(1).map(Number);
   if (legacy) return new Date(year, month - 1 + index, day).toLocaleDateString('cs-CZ');
   const lastDay = new Date(year, month + index, 0).getDate();
-  return new Date(year, month - 1 + index, Math.min(day, lastDay)).toLocaleDateString('cs-CZ');
+  return new Date(year, month - 1 + index, Math.min(index && paymentDay ? paymentDay : day, lastDay)).toLocaleDateString('cs-CZ');
 }
 
 /** Rozpad splátek na úrok, jistinu a zůstatek. Společný zdroj pro PDF i DOCX. */
 export function buildLoanSchedule(data: StoredContractData): LoanSchedule {
   const legacy = data.loanScheduleVersion === LEGACY_LOAN_SCHEDULE_VERSION;
+  const current = loanUsesCurrentTerms(data);
+  const deferred = current && data.interestPayment === 'end';
+  const paymentDay = current ? Number(data.paymentDay) : 0;
+  const money = (value: number) => current ? Math.round(value * 100) / 100 : value;
   const principal = Number(data.loanAmount);
   const installmentAmount = Number(data.installmentAmount);
   const installmentCount = Math.min(Math.max(Math.trunc(Number(data.installmentCount)), 1), 360);
-  const annualRate = Number(data.interestRate ?? 0);
+  const annualRate = Number(current ? String(data.interestRate ?? 0).replace(',', '.') : data.interestRate ?? 0);
   const monthlyRate = annualRate / 12 / 100;
   const firstDate = String(data.firstPaymentDate ?? '');
 
   const rows: LoanScheduleRow[] = [];
+  let accrued = 0;
   let balance = principal;
   for (let i = 1; i <= installmentCount; i += 1) {
-    const interest = Math.max(0, Math.round(balance * monthlyRate));
-    // Poslední splátka, nebo ta, kterou se dluh doplatí dřív, vyrovná přesně zůstatek a úrok.
-    const settles = i === installmentCount || (!legacy && installmentAmount - interest >= balance);
-    const principalPart = settles ? balance : Math.min(balance, Math.max(0, installmentAmount - interest));
-    const payment = settles ? balance + interest : installmentAmount;
-    balance = Math.max(0, balance - principalPart);
-    rows.push({ n: i, date: installmentDate(firstDate, i - 1, legacy) ?? `splátka ${i}`, interest, principalPart, payment, balance });
+    accrued += Math.max(0, Math.round(balance * monthlyRate));
+    const available = money(installmentAmount - (deferred ? 0 : accrued));
+    const settles = i === installmentCount || (!legacy && available >= balance);
+    const interest = !deferred || settles ? accrued : 0;
+    accrued -= interest;
+    const principalPart = settles ? balance : Math.min(balance, Math.max(0, available));
+    const payment = settles ? money(balance + interest) : installmentAmount;
+    balance = money(Math.max(0, balance - principalPart));
+    rows.push({ n: i, date: installmentDate(firstDate, i - 1, legacy, paymentDay) ?? `splátka ${i}`, interest, principalPart, payment, balance });
     if (balance <= 0) break;
   }
 
@@ -67,7 +88,7 @@ export function buildLoanSchedule(data: StoredContractData): LoanSchedule {
     installmentAmount,
     annualRate,
     rows,
-    totalPaid: rows.reduce((sum, row) => sum + row.payment, 0),
+    totalPaid: money(rows.reduce((sum, row) => sum + row.payment, 0)),
     totalInterest: rows.reduce((sum, row) => sum + row.interest, 0),
   };
 }
@@ -75,7 +96,7 @@ export function buildLoanSchedule(data: StoredContractData): LoanSchedule {
 export function loanScheduleSummary({ principal, annualRate, rows, installmentAmount }: LoanSchedule): string[] {
   return [
     `Jistina: ${principal.toLocaleString('cs-CZ')} Kč`,
-    `Úroková sazba: ${annualRate.toLocaleString('cs-CZ', { maximumFractionDigits: 2 })} % p. a.`,
+    `Úroková sazba: ${annualRate.toLocaleString('cs-CZ', { maximumFractionDigits: 6 })} % p. a.`,
     `Počet splátek: ${rows.length}`,
     `Pravidelná splátka: ${installmentAmount.toLocaleString('cs-CZ')} Kč`,
   ];

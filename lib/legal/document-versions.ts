@@ -39,6 +39,7 @@ export const DOCUMENT_REVIEW_INTERVAL_DAYS = 180;
 const VALID_FROM_BY_VERSION: Record<string, string> = {
   '2026.2': '2026-07-15',
   '2026.3': '2026-12-22',
+  '2026.4': '2026-12-30',
 };
 
 export function getDocumentLegalVersion(contractType: ContractType, now: Date = new Date()): DocumentLegalVersion {

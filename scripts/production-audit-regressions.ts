@@ -421,7 +421,7 @@ function saleGiftAndLoanLaw() {
   const sale = { contractType: 'general_sale', tier: 'complete', sellerName: 'A', buyerName: 'B', itemDescription: 'Kolo', price: '300000', currency: 'Kč' };
   const car = { contractType: 'car_sale', tier: 'complete', sellerName: 'A', buyerName: 'B', carMake: 'Škoda', carVIN: 'X', priceAmount: '300000' };
   const gift = { contractType: 'gift', donorName: 'A', doneeName: 'B', giftType: 'money', amount: '300000' };
-  const loan = { contractType: 'loan', tier: 'complete', lenderName: 'A', borrowerName: 'B', loanAmount: '300000' };
+  const loan = { contractType: 'loan', tier: 'complete', lenderName: 'A', borrowerName: 'B', loanAmount: '300000', repaymentType: 'lump_sum', repaymentDate: '2027-12-01' };
 
   // Zákon č. 254/2004 Sb., § 4: nad 270 000 Kč jen bezhotovostně.
   for (const [type, data, field] of [

@@ -15,13 +15,16 @@ import {
 } from 'docx';
 import {
   buildContractSections,
+  resolveTierFeatures,
   getContractMeta,
   type ContractSection,
   type ContractType,
   type StoredContractData,
 } from './contracts';
+import { usesReviewedLaborTerms } from './legal/labor-rates';
+import { normalizeMoneyFields } from './money';
 import { withContractDate } from './order-date';
-import { buildLoanSchedule, loanScheduleSummary, LOAN_SCHEDULE_NOTE, LOAN_SCHEDULE_SUBTITLE } from './loan-schedule';
+import { buildLoanSchedule, loanScheduleSummary, loanScheduleNote, LOAN_SCHEDULE_SUBTITLE } from './loan-schedule';
 
 const PAGE_MARGIN_TWIPS = 1440;
 const BODY_SIZE = 22;
@@ -73,6 +76,7 @@ function titleParagraph(text: string): Paragraph {
 function sectionHeading(text: string, pageBreakBefore = false): Paragraph {
   return new Paragraph({
     heading: HeadingLevel.HEADING_2,
+    keepNext: true,
     pageBreakBefore,
     spacing: { before: 260, after: 120 },
     children: [
@@ -109,7 +113,7 @@ function signatureLabels(contractType: ContractType): [string, string] {
     case 'general_sale': return ['Prodávající', 'Kupující'];
     case 'gift': return ['Dárce', 'Obdarovaný'];
     case 'work_contract': return ['Zhotovitel', 'Objednatel'];
-    case 'loan':
+    case 'loan': return ['Věřitel', 'Vydlužitel'];
     case 'debt_acknowledgment': return ['Věřitel', 'Dlužník'];
     case 'nda': return ['Poskytující strana', 'Přijímající strana'];
     case 'employment':
@@ -137,7 +141,7 @@ function cell(children: Paragraph[], widthPercent: number): TableCell {
 
 /** Ručitel podepisuje spolu se stranami, stejně jako v PDF. */
 function guarantorName(data: StoredContractData): string | null {
-  return data.contractType === 'loan' && data.securityType === 'guarantee' && data.guarantorName ? String(data.guarantorName) : null;
+  return data.contractType === 'loan' && (data.legalTemplateVersion === 1 || resolveTierFeatures(data).hasPremiumClauses) && data.securityType === 'guarantee' && data.guarantorName ? String(data.guarantorName) : null;
 }
 
 function signatureBlock(data: StoredContractData): Table {
@@ -194,7 +198,56 @@ function loanScheduleBlock(data: StoredContractData): Array<Paragraph | Table> {
         row(['', 'Celkem', amount(schedule.totalInterest), amount(schedule.principal), amount(schedule.totalPaid), ''], true),
       ],
     }),
-    mutedParagraph(LOAN_SCHEDULE_NOTE),
+    mutedParagraph(loanScheduleNote(data)),
+  ];
+}
+
+function dppDeliveryProtocol(data: StoredContractData): Paragraph[] {
+  const field = (value: unknown) => textLines(value).join(' ') || '________________';
+  return [
+    paragraph(`Zaměstnavatel: ${field(data.employerName)}`),
+    paragraph(`Zaměstnanec: ${field(data.employeeName)}`),
+    paragraph(`Pracovní úkol: ${field(data.taskDescription)}`),
+    paragraph('Popis předávaných výstupů: ________________________________________'),
+    paragraph('Datum a místo předání: __________________________________________'),
+    paragraph('Počet odpracovaných hodin: _______________________________________'),
+    paragraph('Souhrn odpracovaných hodin v aktuálním kalendářním měsíci: ___________'),
+    paragraph('Připomínky zaměstnavatele: _______________________________________'),
+    paragraph('Převzato bez výhrad / s těmito výhradami: ____________________________'),
+    paragraph('Strany potvrzují předání a převzetí výstupů v uvedeném rozsahu. Protokol slouží jako podklad pro zúčtování odměny podle čl. IV dohody.'),
+    paragraph('Podpis zaměstnavatele: __________________________________________'),
+    paragraph('Podpis zaměstnance: ____________________________________________'),
+  ];
+}
+
+/** Editovatelná příloha k nájmu zachovává údaje předvyplněné v PDF. */
+function leaseHandoverBlock(data: StoredContractData): Array<Paragraph | Table> {
+  const field = (value: unknown) => textLines(value).join(' ') || '________________';
+  const date = field(data.handoverDate).replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$3. $2. $1');
+  const meters = [
+    ['Elektroměr', 'electricityMeter', 'kWh'],
+    ['Plynoměr', 'gasMeter', 'm³'],
+    ['Vodoměr studené vody', 'waterMeter', 'm³'],
+    ['Vodoměr teplé vody', 'hotWaterMeter', 'm³'],
+  ];
+  return [
+    mutedParagraph('Údaje ověřte a doplňte při skutečném předání bytu.'),
+    paragraph(`Adresa bytu: ${field(data.propertyAddress || data.flatAddress)}`),
+    paragraph(`Pronajímatel: ${field(data.landlordName)}`),
+    paragraph(`Nájemce: ${field(data.tenantName)}`),
+    paragraph(`Datum předání a převzetí: ${date}    Čas: __________`),
+    paragraph(`Předané klíče: ${field(data.keysCount)}    Rozpis klíčů a karet: __________________`),
+    ...meters.map(([label, key, unit]) => paragraph(
+      `${label} č. ${field(data[key + 'Serial'])}, stav: ${field(data[key])} ${unit}`,
+    )),
+    paragraph('Předávané vybavení a zařízení:'),
+    ...textLines(data.equipmentList || '________________________________').map((line) => paragraph(line)),
+    paragraph('Stav jednotlivých místností: ____________________________________'),
+    paragraph('Vady a závady:'),
+    ...textLines(data.knownDefects || '________________________________').map((line) => paragraph(line)),
+    paragraph('Fotodokumentace a další přílohy: ________________________________'),
+    paragraph('Smluvní strany podpisem potvrzují předání a převzetí bytu v rozsahu uvedeném v tomto protokolu.'),
+    signatureBlock(data),
   ];
 }
 
@@ -250,7 +303,7 @@ function buildSummaryTable(data: StoredContractData, title: string): Table {
 
 /** `orderedAt` je datum vzniku objednávky (ISO); platí jako datum uzavření, když ho zákazník nevyplnil. */
 export async function renderContractDocx(input: StoredContractData, orderedAt?: string): Promise<Buffer> {
-  const data = withContractDate(input, orderedAt);
+  const data = withContractDate(input.legalTemplateVersion === 1 ? input : normalizeMoneyFields(input), orderedAt);
   const meta = getContractMeta(data.contractType);
   const sections = buildContractSections(data);
 
@@ -265,7 +318,18 @@ export async function renderContractDocx(input: StoredContractData, orderedAt?: 
     children.push(sectionHeading(section.title, forcePageBreak));
 
     if (isSignatureSection(section.title)) {
+      if (data.legalTemplateVersion !== 1) children.push(mutedParagraph(meta.title));
       children.push(signatureBlock(data));
+      return;
+    }
+
+    if (data.contractType === 'loan' && data.legalTemplateVersion !== 1
+      && section.title.includes('POTVRZENÍ O PŘEDÁNÍ PENĚŽNÍCH PROSTŘEDKŮ')) {
+      children.push(
+        mutedParagraph(`Vydlužitel ${data.borrowerName} potvrzuje, že od věřitele ${data.lenderName} převzal v hotovosti ${Number(data.loanAmount).toLocaleString('cs-CZ')} Kč na základě této smlouvy o zápůjčce.`),
+        mutedParagraph('Místo a datum skutečného převzetí ........................................................'),
+        signatureBlock({ ...data, securityType: 'none' }),
+      );
       return;
     }
 
@@ -274,8 +338,16 @@ export async function renderContractDocx(input: StoredContractData, orderedAt?: 
       return;
     }
 
+    if (data.contractType === 'dpp' && usesReviewedLaborTerms(data.laborTermsVersion)
+      && section.title.includes('PŘEDÁVACÍ A AKCEPTAČNÍ PROTOKOL VÝSTUPŮ')) {
+      children.push(...dppDeliveryProtocol(data));
+      return;
+    }
+
     if (section.body.length === 0) {
-      if (isAppendixSection(section.title)) {
+      if (data.contractType === 'lease' && data.legalTemplateVersion !== 1 && section.title.includes('PŘEDÁVACÍ PROTOKOL K NÁJEMNÍ SMLOUVĚ')) {
+        children.push(...leaseHandoverBlock(data));
+      } else if (isAppendixSection(section.title)) {
         children.push(...appendixPlaceholder(section));
       } else {
         children.push(mutedParagraph('Tato část neobsahuje další text k doplnění.'));
@@ -285,6 +357,9 @@ export async function renderContractDocx(input: StoredContractData, orderedAt?: 
 
     for (const line of section.body) {
       for (const text of textLines(line)) children.push(paragraph(text));
+    }
+    if (data.contractType === 'car_sale' && data.legalTemplateVersion !== 1 && section.title.includes('PŘEDÁVACÍ PROTOKOL K VOZIDLU')) {
+      children.push(signatureBlock(data));
     }
   });
 

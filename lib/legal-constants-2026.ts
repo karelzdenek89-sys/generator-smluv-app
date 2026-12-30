@@ -13,8 +13,11 @@
 //   3. Doplnit CHANGELOG na konci souboru
 // ═══════════════════════════════════════════════════════════════════════
 
-export const LEGAL_VERSION = '2026.3';
-export const LEGAL_REVIEWED_AT = '2026-12-22';
+// Číslo uložené na objednávce rozlišuje podobu dokumentu při opakovaném stažení.
+export const CURRENT_LEGAL_TEMPLATE_VERSION = 2;
+
+export const LEGAL_VERSION = '2026.4';
+export const LEGAL_REVIEWED_AT = '2026-12-30';
 
 /**
  * Krátký disclaimer do patičky každé stránky PDF.
@@ -130,6 +133,11 @@ export const LOAN_ASSIGNMENT_CONSUMER_SAFE =
 // ───────────────────────────────────────────────────────────────────────
 // CHANGELOG
 // ───────────────────────────────────────────────────────────────────────
+// 2026-12-30 (v2026.4):
+//   - Redakční kontrola 14 vzorů a výstupů PDF a DOCX s ohledem na změny
+//     vyhlášené pro rok 2027. Nejde o individuální posouzení advokátem.
+//   - Verzování nových ujednání při objednávce, úprava splátek a příloh.
+//
 // 2026-12-22 (v2026.3):
 //   - Všechny šablony porovnány s textem zákonů účinným v prosinci 2026
 //     a s úpravou účinnou od 1. 1. 2027 (OZ, ZP, zákon č. 56/2001 Sb.).

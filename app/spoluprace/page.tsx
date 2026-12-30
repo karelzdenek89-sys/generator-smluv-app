@@ -1,5 +1,6 @@
 ﻿'use client';
 
+import { cooperationIssues } from '@/lib/payment-issues';
 import React, { useMemo } from 'react';
 import type { CheckoutAuthorization } from '@/lib/checkout-authorization';
 import { useBuilderDraft } from '@/lib/use-builder-draft';
@@ -84,7 +85,7 @@ export default function SpolupraceePage() {
     if (!form.cooperationScope) { score -= 25; warnings.push({ text: 'Doplňte předmět spolupráce — nejdůležitější část smlouvy.', level: 'high' }); }
     if (!form.partyAContribution || !form.partyBContribution) { score -= 15; warnings.push({ text: 'Doplňte příspěvky stran — může způsobit spory.', level: 'medium' }); }
     if (form.revenueModel === 'revenue_share' && Number(form.revenueShareA) + Number(form.revenueShareB) !== 100) { score -= 10; warnings.push({ text: 'Součet podílů na výnosech není 100 %.', level: 'high' }); }
-    if (!form.notaryUpsell) { score -= 8; warnings.push({ text: 'Bez mlčenlivosti a zákazu přetahování hrozí zneužití informací.', level: 'medium' }); }
+    if (!form.notaryUpsell) { score -= 8; warnings.push({ text: 'Zvažte ochranu důvěrných informací a kontaktů.', level: 'medium' }); }
     return { score: Math.max(0, score), warnings, label: score >= 85 ? 'Silná smlouva' : score >= 65 ? 'Průměrná ochrana' : 'Doporučená doplnění' };
   }, [form]);
 
@@ -105,6 +106,7 @@ export default function SpolupraceePage() {
     if (form.durationType === 'fixed' && isEndBeforeStart(form.startDate, form.endDate)) {
       list.push({ field: 'endDate', label: 'konec smlouvy', message: DATE_ORDER_MESSAGE.cs, quiet: isUnfinishedYear(form.endDate) });
     }
+    list.push(...cooperationIssues(form));
     return list;
   }, [form]);
 
@@ -158,7 +160,7 @@ export default function SpolupraceePage() {
             'Příspěvky stran a způsob rozhodování',
             'Podíl na výnosech nebo honorář za spolupráci',
             'Vlastnictví duševního vlastnictví',
-            'Závazek mlčenlivosti a volitelný zákaz přetahování (rozšířená varianta)',
+            'Závazek mlčenlivosti a volitelná ochrana kontaktů (rozšířená varianta)',
             'Podmínky ukončení a vypořádání (exit klauzule)',
             'Závěrečná ustanovení a vyšší moc',
           ]}
@@ -292,10 +294,10 @@ export default function SpolupraceePage() {
                     <input className={inputClass} name="ndaPenalty" value={form.ndaPenalty} onChange={set} type="number" placeholder="100000" />
                   </Field>
                   <div className="sm:col-span-2">
-                    <CheckRow name="nonCompete" checked={form.nonCompete} onChange={set} label="Zákaz přetahování zákazníků a klíčových lidí" />
+                    <CheckRow name="nonCompete" checked={form.nonCompete} onChange={set} label="Zákaz zneužití důvěrných kontaktů na zákazníky" />
                   </div>
                   {form.nonCompete && (
-                    <Field label="Doba zákazu po skončení (měsíce)">
+                    <Field label="Doba ochrany po skončení (měsíce)">
                       <input className={inputClass} name="nonCompetePeriod" value={form.nonCompetePeriod} onChange={set} type="number" placeholder="12" />
                     </Field>
                   )}

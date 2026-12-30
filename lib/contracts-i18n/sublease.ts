@@ -1,3 +1,4 @@
+import { forceMajeureClause } from '../legal/force-majeure';
 /**
  * Sublease agreement (podnájemní smlouva) — full EN and UA translations.
  *
@@ -10,13 +11,13 @@ import { amt, buildBilingualTranslations, dateIn, disputeClauseIn, todayIn, txt,
 
 const monthlyTotal = (d: StoredContractData) => (Number(d.rentAmount) || 0) + (Number(d.utilityAmount) || 0);
 const dailyVacateRate = (d: StoredContractData) =>
-  !isNaN(Number(d.rentAmount)) && Number(d.rentAmount) > 0 ? Math.round(Number(d.rentAmount) / 30) : null;
+  d.legalTemplateVersion === 1 && !isNaN(Number(d.rentAmount)) && Number(d.rentAmount) > 0 ? Math.round(Number(d.rentAmount) / 30) : null;
 
 // ── EN ─────────────────────────────────────────────────────────────────────
 function en(d: StoredContractData, hasPremium: boolean): ParaPair[] {
   const consentNote = d.landlordConsent === 'yes'
     ? `The landlord's consent to the sublease was granted in writing on ${dateIn('en', d.consentDate, 'not specified')}.`
-    : 'Notice: if the specific situation requires the landlord’s consent to the sublease, the Tenant shall obtain it before concluding this Agreement. For a sublease of part of a flat, the procedure is governed in particular by § 2274 and § 2275 of the Civil Code, depending on whether the Tenant permanently lives in the flat.';
+    : 'If the Tenant permanently lives in the flat and sublets only part of it, the Tenant must check whether the Landlord reserved the right to require written consent, subject to exceptions for close persons and special circumstances (§§ 2272 and 2274 of the Civil Code). If the Tenant does not permanently live there, written consent is required even for part of the flat. Consent is deemed given if the Landlord does not reply to a written request within one month, unless subletting has been prohibited by agreement (§ 2275).';
   const vacateRate = dailyVacateRate(d);
 
   const premium: ParaPair[] = hasPremium ? [
@@ -29,7 +30,7 @@ function en(d: StoredContractData, hasPremium: boolean): ParaPair[] {
         'The Subtenant is not entitled to sublet the subleased premises further to a third party without the prior written consent of both the Tenant and the landlord.',
         d.breachPenalty && Number(d.breachPenalty) > 0
           ? `Contractual penalty for unauthorised further subletting or any other breach of the terms of the main lease agreement: CZK ${amt(d.breachPenalty)}.`
-          : 'In the event of unauthorised further subletting or any other breach of the terms of the main lease agreement, the Subtenant shall compensate the Tenant for all demonstrably incurred damage, including damage claimed by the landlord against the Tenant.',
+          : 'In the event of unauthorised further subletting or any other breach of the terms of the main lease agreement, the Subtenant shall compensate the Tenant for all demonstrably incurred damage, including damage for which the landlord justifiably claims compensation from the Tenant as a result.',
       ],
     },
     {
@@ -87,7 +88,7 @@ function en(d: StoredContractData, hasPremium: boolean): ParaPair[] {
         d.duration === 'indefinite'
           ? `Notice period in months: ${txt(d.noticePeriod, '3')}; the notice period begins on the first day of the month following delivery of the notice.`
           : '',
-        'In any case, the sublease ends no later than on the day the main lease ends.',
+        'The sublease ends no later than the main lease. The Tenant shall inform the Subtenant of the end date of the main lease and, where applicable, the length and start date of the notice period (§§ 2277 and 2278 of the Civil Code).',
       ],
     },
     {
@@ -108,7 +109,9 @@ function en(d: StoredContractData, hasPremium: boolean): ParaPair[] {
         `Maximum number of persons in the flat: ${txt(d.maxOccupants, '2')}`,
         `Pets: ${d.allowPets ? 'keeping them is acknowledged by the parties; the Subtenant is liable for damage and increased costs caused by them' : 'the Subtenant may keep an animal only if it does not cause the Tenant, the landlord or other residents of the building unreasonable difficulties; the Subtenant shall inform the Tenant in advance about keeping an animal'}`,
         `Smoking: ${d.allowSmoking ? 'permitted' : 'prohibited'}`,
-        `Airbnb / short-term re-subletting: ${d.allowAirbnb ? 'permitted' : 'prohibited'}`,
+        d.legalTemplateVersion !== 1
+          ? `Short-term accommodation (e.g. Airbnb): ${d.allowAirbnb ? 'permitted only within the terms of the main lease, with all necessary consents and subject to statutory requirements' : 'prohibited'}.`
+          : `Airbnb / short-term re-subletting: ${d.allowAirbnb ? 'permitted' : 'prohibited'}`,
         'The Subtenant acknowledges the terms of the main lease agreement and undertakes to respect them.',
       ],
     },
@@ -128,8 +131,10 @@ function en(d: StoredContractData, hasPremium: boolean): ParaPair[] {
         'On termination of the sublease, the Subtenant shall vacate the premises, restore them to their original condition (taking into account ordinary wear and tear) and hand over the keys.',
         vacateRate !== null
           ? `For each day of delay in vacating, the Subtenant shall pay compensation of CZK ${vacateRate} per day (i.e. 1/30 of the agreed monthly sublease rent).`
-          : 'For each day of delay in vacating, the Subtenant shall pay compensation of 1/30 of the agreed monthly sublease rent for each day of delay.',
-        d.depositAmount ? 'The deposit will be returned within 30 days of the handover of the premises, after deducting any claims of the Tenant.' : '',
+          : 'For each day of delay in vacating, the Subtenant shall pay compensation of 1/30 of the agreed monthly sublease rent.',
+        d.legalTemplateVersion !== 1
+          ? d.depositAmount ? 'The deposit shall be settled under Art. IV of this Agreement.' : ''
+          : d.depositAmount ? 'The deposit will be returned within 30 days of the handover of the premises, after deducting any claims of the Tenant.' : '',
       ],
     },
     {
@@ -150,7 +155,7 @@ function en(d: StoredContractData, hasPremium: boolean): ParaPair[] {
         'The Agreement is executed in two counterparts; the Tenant and the Subtenant each receive one counterpart.',
         'All amendments are valid only in the form of written, numbered and signed addenda.',
         'The invalidity of any individual provision of the Agreement does not affect the validity of the other provisions.',
-        'Neither contracting party is liable for failure to perform non-monetary obligations caused by force majeure (vis maior), i.e. an extraordinary, unforeseeable and insurmountable event (§ 2913(2) of the Civil Code). Force majeure does not apply to the obligation to pay a sum of money. A party affected by force majeure shall inform the other party in writing without delay and resume performance without delay once the obstacle has ceased.',
+        forceMajeureClause(d.legalTemplateVersion, 'en'),
       ],
     },
     { title: `${hasPremium ? 'XIII' : 'X'}. SIGNATURES`, body: [] },
@@ -161,7 +166,7 @@ function en(d: StoredContractData, hasPremium: boolean): ParaPair[] {
 function ua(d: StoredContractData, hasPremium: boolean): ParaPair[] {
   const consentNote = d.landlordConsent === 'yes'
     ? `Згоду орендодавця на піднайм надано в письмовій формі ${dateIn('ua', d.consentDate, 'дата не зазначена')}.`
-    : 'Увага: якщо конкретна ситуація вимагає згоди орендодавця на піднайм, наймач зобов’язаний отримати її до укладення цього Договору. Щодо піднайму частини квартири порядок регулюється, зокрема, § 2274 і § 2275 ЦК залежно від того, чи наймач сам постійно проживає в квартирі.';
+    : 'Якщо наймач постійно живе у квартирі й передає в піднайм лише її частину, він перевіряє, чи орендодавець застеріг необхідність письмової згоди, з урахуванням винятків для близьких осіб і особливих обставин (§ 2272 і § 2274 ЦК). Якщо наймач там постійно не живе, письмова згода потрібна навіть для частини квартири. Якщо орендодавець не відповів на письмовий запит протягом місяця, згода вважається наданою, за винятком випадку договірної заборони піднайму (§ 2275).';
   const vacateRate = dailyVacateRate(d);
 
   const premium: ParaPair[] = hasPremium ? [
@@ -174,7 +179,7 @@ function ua(d: StoredContractData, hasPremium: boolean): ParaPair[] {
         'Піднаймач не має права передавати орендоване приміщення в подальший піднайм третій особі без попередньої письмової згоди наймача та орендодавця.',
         d.breachPenalty && Number(d.breachPenalty) > 0
           ? `Договірний штраф за неправомірний подальший піднайм або інше порушення умов основного договору оренди: ${amt(d.breachPenalty)} крон.`
-          : 'У разі неправомірного подальшого піднайму або іншого порушення умов основного договору оренди піднаймач зобов’язаний відшкодувати наймачу всю доведено завдану шкоду, включно зі шкодою, яку орендодавець заявив до наймача.',
+          : 'У разі неправомірного подальшого піднайму або іншого порушення умов основного договору оренди піднаймач зобов’язаний відшкодувати наймачу всю доведено завдану шкоду, включно зі шкодою, відшкодування якої орендодавець обґрунтовано вимагає від наймача через це порушення.',
       ],
     },
     {
@@ -232,7 +237,7 @@ function ua(d: StoredContractData, hasPremium: boolean): ParaPair[] {
         d.duration === 'indefinite'
           ? `Строк попередження в місяцях: ${txt(d.noticePeriod, '3')}; строк попередження починається з першого дня місяця, що настає після доставки повідомлення про розірвання.`
           : '',
-        'У будь-якому разі піднайм припиняється не пізніше дня припинення основної оренди.',
+        'Піднайм припиняється не пізніше закінчення основної оренди. Наймач повідомить піднаймачу дату закінчення оренди й за потреби тривалість і початок строку попередження (§ 2277 і § 2278 ЦК).',
       ],
     },
     {
@@ -253,7 +258,9 @@ function ua(d: StoredContractData, hasPremium: boolean): ParaPair[] {
         `Максимальна кількість осіб у квартирі: ${txt(d.maxOccupants, '2')}`,
         `Домашні тварини: ${d.allowPets ? 'їх утримання сторони взяли до відома; піднаймач відповідає за шкоду та підвищені витрати, спричинені ними' : 'піднаймач має право утримувати тварину лише тоді, якщо цим не завдає наймачу, орендодавцю чи іншим мешканцям будинку непропорційних незручностей; про утримання тварини він зобов’язаний заздалегідь повідомити наймача'}`,
         `Куріння: ${d.allowSmoking ? 'дозволено' : 'заборонено'}`,
-        `Airbnb / короткострокова повторна передача в піднайм: ${d.allowAirbnb ? 'дозволено' : 'заборонено'}`,
+        d.legalTemplateVersion !== 1
+          ? `Короткострокове розміщення (наприклад, Airbnb): ${d.allowAirbnb ? 'дозволено лише в межах основного договору оренди, за наявності необхідних дозволів і дотримання вимог закону' : 'заборонено'}.`
+          : `Airbnb / короткострокова повторна передача в піднайм: ${d.allowAirbnb ? 'дозволено' : 'заборонено'}`,
         'Піднаймач бере до відома умови основного договору оренди та зобов’язується їх дотримуватися.',
       ],
     },
@@ -273,8 +280,10 @@ function ua(d: StoredContractData, hasPremium: boolean): ParaPair[] {
         'Після припинення піднайму піднаймач зобов’язаний звільнити приміщення, привести його до початкового стану (з урахуванням звичайного зношення) та передати ключі.',
         vacateRate !== null
           ? `За кожен день прострочення звільнення приміщення піднаймач зобов’язаний сплачувати компенсацію в розмірі ${vacateRate} крон на день (тобто 1/30 погодженої щомісячної плати за піднайм).`
-          : 'За кожен день прострочення звільнення приміщення піднаймач зобов’язаний сплачувати компенсацію в розмірі 1/30 погодженої щомісячної плати за піднайм за кожен день прострочення.',
-        d.depositAmount ? 'Заставу буде повернуто протягом 30 днів після передачі приміщення, після вирахування можливих вимог наймача.' : '',
+          : 'За кожен день прострочення звільнення приміщення піднаймач зобов’язаний сплачувати компенсацію в розмірі 1/30 погодженої щомісячної плати за піднайм.',
+        d.legalTemplateVersion !== 1
+          ? d.depositAmount ? 'Розрахунок щодо застави здійснюється згідно зі ст. IV цього Договору.' : ''
+          : d.depositAmount ? 'Заставу буде повернуто протягом 30 днів після передачі приміщення, після вирахування можливих вимог наймача.' : '',
       ],
     },
     {
@@ -295,7 +304,7 @@ function ua(d: StoredContractData, hasPremium: boolean): ParaPair[] {
         'Договір складено у двох однакових примірниках; наймач і піднаймач отримують по одному примірнику.',
         'Усі зміни дійсні лише у формі письмових, пронумерованих і підписаних додаткових угод.',
         'Недійсність окремого положення Договору не впливає на дійсність інших положень.',
-        'Жодна зі сторін не відповідає за невиконання негрошових обов’язків, спричинене непереборною силою (vis maior), тобто надзвичайною, непередбачуваною та непереборною подією (§ 2913 ч. 2 ЦК). Непереборна сила не поширюється на обов’язок сплатити грошову суму. Сторона, яка зазнала дії непереборної сили, зобов’язана негайно письмово повідомити іншу сторону та після усунення перешкоди негайно продовжити виконання.',
+        forceMajeureClause(d.legalTemplateVersion, 'ua'),
       ],
     },
     { title: `${hasPremium ? 'XIII' : 'X'}. ПІДПИСИ`, body: [] },

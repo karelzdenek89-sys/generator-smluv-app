@@ -1,5 +1,6 @@
 ﻿'use client';
 
+import { repaymentIssues } from '@/lib/payment-issues';
 import type { CheckoutAuthorization } from '@/lib/checkout-authorization';
 import { useBuilderDraft } from '@/lib/use-builder-draft';
 import { useMemo } from 'react';
@@ -29,7 +30,7 @@ import {
 
 /** Bez těchto údajů objednávka neprojde; právě ony nesou hvězdičku. */
 const REQUIRED_FIELDS = [
-  'lenderName', 'borrowerName', 'loanAmount', 'repaymentDate', 'installmentCount', 'installmentAmount', 'guarantorName',
+  'lenderName', 'borrowerName', 'loanAmount', 'repaymentDate', 'firstPaymentDate', 'paymentDay', 'installmentCount', 'installmentAmount', 'guarantorName',
 ] as const;
 
 type RepaymentType = 'lump_sum' | 'installments';
@@ -185,12 +186,7 @@ export default function LoanBuilderPage() {
     if (!formData.borrowerName?.trim()) list.push({ field: 'borrowerName', label: 'jméno dlužníka' });
     if (!isValidMoney(formData.loanAmount)) list.push({ field: 'loanAmount', label: 'výše zápůjčky' });
     if (cashOverLimit) list.push({ field: 'transferMethod', label: 'způsob předání', message: 'Platba v hotovosti nad 270 000 Kč není možná. Zvolte bankovní převod.' });
-    if (String(formData.interestRate ?? '').trim() !== '' && Number(formData.interestRate) < 0) {
-      list.push({ field: 'interestRate', label: 'úroková sazba', message: 'Úroková sazba nemůže být záporná.' });
-    }
-    if (formData.repaymentType === 'lump_sum' && !formData.repaymentDate) list.push({ field: 'repaymentDate', label: 'datum splatnosti' });
-    if (formData.repaymentType === 'installments' && !formData.installmentCount) list.push({ field: 'installmentCount', label: 'počet splátek' });
-    if (formData.repaymentType === 'installments' && !formData.installmentAmount) list.push({ field: 'installmentAmount', label: 'výše splátky' });
+    list.push(...repaymentIssues(formData, 'loan'));
     if (formData.securityType === 'guarantee' && !formData.guarantorName?.trim()) list.push({ field: 'guarantorName', label: 'jméno ručitele' });
     return list;
   }, [formData, cashOverLimit]);
@@ -243,7 +239,7 @@ export default function LoanBuilderPage() {
           badge="§ 2390 a násl. občanského zákoníku"
           h1Main="Smlouva o"
           h1Accent="zápůjčce online"
-          subtitle="Vytvořte smlouvu o zápůjčce peněz nebo jiné věci. Dokument jasně stanoví výši půjčené částky, podmínky vrácení, úroky a sankce za prodlení — a chrání věřitele i dlužníka."
+          subtitle="Vytvořte smlouvu o peněžité zápůjčce. Dokument jasně stanoví výši půjčené částky, podmínky vrácení, úroky a sankce za prodlení — a chrání věřitele i dlužníka."
           benefits={[
             { text: 'Sestaveno dle § 2390–2394 OZ — smlouva o zápůjčce' },
             { text: 'PDF ke stažení ihned po ověřené platbě' },
@@ -371,7 +367,7 @@ export default function LoanBuilderPage() {
                         <label htmlFor="f-loan-interest-pay" className="site-form-label">Splatnost úroků</label>
                         <select id="f-loan-interest-pay" value={formData.interestPayment} onChange={e => set('interestPayment', e.target.value)} aria-label="Splatnost úroků" className={inputClass}>
                           <option value="end">Jednorázově při splacení</option>
-                          <option value="monthly">Měsíčně spolu s jistinou</option>
+                          <option value="monthly">{formData.repaymentType === 'installments' ? 'Měsíčně se splátkou' : 'Měsíčně od poskytnutí zápůjčky'}</option>
                         </select>
                       </div>
                       <Field label="Poplatek za předčasné splacení (%)">
@@ -411,14 +407,16 @@ export default function LoanBuilderPage() {
                       <Field label="Počet splátek">
                         <input id="f-loan-inst-count" name="installmentCount" type="number" min="1" value={formData.installmentCount} onChange={e => set('installmentCount', e.target.value)} placeholder="12" aria-label="Počet splátek" className={inputClass} />
                       </Field>
-                      <Field label="Výše splátky (Kč)">
+                      <Field label="Výše splátky (Kč)" hint={Number(formData.interestRate) > 0 && formData.interestPayment === 'end'
+                        ? 'Průběžné splátky snižují jistinu. K poslední splátce se přičtou všechny úroky.'
+                        : 'Poslední splátka dorovná nesplacený zůstatek.'}>
                         <input id="f-loan-inst-amount" name="installmentAmount" type="number" min="1" value={formData.installmentAmount} onChange={e => set('installmentAmount', e.target.value)} placeholder="4 500" aria-label="Výše splátky (Kč)" className={inputClass} />
                       </Field>
                       <Field label="Den splatnosti splátky">
-                        <input id="f-loan-payday" type="number" min="1" max="31" value={formData.paymentDay} onChange={e => set('paymentDay', e.target.value)} placeholder="15" aria-label="Den splatnosti splátky" className={inputClass} />
+                        <input id="f-loan-payday" name="paymentDay" type="number" min="1" max="31" value={formData.paymentDay} onChange={e => set('paymentDay', e.target.value)} placeholder="15" aria-label="Den splatnosti splátky" className={inputClass} />
                       </Field>
                       <Field label="Datum 1. splátky">
-                        <input id="f-loan-first-date" type="date" value={formData.firstPaymentDate} onChange={e => set('firstPaymentDate', e.target.value)} aria-label="Datum 1. splátky" className={inputClass} />
+                        <input id="f-loan-first-date" name="firstPaymentDate" type="date" value={formData.firstPaymentDate} onChange={e => set('firstPaymentDate', e.target.value)} aria-label="Datum 1. splátky" className={inputClass} />
                       </Field>
                     </div>
                   )}

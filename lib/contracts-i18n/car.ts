@@ -1,3 +1,4 @@
+import { forceMajeureClause } from '../legal/force-majeure';
 /**
  * Vehicle purchase agreement (kupní smlouva na vozidlo) — full EN and UA translations.
  *
@@ -92,7 +93,9 @@ function en(data: StoredContractData, hasPremium: boolean): ParaPair[] {
     {
       title: 'VII. CONTRACTUAL PENALTIES AND LIABILITY FOR CONCEALED DEFECTS',
       body: [
-        'The Seller is liable to the Buyer for defects that the item had when the risk of damage passed to the Buyer, even if they become apparent only later. If the Seller is an entrepreneur and the Buyer a consumer, a defect that becomes apparent within two years of takeover may be claimed; for a used item the parties may shorten this period to as little as one year. For agreements concluded from 1 January 2027, this period is three years once a defect has been remedied by repair; if it was shortened for a used item, it is extended by one year upon the first repair (§ 2165(4) and § 2168(2) of the Civil Code). The mandatory rights of a consumer are not limited by this Agreement.',
+        d.legalTemplateVersion === 1
+          ? 'The Seller is liable to the Buyer for defects that the item had when the risk of damage passed to the Buyer, even if they become apparent only later. If the Seller is an entrepreneur and the Buyer a consumer, a defect that becomes apparent within two years of takeover may be claimed; for a used item the parties may shorten this period to as little as one year. For agreements concluded from 1 January 2027, this period is three years once a defect has been remedied by repair; if it was shortened for a used item, it is extended by one year upon the first repair (§ 2165(4) and § 2168(2) of the Civil Code). The mandatory rights of a consumer are not limited by this Agreement.'
+          : 'The Seller is liable for defects present when the risk of damage passed to the Buyer, even if they become apparent only later. This Agreement does not restrict mandatory consumer rights.',
         d.hiddenDefectPenalty && Number(d.hiddenDefectPenalty) > 0
           ? `If the Seller knowingly conceals a defect of which the Seller did not give notice, the Seller shall pay the Buyer a contractual penalty of CZK ${amt(d.hiddenDefectPenalty)}. Payment of the penalty does not affect the right to compensation for damage or the rights arising from defects.`
           : 'If the Seller knowingly conceals a defect of which the Seller did not give notice, the Seller shall compensate the Buyer in full for the damage incurred, including the costs of remedying the defect; this does not affect the rights arising from defective performance under § 1914 et seq. of the Civil Code.',
@@ -162,6 +165,8 @@ function en(data: StoredContractData, hasPremium: boolean): ParaPair[] {
       body: [
         `The purchase price of the vehicle is agreed at CZK ${amt(d.priceAmount ?? d.purchasePrice)}${d.priceWords ? ` (in words: ${d.priceWords})` : ''}.`,
         `Method of payment: ${paymentText}`,
+        ...(d.legalTemplateVersion !== 1 && d.paymentMethod === 'cash' && !f.cashOverLimit
+          ? ['The CZK 270,000 limit covers all payments from the same payer to the same recipient in one calendar day. Foreign currency is converted at the Czech National Bank rate on the payment date (§ 4 of Act No. 254/2004 Coll.). From 10 July 2027, traders in goods and service providers must also observe a limit of 10,000 EUR or its equivalent for one or more apparently linked operations. This EU limit excludes payments between individuals acting outside their professional activities (Article 80 of Regulation (EU) 2024/1624). If either applicable limit is exceeded, payment is by transfer to the recipient’s account.'] : []),
         ownershipTransfer,
         d.handoverDate ? `Agreed date of physical handover of the vehicle: ${dateIn('en', d.handoverDate)}.` : '',
         d.handoverPlace ? `Place of handover: ${txt(d.handoverPlace)}.` : '',
@@ -194,6 +199,10 @@ function en(data: StoredContractData, hasPremium: boolean): ParaPair[] {
           : f.hasEncumbrance
             ? 'The Seller declares that, apart from the rights and obligations stated above, the vehicle IS NOT encumbered by any other rights of third parties.'
             : 'The Seller declares that the vehicle IS NOT encumbered by any rights of third parties.',
+        ...(d.legalTemplateVersion !== 1
+          ? ['If a trader sells to a consumer, the Buyer may claim defects that appear within two years of takeover. For used goods the parties can agree to shorten this period to as little as one year. For agreements concluded from 1 January 2027, once a defect is remedied by repair the period is three years from takeover. For used goods with an agreed shorter period, the first repair extends that period by one year (§ 2165 and § 2168 of the Civil Code). When the consumer makes a claim, the Seller must explain this extension in case of repair (§ 19 of Act No. 634/1992 Coll.).'] : []),
+        ...(d.legalTemplateVersion !== 1 && d.strictWarranties
+          ? ['A trader offering a quality warranty to a consumer must supply a written warranty certificate no later than takeover (§ 2174a of the Civil Code). The warranty does not affect the Buyer’s statutory right to a free remedy from the Seller.'] : []),
         d.strictWarranties
           ? 'The Seller provides a quality warranty for 6 months from handover: the Seller undertakes that, with ordinary use, the vehicle will retain the characteristics stated in this Agreement for this period and will remedy free of charge any defect that becomes apparent during it; if repair is not possible, the Seller will provide a reasonable reduction of the purchase price. The warranty does not cover ordinary wear and tear, defects stated in this Agreement or damage caused after handover. The statutory rights arising from defective performance are not affected (§ 2113 et seq. of the Civil Code).'
           : 'The vehicle is sold as used, in a condition corresponding to its age, previous use and mileage. The Seller provides no contractual quality warranty beyond the statutory framework and is liable only for defects to the extent laid down by law and by this Agreement.',
@@ -218,7 +227,7 @@ function en(data: StoredContractData, hasPremium: boolean): ParaPair[] {
         'The Agreement is executed in two counterparts; the Seller and the Buyer each receive one counterpart.',
         'All amendments to the Agreement are valid only in the form of written, numbered and signed addenda.',
         'The invalidity of any individual provision of the Agreement does not affect the validity of the other provisions.',
-        'Neither contracting party is liable for failure to perform non-monetary obligations caused by force majeure (vis maior), i.e. an extraordinary, unforeseeable and insurmountable event (§ 2913(2) of the Civil Code). Force majeure does not apply to the obligation to pay a sum of money. A party affected by force majeure shall inform the other party in writing without delay and resume performance without delay once the obstacle has ceased.',
+        forceMajeureClause(d.legalTemplateVersion, 'en'),
       ],
     },
     { title: `${hasPremium ? 'X' : 'VII'}. SIGNATURES`, body: [] },
@@ -336,7 +345,9 @@ function ua(data: StoredContractData, hasPremium: boolean): ParaPair[] {
     {
       title: 'VII. ДОГОВІРНІ ШТРАФИ ТА ВІДПОВІДАЛЬНІСТЬ ЗА ПРИХОВАНІ ДЕФЕКТИ',
       body: [
-        'Продавець відповідає перед покупцем за дефекти, які річ мала в момент переходу ризику випадкового пошкодження до покупця, навіть якщо вони проявляться пізніше. Якщо продавець є підприємцем, а покупець — споживачем, можна заявити про дефект, що проявився протягом двох років після прийняття; для вживаної речі сторони можуть скоротити цей строк до одного року. Для договорів, укладених з 1 січня 2027 року, після усунення дефекту ремонтом цей строк становить три роки; якщо для вживаної речі його було скорочено, при першому ремонті він продовжується на один рік (§ 2165 ч. 4 і § 2168 ч. 2 ЦК). Цей Договір не обмежує імперативних прав споживача.',
+        d.legalTemplateVersion === 1
+          ? 'Продавець відповідає перед покупцем за дефекти, які річ мала в момент переходу ризику випадкового пошкодження до покупця, навіть якщо вони проявляться пізніше. Якщо продавець є підприємцем, а покупець — споживачем, можна заявити про дефект, що проявився протягом двох років після прийняття; для вживаної речі сторони можуть скоротити цей строк до одного року. Для договорів, укладених з 1 січня 2027 року, після усунення дефекту ремонтом цей строк становить три роки; якщо для вживаної речі його було скорочено, при першому ремонті він продовжується на один рік (§ 2165 ч. 4 і § 2168 ч. 2 ЦК). Цей Договір не обмежує імперативних прав споживача.'
+          : 'Продавець відповідає за дефекти, які існували в момент переходу ризику пошкодження до покупця, навіть якщо вони проявилися пізніше. Цей договір не обмежує обов’язкових прав споживача.',
         d.hiddenDefectPenalty && Number(d.hiddenDefectPenalty) > 0
           ? `Якщо продавець свідомо приховає дефект, про який не повідомив, він зобов’язаний сплатити покупцю договірний штраф у розмірі ${amt(d.hiddenDefectPenalty)} крон. Сплата штрафу не зачіпає права на відшкодування шкоди та прав, що випливають з дефектів.`
           : 'Якщо продавець свідомо приховає дефект, про який не повідомив, він зобов’язаний відшкодувати покупцю завдану шкоду в повному обсязі, включно з витратами на усунення дефекту; це не зачіпає прав, що випливають з неналежного виконання відповідно до § 1914 і наступних ЦК.',
@@ -406,6 +417,8 @@ function ua(data: StoredContractData, hasPremium: boolean): ParaPair[] {
       body: [
         `Купівельну ціну транспортного засобу погоджено в розмірі ${amt(d.priceAmount ?? d.purchasePrice)} крон${d.priceWords ? ` (прописом: ${d.priceWords})` : ''}.`,
         `Спосіб оплати: ${paymentText}`,
+        ...(d.legalTemplateVersion !== 1 && d.paymentMethod === 'cash' && !f.cashOverLimit
+          ? ['Для ліміту 270 000 крон підсумовують платежі одного платника одному отримувачу за календарний день. Іноземну валюту перераховують за курсом Чеського національного банку на день платежу (§ 4 Закону № 254/2004 Sb.). З 10 липня 2027 року для торговців товарами й надавачів послуг діє також ліміт 10 000 євро або еквівалент за одну чи кілька явно пов’язаних операцій. Ліміт ЄС не поширюється на платежі між фізичними особами поза межами їхньої професійної діяльності (ст. 80 Регламенту ЄС 2024/1624). Якщо перевищено будь-який застосовний ліміт, оплата здійснюється переказом на рахунок отримувача.'] : []),
         ownershipTransfer,
         d.handoverDate ? `Погоджена дата фактичної передачі транспортного засобу: ${dateIn('ua', d.handoverDate)}.` : '',
         d.handoverPlace ? `Місце передачі: ${txt(d.handoverPlace)}.` : '',
@@ -438,6 +451,10 @@ function ua(data: StoredContractData, hasPremium: boolean): ParaPair[] {
           : f.hasEncumbrance
             ? 'Продавець заявляє, що, крім зазначених вище прав і зобов’язань, транспортний засіб НЕ обтяжений жодними іншими правами третіх осіб.'
             : 'Продавець заявляє, що транспортний засіб НЕ обтяжений жодними правами третіх осіб.',
+        ...(d.legalTemplateVersion !== 1
+          ? ['Якщо підприємець продає товар споживачеві, покупець може заявити про дефект, що проявився протягом двох років від прийняття товару. Для вживаної речі сторони можуть скоротити цей строк до одного року. Для договорів, укладених з 1 січня 2027 року, після усунення дефекту ремонтом строк становить три роки від прийняття. Для вживаної речі з погодженим коротшим строком його продовжують на один рік після першого ремонту (§ 2165 і § 2168 ЦК). Під час подання рекламації продавець попереджає споживача про продовження строку в разі ремонту (§ 19 Закону № 634/1992 Sb.).'] : []),
+        ...(d.legalTemplateVersion !== 1 && d.strictWarranties
+          ? ['Підприємець, який надає споживачеві гарантію якості, видає йому гарантійний талон у текстовій формі не пізніше прийняття товару (§ 2174a ЦК). Гарантія не впливає на законне право покупця на безоплатне усунення недоліків продавцем.'] : []),
         d.strictWarranties
           ? 'Продавець надає гарантію якості строком 6 місяців з дня передачі: він зобов’язується, що за звичайного використання транспортний засіб протягом цього строку збереже властивості, зазначені в цьому Договорі, а дефект, який проявиться в цей строк, безкоштовно усуне ремонтом; якщо ремонт неможливий, надасть розумну знижку з купівельної ціни. Гарантія не поширюється на звичайне зношення, на дефекти, зазначені в цьому Договорі, та на пошкодження, завдані після передачі. Права, що випливають з неналежного виконання за законом, не зачіпаються (§ 2113 і наступні ЦК).'
           : 'Транспортний засіб продається як вживаний, у стані, що відповідає його віку, попередньому використанню та пробігу. Продавець не надає договірної гарантії якості понад межі, встановлені законом, і відповідає лише за дефекти в обсязі, встановленому правовими нормами та цим Договором.',
@@ -462,7 +479,7 @@ function ua(data: StoredContractData, hasPremium: boolean): ParaPair[] {
         'Договір складено у двох однакових примірниках; продавець і покупець отримують по одному примірнику.',
         'Усі зміни Договору дійсні лише у формі письмових, пронумерованих і підписаних додаткових угод.',
         'Недійсність окремого положення Договору не впливає на дійсність інших положень.',
-        'Жодна зі сторін не відповідає за невиконання негрошових обов’язків, спричинене непереборною силою (vis maior), тобто надзвичайною, непередбачуваною та непереборною подією (§ 2913 ч. 2 ЦК). Непереборна сила не поширюється на обов’язок сплатити грошову суму. Сторона, яка зазнала дії непереборної сили, зобов’язана негайно письмово повідомити іншу сторону та після усунення перешкоди негайно продовжити виконання.',
+        forceMajeureClause(d.legalTemplateVersion, 'ua'),
       ],
     },
     { title: `${hasPremium ? 'X' : 'VII'}. ПІДПИСИ`, body: [] },

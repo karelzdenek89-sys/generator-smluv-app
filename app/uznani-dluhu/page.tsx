@@ -1,5 +1,6 @@
 ﻿'use client';
 
+import { repaymentIssues } from '@/lib/payment-issues';
 import React, { useMemo } from 'react';
 import type { CheckoutAuthorization } from '@/lib/checkout-authorization';
 import { useBuilderDraft } from '@/lib/use-builder-draft';
@@ -29,7 +30,8 @@ import {
 
 /** Bez těchto údajů objednávka neprojde; právě ony nesou hvězdičku. */
 const REQUIRED_FIELDS = [
-  'creditorName', 'debtorName', 'debtAmount',
+  'creditorName', 'debtorName', 'debtAmount', 'debtDate', 'invoiceNumber', 'debtOriginCustom',
+  'repaymentDate', 'firstPaymentDate', 'paymentDay', 'installmentAmount', 'installmentCount',
 ] as const;
 
 type FormData = {
@@ -94,6 +96,7 @@ export default function UznanidluhuPage() {
     if (!form.creditorName?.trim()) list.push({ field: 'creditorName', label: 'jméno věřitele' });
     if (!form.debtorName?.trim()) list.push({ field: 'debtorName', label: 'jméno dlužníka' });
     if (!isValidMoney(form.debtAmount)) list.push({ field: 'debtAmount', label: 'výše dluhu' });
+    list.push(...repaymentIssues(form, 'debt'));
     return list;
   }, [form]);
 
@@ -204,9 +207,9 @@ export default function UznanidluhuPage() {
             <section className={cardClass}>
               <SectionTitle title="Výše a původ dluhu" />
               <div className="grid sm:grid-cols-2 gap-5">
-                <Field label="Výše dluhu (Kč) *"><input className={inputClass} name="debtAmount" value={form.debtAmount} onChange={set} type="number" placeholder="50000" required /></Field>
+                <Field label={`Výše dluhu (${form.currency}) *`}><input className={inputClass} name="debtAmount" value={form.debtAmount} onChange={set} type="number" placeholder="50000" required /></Field>
                 <Field label="Měna"><select className={inputClass} name="currency" value={form.currency} onChange={set}><option>Kč</option><option>EUR</option></select></Field>
-                <div className="sm:col-span-2"><Field label="Výše dluhu slovy"><input className={inputClass} name="debtAmountWords" value={form.debtAmountWords} onChange={set} placeholder="padesát tisíc korun českých" /></Field></div>
+                <div className="sm:col-span-2"><Field label="Výše dluhu slovy"><input className={inputClass} name="debtAmountWords" value={form.debtAmountWords} onChange={set} placeholder={form.currency === 'EUR' ? 'padesát tisíc eur' : 'padesát tisíc korun českých'} /></Field></div>
                 <Field label="Vznik dluhu">
                   <select className={inputClass} name="debtOrigin" value={form.debtOrigin} onChange={set}>
                     <option value="loan">Půjčka / zápůjčka</option>
@@ -215,9 +218,9 @@ export default function UznanidluhuPage() {
                     <option value="other">Jiné</option>
                   </select>
                 </Field>
-                <Field label="Datum vzniku dluhu"><input className={inputClass} name="debtDate" value={form.debtDate} onChange={set} type="date" /></Field>
+                <Field label={form.debtOrigin === 'invoice' ? 'Datum faktury' : form.debtOrigin === 'loan' ? 'Datum smlouvy o zápůjčce' : 'Datum vzniku dluhu'}><input className={inputClass} name="debtDate" value={form.debtDate} onChange={set} type="date" /></Field>
                 {form.debtOrigin === 'invoice' && <div className="sm:col-span-2"><Field label="Číslo faktury"><input className={inputClass} name="invoiceNumber" value={form.invoiceNumber} onChange={set} placeholder="2026001" /></Field></div>}
-                {form.debtOrigin === 'other' && <div className="sm:col-span-2"><Field label="Popis vzniku dluhu *"><input className={inputClass} name="debtOriginCustom" value={form.debtOriginCustom} onChange={set} placeholder="Bezdůvodné obohacení / škoda na věci…" /></Field></div>}
+                {form.debtOrigin !== 'loan' && <div className="sm:col-span-2"><Field label={form.debtOrigin === 'invoice' ? 'Fakturované plnění' : 'Popis vzniku dluhu'}><input className={inputClass} name="debtOriginCustom" value={form.debtOriginCustom} onChange={set} placeholder="Popište konkrétní plnění nebo událost" /></Field></div>}
                 <div className="sm:col-span-2"><Field label="Úrok z prodlení (% p.a.; prázdné nebo 0 = zákonná výše)"><input className={inputClass} name="interestRate" value={form.interestRate} onChange={set} type="number" placeholder="0" /></Field></div>
               </div>
             </section>
@@ -235,7 +238,7 @@ export default function UznanidluhuPage() {
                 {form.repaymentType === 'installments' && (
                   <>
                     <Field label="Počet splátek"><input className={inputClass} name="installmentCount" value={form.installmentCount} onChange={set} type="number" placeholder="12" /></Field>
-                    <Field label="Výše splátky (Kč)"><input className={inputClass} name="installmentAmount" value={form.installmentAmount} onChange={set} type="number" placeholder="5000" /></Field>
+                    <Field label={`Výše splátky (${form.currency})`} hint="Poslední splátka dorovná zbývající dluh."><input className={inputClass} name="installmentAmount" value={form.installmentAmount} onChange={set} type="number" placeholder="5000" /></Field>
                     <Field label="První splátka"><input className={inputClass} name="firstPaymentDate" value={form.firstPaymentDate} onChange={set} type="date" /></Field>
                     <Field label="Splatnost (den v měsíci)"><input className={inputClass} name="paymentDay" value={form.paymentDay} onChange={set} type="number" /></Field>
                   </>

@@ -67,7 +67,7 @@ export const BASIC_TIER_OMISSIONS: Record<string, readonly Omission[]> = {
   ],
   loan: [
     {
-      fields: ['securityType', 'guarantorId', 'guarantorAddress'],
+      fields: ['securityType', 'guarantorName', 'guarantorId', 'guarantorAddress'],
       label: cs('ručitel'),
       when: (data) => data.securityType === 'guarantee',
     },
@@ -78,7 +78,7 @@ export const BASIC_TIER_OMISSIONS: Record<string, readonly Omission[]> = {
     { fields: ['specialInfoCategories'], label: cs('zvláštní kategorie informací') },
     {
       fields: ['nonSolicitation', 'nonSolicitationPeriod'],
-      label: cs('zákaz přetahování'),
+      label: cs('ochrana důvěrných kontaktů'),
       when: (data) => data.nonSolicitation === true,
     },
     {
@@ -111,7 +111,7 @@ export const BASIC_TIER_OMISSIONS: Record<string, readonly Omission[]> = {
     },
   ],
   cooperation: [
-    { fields: ['nonCompete', 'nonCompetePeriod'], label: NON_COMPETE, when: (data) => data.nonCompete === true },
+    { fields: ['nonCompete', 'nonCompetePeriod'], label: cs('ochrana důvěrných kontaktů'), when: (data) => data.nonCompete === true },
     { fields: ['ndaPenalty'], label: cs('pokuta za porušení mlčenlivosti') },
   ],
 };

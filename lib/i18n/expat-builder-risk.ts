@@ -364,9 +364,18 @@ export function poaRiskWarnings(
 export function poaValidationFields(locale: AppLocale): Record<string, string> {
   const L = loc(locale);
   return {
-    cs: { principalName: 'jméno zmocnitele', agentName: 'jméno zmocněnce', customScope: 'rozsah plné moci' },
-    en: { principalName: 'principal name', agentName: 'agent name', customScope: 'scope of authority' },
-    ua: { principalName: "ім'я довірителя", agentName: "ім'я повіреного", customScope: 'обсяг повноважень' },
+    cs: {
+      principalName: 'jméno zmocnitele', agentName: 'jméno zmocněnce', customScope: 'rozsah plné moci',
+      propertyAddress: 'označení nemovitosti', courtName: 'název soudu nebo spisová značka', companyName: 'název firmy nebo IČO',
+    },
+    en: {
+      principalName: 'principal name', agentName: 'agent name', customScope: 'scope of authority',
+      propertyAddress: 'property identification', courtName: 'court name or case number', companyName: 'company name or registration number',
+    },
+    ua: {
+      principalName: "ім'я довірителя", agentName: "ім'я повіреного", customScope: 'обсяг повноважень',
+      propertyAddress: 'опис нерухомості', courtName: 'назва суду або номер справи', companyName: 'назва компанії або IČO',
+    },
   }[L];
 }
 

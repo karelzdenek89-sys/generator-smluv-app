@@ -6,7 +6,7 @@ export function getNonCompeteIssue(data: Record<string, unknown>): { field: stri
   if (!data.nonCompete) return null;
   const value = (key: string) => String(data[key] ?? '').trim();
 
-  const [, amount, unit] = value('nonCompetePeriod').match(/^(\d+(?:[.,]\d+)?)\s*(měs|mes|rok|let)/i) ?? [];
+  const [, amount, unit] = value('nonCompetePeriod').match(/^(\d+(?:[.,]\d+)?)\s*(m[ěe]s(?:\.|[íi]c(?:[eůu])?)?|roky?|let)$/i) ?? [];
   const months = Number(amount?.replace(',', '.')) * (/^m/i.test(unit ?? '') ? 1 : 12);
   if (!(months > 0 && months <= MAX_MONTHS)) {
     return { field: 'nonCompetePeriod', message: 'Uveďte délku zákazu konkurence, například „24 měsíců“ nebo „2 roky“, nejvýše 5 let (§ 2975 OZ).' };

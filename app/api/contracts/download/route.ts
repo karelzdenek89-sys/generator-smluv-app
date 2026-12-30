@@ -61,6 +61,7 @@ type DraftRecord = {
   packageKey?: string | null;
   /** Verze obsahu balíčku zamrazená při nákupu; chybí u starších objednávek. */
   packageVersion?: number | null;
+  legalTemplateVersion?: number;
   laborTermsVersion?: number;
   /** Verze výpočtu splátek; chybí u objednávek před 26. 12. 2026. */
   loanScheduleVersion?: number;
@@ -199,6 +200,7 @@ export async function GET(req: NextRequest) {
       tier: resolvedTier,
       packageKey: resolvedPackageKey,
       packageVersion: resolvedPackageVersion,
+      legalTemplateVersion: draft.legalTemplateVersion ?? 1,
       laborTermsVersion: draft.laborTermsVersion ?? LEGACY_LABOR_TERMS_VERSION,
       loanScheduleVersion: draft.loanScheduleVersion ?? LEGACY_LOAN_SCHEDULE_VERSION,
       addOns,

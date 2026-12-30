@@ -14,9 +14,9 @@ function en(d: StoredContractData, hasPremium: boolean): ParaPair[] {
   const scopeDesc = (() => {
     switch (d.poaType) {
       case 'property':
-        return `all legal acts relating to the transfer, purchase, sale, lease or other disposal of the immovable property at the address / in the cadastral area: ${txt(d.propertyAddress, 'not specified')}, in particular: signing a purchase agreement, an agreement on a future agreement, a lease agreement or a gift agreement; representation before the Land Registry (katastr nemovitostí), financial institutions and public authorities. Representation in Land Registry proceedings requires a power of attorney with the principal’s officially certified signature; for signing a specific deed for registration the power of attorney must also meet the form required by § 441(2) of the Civil Code. A bank or other recipient may require its own form.`;
+        return `all legal acts relating to the transfer, purchase, sale, lease or other disposal of the immovable property at the address / in the cadastral area: ${txt(d.propertyAddress, 'not specified')}, in particular: signing a purchase agreement, an agreement on a future agreement, a lease agreement or a gift agreement; representation before the Land Registry (katastr nemovitostí), financial institutions and public authorities. Attach a power of attorney with the principal’s officially certified signature to the application for registration. Certification is not required where the entry is based on a public deed drawn up by the agent (§ 15(1)(b) of Act No. 256/2013 Coll.). For signing a specific deed for registration the power of attorney must also meet the form required by § 441(2) of the Civil Code. A bank or other recipient may require its own form.`;
       case 'court':
-        return `representation of the principal in the matter conducted before ${txt(d.courtName, 'not specified')}, file no. ${txt(d.caseNumber, 'not specified')}, including receiving documents, lodging appeals and concluding settlements. An officially certified signature is usually not required for an ordinary procedural power of attorney; special proceedings or appeals may, however, require representation by an attorney or notary under the applicable procedural rules.`;
+        return `representation of the principal in the matter conducted before ${txt(d.courtName, 'not specified')}, file no. ${txt(d.caseNumber, 'not specified')}, including receiving documents, lodging appeals and concluding settlements. An officially certified signature is usually not required for an ordinary procedural power of attorney; special proceedings or appeals may, however, require representation by an attorney or notary under the applicable procedural rules. In Czech civil proceedings, a procedural power of attorney cannot be restricted. Authority for individual acts must list those acts expressly (§ 28a of the Code of Civil Procedure). Revocation or resignation takes effect towards the court upon notice to it, and towards other parties upon notice by the court (§ 28(2)).`;
       case 'company':
         return `representation of the principal as a member or shareholder of the company ${txt(d.companyName, 'not specified')}, Company ID ${txt(d.companyIco, 'not specified')}, in the following scope: ${txt(d.companyScope, 'attendance and voting at the general meeting')}. For representation at a general meeting, the power of attorney is granted for ${d.singleUse ? 'one general meeting' : 'more than one general meeting'}.`;
       case 'bank':
@@ -67,7 +67,7 @@ function en(d: StoredContractData, hasPremium: boolean): ParaPair[] {
       body: [
         'The principal hereby authorises the agent to represent the principal and to act in the principal’s name and on the principal’s account in the matter of:',
         scopeDesc,
-        substitutionClause,
+        d.poaType === 'court' && d.allowSubstitution ? substitutionClause + ' A lay representative under § 27(1) of the Czech Code of Civil Procedure must act in person even where substitution is agreed.' : substitutionClause,
       ],
     },
     {
@@ -136,9 +136,9 @@ function ua(d: StoredContractData, hasPremium: boolean): ParaPair[] {
   const scopeDesc = (() => {
     switch (d.poaType) {
       case 'property':
-        return `усі юридичні дії щодо передачі, купівлі, продажу, оренди або іншого розпорядження нерухомою річчю за адресою / на кадастровій території: ${txt(d.propertyAddress, 'не зазначено')}, зокрема: підписання договору купівлі-продажу, договору про майбутній договір, договору оренди, договору дарування; представництво перед кадастром нерухомості (katastr nemovitostí), фінансовими установами та органами публічної влади. Для представництва в кадастровому провадженні потрібна довіреність з офіційно засвідченим підписом довірителя; для підписання конкретного документа для внесення до кадастру довіреність також має відповідати формі, яку вимагає § 441 ч. 2 ЦК. Банк або інший одержувач може вимагати власний бланк.`;
+        return `усі юридичні дії щодо передачі, купівлі, продажу, оренди або іншого розпорядження нерухомою річчю за адресою / на кадастровій території: ${txt(d.propertyAddress, 'не зазначено')}, зокрема: підписання договору купівлі-продажу, договору про майбутній договір, договору оренди, договору дарування; представництво перед кадастром нерухомості (katastr nemovitostí), фінансовими установами та органами публічної влади. До заяви про внесення запису до кадастру додається довіреність з офіційно засвідченим підписом довірителя. Засвідчення не потрібне, якщо запис вноситься на підставі публічного документа, складеного самим представником (§ 15 ч. 1 п. b Закону № 256/2013 Sb.). Для підписання конкретного документа для внесення до кадастру довіреність також має відповідати формі, яку вимагає § 441 ч. 2 ЦК. Банк або інший одержувач може вимагати власний бланк.`;
       case 'court':
-        return `представництво довірителя у справі, що розглядається в ${txt(d.courtName, 'не зазначено')}, номер справи ${txt(d.caseNumber, 'не зазначено')}, включно з отриманням відправлень, поданням засобів оскарження та укладенням мирових угод. Для звичайної процесуальної довіреності офіційно засвідчений підпис, як правило, не вимагається; однак окремі провадження або засоби оскарження можуть вимагати представництва адвокатом чи нотаріусом відповідно до застосовного процесуального законодавства.`;
+        return `представництво довірителя у справі, що розглядається в ${txt(d.courtName, 'не зазначено')}, номер справи ${txt(d.caseNumber, 'не зазначено')}, включно з отриманням відправлень, поданням засобів оскарження та укладенням мирових угод. Для звичайної процесуальної довіреності офіційно засвідчений підпис, як правило, не вимагається; однак окремі провадження або засоби оскарження можуть вимагати представництва адвокатом чи нотаріусом відповідно до застосовного процесуального законодавства. У цивільному судочинстві Чехії процесуальну довіреність не можна обмежити. У довіреності на окремі дії їх слід прямо перелічити (§ 28a Цивільного процесуального кодексу). Скасування чи відмова від довіреності діє щодо суду після повідомлення суду, а щодо інших учасників після повідомлення їх судом (§ 28 ч. 2).`;
       case 'company':
         return `представництво довірителя як учасника або акціонера товариства ${txt(d.companyName, 'не зазначено')}, IČO ${txt(d.companyIco, 'не зазначено')}, у такому обсязі: ${txt(d.companyScope, 'участь і голосування на загальних зборах')}. Для представництва на загальних зборах довіреність надається для ${d.singleUse ? 'одних загальних зборів' : 'кількох загальних зборів'}.`;
       case 'bank':
@@ -189,7 +189,7 @@ function ua(d: StoredContractData, hasPremium: boolean): ParaPair[] {
       body: [
         'Довіритель цим уповноважує повіреного представляти його та діяти від його імені та за його рахунок у справі:',
         scopeDesc,
-        substitutionClause,
+        d.poaType === 'court' && d.allowSubstitution ? substitutionClause + ' Звичайний представник за § 27 ч. 1 Цивільного процесуального кодексу Чехії повинен діяти особисто, навіть якщо погоджено передоручення.' : substitutionClause,
       ],
     },
     {

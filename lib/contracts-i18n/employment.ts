@@ -9,7 +9,7 @@
 import type { ContractSection, StoredContractData } from '../contracts';
 import { formatRemoteWorkForContract } from '../i18n/employment-remote-work';
 import { getEffectiveTrialPeriodMonths } from '../labor-law-validation';
-import { LEGACY_LABOR_TERMS_VERSION } from '../legal/labor-rates';
+import { LEGACY_LABOR_TERMS_VERSION, usesReviewedLaborTerms } from '../legal/labor-rates';
 import { amt, buildBilingualTranslations, dateIn, disputeClauseIn, todayIn, txt, type ParaPair } from './helpers';
 
 type L = 'en' | 'ua';
@@ -49,7 +49,15 @@ function clauses(locale: L, d: StoredContractData) {
       ? `for a fixed term until ${dateIn('en', d.endDate, 'not specified')} (§ 39 of the Labour Code)`
       : `на визначений строк до ${dateIn('ua', d.endDate, 'не зазначено')} (§ 39 ТК)`
     : en ? 'for an indefinite term' : 'на невизначений строк';
-  const payDateNote = en
+  const reviewed = usesReviewedLaborTerms(d.laborTermsVersion);
+  const paymentMethod = s.isEmployerStart && txt(d.payMethod, '').trim()
+    ? txt(d.payMethod).trim().replace(/\.$/, '')
+    : en ? 'by transfer to the payment account designated by the Employee' : 'переказом на платіжний рахунок, зазначений працівником';
+  const payDateNote = reviewed
+    ? en
+      ? `Wages are due after work is performed, no later than the following calendar month (§ 141 of the Labour Code). Pay day is day ${txt(d.payDay, '15')} of the following calendar month or its last day if it has no such day. Method and place of payment: ${paymentMethod}. Statutory rules including cash payment under § 142 of the Labour Code remain unaffected.`
+      : `Заробітна плата підлягає виплаті після виконання роботи, не пізніше наступного календарного місяця (§ 141 ТК). День виплати в наступному календарному місяці: ${txt(d.payDay, '15')}. Якщо такого числа немає, застосовується останній день місяця. Спосіб і місце виплати: ${paymentMethod}. Зберігаються законодавчі правила, зокрема щодо готівкової виплати за § 142 ТК.`
+    : en
     ? `The wage is payable on the regular pay date, i.e. on day ${txt(d.payDay, '15')} of the calendar month following the month for which the wage is due, by bank transfer to the Employee's bank account.`
     : `Заробітна плата виплачується в регулярний строк виплати, тобто ${txt(d.payDay, '15')}-го числа календарного місяця, що настає за місяцем, за який вона належить, безготівковим переказом на банківський рахунок працівника.`;
   const salaryDesc = d.salaryType === 'monthly'
@@ -59,7 +67,11 @@ function clauses(locale: L, d: StoredContractData) {
     : en
       ? `The Employee is entitled to an hourly wage of CZK ${amt(d.hourlyRate)} per hour gross. ${payDateNote}`
       : `Працівнику належить погодинна заробітна плата в розмірі ${amt(d.hourlyRate)} крон за годину брутто. ${payDateNote}`;
-  const workTimeClause = d.workHours
+  const workTimeClause = reviewed
+    ? en
+      ? `The agreed weekly working time is ${txt(d.workHours, '40')} hours. Work schedule: ${txt(d.workSchedule, 'according to the written schedule provided by the Employer under § 84 of the Labour Code')}.`
+      : `Погоджений тижневий робочий час становить ${txt(d.workHours, '40')} годин. Графік роботи: ${txt(d.workSchedule, 'за письмовим графіком роботодавця відповідно до § 84 ТК')}.`
+    : d.workHours
     ? en
       ? `The agreed weekly working time is ${txt(d.workHours)} hours. Schedule of working time: ${txt(d.workSchedule, 'Monday–Friday, 8:00–17:00')}.`
       : `Погоджений тижневий робочий час становить ${txt(d.workHours)} годин. Розклад робочого часу: ${txt(d.workSchedule, 'понеділок–п’ятниця, 8:00–17:00')}.`
@@ -86,7 +98,7 @@ function clauses(locale: L, d: StoredContractData) {
           : 'Відшкодування витрат під час дистанційної роботи регулюється § 190a ТК та письмовою домовленістю сторін договору.';
     }
   })();
-  return { ...s, trialPeriodClause, durationClause, salaryDesc, workTimeClause, remoteCostClause };
+  return { ...s, reviewed, trialPeriodClause, durationClause, salaryDesc, workTimeClause, remoteCostClause };
 }
 
 // ── EN ─────────────────────────────────────────────────────────────────────
@@ -97,6 +109,7 @@ function en(d: StoredContractData, hasPremium: boolean): ParaPair[] {
     ...(d.nonCompete ? [{
       title: 'VIII. NON-COMPETE CLAUSE',
       body: [
+        ...(c.reviewed ? ['This clause is agreed only if it can fairly be required of the Employee given the information, knowledge and procedures acquired, whose use could seriously impede the Employer’s activities (§ 310(2) of the Labour Code). It does not apply to employees covered by § 311.'] : []),
         `The Employee undertakes that, for ${txt(d.nonCompetePeriod, '12')} months after the end of the employment, the Employee will not carry out any gainful activity identical to the Employer's business or of a competitive nature towards the Employer (§ 310 of the Labour Code).`,
         'For complying with this undertaking the Employee is entitled to monetary compensation of at least half of the average monthly earnings for each month of compliance. The compensation is payable monthly in arrears, always by the 15th day of the calendar month following the month for which it is due.',
         'The non-compete clause is defined by the subject of activity and the period stated in the preceding paragraphs. The Employer may withdraw from the non-compete clause in writing only during the Employee’s employment (§ 310(4) and (6) of the Labour Code).',
@@ -175,6 +188,7 @@ function en(d: StoredContractData, hasPremium: boolean): ParaPair[] {
         'c) notify the Employer of obstacles to work (illness, care of a family member) without undue delay,',
         'd) maintain confidentiality about information marked as confidential,',
         'e) protect the Employer’s property and not consume alcohol or other addictive substances at the workplace.',
+        ...(c.reviewed ? ['No confidentiality clause restricts the Employee’s right to use and share information on the amount and structure of their own wage (§ 346a of the Labour Code) or to make legally protected disclosures.'] : []),
       ],
     },
     {
@@ -215,7 +229,7 @@ function en(d: StoredContractData, hasPremium: boolean): ParaPair[] {
         `f) Professional development provided by the Employer: ${txt(d.professionalDevelopment)}.`,
         `g) Weekly working time, its scheduling and overtime: ${c.workTimeClause} ${txt(d.overtimeRules)}`,
         `h) Rest and breaks: the break for meals and rest is ${txt(d.breakMinutes, '30')} minutes; minimum daily and weekly rest and the granting of breaks are governed in particular by § 88, § 90 and § 92 of the Labour Code.`,
-        `i) Wage, its due date, pay date, place and method of payment: ${c.salaryDesc} Method and place of payment: ${txt(d.payMethod)}.`,
+        `i) Wage, its due date, pay date, place and method of payment: ${c.salaryDesc}${c.reviewed ? '' : ` Method and place of payment: ${txt(d.payMethod)}.`}`,
         `j) Collective agreements: ${txt(d.collectiveAgreement)}.`,
         `k) Social security authority to which the Employer pays contributions: ${txt(d.socialSecurityAuthority)}.`,
         'The Employee confirms receipt of this information. If the above particulars change, the Employer shall inform the Employee in writing without undue delay, at the latest on the day the change takes effect (§ 37(3) of the Labour Code).',
@@ -281,6 +295,7 @@ function ua(d: StoredContractData, hasPremium: boolean): ParaPair[] {
     ...(d.nonCompete ? [{
       title: 'VIII. ЗАСТЕРЕЖЕННЯ ПРО НЕКОНКУРЕНЦІЮ',
       body: [
+        ...(c.reviewed ? ['Це застереження погоджується лише тоді, коли його можна справедливо вимагати від працівника з огляду на отримані інформацію, знання та методи, використання яких могло б істотно ускладнити діяльність роботодавця (§ 310 ч. 2 ТК). Воно не поширюється на працівників, зазначених у § 311 ТК.'] : []),
         `Працівник зобов’язується протягом ${txt(d.nonCompetePeriod, '12')} місяців після припинення трудових відносин не здійснювати прибуткову діяльність, яка була б тотожною предмету діяльності роботодавця або мала б щодо роботодавця конкурентний характер (§ 310 ТК).`,
         'За дотримання цього зобов’язання працівнику належить грошова компенсація в розмірі щонайменше половини середнього місячного заробітку за кожен місяць виконання зобов’язання. Компенсація виплачується щомісяця за минулий період, щоразу до 15-го числа календарного місяця, що настає за місяцем, за який вона належить.',
         'Застереження про неконкуренцію визначене предметом діяльності та строком відповідно до попередніх абзаців. Роботодавець може письмово відмовитися від застереження про неконкуренцію лише протягом тривалості трудових відносин працівника (§ 310 ч. 4 і 6 ТК).',
@@ -359,6 +374,7 @@ function ua(d: StoredContractData, hasPremium: boolean): ParaPair[] {
         'c) без зайвої затримки повідомляти роботодавця про перешкоди в роботі (хвороба, догляд за членом сім’ї),',
         'd) зберігати конфіденційність щодо інформації, позначеної як конфіденційна,',
         'e) захищати майно роботодавця та не вживати алкоголь чи інші наркотичні речовини на робочому місці.',
+        ...(c.reviewed ? ['Жодна умова про конфіденційність не обмежує права працівника розпоряджатися інформацією про розмір і структуру власної заробітної плати (§ 346a ТК) або робити захищені законом повідомлення.'] : []),
       ],
     },
     {
@@ -399,7 +415,7 @@ function ua(d: StoredContractData, hasPremium: boolean): ParaPair[] {
         `f) Професійний розвиток, який забезпечує роботодавець: ${txt(d.professionalDevelopment)}.`,
         `g) Тижневий робочий час, його розподіл і надурочна робота: ${c.workTimeClause} ${txt(d.overtimeRules)}`,
         `h) Відпочинок і перерви: перерва для харчування та відпочинку становить ${txt(d.breakMinutes, '30')} хвилин; мінімальний щоденний і щотижневий відпочинок та надання перерв регулюються, зокрема, § 88, § 90 і § 92 ТК.`,
-        `i) Заробітна плата, строк її виплати, день, місце та спосіб виплати: ${c.salaryDesc} Спосіб і місце виплати: ${txt(d.payMethod)}.`,
+        `i) Заробітна плата, строк її виплати, день, місце та спосіб виплати: ${c.salaryDesc}${c.reviewed ? '' : ` Спосіб і місце виплати: ${txt(d.payMethod)}.`}`,
         `j) Колективні договори: ${txt(d.collectiveAgreement)}.`,
         `k) Орган соціального забезпечення, якому роботодавець сплачує внески: ${txt(d.socialSecurityAuthority)}.`,
         'Працівник підтверджує отримання цієї інформації. У разі зміни зазначених відомостей роботодавець письмово повідомить працівника без зайвої затримки, не пізніше дня набрання зміною чинності (§ 37 ч. 3 ТК).',

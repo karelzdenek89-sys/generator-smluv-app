@@ -77,7 +77,8 @@ const RENDERED: ReadonlyArray<[string, Record<string, unknown>, Record<string, u
   ['service', { confidentialityPenalty: '50000' }, { confidentialityPenalty: '50 000 Kč' }, /smluvní pokutu ve výši 50\s000 Kč/],
   ['service', { confidentialityPenalty: '50000.5' }, { confidentialityPenalty: '50000,50' }, /smluvní pokutu ve výši 50\s000,5 Kč/],
   ['lease', { rentAmount: '18000', utilityAmount: '3500', depositAmount: '36000' }, { rentAmount: '18 000 Kč', utilityAmount: '3 500', depositAmount: '36.000' }, /činí 21\s500 Kč/],
-  ['sublease', { rentAmount: '15000', breachPenalty: '5000' }, { rentAmount: '15.000', breachPenalty: '5 000,-' }, /500 Kč\/den/],
+  ['sublease', { legalTemplateVersion: 1, rentAmount: '15000', breachPenalty: '5000' }, { legalTemplateVersion: 1, rentAmount: '15.000', breachPenalty: '5 000,-' }, /500 Kč\/den/],
+  ['sublease', { rentAmount: '15001', breachPenalty: '5000' }, { rentAmount: '15.001', breachPenalty: '5 000,-' }, /1\/30 sjednaného měsíčního podnájemného/],
   ['loan', { loanAmount: '100000' }, { loanAmount: '100 000' }, /100\s000 Kč/],
 ];
 for (const [contractType, plain, typed, expected] of RENDERED) {

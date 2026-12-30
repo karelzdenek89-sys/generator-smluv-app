@@ -26,6 +26,7 @@ export type FreeDocumentRecord = {
   analyticsConsentGranted?: boolean;
   analyticsAttribution?: CheckoutAnalyticsAttribution;
   createdAt: string;
+  legalTemplateVersion?: number;
   laborTermsVersion?: number;
   expiresAt: string;
   downloadCount: number;

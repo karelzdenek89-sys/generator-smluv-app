@@ -1,4 +1,4 @@
-import { buildLoanSchedule, loanScheduleSummary, LEGACY_LOAN_SCHEDULE_VERSION, LOAN_SCHEDULE_NOTE, LOAN_SCHEDULE_SUBTITLE } from './loan-schedule';
+import { buildLoanSchedule, loanScheduleSummary, LEGACY_LOAN_SCHEDULE_VERSION, loanScheduleNote, LOAN_SCHEDULE_SUBTITLE } from './loan-schedule';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
@@ -7,7 +7,7 @@ import { normalizeMoneyFields } from './money';
 import { contractDateKey, orderDay, withContractDate } from './order-date';
 import { getContractMeta, buildContractSections, resolveTierFeatures, type StoredContractData, type ContractType, type ContractSection } from './contracts';
 import { LEGAL_STATE_DISCLAIMER } from './legal-constants-2026';
-import { LABOR_RATES_2026, LABOR_RATES_2027 } from './legal/labor-rates';
+import { LABOR_RATES_2026, LABOR_RATES_2027, usesReviewedLaborTerms } from './legal/labor-rates';
 import { isExpatContract, normalizeLocale } from './locale';
 import { getAnnexSignatureCopy, getExpatAnnexMeta, getPage1ExpatNoticeLines, type AnnexSignatureCopy } from './i18n/expat-pdf-annex';
 import {
@@ -105,7 +105,9 @@ function buildDocumentTrace(data: StoredContractData, orderedAt?: string): { doc
   // Objednávky z doby před verzováním splátek tento klíč neměly. Do otisku proto nesmí,
   // jinak by znovu stažená smlouva nesla jiné ID než ta podepsaná.
   const { loanScheduleVersion, ...rest } = data;
-  const traced = loanScheduleVersion === LEGACY_LOAN_SCHEDULE_VERSION ? rest : data;
+  const traced = loanScheduleVersion === LEGACY_LOAN_SCHEDULE_VERSION ? rest : { ...data };
+  // Před revizí pro rok 2027 nebyla verze šablony součástí otisku.
+  if (traced.legalTemplateVersion === 1) delete traced.legalTemplateVersion;
   const hash = createHash('sha256').update(stableSerialize(traced)).digest('hex').toUpperCase();
   const year = (orderDay(orderedAt) ?? orderDay(new Date().toISOString())!).slice(0, 4);
   const shortHash = hash.slice(0, 12);
@@ -362,23 +364,30 @@ function drawSummaryBox(
     : new Date().toLocaleDateString('cs-CZ');
   identLines.push(`Datum uzavření: ${dateStr}`);
 
-  const amount = (data.price ?? data.loanAmount ?? data.rentAmount ?? data.debtAmount ?? data.totalPrice ?? data.monthlyFee ?? data.salary ?? data.totalRemuneration ?? data.hourlyRate) as number | undefined;
-  if (amount && !isNaN(Number(amount)) && Number(amount) > 0) {
-    // Specifické formátování pro hodinovou sazbu (DPP / DPČ / služby).
-    const isHourly = !data.price && !data.loanAmount && !data.rentAmount && !data.debtAmount
-      && !data.totalPrice && !data.monthlyFee && !data.salary && !data.totalRemuneration
-      && Boolean(data.hourlyRate);
-    const amountLabel =
-      data.monthlyFee ? 'Měsíční paušál' :
-      data.salary ? 'Mzda (hrubá/měs.)' :
-      data.rentAmount && contractType === 'lease' ? 'Nájemné' :
-      data.rentAmount && contractType === 'sublease' ? 'Podnájemné' :
-      data.loanAmount ? 'Výše zápůjčky' :
-      data.debtAmount ? 'Výše dluhu' :
-      isHourly ? 'Hodinová odměna' :
-      'Sjednaná částka';
-    const suffix = isHourly ? ' Kč/hod.' : ' Kč';
-    identLines.push(`${amountLabel}: ${Number(amount).toLocaleString('cs-CZ')}${suffix}`);
+  const currency = String(data.currency || 'Kč');
+  const coverAmount = (): [unknown, string, string?] | null => {
+    switch (contractType) {
+      case 'general_sale': return [data.price, 'Kupní cena', currency];
+      case 'car_sale': return [data.priceAmount ?? data.purchasePrice, 'Kupní cena'];
+      case 'work_contract': return [data.priceAmount, 'Cena díla', currency];
+      case 'loan': return [data.loanAmount, 'Výše zápůjčky'];
+      case 'debt_acknowledgment': return [data.debtAmount, 'Výše dluhu', currency];
+      case 'lease': return [data.rentAmount, 'Nájemné'];
+      case 'sublease': return [data.rentAmount, 'Podnájemné'];
+      case 'employment': return data.salaryType === 'monthly'
+        ? [data.salary, 'Mzda (hrubá/měs.)'] : [data.hourlyRate, 'Hrubá mzda', 'Kč/hod.'];
+      case 'dpp': return data.remunerationType === 'hourly'
+        ? [data.hourlyRate, 'Hodinová odměna', 'Kč/hod.'] : [data.totalRemuneration, 'Celková odměna'];
+      case 'service': return data.pricingType === 'hourly' ? [data.hourlyRate, 'Hodinová sazba', 'Kč/hod.']
+        : data.pricingType === 'monthly_flat' ? [data.monthlyFee, 'Měsíční paušál'] : [data.totalPrice, 'Celková cena'];
+      case 'cooperation': return data.revenueModel === 'fixed_fee' ? [data.fixedFee, 'Měsíční odměna'] : null;
+      default: return null;
+    }
+  };
+  const entry = coverAmount();
+  if (entry && Number(entry[0]) > 0) {
+    const [amount, label, unit = 'Kč'] = entry;
+    identLines.push(`${label}: ${Number(amount).toLocaleString('cs-CZ')} ${unit}`);
   }
 
   switch (contractType) {
@@ -402,7 +411,7 @@ function drawSummaryBox(
     }
     case 'loan': {
       const repDate = data.repaymentDate as string | undefined;
-      if (repDate) identLines.push(`Splatnost: ${new Date(repDate).toLocaleDateString('cs-CZ')}`);
+      if (repDate && data.repaymentType !== 'installments') identLines.push(`Splatnost: ${new Date(repDate).toLocaleDateString('cs-CZ')}`);
       break;
     }
     case 'nda': {
@@ -972,7 +981,7 @@ function drawLoanSchedule(
   doc.setFont('Roboto', 'normal');
   doc.setFontSize(7.5);
   doc.setTextColor(META_R, META_G, META_B);
-  const noteLines = doc.splitTextToSize(LOAN_SCHEDULE_NOTE, contentWidth);
+  const noteLines = doc.splitTextToSize(loanScheduleNote(data), contentWidth);
   doc.text(noteLines, MARGIN, y);
 
   doc.setTextColor(0);
@@ -1508,7 +1517,12 @@ function drawLeaseProtocolForm(
   y += 4;
 
   const equipText = asT(data.equipmentList, 'Bez předávaného vybavení / dle samostatného soupisu připojeného k tomuto protokolu.');
-  const equipLines = doc.splitTextToSize(equipText, contentWidth - 5);
+  doc.setFont('Roboto', 'normal');
+  doc.setFontSize(9);
+  const inventory = doc.splitTextToSize(equipText, contentWidth - 5);
+  const equipLines = y + inventory.length * 5.5 + 12 > 272
+    ? ['Úplný soupis vybavení je v čl. VII nájemní smlouvy. Změny zaznamenejte v poznámkách.']
+    : inventory;
   const equipBoxH  = Math.max(equipLines.length * 5.5 + 6, 16);
   doc.setFillColor(BOX_BG_R, BOX_BG_G, BOX_BG_B);
   doc.setDrawColor(BOX_BD_R, BOX_BD_G, BOX_BD_B);
@@ -1604,7 +1618,7 @@ function drawLeaseProtocolForm(
   y += 24;
 
   // ── Section F: Vady a poškození ───────────────────────────────────────────
-  if (y + 50 > 272) {
+  if (y + 56 > 272) {
     doc.addPage();
     drawHeader(doc, contractTitle, false, docId);
     y = 20;
@@ -1621,7 +1635,12 @@ function drawLeaseProtocolForm(
   y += 4;
 
   const defects = asT(data.knownDefects, 'Byt se předává bez zjevných vad přesahujících obvyklé opotřebení.');
-  const defectLines = doc.splitTextToSize(defects, contentWidth - 5);
+  doc.setFont('Roboto', 'normal');
+  doc.setFontSize(9);
+  const defectsInFull = doc.splitTextToSize(defects, contentWidth - 5);
+  const defectLines = y + defectsInFull.length * 5.5 + 36 > 272
+    ? ['Úplný soupis vad je v čl. VII nájemní smlouvy. Další zjištění zaznamenejte v poznámkách.']
+    : defectsInFull;
   const defectBoxH  = Math.max(defectLines.length * 5.5 + 6, 20);
   doc.setFillColor(BOX_BG_R, BOX_BG_G, BOX_BG_B);
   doc.setDrawColor(BOX_BD_R, BOX_BD_G, BOX_BD_B);
@@ -1943,6 +1962,7 @@ function drawSignatureSection(
 // ─────────────────────────────────────────────
 
 function getSigningInstructions(contractType: ContractType): string[] {
+  const consumerSaleNotice = '• Od 1. 1. 2027 podnikatel před uzavřením smlouvy zřetelně informuje spotřebitele o právech z vad zboží prostřednictvím harmonizovaného oznámení. V příslušných případech uvede i údaje o záruce za životnost na harmonizovaném štítku podle nařízení (EU) 2025/1960. Tato smlouva oznámení ani štítek nenahrazuje.';
   const common = [
     'PRŮVODNÍ POKYNY K PODPISU A ARCHIVACI',
     '',
@@ -1961,7 +1981,7 @@ function getSigningInstructions(contractType: ContractType): string[] {
     '• U vícestránkových smluv doporučujeme parafovat každou stranu.',
     '• Datum a místo podpisu vyplňte v den skutečného podpisu.',
     '',
-    '3. ÚŘEDNÍ OVĚŘENÍ (VOLITELNÉ)',
+    '3. ÚŘEDNÍ OVĚŘENÍ PODPISU',
     '• Ověření podpisu zvažte tam, kde je důležitá jistota totožnosti nebo to vyžaduje zákon, úřad či protistrana.',
     '• Legalizaci podpisu zajišťuje například Czech POINT nebo notář; ověřte požadavky pro konkrétní úkon.',
     '',
@@ -1981,19 +2001,20 @@ function getSigningInstructions(contractType: ContractType): string[] {
     lease: [
       '',
       '6. ZVLÁŠTNÍ POKYNY PRO NÁJEMNÍ SMLOUVU',
-      '• Současně s podpisem smlouvy proveďte předání bytu a sepište předávací protokol.',
+      '• Při skutečném předání bytu sepište předávací protokol, i když smlouvu podepisujete dříve.',
       '• Zdokumentujte stav nemovitosti fotografiemi (měřidla, stěny, podlahy, spotřebiče).',
       '• Nájemce obdrží veškeré klíče; jejich počet zapište do předávacího protokolu.',
-      '• Jistota (kauce) musí být převedena dohodnutým způsobem; uchovejte doklad o úhradě.',
+      '• Je-li sjednána jistota, uhraďte ji dohodnutým způsobem a uchovejte doklad o úhradě.',
     ],
     car_sale: [
       '',
       '6. ZVLÁŠTNÍ POKYNY PRO KUPNÍ SMLOUVU NA VOZIDLO',
       '• Při předání vozidla předejte osvědčení o registraci vozidla a technický průkaz, byl-li vydán.',
-      '• Žádost o zápis změny vlastníka podejte příslušnému úřadu do 10 pracovních dnů (§ 8 odst. 2 zák. č. 56/2001 Sb.).',
+      '• Žádost o zápis změny vlastníka podejte příslušnému úřadu do 10 pracovních dnů od převodu vlastnického práva (§ 8 odst. 2 zák. č. 56/2001 Sb.).',
       '• Zdokumentujte stav tachometru a celkový stav vozidla fotografiemi.',
       '• Ověřte zástavní právo v rejstříku zástav (Notářská komora) a exekuce prodávajícího v centrální evidenci exekucí.',
       '• Kupující sjedná povinné ručení před podáním žádosti o zápis vozidla a před jeho prvním použitím v provozu.',
+      consumerSaleNotice,
     ],
     loan: [
       '',
@@ -2026,26 +2047,27 @@ function getSigningInstructions(contractType: ContractType): string[] {
       '• Při předání věci sepište zápis o stavu (zejména u použitého zboží).',
       '• Uschovejte doklady o úhradě kupní ceny (potvrzení o platbě, výpis z účtu).',
       '• U spotřebitelské koupě informujte kupujícího o reklamačním postupu.',
-      '• Od 1. 1. 2027 poskytuje podnikatel spotřebiteli údaje o právech z vad také harmonizovaným oznámením podle nařízení (EU) 2025/1960; tato smlouva ho nenahrazuje.',
+      consumerSaleNotice,
     ],
     service: [
       '',
       '6. ZVLÁŠTNÍ POKYNY PRO SMLOUVU O POSKYTOVÁNÍ SLUŽEB',
       '• Veďte zápisy o předaných výstupech a jejich akceptaci (zejména u milníků).',
-      '• Faktury vystavujte se splatností dle smlouvy; uschovávejte je 10 let (zákon o DPH).',
-      '• Je-li objednatel spotřebitel a smlouva se uzavírá na dálku nebo mimo provozovnu, musí před podpisem dostat informace podle § 1820 OZ včetně poučení o právu odstoupit (zpravidla do 14 dnů, § 1829 OZ). Smlouva toto poučení neobsahuje.',
+      '• Faktury vystavujte podle smlouvy. Pro daňové doklady podle § 35 zákona o DPH platí desetiletá lhůta uchování.',
+      '• U spotřebitelských služeb na dálku nebo mimo provozovnu předejte předem informace podle § 1820 OZ včetně poučení a vzorového formuláře. Lhůta bývá 14 dnů, při nevyžádané návštěvě doma či organizované prodejní akci 30 dnů. Ověřte výjimky a pro dřívější zahájení si vyžádejte výslovnou žádost.',
+      '• Od 1. 1. 2027 zajistěte u smluv sjednaných přes online rozhraní s právem na odstoupení také funkci pro odstoupení. Tato smlouva poučení ani funkci nenahrazuje.',
     ],
     sublease: [
       '',
       '6. ZVLÁŠTNÍ POKYNY PRO PODNÁJEMNÍ SMLOUVU',
       '• Podnájemce by měl obdržet kopii (nebo výňatek) hlavní nájemní smlouvy.',
-      '• Při skončení hlavního nájmu zaniká i podnájem — informujte podnájemce s předstihem.',
+      '• Podnájemci sdělte den skončení nájmu a případně délku a počátek výpovědní doby (§ 2277 OZ).',
       '• Sepište předávací protokol prostor obdobně jako u nájemní smlouvy.',
     ],
     power_of_attorney: [
       '',
       '6. ZVLÁŠTNÍ POKYNY PRO PLNOU MOC',
-      '• Podpis zmocnitele nechte úředně ověřit, vyžaduje-li to zákon nebo příjemce: typicky u převodu nemovitosti a v katastrálním řízení, u banky podle jejích podmínek, u soudu jen ve stanovených případech.',
+      '• Ověřte požadavky na podpis zmocnitele, zejména u návrhu na vklad do katastru. Banka může vyžadovat vlastní formulář. U soudu se ověření vyžaduje jen ve stanovených případech.',
       '• Zmocněnec předkládá svůj originál nebo úředně ověřenou kopii; po zániku zmocnění jej vrátí.',
       '• Odvolání plné moci oznamte písemně zmocněnci i třetím osobám, kde byla použita.',
     ],
@@ -2070,7 +2092,7 @@ function getSigningInstructions(contractType: ContractType): string[] {
       '• Předání díla potvrďte písemně (předávací protokol + soupis případných vad).',
       '• Vícepráce řešte písemným změnovým listem s odsouhlasenou cenou.',
       '• Vady oznamte bez zbytečného odkladu, skryté nejpozději do 2 let od předání (§ 2618 OZ), u stavby do 5 let od převzetí (§ 2629 OZ).',
-      '• Je-li objednatel spotřebitel a smlouva se uzavírá na dálku nebo mimo provozovnu, musí před podpisem dostat informace podle § 1820 OZ včetně poučení o právu odstoupit (zpravidla do 14 dnů, § 1829 OZ). Smlouva toto poučení neobsahuje.',
+      '• U spotřebitelských smluv na dálku nebo mimo provozovnu zkontrolujte výjimky (např. výstavbu či zásadní přestavbu budovy). Pokud se uplatní § 1820 OZ, předejte předem povinné informace včetně poučení o odstoupení. Lhůta bývá 14 dnů, při nevyžádané návštěvě doma či organizované prodejní akci 30 dnů (§ 1829 OZ). Smlouva toto poučení nenahrazuje.',
     ],
     employment: [
       '',
@@ -2083,15 +2105,15 @@ function getSigningInstructions(contractType: ContractType): string[] {
       '',
       '6. ZVLÁŠTNÍ POKYNY PRO DAROVACÍ SMLOUVU',
       '• NEMOVITOST: Podpisy na vkladové listině se standardně úředně ověřují. Pokud ověřeny nejsou, může být nutné jejich pravost dodatečně prokázat podle požadavků katastru.',
-      '• U movitých věcí a peněz dochází k převodu vlastnictví předáním nebo převodem na účet.',
-      '• Ověřte, zda je dar osvobozen od daně z příjmů; osvobozený dar nad 5 000 000 Kč oznamte správci daně (§ 38v zákona č. 586/1992 Sb.).',
+      '• U vozidla přechází podle této smlouvy vlastnictví podpisem. O zápis změny vlastníka požádejte do 10 pracovních dnů od převodu. U ostatních movitých věcí zdokumentujte předání, u peněz uschovejte doklad o platbě.',
+      '• Ověřte osvobození daru od daně z příjmů. Fyzická osoba oznamuje jednotlivý osvobozený příjem nad 5 000 000 Kč správci daně, pokud neplatí zákonná výjimka (§ 38v zákona č. 586/1992 Sb.).',
     ],
   };
 
   return [...common, ...(specific[contractType] || [])];
 }
 
-function getPreSignChecklist(contractType: ContractType): string[] {
+function getPreSignChecklist(contractType: ContractType, reviewedLaborTerms: boolean): string[] {
   const common = [
     'KONTROLNÍ SEZNAM PŘED PODPISEM',
     '',
@@ -2119,7 +2141,7 @@ function getPreSignChecklist(contractType: ContractType): string[] {
       'SPECIFICKY PRO NÁJEMNÍ SMLOUVU:',
       '☐  Adresa a dispozice bytu odpovídají skutečnosti',
       '☐  Výše nájemného a záloh na služby je správná',
-      '☐  Výše jistoty nepřekračuje trojnásobek měsíčního nájemného (§ 2254 OZ)',
+      '☐  Jistota a smluvní pokuty dohromady nepřesáhnou trojnásobek měsíčního nájemného (§ 2254 OZ)',
       '☐  Způsob vyúčtování služeb je upraven',
       '☐  Předávací protokol je připraven k podpisu',
     ],
@@ -2146,7 +2168,7 @@ function getPreSignChecklist(contractType: ContractType): string[] {
       '☐  Výše zápůjčky odpovídá skutečně předávané částce',
       '☐  Slovní vyjádření částky („slovy") je shodné s číslem',
       '☐  Úroková sazba a způsob splácení úroku jsou jednoznačné',
-      '☐  U úročené zápůjčky je přiložen splátkový kalendář',
+      '☐  U zápůjčky splácené ve splátkách zkontrolujte přiložený kalendář',
       '☐  U hotovostního předání je připravena stvrzenka (příloha č. 1)',
       '☐  U částek přesahujících 270 000 Kč nesmí být platba provedena v hotovosti; použijte bezhotovostní převod (zákon č. 254/2004 Sb.)',
       '☐  Pokud je sjednán ručitel, je uveden v čl. VI a podepisuje samostatný blok',
@@ -2169,7 +2191,9 @@ function getPreSignChecklist(contractType: ContractType): string[] {
       '',
       'SPECIFICKY PRO DOHODU O PROVEDENÍ PRÁCE:',
       '☐  Rozsah práce nepřesáhne 300 h/rok u jednoho zaměstnavatele',
-      `☐  Měsíční odměna pod limitem pro účast na pojištění (${LABOR_RATES_2026.dppMonthlyThreshold.toLocaleString('cs-CZ')} Kč pro rok 2026, ${LABOR_RATES_2027.dppMonthlyThreshold.toLocaleString('cs-CZ')} Kč od 1. 1. 2027)`,
+      reviewedLaborTerms
+        ? '☐  Součet započitatelných příjmů ze všech DPP u stejného zaměstnavatele za měsíc je porovnán s hranicí pojištění. Při jejím dosažení se odvádí pojistné.'
+        : `☐  Měsíční odměna pod limitem pro účast na pojištění (${LABOR_RATES_2026.dppMonthlyThreshold.toLocaleString('cs-CZ')} Kč pro rok 2026, ${LABOR_RATES_2027.dppMonthlyThreshold.toLocaleString('cs-CZ')} Kč od 1. 1. 2027)`,
       '☐  Pracovní úkol je jednoznačně vymezen',
       '☐  Termín splnění a způsob výplaty jsou jasné',
     ],
@@ -2208,7 +2232,7 @@ function getPreSignChecklist(contractType: ContractType): string[] {
     power_of_attorney: [
       '',
       'SPECIFICKY PRO PLNOU MOC:',
-      '☐  Rozsah zmocnění je věcně vymezen (žádné „ve všech věcech")',
+      '☐  Rozsah zmocnění odpovídá účelu a pravidlům pro dané řízení',
       '☐  Podpis zmocnitele je úředně ověřen, je-li to vyžadováno',
       '☐  Doba platnosti plné moci je uvedena, je-li omezená',
       '☐  Zmocněnec přijal plnou moc (vlastnoručním podpisem nebo akceptací)',
@@ -2249,6 +2273,7 @@ function drawCompleteTierPages(
   title: string,
   docId: string,
   locale: AppLocale,
+  reviewedLaborTerms: boolean,
 ): void {
   const pageWidth = doc.internal.pageSize.getWidth();
   const expatIntro = getCompleteAnnexExpatIntro(locale, contractType);
@@ -2333,7 +2358,7 @@ function drawCompleteTierPages(
   doc.text('PŘÍLOHA K DOKUMENTU — KONTROLNÍ SEZNAM', MARGIN, y);
   y += 8;
 
-  const checklist = getPreSignChecklist(contractType);
+  const checklist = getPreSignChecklist(contractType, reviewedLaborTerms);
   for (const line of checklist) {
     if (!line) { y += 3; continue; }
     const isHeading = !line.startsWith('☐') && (line === line.toUpperCase() || line.includes('SPECIFICKY'));
@@ -2374,7 +2399,7 @@ export async function renderContractPdf(input: StoredContractData, orderedAt?: s
   const [labelLeft, labelRight] = getSignatureLabels(data.contractType, data);
   const { hasPremiumClauses, hasCompletePages } = resolveTierFeatures(data);
   // Třetí podpisový blok (zatím pouze loan + zvolený ručitel).
-  const extraSigLabel = data.contractType === 'loan' && data.securityType === 'guarantee' && data.guarantorName ? 'Ručitel' : undefined;
+  const extraSigLabel = data.contractType === 'loan' && (data.legalTemplateVersion === 1 || hasPremiumClauses) && data.securityType === 'guarantee' && data.guarantorName ? 'Ručitel' : undefined;
   const extraSigName = extraSigLabel ? String(data.guarantorName) : undefined;
 
   const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
@@ -2513,7 +2538,7 @@ export async function renderContractPdf(input: StoredContractData, orderedAt?: s
 
   // ── Complete-tier appendix pages ──
   if (hasCompletePages) {
-    drawCompleteTierPages(doc, data.contractType, contentWidth, meta.title, docId, normalizeLocale(data.lang));
+    drawCompleteTierPages(doc, data.contractType, contentWidth, meta.title, docId, normalizeLocale(data.lang), usesReviewedLaborTerms(data.laborTermsVersion));
   }
 
   if (sectionPageMap) {

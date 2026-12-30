@@ -79,6 +79,30 @@ async function loanScheduleMatches() {
   assert.equal(rows.reduce((sum, row) => sum + row.principalPart, 0), 100000);
   assert.equal(totalPaid, 100000 + totalInterest, 'zaplaceno = jistina + úroky');
 
+  const deferred = { ...loan, loanScheduleVersion: 3, interestPayment: 'end', interestRate: '6,0',
+    firstPaymentDate: '2027-01-21', installmentCount: '3', installmentAmount: '40000', transferMethod: 'cash' };
+  const end = buildLoanSchedule(deferred);
+  assert.deepEqual(end.rows.map(r => [r.date.replace(/\s/g, ''), r.interest, r.payment]), [
+    ['21.1.2027', 0, 40000], ['28.2.2027', 0, 40000], ['31.3.2027', 900, 20900],
+  ]);
+  assert.equal(end.totalPaid, 100900);
+  const v2 = buildLoanSchedule({ ...deferred, loanScheduleVersion: 2, interestRate: '6' });
+  assert.equal(v2.rows[0].interest, 500);
+  assert.equal(v2.rows[1].date.replace(/\s/g, ''), '21.2.2027');
+  const debt = { ...deferred, contractType: 'debt_acknowledgment', debtAmount: '100000', currency: 'EUR',
+    creditorName: 'Anna', debtorName: 'Jan', debtOrigin: 'invoice', invoiceNumber: 'FV2027', debtDate: '2027-01-15', debtOriginCustom: 'opravu kola' } as StoredContractData;
+  for (const render of [docxText, async (d: StoredContractData) => extractPdfText(await renderContractPdf(d))]) {
+    const text = squash(await render(debt));
+    assert.ok(text.includes('40000EUR') && text.includes('FV2027') && text.includes('opravukola'));
+    assert.ok(!text.includes('40000Kč'));
+    assert.ok(!squash(await render({ ...deferred, tier: 'basic' })).includes('EvaRučitelová'));
+    const agreement = squash(await render({ ...deferred, installmentAmount: '40 000 Kč' }));
+    assert.ok(agreement.includes('100900') && agreement.includes('20900'));
+  }
+  const cover = squash(await extractPdfText(await renderContractPdf({ ...people, contractType: 'service',
+    pricingType: 'hourly', hourlyRate: '1750', totalPrice: '20000', monthlyFee: '15000' })));
+  assert.ok(cover.includes('Hodinovásazba:1750Kč/hod.') && !cover.includes('15000Kč'));
+
   const early = buildLoanSchedule({ ...loan, installmentAmount: '9000' } as StoredContractData);
   assert.ok(early.rows.length < 24);
   assert.equal(early.totalPaid, 100000 + early.totalInterest, 'dřívější doplacení nesmí součet navýšit');

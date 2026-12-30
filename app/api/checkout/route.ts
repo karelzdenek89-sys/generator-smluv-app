@@ -24,6 +24,7 @@ import {
   resolvePurchasablePackageVersion,
 } from '@/lib/packages';
 import { normalizeLocale } from '@/lib/locale';
+import { CURRENT_LEGAL_TEMPLATE_VERSION } from '@/lib/legal-constants-2026';
 import { CURRENT_LABOR_TERMS_VERSION } from '@/lib/legal/labor-rates';
 import { CURRENT_LOAN_SCHEDULE_VERSION } from '@/lib/loan-schedule';
 import { getMonetizationPolicy } from '@/lib/monetization-policy';
@@ -400,6 +401,7 @@ export async function POST(req: Request) {
           experimentId,
           experimentVariant,
           ...(analyticsAttribution ? { analyticsAttribution } : {}),
+          legalTemplateVersion: CURRENT_LEGAL_TEMPLATE_VERSION,
           ...((contractType === 'dpp' || contractType === 'employment')
             ? { laborTermsVersion: CURRENT_LABOR_TERMS_VERSION }
             : {}),

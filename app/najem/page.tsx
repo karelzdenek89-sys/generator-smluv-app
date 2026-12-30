@@ -29,7 +29,7 @@ import {
 } from '@/lib/i18n/lease-preview';
 import { getThematicPackageConfig } from '@/lib/packages';
 import { getPackageAppendixNotice } from '@/lib/i18n/package-upsell';
-import { isValidMoney, toAmount } from '@/lib/money';
+import { exceedsLeaseDepositLimit, isValidMoney, toAmount } from '@/lib/money';
 import BuilderUserRoleField from '@/app/components/partners/BuilderUserRoleField';
 import type { PartnerUserRole } from '@/lib/partners/types';
 import BuilderHeader from '@/app/components/BuilderHeader';
@@ -265,6 +265,7 @@ function LeaseBuilderContent() {
       utils,
       deposit,
       total: rent + utils,
+      depositTooHigh: exceedsLeaseDepositLimit(rawRent, rawDeposit),
       hasNegative:
         (formData.rentAmount.trim() !== '' && rawRent < 0) ||
         (formData.utilityAmount.trim() !== '' && rawUtils < 0) ||
@@ -297,12 +298,15 @@ function LeaseBuilderContent() {
         list.push({ field: 'endDate', label: ui.validation.fields.endDate, message: DATE_ORDER_MESSAGE[builderLocale], quiet: isUnfinishedYear(formData.endDate) });
       }
     }
+    if (numbers.depositTooHigh) {
+      list.push({ field: 'depositAmount', label: ui.form.placeholders.deposit, message: ui.form.depositWarning });
+    }
     const paymentDay = String(formData.paymentDay).trim();
-    if (paymentDay && (Number(paymentDay) < 5 || Number(paymentDay) > 31)) {
+    if (paymentDay && (!/^\d+$/.test(paymentDay) || Number(paymentDay) < 5 || Number(paymentDay) > 31)) {
       list.push({ field: 'paymentDay', label: `${ui.form.placeholders.paymentDay} (5–31)` });
     }
     return list;
-  }, [formData, builderLocale, ui.validation.fields, ui.form.placeholders.paymentDay]);
+  }, [formData, numbers.depositTooHigh, builderLocale, ui.validation.fields, ui.form]);
 
   const {
     issuesState,
@@ -385,7 +389,6 @@ function LeaseBuilderContent() {
     }
 
     const rentNum = toAmount(formData.rentAmount);
-    const depositNum = toAmount(formData.depositAmount);
     if (numbers.hasNegative || (formData.rentAmount.trim() !== '' && rentNum <= 0)) {
       score -= 30;
       warnings.push({
@@ -398,7 +401,7 @@ function LeaseBuilderContent() {
         level: 'high',
       });
     }
-    if (rentNum > 0 && depositNum > rentNum * 3) {
+    if (numbers.depositTooHigh) {
       score -= 25;
       warnings.push({ text: ui.risk.depositMax, level: 'high' });
     }
@@ -903,12 +906,12 @@ function LeaseBuilderContent() {
                     type="number"
                     min="0"
                     name="depositAmount"
+                    aria-invalid={numbers.depositTooHigh || undefined}
+                    aria-describedby={numbers.depositTooHigh ? 'f-lease-deposit-error' : undefined}
                     className={inputClass}
                   />
-                  {toAmount(formData.rentAmount) > 0 &&
-                    toAmount(formData.depositAmount) > 0 &&
-                    toAmount(formData.depositAmount) > toAmount(formData.rentAmount) * 3 && (
-                      <p role="alert" className="mt-1.5 text-sm leading-6 text-red-400">{ui.form.depositWarning}</p>
+                  {numbers.depositTooHigh && (
+                    <p id="f-lease-deposit-error" role="alert" className="mt-1.5 text-sm leading-6 text-red-400">{ui.form.depositWarning}</p>
                   )}
                 </div>
               </div>

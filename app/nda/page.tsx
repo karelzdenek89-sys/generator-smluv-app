@@ -334,21 +334,21 @@ export default function NdaBuilderPage() {
 
               {/* 06 Volitelné doložky */}
               <section className={cardClass}>
-                <SectionTitle title="Volitelné doložky" subtitle="Rozšiřte ochranu o zákaz přetahování zaměstnanců nebo zákaz konkurence." />
+                <SectionTitle title="Volitelné doložky" subtitle="Sjednejte ochranu důvěrných kontaktů nebo zákaz konkurence." />
                 <ExtendedOnlyNote tier={formData.tier} />
                 <div className="rows">
-                  <CheckRow checked={formData.nonSolicitation} onChange={e => set('nonSolicitation', e.target.checked)} label="Zákaz přetahování zaměstnanců / klientů" />
+                  <CheckRow checked={formData.nonSolicitation} onChange={e => set('nonSolicitation', e.target.checked)} label="Zákaz zneužití důvěrných kontaktů na klienty" />
                   {formData.nonSolicitation && (
                     <div className="pb-4 pl-8 pt-4">
-                      <Field label="Délka zákazu přetahování">
-                        <input value={formData.nonSolicitationPeriod} onChange={e => set('nonSolicitationPeriod', e.target.value)} placeholder="12 měsíců" aria-label="Délka zákazu přetahování" className={inputClass} />
+                      <Field label="Doba ochrany kontaktů po skončení smlouvy">
+                        <input value={formData.nonSolicitationPeriod} onChange={e => set('nonSolicitationPeriod', e.target.value)} placeholder="12 měsíců" aria-label="Doba ochrany kontaktů po skončení smlouvy" className={inputClass} />
                       </Field>
                     </div>
                   )}
                   <CheckRow checked={formData.nonCompete} onChange={e => set('nonCompete', e.target.checked)} label="Zákaz konkurence" />
                   {formData.nonCompete && (
                     <div className="space-y-4 pb-4 pl-8 pt-4">
-                      <Field label="Délka zákazu konkurence *" hint="Nejvýše 5 let (§ 2975 OZ).">
+                      <Field label="Délka zákazu konkurence *" hint="Celkem nejvýše 5 let od účinnosti doložky (§ 2975 OZ).">
                         <input name="nonCompetePeriod" value={formData.nonCompetePeriod} onChange={e => set('nonCompetePeriod', e.target.value)} placeholder="24 měsíců" aria-label="Délka zákazu konkurence" className={inputClass} />
                       </Field>
                       <Field label="Zakázaná činnost / odvětví *">

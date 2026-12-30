@@ -134,7 +134,7 @@ const CONTRACT_TIER_COPY: Record<TierCopyContractType, TierContractCopy> = {
     completeDescription:
       'Rozšířená varianta pro citlivější obchodní vztahy, kde chcete řešit i navazující omezení a kontrolní mechanismy.',
     completeHighlights: [
-      'non-compete a non-solicitation',
+      'konkurenční doložka a ochrana kontaktů',
       'audit a vrácení informací',
       'checklist práce s důvěrnými daty',
     ],
@@ -284,7 +284,7 @@ const CONTRACT_TIER_COPY: Record<TierCopyContractType, TierContractCopy> = {
       'Rozšířená varianta pro spolupráci, kde chcete chránit know-how, kontakty a citlivější obchodní nastavení.',
     completeHighlights: [
       'ochrana know-how',
-      'non-solicitation',
+      'ochrana důvěrných kontaktů',
       'checklist pro zahájení spolupráce',
     ],
     completeIncludes: [

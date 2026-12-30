@@ -49,6 +49,12 @@ export function isValidMoney(input: unknown): boolean {
   return parseMoney(input) !== null;
 }
 
+/** § 2254 OZ. Služby se nezapočítávají, pro srovnání použijeme haléře. */
+export function exceedsLeaseDepositLimit(rent: unknown, deposit: unknown): boolean {
+  const rentCents = Math.round(toAmount(rent) * 100);
+  return rentCents > 0 && Math.round(toAmount(deposit) * 100) > 3 * rentCents;
+}
+
 /** Limit pro platby v hotovosti (§ 4 zákona č. 254/2004 Sb.). */
 export const CASH_LIMIT_CZK = 270_000;
 

@@ -1,5 +1,7 @@
+import { cooperationIssues, repaymentIssues } from '@/lib/payment-issues';
 import { z } from 'zod';
-import { isCashOverLimit, isValidMoney, parseMoney } from '@/lib/money';
+import { exceedsLeaseDepositLimit, isCashOverLimit, isValidMoney, parseMoney } from '@/lib/money';
+import { missingPoaScope } from '@/lib/poa-scope';
 import { DATE_ORDER_MESSAGE, isEndBeforeStart } from '@/lib/date-order';
 import { getNonCompeteIssue } from '@/lib/non-compete';
 import {
@@ -82,8 +84,11 @@ const schemas: Record<ContractType, z.ZodType<Record<string, unknown>>> = {
     if (depStr && Number(depStr.replace(',', '.')) < 0) {
       ctx.addIssue({ code: 'custom', path: ['depositAmount'], message: 'Kauce nemůže být záporná.' });
     }
+    if (exceedsLeaseDepositLimit(data.rentAmount, data.depositAmount)) {
+      ctx.addIssue({ code: 'custom', path: ['depositAmount'], message: 'Kauce nesmí překročit trojnásobek měsíčního nájemného bez služeb (§ 2254 OZ).' });
+    }
     const dayStr = String(data.paymentDay ?? '').trim();
-    if (dayStr && !(Number(dayStr) >= 5 && Number(dayStr) <= 31)) {
+    if (dayStr && (!/^\d+$/.test(dayStr) || Number(dayStr) < 5 || Number(dayStr) > 31)) {
       ctx.addIssue({ code: 'custom', path: ['paymentDay'], message: 'Den splatnosti nájemného musí být 5 až 31.' });
     }
   }),
@@ -172,15 +177,8 @@ const schemas: Record<ContractType, z.ZodType<Record<string, unknown>>> = {
     if (data.transferMethod === 'cash' && isCashOverLimit(data.loanAmount)) {
       ctx.addIssue({ code: 'custom', path: ['transferMethod'], message: CASH_LIMIT_MESSAGE });
     }
-    const intRaw = String(data.interestRate ?? '').trim();
-    if (intRaw && Number(intRaw.replace(',', '.')) < 0) {
-      ctx.addIssue({ code: 'custom', path: ['interestRate'], message: 'Úroková sazba nemůže být záporná.' });
-    }
-    if (data.repaymentType === 'lump_sum' && !data.repaymentDate?.trim()) {
-      ctx.addIssue({ code: 'custom', path: ['repaymentDate'], message: 'Datum splatnosti je povinné.' });
-    }
-    if (data.repaymentType === 'installments' && (!String(data.installmentCount ?? '').trim() || !String(data.installmentAmount ?? '').trim())) {
-      ctx.addIssue({ code: 'custom', path: ['installmentCount'], message: 'Počet a výše splátek jsou povinné.' });
+    for (const issue of repaymentIssues(data, 'loan')) {
+      ctx.addIssue({ code: 'custom', path: [issue.field], message: issue.message });
     }
     if (data.securityType === 'guarantee' && !data.guarantorName?.trim()) {
       ctx.addIssue({ code: 'custom', path: ['guarantorName'], message: 'Jméno ručitele je povinné.' });
@@ -303,6 +301,7 @@ const schemas: Record<ContractType, z.ZodType<Record<string, unknown>>> = {
     providerName: shortText,
     clientName: shortText,
     serviceDescription: text,
+    pricingType: z.enum(['hourly', 'monthly_flat', 'lump_sum']),
     hourlyRate: z.union([z.string(), z.number()]).optional(),
     monthlyFee: z.union([z.string(), z.number()]).optional(),
     totalPrice: z.union([z.string(), z.number()]).optional(),
@@ -311,8 +310,9 @@ const schemas: Record<ContractType, z.ZodType<Record<string, unknown>>> = {
     startDate: optionalText,
     endDate: optionalText,
   }).superRefine((data, ctx) => {
-    if (![data.hourlyRate, data.monthlyFee, data.totalPrice].some((value) => String(value ?? '').trim())) {
-      ctx.addIssue({ code: 'custom', path: ['hourlyRate'], message: 'Alespoň jeden způsob určení ceny je povinný.' });
+    const field = data.pricingType === 'hourly' ? 'hourlyRate' : data.pricingType === 'monthly_flat' ? 'monthlyFee' : 'totalPrice';
+    if (!isValidMoney(data[field])) {
+      ctx.addIssue({ code: 'custom', path: [field], message: 'Doplňte cenu pro zvolený způsob odměňování.' });
     }
     if (data.durationType === 'fixed' && isEndBeforeStart(data.startDate, data.endDate)) {
       ctx.addIssue({ code: 'custom', path: ['endDate'], message: DATE_ORDER_MESSAGE.cs });
@@ -350,24 +350,38 @@ const schemas: Record<ContractType, z.ZodType<Record<string, unknown>>> = {
     poaType: z.string().optional(),
     customScope: optionalText,
   }).superRefine((data, ctx) => {
-    if (data.poaType === 'general' && !data.customScope?.trim()) {
-      ctx.addIssue({ code: 'custom', path: ['customScope'], message: 'Rozsah plné moci je povinný.' });
+    const field = missingPoaScope(data);
+    if (field) {
+      ctx.addIssue({ code: 'custom', path: [field], message: 'Upřesněte předmět zastoupení v plné moci.' });
     }
   }),
   debt_acknowledgment: base.extend({
     creditorName: shortText,
     debtorName: shortText,
     debtAmount: money,
+    currency: z.enum(['Kč', 'EUR']).optional(),
+    debtOrigin: z.enum(['loan', 'invoice', 'damage', 'other']),
+    debtOriginCustom: optionalText,
+    invoiceNumber: optionalText,
+    repaymentType: z.enum(['lump_sum', 'installments']),
+  }).superRefine((data, ctx) => {
+    for (const issue of repaymentIssues(data, 'debt')) {
+      ctx.addIssue({ code: 'custom', path: [issue.field], message: issue.message });
+    }
   }),
   cooperation: base.extend({
     partnerUserRole: role.cooperation,
     partyAName: shortText,
     partyBName: shortText,
     cooperationScope: text,
+    revenueModel: z.enum(['revenue_share', 'fixed_fee', 'custom']),
     durationType: z.string().optional(),
     startDate: optionalText,
     endDate: optionalText,
   }).superRefine((data, ctx) => {
+    for (const issue of cooperationIssues(data)) {
+      ctx.addIssue({ code: 'custom', path: [issue.field], message: issue.message });
+    }
     if (data.durationType === 'fixed' && isEndBeforeStart(data.startDate, data.endDate)) {
       ctx.addIssue({ code: 'custom', path: ['endDate'], message: DATE_ORDER_MESSAGE.cs });
     }

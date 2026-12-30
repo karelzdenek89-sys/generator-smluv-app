@@ -21,8 +21,13 @@ export const LABOR_RATES_2027 = {
   dppMonthlyThreshold: 12_500,
 } as const;
 
-export const CURRENT_LABOR_TERMS_VERSION = 2;
+export const CURRENT_LABOR_TERMS_VERSION = 3;
 export const LEGACY_LABOR_TERMS_VERSION = 1;
+
+/** Downloads explicitly restore v1/v2. Previews and new samples omit the version. */
+export function usesReviewedLaborTerms(version: unknown): boolean {
+  return version == null || Number(version) >= 3;
+}
 
 export function parseLaborDate(value: unknown): Date | null {
   if (typeof value !== 'string') return null;

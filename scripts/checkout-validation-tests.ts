@@ -8,16 +8,16 @@ const fixtures: Record<ContractType, Record<string, unknown>> = {
   car_sale: { sellerName: 'A', buyerName: 'B', carMake: 'Škoda', carVIN: 'TMB12345678901234', priceAmount: '200000' },
   gift: { donorName: 'A', doneeName: 'B', giftType: 'money', amount: '1000' },
   work_contract: { clientName: 'A', contractorName: 'B', workTitle: 'Web', workDescription: 'Tvorba webu', priceAmount: '50000' },
-  loan: { lenderName: 'A', borrowerName: 'B', loanAmount: '10000' },
+  loan: { lenderName: 'A', borrowerName: 'B', loanAmount: '10000', repaymentType: 'lump_sum', repaymentDate: '2027-10-01' },
   nda: { disclosingName: 'A', receivingName: 'B', confidentialInfoDesc: 'Obchodní informace' },
   general_sale: { sellerName: 'A', buyerName: 'B', itemDescription: 'Notebook', price: '10000' },
   employment: { employerName: 'A', employeeName: 'B', jobTitle: 'Vývojář', workPlace: 'Praha', startDate: '2026-08-01', salaryType: 'monthly', salary: '50000', workHours: '40', employmentType: 'indefinite', trialPeriodMonths: '3', noticePeriod: '2' },
   dpp: { employerName: 'A', employeeName: 'B', taskDescription: 'Administrativa', workPlace: 'Praha', remunerationType: 'hourly', hourlyRate: '200', estimatedHours: '80', durationType: 'fixed', startDate: '2026-08-01', endDate: '2026-12-31' },
-  service: { providerName: 'A', clientName: 'B', serviceDescription: 'Konzultace', hourlyRate: '1000' },
+  service: { providerName: 'A', clientName: 'B', serviceDescription: 'Konzultace', pricingType: 'hourly', hourlyRate: '1000' },
   sublease: { landlordName: 'A', tenantName: 'B', flatAddress: 'Praha 1', rentAmount: '10000', startDate: '2026-08-01', duration: 'indefinite' },
-  power_of_attorney: { principalName: 'A', agentName: 'B', poaType: 'specific' },
-  debt_acknowledgment: { creditorName: 'A', debtorName: 'B', debtAmount: '10000' },
-  cooperation: { partyAName: 'A', partyBName: 'B', cooperationScope: 'Společný projekt' },
+  power_of_attorney: { principalName: 'A', agentName: 'B', poaType: 'general', customScope: 'Převzetí zásilky' },
+  debt_acknowledgment: { creditorName: 'A', debtorName: 'B', debtAmount: '10000', debtOrigin: 'loan', debtDate: '2027-01-05', repaymentType: 'lump_sum', repaymentDate: '2027-10-01' },
+  cooperation: { partyAName: 'A', partyBName: 'B', cooperationScope: 'Společný projekt', revenueModel: 'revenue_share', revenueShareA: '50', revenueShareB: '50' },
 };
 
 for (const contractType of CONTRACT_TYPES) {
@@ -38,6 +38,27 @@ assert.equal(
   false,
   'fixed lease requires endDate',
 );
+for (const [depositAmount, valid] of [['30000', true], ['30000,01', false], ['30001', false]] as const) {
+  const data = { ...fixtures.lease, depositAmount, utilityAmount: '4000' };
+  assert.equal(validateContractPayload('lease', data).success, valid, '§ 2254 excludes advances for services');
+}
+assert.equal(validateContractPayload('lease', { ...fixtures.lease, paymentDay: '7.5' }).success, false);
+const leaseData = { ...fixtures.lease, contractType: 'lease' as const, depositAmount: '15000' };
+const leaseText = buildContractSections(leaseData).flatMap((section) => section.body).join(' ');
+assert.match(leaseText, /2290/);
+assert.doesNotMatch(leaseText, /1\/30|2násobek|2× měsíčního nájemného/);
+assert.match(buildContractSections({ ...leaseData, legalTemplateVersion: 1 }).flatMap((s) => s.body).join(' '), /1\/30/);
+for (const [poaType, field] of [
+  ['general', 'customScope'], ['specific', 'customScope'], ['property', 'propertyAddress'],
+  ['court', 'courtName'], ['court', 'caseNumber'], ['company', 'companyName'], ['company', 'companyIco'],
+] as const) {
+  const data = { ...fixtures.power_of_attorney, poaType, customScope: ' ' };
+  assert.equal(validateContractPayload('power_of_attorney', data).success, false, poaType + ' needs a scope');
+  assert.equal(validateContractPayload('power_of_attorney', { ...data, [field]: '123' }).success, true, field);
+}
+assert.equal(validateContractPayload('power_of_attorney', {
+  ...fixtures.power_of_attorney, poaType: 'bank', customScope: '',
+}).success, true, 'the banking template already defines the authority');
 assert.equal(
   validateContractPayload('gift', { ...fixtures.gift, giftType: 'car', carVIN: '' }).success,
   false,
@@ -211,6 +232,23 @@ for (const [type, term] of [['lease', 'duration'], ['sublease', 'duration'], ['s
   assert.equal(validateContractPayload(type, { ...dated, endDate: '2027-06-01' }).success, true, `${type}: jednodenní smlouva projde`);
   assert.equal(validateContractPayload(type, { ...dated, [term]: 'indefinite', endDate: '2027-05-31' }).success, true, `${type}: u doby neurčité se skryté datum neposuzuje`);
 }
+
+const installments = { repaymentType: 'installments', installmentCount: '10', installmentAmount: '1000', firstPaymentDate: '2027-02-28', paymentDay: '31' };
+for (const type of ['loan', 'debt_acknowledgment'] as const) {
+  const valid = { ...fixtures[type], ...installments };
+  assert.ok(validateContractPayload(type, valid).success);
+  for (const invalid of [{ installmentCount: '361' }, { installmentCount: '1.5' }, { installmentAmount: '-10' },
+    { paymentDay: '32' }, { firstPaymentDate: '2027-02-29' }, { firstPaymentDate: '' }]) {
+    assert.equal(validateContractPayload(type, { ...valid, ...invalid }).success, false, JSON.stringify(invalid));
+  }
+}
+assert.equal(validateContractPayload('loan', { ...fixtures.loan, ...installments, interestRate: '12', interestPayment: 'monthly', installmentAmount: '50' }).success, false);
+assert.equal(validateContractPayload('cooperation', { ...fixtures.cooperation, revenueShareB: '60' }).success, false);
+assert.equal(validateContractPayload('cooperation', { ...fixtures.cooperation, revenueModel: 'fixed_fee' }).success, false);
+assert.equal(validateContractPayload('service', { ...fixtures.service, pricingType: 'monthly_flat' }).success, false);
+const invoice = { ...fixtures.debt_acknowledgment, debtOrigin: 'invoice', invoiceNumber: 'FV2027' };
+assert.equal(validateContractPayload('debt_acknowledgment', invoice).success, false);
+assert.ok(validateContractPayload('debt_acknowledgment', { ...invoice, debtOriginCustom: 'Oprava kola' }).success);
 
 const dppDeadline = JSON.stringify(buildContractSections({ ...fixtures.dpp, contractType: 'dpp', contractDate: '2026-08-01', deadline: '2026-12-24' }));
 assert.doesNotMatch(dppDeadline, /2026-12-24/, 'termín úkolu v DPP nesmí zůstat ve strojovém tvaru');

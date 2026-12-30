@@ -1,3 +1,4 @@
+import { forceMajeureClause } from '../legal/force-majeure';
 /**
  * Lease (nájemní smlouva) — full EN and UA translations.
  *
@@ -22,10 +23,7 @@ function shared(d: StoredContractData) {
   const hasUtilities = utilitiesAmount !== '' && utilitiesAmount !== undefined && utilitiesAmount !== null && Number(utilitiesAmount) > 0;
   const monthlyTotal = (Number(d.rentAmount || 0) + Number(utilitiesAmount || 0)).toString();
   const indexationRequested = d.includeInflationIndexation === true || d.rentIndexationMode === 'cpi' || d.rentIndexationMode === 'inflation';
-  const depositMultiple = d.rentAmount && Number(d.rentAmount) > 0
-    ? Math.round(Number(d.depositAmount) / Number(d.rentAmount))
-    : null;
-  return { propertyAddress, utilitiesAmount, paymentDay, isFixedTerm, hasDeposit, hasUtilities, monthlyTotal, indexationRequested, depositMultiple };
+  return { propertyAddress, utilitiesAmount, paymentDay, isFixedTerm, hasDeposit, hasUtilities, monthlyTotal, indexationRequested };
 }
 
 const MINOR_REPAIRS: Record<L, string> = {
@@ -57,7 +55,7 @@ function en(d: StoredContractData, hasPremium: boolean, includeLeaseHandoverProt
       title: 'XII. SPECIAL PROVISIONS ON TERMINATION OF THE LEASE',
       body: [
         'No later than 5 working days before the planned end of the lease, the parties shall confirm in writing the exact date and time of the formal handover of the flat. If no agreement on the date is reached, the Landlord is entitled to set the date unilaterally within working hours, with at least 3 working days’ notice.',
-        'The Landlord shall return the deposit or its unused part in accordance with Art. V(3) of this Agreement. The return of the deposit shall always be accompanied by a written settlement statement specifying each claim applied as to its ground, extent and amount. Without such a statement the deposit or any part of it may not be withheld unilaterally beyond the statutory framework.',
+        'If a deposit was agreed, the Landlord shall settle it under Art. V of this Agreement. The return of the deposit shall always be accompanied by a written settlement statement specifying each claim applied as to its ground, extent and amount. Without such a statement the deposit or any part of it may not be withheld unilaterally beyond the statutory framework.',
         'If the condition of the flat after the end of the lease requires repairs or professional cleaning at the Tenant’s expense, the Landlord shall notify the Tenant in writing before the work begins, state the expected costs and give the Tenant a reasonable period to comment of at least 5 working days. This does not affect the Landlord’s rights in the case of urgent or emergency repairs.',
       ],
     },
@@ -96,7 +94,9 @@ function en(d: StoredContractData, hasPremium: boolean, includeLeaseHandoverProt
         (d.flatArea || d.approxArea) ? `Floor area of the flat: ${txt(d.flatArea || d.approxArea)} m².` : '',
         'The Landlord declares that it is entitled to leave the flat to the Tenant for use and that it is not aware of any legal or factual obstacles that would prevent the Tenant from properly using the flat under this Agreement.',
         includeLeaseHandoverProtocol
-          ? 'The Tenant confirms having become acquainted with the condition of the subject of the lease before signing this Agreement and takes it over in that condition, as described in detail in the attached handover protocol.'
+          ? d.legalTemplateVersion !== 1
+            ? 'At handover, the parties shall record the actual condition of the flat and the date of delivery and acceptance in the attached handover record.'
+            : 'The Tenant confirms having become acquainted with the condition of the subject of the lease before signing this Agreement and takes it over in that condition, as described in detail in the attached handover protocol.'
           : 'The Tenant confirms having become acquainted with the condition of the subject of the lease before signing this Agreement. The parties shall draw up a handover protocol when the flat is handed over.',
       ],
     },
@@ -127,7 +127,7 @@ function en(d: StoredContractData, hasPremium: boolean, includeLeaseHandoverProt
           : s.hasUtilities
             ? 'The advance payments for services cover: water and sewage, heating and hot water, common areas and waste — according to the actual costs of the building manager or the Landlord.'
             : '',
-        s.hasUtilities ? 'The Landlord shall once a year settle the actual costs of the services connected with the use of the flat and deliver the statement to the Tenant within 4 months after the end of the settlement period (§ 7 of Act No. 67/2013 Coll.).' : '',
+        'Services provided by the Landlord shall be accounted for each billing period under Act No. 67/2013 Coll. The Landlord shall deliver the statement within 4 months after the period ends. Financial settlement is due no later than 4 months after delivery. Errors do not postpone the refund of an overpayment. Errors that do not affect a shortfall do not postpone its due date (§ 7).',
         useIndex
           ? 'The contracting parties agree that, always as of 1 April of each calendar year, the Landlord is entitled to increase the rent unilaterally by the rate of inflation expressed as the increase in the average annual consumer price index for the preceding calendar year, as published by the Czech Statistical Office. Notice of the rent increase must be delivered to the Tenant in writing no later than 30 days before the first due date of the rent so increased.'
           : 'The Landlord may propose to the Tenant in writing an increase of the rent in accordance with the law, in particular with regard to the customary rent in the locality and the limits arising from § 2249 of the Civil Code. If the parties do not agree on the rent increase, the relevant provisions of the Civil Code apply.',
@@ -139,9 +139,9 @@ function en(d: StoredContractData, hasPremium: boolean, includeLeaseHandoverProt
       title: 'V. SECURITY DEPOSIT',
       body: s.hasDeposit
         ? [
-            `Before taking over the flat (at the latest when signing the Agreement), the Tenant shall pay the Landlord a monetary security deposit of CZK ${amt(d.depositAmount)}${s.depositMultiple !== null ? ` (i.e. ${s.depositMultiple}× the monthly rent)` : ''}.`,
+            `Before taking over the flat (at the latest when signing the Agreement), the Tenant shall pay the Landlord a monetary security deposit of CZK ${amt(d.depositAmount)}.`,
             'The deposit secures the Landlord’s claims arising from the lease, in particular unpaid rent, advance payments for services, compensation for damage and the costs of repairing damage to the flat beyond ordinary wear and tear.',
-            'On termination of the lease, the Landlord shall return the deposit or its unused part to the Tenant together with interest at the statutory rate from the date the deposit was provided (§ 2254(2) of the Civil Code), after deducting the Landlord’s proven and duly specified claims. The Landlord shall hand over to the Tenant the settlement of the deposit without undue delay after the flat has been vacated and the condition of the premises returned has been established.',
+            'On termination of the lease, the Landlord shall return the deposit or its unused part to the Tenant together with interest at no less than the statutory rate from the date the deposit was provided (§ 2254(2) of the Civil Code), after deducting the Landlord’s proven and duly specified claims. The Landlord shall hand over to the Tenant the settlement of the deposit without undue delay after the flat has been vacated and the condition of the premises returned has been established.',
             'On termination of the lease, the Landlord is entitled to set off its due and duly specified claims arising from the lease against the deposit. The Landlord shall notify the Tenant of any set-off in writing without undue delay and attach an overview of the items set off.',
             'The monetary deposit together with any right of the Landlord to a contractual penalty may not exceed in total three times the monthly rent (§ 2254 of the Civil Code).',
           ]
@@ -155,13 +155,17 @@ function en(d: StoredContractData, hasPremium: boolean, includeLeaseHandoverProt
         d.maxOccupants ? `The maximum number of persons permanently using the flat is ${txt(d.maxOccupants)} (including the Tenant). The Tenant shall notify the Landlord without undue delay of any increase in the number of persons living in the flat; the Landlord may require only such a number of persons as is reasonable with regard to the size of the flat and customary hygienic conditions.` : '',
         `Pets: ${d.allowPets ? 'the keeping of animals is expressly acknowledged by the parties; the Tenant is liable for all damage and increased costs caused by keeping them' : 'the Tenant is entitled to keep an animal in the flat provided that it does not cause the Landlord or the other residents of the building difficulties that are unreasonable in view of the conditions in the building'}.`,
         `Smoking in the flat and in the common areas: ${d.allowSmoking ? 'permitted' : 'prohibited'}.`,
-        `Short-term paid accommodation of third parties through platforms (Airbnb, Booking.com, etc.) is regarded as a sublease and is ${d.allowAirbnb ? 'agreed as permitted; the Tenant is liable for all damage and shall comply with the statutory obligations of an accommodation provider' : 'prohibited without the Landlord’s prior written consent'}.`,
+        `Short-term paid accommodation of third parties through platforms (Airbnb, Booking.com, etc.) is ${d.allowAirbnb ? 'agreed as permitted; the Tenant is liable for all damage and shall comply with the statutory obligations of an accommodation provider' : 'prohibited without the Landlord’s prior written consent'}.`,
         `Business and work activities in the flat: ${d.businessUseAllowed ? 'permitted provided that they do not increase the wear and tear of the flat or the building beyond the usual extent and do not disturb the other residents of the building' : 'permitted only if they do not increase the wear and tear of the flat or the building beyond the usual extent and do not disturb the other residents; activities that do not meet these criteria require the Landlord’s prior written consent (§ 2255 of the Civil Code)'}.`,
         d.inspectionAllowed
-          ? 'After prior written (e-mail) notice given at least 24 hours in advance, the Landlord is entitled to inspect the condition of the flat; the inspection must not be carried out in an inappropriate manner (§ 2219 of the Civil Code).'
+          ? d.legalTemplateVersion !== 1
+            ? 'The Landlord shall give reasonable advance written notice (including by e-mail) of an inspection, at least 24 hours beforehand. The Tenant shall allow inspection to the extent necessary. No prior notice is required if necessary to prevent damage or if delay would pose a risk (§ 2219 of the Civil Code).'
+            : 'After prior written (e-mail) notice given at least 24 hours in advance, the Landlord is entitled to inspect the condition of the flat; the inspection must not be carried out in an inappropriate manner (§ 2219 of the Civil Code).'
           : 'The Landlord’s right to enter the flat is governed by the statutory rules (§ 2219 of the Civil Code).',
         d.strictPenalties
-          ? 'The Landlord is entitled to reprimand the Tenant in writing for serious or repeated breaches of obligations (in particular disturbing the peace, soiling the common areas, damaging the property) and to call on the Tenant to remedy the situation. If the Tenant does not remedy the defective state, the Landlord may give notice of termination of the lease for gross breach of obligations (§ 2288(1)(a) of the Civil Code) or — where the breach is of particularly serious intensity harming the Landlord or other residents of the building — notice without a notice period (§ 2291 of the Civil Code).'
+          ? d.legalTemplateVersion !== 1
+            ? 'The Landlord may notify the Tenant in writing of a breach and request a remedy. A gross breach may justify termination on three months’ notice (§ 2288(1)(a) of the Civil Code). Before serving a notice of immediate termination, the Landlord must first call on the Tenant to remedy the breach and allow a reasonable time to do so. The notice must specify the particularly serious breach that the Tenant failed to remedy within that time (§ 2291 of the Civil Code).'
+            : 'The Landlord is entitled to reprimand the Tenant in writing for serious or repeated breaches of obligations (in particular disturbing the peace, soiling the common areas, damaging the property) and to call on the Tenant to remedy the situation. If the Tenant does not remedy the defective state, the Landlord may give notice of termination of the lease for gross breach of obligations (§ 2288(1)(a) of the Civil Code) or — where the breach is of particularly serious intensity harming the Landlord or other residents of the building — notice without a notice period (§ 2291 of the Civil Code).'
           : '',
         'The Tenant shall: properly maintain the flat and its equipment in working order, report defects and emergencies to the Landlord without undue delay, allow necessary repairs, pay for minor repairs and the costs of ordinary maintenance (§ 2257 of the Civil Code), and not carry out any structural alterations without the Landlord’s consent.',
         'The Tenant is entitled to sublet part of the flat to another person if the Tenant permanently lives in the flat; the Tenant shall inform the Landlord of such a sublease without undue delay. The Tenant may sublet the flat as a whole, or part of it where the Tenant does not permanently live in the flat, only with the Landlord’s prior written consent.',
@@ -197,11 +201,14 @@ function en(d: StoredContractData, hasPremium: boolean, includeLeaseHandoverProt
     {
       title: 'VIII. TERMINATION OF THE LEASE AND RETURN OF THE FLAT',
       body: [
-        d.duration === 'indefinite'
+        !s.isFixedTerm
           ? 'A lease for an indefinite term may be terminated by notice (§ 2231, § 2286 et seq. of the Civil Code), by agreement or in another manner laid down by law.'
           : 'A lease for a fixed term ends on the expiry of the agreed term. Both the Landlord and the Tenant may terminate the lease by notice on the grounds laid down by law.',
+        'Notice must be in writing and reach the other party. A Landlord giving notice must state the grounds and inform the Tenant of the right to object and to request judicial review of the grounds within two months of receipt (§§ 2286 and 2290 of the Civil Code).',
         'On termination of the lease, the Tenant shall: (a) vacate the flat and remove all of the Tenant’s movable property, (b) return the flat in the condition in which the Tenant took it over, taking into account ordinary wear and tear, (c) hand over all keys to the Landlord, and (d) allow the formal handover to take place.',
-        'If the Tenant does not return the flat on the day the lease ends, the Landlord is entitled, until the flat is actually returned, to compensation equal to the agreed rent (§ 2295 of the Civil Code); 1/30 of the monthly rent applies for each day.',
+        d.legalTemplateVersion !== 1
+          ? 'If the flat is not returned on the day the lease ends, the Landlord is entitled to compensation equal to the agreed rent until the flat is returned (§ 2295 of the Civil Code).'
+          : 'If the Tenant does not return the flat on the day the lease ends, the Landlord is entitled, until the flat is actually returned, to compensation equal to the agreed rent (§ 2295 of the Civil Code); 1/30 of the monthly rent applies for each day.',
       ],
     },
     {
@@ -235,7 +242,7 @@ function en(d: StoredContractData, hasPremium: boolean, includeLeaseHandoverProt
           ? 'Annex No. 1 to the Agreement is the handover protocol, which forms an integral part of the Agreement.'
           : '',
         'A change in the owner of the leased property does not in itself terminate the lease; the acquirer assumes the rights and obligations of the Landlord from the date of acquiring ownership (§ 2221 of the Civil Code).',
-        'Neither contracting party is liable for failure to perform non-monetary obligations caused by force majeure (vis maior), i.e. an extraordinary, unforeseeable and insurmountable event (§ 2913(2) of the Civil Code). Force majeure does not apply to the obligation to pay a sum of money. A party affected by force majeure shall inform the other party in writing without delay and resume performance without delay once the obstacle has ceased.',
+        forceMajeureClause(d.legalTemplateVersion, 'en'),
       ],
     },
     { title: `${hasPremium ? 'XIV' : 'XII'}. SIGNATURES`, body: [] },
@@ -271,7 +278,7 @@ function ua(d: StoredContractData, hasPremium: boolean, includeLeaseHandoverProt
       title: 'XII. ОСОБЛИВІ ПОЛОЖЕННЯ ПРИ ПРИПИНЕННІ ОРЕНДИ',
       body: [
         'Не пізніше ніж за 5 робочих днів до запланованого припинення оренди сторони письмово підтвердять точну дату й час оформленої актом передачі квартири. Якщо згоди щодо дати не буде досягнуто, орендодавець має право визначити дату в односторонньому порядку в робочий час, повідомивши про це щонайменше за 3 робочі дні.',
-        'Орендодавець зобов’язаний повернути заставу або її невикористану частину в порядку, передбаченому п. 3 ст. V Договору. Повернення застави завжди супроводжується письмовим розрахунком, у якому кожну заявлену вимогу конкретизовано за підставою, обсягом і розміром. Без такого розрахунку заставу або її частину не можна в односторонньому порядку утримувати понад межі, встановлені законом.',
+        'Якщо заставу погоджено, орендодавець здійснює розрахунок за нею відповідно до ст. V Договору. Повернення застави завжди супроводжується письмовим розрахунком, у якому кожну заявлену вимогу конкретизовано за підставою, обсягом і розміром. Без такого розрахунку заставу або її частину не можна в односторонньому порядку утримувати понад межі, встановлені законом.',
         'Якщо стан квартири після припинення оренди потребує ремонту або професійного прибирання за рахунок орендаря, орендодавець письмово повідомить про це орендаря до початку робіт, зазначить очікувані витрати та надасть йому розумний строк для висловлення позиції — щонайменше 5 робочих днів. Це не зачіпає прав орендодавця у разі невідкладного або аварійного ремонту.',
       ],
     },
@@ -310,7 +317,9 @@ function ua(d: StoredContractData, hasPremium: boolean, includeLeaseHandoverProt
         (d.flatArea || d.approxArea) ? `Підлогова площа квартири: ${txt(d.flatArea || d.approxArea)} м².` : '',
         'Орендодавець заявляє, що має право передати квартиру в користування орендарю і що йому не відомі правові чи фактичні перешкоди, які б заважали належному користуванню квартирою орендарем відповідно до цього Договору.',
         includeLeaseHandoverProtocol
-          ? 'Орендар підтверджує, що до підписання Договору ознайомився зі станом предмета оренди та приймає його в цьому стані, докладно описаному в доданому акті приймання-передачі.'
+          ? d.legalTemplateVersion !== 1
+            ? 'Під час передачі сторони зазначать у доданому акті приймання-передачі фактичний стан квартири й дату її передачі та прийняття.'
+            : 'Орендар підтверджує, що до підписання Договору ознайомився зі станом предмета оренди та приймає його в цьому стані, докладно описаному в доданому акті приймання-передачі.'
           : 'Орендар підтверджує, що до підписання Договору ознайомився зі станом предмета оренди. Про передачу квартири сторони складуть акт приймання-передачі.',
       ],
     },
@@ -341,7 +350,7 @@ function ua(d: StoredContractData, hasPremium: boolean, includeLeaseHandoverProt
           : s.hasUtilities
             ? 'Авансові платежі за послуги охоплюють: водопостачання та водовідведення, опалення та гарячу воду, місця загального користування, вивезення відходів — відповідно до фактичних витрат управителя будинку або орендодавця.'
             : '',
-        s.hasUtilities ? 'Орендодавець зобов’язаний один раз на рік здійснити розрахунок фактичних витрат на послуги, пов’язані з користуванням квартирою, і доставити його орендарю протягом 4 місяців після закінчення розрахункового періоду (§ 7 Закону № 67/2013 Sb.).' : '',
+        'Розрахунок за послуги, які забезпечує орендодавець, здійснюється за кожний розрахунковий період згідно із Законом № 67/2013 Sb. Орендодавець надає розрахунок протягом 4 місяців від закінчення періоду. Остаточні платежі здійснюються не пізніше ніж за 4 місяці після отримання розрахунку. Помилки не відстрочують повернення переплати. Помилки, що не впливають на суму недоплати, не відстрочують її сплату (§ 7).',
         useIndex
           ? 'Сторони домовляються, що орендодавець має право щороку станом на 1 квітня календарного року в односторонньому порядку підвищити орендну плату на рівень інфляції, виражений приростом середньорічного індексу споживчих цін за попередній календарний рік, оприлюдненого Чеським статистичним управлінням. Повідомлення про підвищення орендної плати має бути доставлене орендарю письмово не пізніше ніж за 30 днів до першого строку сплати підвищеної орендної плати.'
           : 'Орендодавець може письмово запропонувати орендарю підвищення орендної плати відповідно до закону, зокрема з урахуванням звичайної орендної плати в місцевості та обмежень, що випливають із § 2249 ЦК. Якщо сторони не домовляться про підвищення орендної плати, застосовуються відповідні положення Цивільного кодексу.',
@@ -353,9 +362,9 @@ function ua(d: StoredContractData, hasPremium: boolean, includeLeaseHandoverProt
       title: 'V. ГРОШОВА ЗАСТАВА (КАУЦІЯ)',
       body: s.hasDeposit
         ? [
-            `До прийняття квартири (не пізніше дня підписання Договору) орендар зобов’язаний внести орендодавцю грошову заставу в розмірі ${amt(d.depositAmount)} крон${s.depositMultiple !== null ? ` (тобто ${s.depositMultiple}× щомісячна орендна плата)` : ''}.`,
+            `До прийняття квартири (не пізніше дня підписання Договору) орендар зобов’язаний внести орендодавцю грошову заставу в розмірі ${amt(d.depositAmount)} крон.`,
             'Застава забезпечує вимоги орендодавця, що виникають з оренди, зокрема щодо несплаченої орендної плати, авансових платежів за послуги, відшкодування шкоди та витрат на усунення пошкоджень квартири понад звичайне зношення.',
-            'Після припинення оренди орендодавець зобов’язаний повернути орендарю заставу або її невикористану частину разом із процентами з дня надання застави за встановленою законом ставкою (§ 2254 ч. 2 ЦК) після вирахування доведених і належним чином конкретизованих вимог орендодавця. Орендодавець передає орендарю розрахунок застави без зайвої затримки після звільнення квартири та встановлення стану переданих приміщень.',
+            'Після припинення оренди орендодавець зобов’язаний повернути орендарю заставу або її невикористану частину разом із процентами з дня надання застави за ставкою не нижчою за встановлену законом (§ 2254 ч. 2 ЦК) після вирахування доведених і належним чином конкретизованих вимог орендодавця. Орендодавець передає орендарю розрахунок застави без зайвої затримки після звільнення квартири та встановлення стану переданих приміщень.',
             'Після припинення оренди орендодавець має право зарахувати в рахунок застави свої вимоги, строк виконання яких настав і які належним чином конкретизовані, що виникли з оренди. Про здійснене зарахування він зобов’язаний без зайвої затримки письмово повідомити орендаря та додати перелік зарахованих позицій.',
             'Грошова застава разом із можливим правом орендодавця на сплату договірного штрафу в сукупності не може перевищувати трикратного розміру щомісячної орендної плати (§ 2254 ЦК).',
           ]
@@ -369,13 +378,17 @@ function ua(d: StoredContractData, hasPremium: boolean, includeLeaseHandoverProt
         d.maxOccupants ? `Максимальна кількість осіб, які постійно користуються квартирою, становить ${txt(d.maxOccupants)} (включно з орендарем). Орендар зобов’язаний без зайвої затримки повідомити орендодавця про збільшення кількості осіб, які проживають у квартирі; орендодавець може вимагати лише такої кількості осіб, яка відповідає розміру квартири та звичайним гігієнічним умовам.` : '',
         `Домашні тварини: ${d.allowPets ? 'утримання тварин сторони прямо взяли до відома; орендар відповідає за будь-яку шкоду та підвищені витрати, спричинені утриманням тварин' : 'орендар має право утримувати в квартирі тварину, якщо цим не завдає орендодавцю чи іншим мешканцям будинку незручностей, непропорційних умовам у будинку'}.`,
         `Куріння в квартирі та в місцях загального користування: ${d.allowSmoking ? 'дозволено' : 'заборонено'}.`,
-        `Короткострокове платне розміщення третіх осіб через платформи (Airbnb, Booking.com тощо) вважається піднаймом і ${d.allowAirbnb ? 'погоджене як дозволене; орендар відповідає за будь-яку шкоду та зобов’язаний виконувати встановлені законом обов’язки особи, що надає послуги з розміщення' : 'заборонене без попередньої письмової згоди орендодавця'}.`,
+        `Короткострокове платне розміщення третіх осіб через платформи (Airbnb, Booking.com тощо) ${d.allowAirbnb ? 'погоджене як дозволене; орендар відповідає за будь-яку шкоду та зобов’язаний виконувати встановлені законом обов’язки особи, що надає послуги з розміщення' : 'заборонене без попередньої письмової згоди орендодавця'}.`,
         `Підприємницька та робоча діяльність у квартирі: ${d.businessUseAllowed ? 'дозволена за умови, що вона не збільшує зношення квартири чи будинку понад звичайну міру та не турбує інших мешканців будинку' : 'допускається лише тоді, коли вона не збільшує зношення квартири чи будинку понад звичайну міру та не турбує інших мешканців; діяльність, що не відповідає цим критеріям, потребує попередньої письмової згоди орендодавця (§ 2255 ЦК)'}.`,
         d.inspectionAllowed
-          ? 'Орендодавець має право після попереднього письмового (електронного) повідомлення, надісланого щонайменше за 24 години, перевірити стан квартири; перевірка не може здійснюватися неналежним чином (§ 2219 ЦК).'
+          ? d.legalTemplateVersion !== 1
+            ? 'Орендодавець письмово (зокрема електронною поштою) повідомляє про огляд квартири за розумний строк, щонайменше за 24 години. Орендар дозволяє огляд у необхідному обсязі. Попереднє повідомлення не потрібне, якщо слід запобігти шкоді або зволікання створює небезпеку (§ 2219 ЦК).'
+            : 'Орендодавець має право після попереднього письмового (електронного) повідомлення, надісланого щонайменше за 24 години, перевірити стан квартири; перевірка не може здійснюватися неналежним чином (§ 2219 ЦК).'
           : 'Право орендодавця входити до квартири регулюється законом (§ 2219 ЦК).',
         d.strictPenalties
-          ? 'Орендодавець має право письмово вказати орендарю на серйозне або повторне порушення обов’язків (зокрема порушення спокою, забруднення місць загального користування, пошкодження нерухомості) та вимагати його усунення. Якщо орендар не усуне порушення, орендодавець може відмовитися від оренди з причини грубого порушення обов’язків (§ 2288 ч. 1 п. a) ЦК) або — якщо порушення має особливо серйозний характер і завдає шкоди орендодавцю чи іншим мешканцям будинку — без строку попередження (§ 2291 ЦК).'
+          ? d.legalTemplateVersion !== 1
+            ? 'Орендодавець може письмово повідомити орендаря про порушення обов’язків і вимагати його усунення. Грубе порушення може бути підставою для розірвання з попередженням за три місяці (§ 2288 ч. 1 п. a) ЦК). Перед врученням повідомлення про негайне розірвання орендодавець повинен вимагати від орендаря усунення порушення й надати для цього розумний строк. У повідомленні слід конкретно описати особливо серйозне порушення, яке орендар не усунув у цей строк (§ 2291 ЦК).'
+            : 'Орендодавець має право письмово вказати орендарю на серйозне або повторне порушення обов’язків (зокрема порушення спокою, забруднення місць загального користування, пошкодження нерухомості) та вимагати його усунення. Якщо орендар не усуне порушення, орендодавець може відмовитися від оренди з причини грубого порушення обов’язків (§ 2288 ч. 1 п. a) ЦК) або — якщо порушення має особливо серйозний характер і завдає шкоди орендодавцю чи іншим мешканцям будинку — без строку попередження (§ 2291 ЦК).'
           : '',
         'Орендар зобов’язаний: належним чином утримувати квартиру та обладнання в робочому стані, без зайвої затримки повідомляти орендодавця про дефекти та аварії, забезпечувати можливість необхідного ремонту, оплачувати дрібний ремонт і витрати на звичайне утримання (§ 2257 ЦК), не здійснювати будівельних змін без згоди орендодавця.',
         'Орендар має право передати частину квартири в піднайм іншій особі, якщо сам постійно проживає в квартирі; про такий піднайм він зобов’язаний без зайвої затримки повідомити орендодавця. Передати квартиру в цілому або її частину в піднайм, коли орендар сам у квартирі постійно не проживає, він може лише з попередньої письмової згоди орендодавця.',
@@ -411,11 +424,14 @@ function ua(d: StoredContractData, hasPremium: boolean, includeLeaseHandoverProt
     {
       title: 'VIII. ПРИПИНЕННЯ ОРЕНДИ ТА ПОВЕРНЕННЯ КВАРТИРИ',
       body: [
-        d.duration === 'indefinite'
+        !s.isFixedTerm
           ? 'Оренду на невизначений строк можна припинити шляхом відмови (§ 2231, § 2286 і наступні ЦК), за згодою сторін або в інший спосіб, установлений законом.'
           : 'Оренда на визначений строк припиняється із закінченням погодженого строку. Орендодавець і орендар можуть відмовитися від оренди з підстав, установлених законом.',
+        'Письмове повідомлення про розірвання має надійти іншій стороні. Орендодавець у повідомленні зазначає підстави та роз’яснює орендарю право заперечити й звернутися до суду для перевірки обґрунтованості розірвання протягом двох місяців від отримання повідомлення (§ 2286 і § 2290 ЦК).',
         'Після припинення оренди орендар зобов’язаний: (a) звільнити квартиру та вивезти всі свої рухомі речі, (b) привести квартиру до стану, у якому він її отримав, з урахуванням звичайного зношення, (c) передати всі ключі орендодавцю та (d) забезпечити можливість оформленої актом передачі.',
-        'Якщо орендар не передасть квартиру в день припинення оренди, орендодавець до фактичної передачі має право на компенсацію в розмірі погодженої орендної плати (§ 2295 ЦК); за кожен день застосовується 1/30 щомісячної орендної плати.',
+        d.legalTemplateVersion !== 1
+          ? 'Якщо орендар не передасть квартиру в день припинення оренди, орендодавець до фактичної передачі має право на компенсацію в розмірі погодженої орендної плати (§ 2295 ЦК).'
+          : 'Якщо орендар не передасть квартиру в день припинення оренди, орендодавець до фактичної передачі має право на компенсацію в розмірі погодженої орендної плати (§ 2295 ЦК); за кожен день застосовується 1/30 щомісячної орендної плати.',
       ],
     },
     {
@@ -449,7 +465,7 @@ function ua(d: StoredContractData, hasPremium: boolean, includeLeaseHandoverProt
           ? 'Додатком № 1 до Договору є акт приймання-передачі, який становить невід’ємну частину Договору.'
           : '',
         'Зміна власника орендованого майна сама по собі не припиняє орендних відносин; набувач переймає права та обов’язки орендодавця з дня набуття права власності (§ 2221 ЦК).',
-        'Жодна зі сторін не відповідає за невиконання негрошових обов’язків, спричинене непереборною силою (vis maior), тобто надзвичайною, непередбачуваною та непереборною подією (§ 2913 ч. 2 ЦК). Непереборна сила не поширюється на обов’язок сплатити грошову суму. Сторона, яка зазнала дії непереборної сили, зобов’язана негайно письмово повідомити іншу сторону та після усунення перешкоди негайно продовжити виконання.',
+        forceMajeureClause(d.legalTemplateVersion, 'ua'),
       ],
     },
     { title: `${hasPremium ? 'XIV' : 'XII'}. ПІДПИСИ`, body: [] },

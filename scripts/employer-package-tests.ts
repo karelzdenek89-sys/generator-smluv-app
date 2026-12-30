@@ -3,6 +3,7 @@ import pdfParse from 'pdf-parse/lib/pdf-parse.js';
 import { buildContractSections, type StoredContractData } from '../lib/contracts';
 import { renderContractDocx } from '../lib/docx';
 import { renderContractPdf } from '../lib/pdf';
+import { CURRENT_LABOR_TERMS_VERSION } from '../lib/legal/labor-rates';
 import { extractPdfText } from '../lib/pdf-text';
 import { packageIncludesDocx, THEMATIC_PACKAGE_CONFIG } from '../lib/packages';
 
@@ -45,7 +46,42 @@ function combinedText(data: StoredContractData) {
     .join('\n');
 }
 
+async function testLaborDocuments2027() {
+  const employment: StoredContractData = {
+    ...baseEmployment, laborTermsVersion: CURRENT_LABOR_TERMS_VERSION, startDate: '2027-01-01',
+    workHours: '20', workSchedule: '', salary: '12450', payDay: '31', payMethod: 'V hotovosti na pracovišti.',
+  };
+  const clauses = combinedText(employment);
+  assert.match(clauses, /20 hodin.*§ 84 ZP/);
+  assert.doesNotMatch(clauses, /8:00–17:00|bezhotovostním převodem/);
+  assert.match(clauses, /V hotovosti na pracovišti/);
+  assert.match(clauses, /§ 346a ZP/);
+  assert.match(combinedText({ ...employment, laborTermsVersion: 2 }), /8:00–17:00/);
+
+  const dpp: StoredContractData = {
+    contractType: 'dpp', tier: 'complete', laborTermsVersion: CURRENT_LABOR_TERMS_VERSION,
+    employerName: 'Test s.r.o.', employeeName: 'Jana Nová', taskDescription: 'Správa webu',
+    durationType: 'fixed', startDate: '2026-12-31', endDate: '2027-01-31', workPlace: 'Praha',
+    remunerationType: 'fixed', totalRemuneration: '2966', estimatedHours: '20', paymentDays: '10',
+  };
+  const pdf = await extractPdfText(await renderContractPdf(dpp));
+  const { default: JSZip } = await import('jszip');
+  const zip = await JSZip.loadAsync(await renderContractDocx(dpp));
+  const docx = (await zip.file('word/document.xml')!.async('string')).replace(/<[^>]+>/g, '');
+  for (const text of [pdf, docx].map(value => value.replace(/\s+/g, ' '))) {
+    assert.match(text, /134,40 Kč.*148,30 Kč/);
+    assert.match(text, /12 000 Kč.*12 500 Kč/);
+    assert.match(text, /všech DPP u téhož zaměstnavatele/);
+    assert.match(text, /do 10 dnů po splnění úkolu/);
+    assert.match(text, /§ 346a ZP/);
+    assert.match(text, /Počet odpracovaných hodin/);
+    assert.doesNotMatch(text, /Měsíční odměna pod limitem/);
+  }
+  assert.doesNotMatch(combinedText({ ...dpp, laborTermsVersion: 2 }), /§ 346a ZP/);
+}
+
 async function main() {
+  await testLaborDocuments2027();
   assert.equal(THEMATIC_PACKAGE_CONFIG.employer_start.priceCzk, 599);
   assert.equal(packageIncludesDocx('employer_start'), true);
 

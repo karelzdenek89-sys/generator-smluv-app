@@ -322,7 +322,7 @@ function testLegalAccuracyRegressions() {
   }
 
   const najem = read('app/najem/page.tsx');
-  assert.match(najem, /depositNum > rentNum \* 3/);
+  assert.match(najem, /exceedsLeaseDepositLimit\(rawRent, rawDeposit\)/);
   assert.doesNotMatch(najem, /depositNum > rentNum \* 6|rentNum \* 6/);
 
   const preview = read('lib/i18n/lease-preview.ts');

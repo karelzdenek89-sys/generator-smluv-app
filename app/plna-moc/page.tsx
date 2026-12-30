@@ -13,6 +13,7 @@ import BuilderTierSelector from '@/app/components/BuilderTierSelector';
 import type { StoredContractData } from '@/lib/contracts';
 import { getPoaFormUi } from '@/lib/i18n/expat-builder-forms';
 import { poaRiskWarnings, poaValidationFields } from '@/lib/i18n/expat-builder-risk';
+import { missingPoaScope } from '@/lib/poa-scope';
 import {
   buildExpatPreviewSections,
   getExpatPreviewLabels,
@@ -41,7 +42,7 @@ import {
 
 /** Bez těchto údajů objednávka neprojde; právě ony nesou hvězdičku. */
 const REQUIRED_FIELDS = [
-  'principalName', 'agentName', 'customScope',
+  'principalName', 'agentName', 'customScope', 'propertyAddress',
 ] as const;
 
 type FormData = {
@@ -129,7 +130,8 @@ function PlnaMocPageContent() {
     const list: BuilderIssue[] = [];
     if (!form.principalName?.trim()) list.push({ field: 'principalName', label: validationFields.principalName });
     if (!form.agentName?.trim()) list.push({ field: 'agentName', label: validationFields.agentName });
-    if (form.poaType === 'general' && !form.customScope?.trim()) list.push({ field: 'customScope', label: validationFields.customScope });
+    const field = missingPoaScope(form);
+    if (field) list.push({ field, label: validationFields[field] });
     return list;
   }, [form, validationFields]);
 

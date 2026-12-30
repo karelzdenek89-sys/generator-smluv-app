@@ -55,6 +55,7 @@ export async function POST(req: Request) {
   // Neúspěšný render nesmí zvýšit počítadlo ani vytvořit falešné stažení.
   const pdf = await renderContractPdf({
     ...record.payload,
+    legalTemplateVersion: record.legalTemplateVersion ?? 1,
     laborTermsVersion: record.laborTermsVersion ?? LEGACY_LABOR_TERMS_VERSION,
   }, record.createdAt);
   const meta = getContractMeta(record.contractType);
