@@ -99,6 +99,11 @@ async function testWorkflow() {
   eq(parseIsoDate('28.2.2026'), null, 'non-ISO format rejected');
   eq(formatCzechDate('2026-12-15'), '15. 12. 2026', 'Czech date formatting');
   eq(daysUntil('2026-12-15', new Date('2026-12-01T10:00:00Z')), 14, 'days until deadline');
+  eq(daysUntil('2027-01-01', new Date('2026-12-31T22:59:59Z')), 1, 'one day until New Year in Prague');
+  eq(daysUntil('2027-01-01', new Date('2026-12-31T23:00:00Z')), 0, 'New Year starts at Prague midnight');
+  eq(daysUntil('2027-03-29', new Date('2027-03-27T23:00:00Z')), 1, '23-hour day counts as one calendar day');
+  eq(daysUntil('2027-10-31', new Date('2027-10-31T23:00:00Z')), -1, '25-hour day counts as one calendar day');
+  eq(daysUntil('2027-02-29'), null, 'invalid leap day');
   eq(daysUntil(null), null, 'no deadline → null');
 
   const plan = planReminders('2026-12-15', new Date('2026-11-10T00:00:00Z'));
@@ -492,6 +497,10 @@ async function testConcurrencyAndImmutability() {
   eq(parseAmountCzk('1 000,50', 'Kč'), 1000.5, 'CZK amount keeps haléře');
   eq(parseAmountCzk(185000, undefined), 185000, 'numeric CZK amount');
   eq(parseAmountCzk('12 000 Kč', 'CZK'), 12000, 'CZK code accepted');
+  eq(parseAmountCzk('15.000', 'Kč'), 15000, 'case matches the price in the contract');
+  eq(parseAmountCzk('1.234.567,89 Kč', 'Kč'), 1234567.89, 'Czech thousands and decimal comma');
+  eq(parseAmountCzk('12,3,4', 'Kč'), null, 'invalid grouping');
+  eq(parseAmountCzk('300 EUR', 'Kč'), null, 'never relabel euros as crowns');
   eq(parseAmountCzk('abc', 'Kč'), null, 'garbage rejected');
 
   await deleteCase(after);

@@ -1,5 +1,5 @@
 import type { AppLocale } from '@/lib/locale';
-import { parseMoney } from '@/lib/money';
+import { isCashOverLimit, parseMoney } from '@/lib/money';
 import {
   getDppLegalIssues,
   getEmploymentLegalIssues,
@@ -446,7 +446,8 @@ export function carRiskWarnings(
   if (form.paymentMethod === 'transfer' && !form.bankAccount.trim()) {
     warnings.push({ text: m.bank, level: 'high' });
   }
-  if (form.paymentMethod === 'cash' && priceNumber > 270000) {
+  const checkoutBlocked = form.paymentMethod === 'cash' && isCashOverLimit(priceNumber);
+  if (checkoutBlocked) {
     warnings.push({ text: m.cash, level: 'high' });
   }
   if (form.isPledged || form.isInLeasing || form.hasThirdPartyRights) {
@@ -456,7 +457,7 @@ export function carRiskWarnings(
   if (!form.buyerInspectedVehicle) warnings.push({ text: m.inspect, level: 'low' });
   return {
     warnings,
-    checkoutBlocked: form.paymentMethod === 'cash' && priceNumber > 270000,
+    checkoutBlocked,
   };
 }
 

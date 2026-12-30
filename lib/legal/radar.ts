@@ -95,10 +95,10 @@ export const LEGAL_AUDIENCE_HUBS: Record<LegalAudience, LegalAudienceHub> = {
     title: 'Změny 2027 pro spotřebitele',
     shortTitle: 'Spotřebitelé',
     description:
-      'Právo na opravu, delší záruka po opravě, greenwashing a další spotřebitelské změny — co je schválené a co se teprve projednává.',
+      'Právo na opravu, delší doba pro vytknutí vady, greenwashing a další spotřebitelské změny — co je schválené a co se teprve projednává.',
     metaTitle: 'Změny 2027 pro spotřebitele: právo na opravu a záruka',
     metaDescription:
-      'Co se mění pro spotřebitele: novela zákona o ochraně spotřebitele a občanského zákoníku (právo na opravu, záruka po opravě). Status, datum a oficiální zdroje.',
+      'Co se mění pro spotřebitele: novela zákona o ochraně spotřebitele a občanského zákoníku (opravy a doba pro vytknutí vady). Status, datum a oficiální zdroje.',
     nextSteps: [
       { href: '/kupni', label: 'Kupní smlouva online' },
       { href: '/blog/odstoupeni-od-smlouvy-2026', label: 'Odstoupení od smlouvy — kdy lze' },
@@ -314,20 +314,22 @@ const RADAR_ENTRIES: readonly LegalChange[] = [
   },
   {
     key: 'osvc-minimalni-zalohy-35-procent',
-    title: 'OSVČ: minimální vyměřovací základ klesá na 35 % průměrné mzdy',
+    title: 'Zálohy OSVČ na důchodové pojištění v letech 2026 a 2027',
     audiences: ['self_employed'],
     status: 'in_force',
     effectiveFrom: '2026-07-01',
-    dateLabel: 'Od 1. 7. 2026 (první záloha za červenec 2026)',
+    dateLabel: 'Změna od 1. 7. 2026 a nová minima od 1. 1. 2027',
     summary:
-      'Novela zákona č. 589/1992 Sb. snižuje minimální měsíční vyměřovací základ OSVČ s hlavní činností ze 40 % na 35 % průměrné mzdy. Minimální záloha na důchodové pojištění klesá z 5 720 Kč na 5 005 Kč.',
+      'Při hlavní činnosti mimo paušální režim se běžná minimální záloha od ledna 2027 zvyšuje z 5 005 Kč na 5 281 Kč. Vychází z minimálního měsíčního základu ve výši 35 % průměrné mzdy.',
     whatChanges: [
       'Minimální záloha na pojistné pro hlavní činnost: do června 2026 5 720 Kč, od července 2026 5 005 Kč.',
       'Snížení minima od července mění měsíční předpis záloh do budoucna. Zaplacené zálohy se následně zohledňují při ročním Přehledu o příjmech a výdajích; případný doplatek nebo přeplatek závisí na skutečném ročním vyměřovacím základu a evidovaných platbách.',
-      'Pro rok 2027 vychází podle zákonného výpočtu běžná minimální záloha na důchodové pojištění při hlavní činnosti na 5 281 Kč měsíčně (35 % průměrné mzdy 51 663 Kč, pojistné 29,2 % z vyměřovacího základu po zaokrouhlení). Vedlejší činnost a některé začínající OSVČ mají odlišná pravidla.',
+      'Pro rok 2027 činí průměrná mzda 51 663 Kč. Po zaokrouhlení 35 % této částky nahoru vychází základ 18 083 Kč. Z něj činí 29,2 % po zaokrouhlení nahoru 5 281 Kč měsíčně.',
+      'Při vedlejší činnosti s povinností platit zálohy je minimum 1 660 Kč. Kdo začíná s hlavní činností po alespoň 20 předchozích kalendářních letech bez samostatné činnosti, má v roce zahájení a dalších dvou letech snížený základ. Pro rok 2027 z něj vychází 3 772 Kč.',
     ],
     whatToDo: [
-      'Zkontrolujte předpis záloh od července 2026 v ePortálu ČSSZ.',
+      'Zkontrolujte lednový předpis v ePortálu ČSSZ. Je-li předepsaná záloha vyšší než minimum, nesnižujte ji na minimum.',
+      'Při zahájení po roce 2024 bez samostatné činnosti v předchozích pěti kalendářních letech se mimo paušální režim zálohy v roce zahájení ani následujícím roce neplatí. Po podání přehledu ale může vzniknout doplatek.',
       'Pokud jste po změně platili vyšší částku, nejdříve zkontrolujte předpis a evidované platby v ePortálu ČSSZ. Konečné roční vypořádání vychází z podaného Přehledu o příjmech a výdajích OSVČ; samotné snížení minimální zálohy proto automaticky neznamená stejnou částku vratitelného přeplatku.',
     ],
     affectedDocuments: [
@@ -335,12 +337,13 @@ const RADAR_ENTRIES: readonly LegalChange[] = [
       { contractType: 'cooperation', href: '/spoluprace', label: 'Smlouva o spolupráci' },
     ],
     sources: [
+      { label: 'ČSSZ – minimální zálohy OSVČ v roce 2027', href: 'https://www.cssz.gov.cz/zmena-vyse-minimalnich-zaloh-osvc-v-roce-2024', publisher: 'ČSSZ' },
       { label: 'ČSSZ — Informace pro OSVČ o změně pojistného od 1. 7. 2026', href: 'https://www.cssz.gov.cz/-/informace-pro-osvc-o-zmene-pojistneho-na-duchodove-pojisteni-od-1-7-2026', publisher: 'ČSSZ' },
       { label: 'ČSSZ — Zálohy na pojistné na důchodové pojištění', href: 'https://www.cssz.gov.cz/zalohy-na-pojistne-na-duchodove-pojisteni', publisher: 'ČSSZ' },
       { label: 'Nařízení vlády č. 177/2026 Sb. a výpočet průměrné mzdy 2027', href: 'https://e-sbirka.gov.cz/sb/2026/177/2027-01-01?zalozka=duvodovazprava', publisher: 'e-Sbírka' },
       { label: 'Zákon č. 589/1992 Sb. (§ 7, § 14 a § 23b)', href: 'https://e-sbirka.gov.cz/sb/1992/589?zalozka=text', publisher: 'e-Sbírka' },
     ],
-    verifiedAt: '2026-11-26',
+    verifiedAt: '2026-12-30',
   },
   {
     key: 'pausalni-dan-2027',
@@ -424,7 +427,7 @@ const RADAR_ENTRIES: readonly LegalChange[] = [
   },
   {
     key: 'pravo-na-opravu-novela-ochrany-spotrebitele',
-    title: 'Právo na opravu a delší záruka po opravě (zákon č. 271/2026 Sb.)',
+    title: 'Delší doba pro vytknutí vady po opravě (zákon č. 271/2026 Sb.)',
     audiences: ['consumers', 'self_employed'],
     status: 'approved_pending',
     effectiveFrom: '2027-01-01',
@@ -437,7 +440,7 @@ const RADAR_ENTRIES: readonly LegalChange[] = [
       'Zákaz klamavých ekologických tvrzení a nové informační povinnosti prodejců.',
     ],
     whatToDo: [
-      'Prodejci: připravte reklamační procesy na volbu opravy a evidenci prodloužené záruky.',
+      'Při reklamaci výrobku upozorněte spotřebitele na delší dobu pro vytknutí vady při opravě a zaznamenejte způsob vyřízení reklamace.',
       'Spotřebitelé: uschovejte potvrzení o reklamaci a opravě; účinek na dobu k vytknutí vady závisí na použitelném režimu.',
     ],
     affectedDocuments: [
@@ -451,7 +454,7 @@ const RADAR_ENTRIES: readonly LegalChange[] = [
       { label: 'MPO — Vláda schválila novelu zákona o ochraně spotřebitele a OZ', href: 'https://mpo.gov.cz/cz/rozcestnik/pro-media/tiskove-zpravy/delsi-zarucni-doba--stopka-pro-klamava-tvrzeni-a-konec-lakovani-nazeleno--vlada-schvalila-novelu-zakona-o-ochrane-spotrebitele-a-obcanskeho-zakoniku--289118/', publisher: 'MPO' },
       { label: 'Směrnice (EU) 2024/1799 o právu na opravu (EUR-Lex)', href: 'https://eur-lex.europa.eu/eli/dir/2024/1799/oj', publisher: 'EUR-Lex' },
     ],
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-30',
     escalation: 'Nové povinnosti pro prodejce mohou vyžadovat úpravu obchodních podmínek — u složitějšího sortimentu doporučujeme individuální posouzení.',
   },
   {

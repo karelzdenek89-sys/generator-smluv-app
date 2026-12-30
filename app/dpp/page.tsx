@@ -2,7 +2,7 @@
 
 import React, { use, useMemo, useState } from 'react';
 import type { CheckoutAuthorization } from '@/lib/checkout-authorization';
-import { isValidMoney } from '@/lib/money';
+import { parseLaborPay } from '@/lib/labor-law-validation';
 import { useBuilderDraft } from '@/lib/use-builder-draft';
 import ContractPreview from '@/app/components/ContractPreview';
 import ContractLandingSection from '@/app/components/ContractLandingSection';
@@ -114,7 +114,8 @@ function DppPageContent() {
 
   const previewSections = useMemo(() => {
     try {
-      if (!form.employerName) return [];
+      const pay = form.remunerationType === 'hourly' ? form.hourlyRate : form.totalRemuneration;
+      if (!form.employerName || (pay && parseLaborPay(pay) === null)) return [];
       return buildExpatPreviewSections('dpp', builderLocale, { ...form, contractType: 'dpp' } as StoredContractData);
     } catch {
       return [];
@@ -132,7 +133,7 @@ function DppPageContent() {
     if (!form.startDate) list.push({ field: 'startDate', label: validationFields.startDate });
     if (form.durationType === 'fixed' && !form.endDate) list.push({ field: 'endDate', label: validationFields.endDate });
     const payField = form.remunerationType === 'hourly' ? 'hourlyRate' : 'totalRemuneration';
-    if (!isValidMoney(form[payField])) list.push({ field: payField, label: validationFields.remuneration });
+    if (!form[payField]) list.push({ field: payField, label: validationFields.remuneration });
     return list;
   }, [form, ui.fields, validationFields]);
 
@@ -335,7 +336,7 @@ function DppPageContent() {
                     </select>
                   </Field>
                   {form.remunerationType === 'fixed'
-                    ? <Field label={ui.fields.totalRemuneration}><input className={inputClass} name="totalRemuneration" value={form.totalRemuneration} onChange={set} type="number" min="1" placeholder={ui.page.placeholders.totalRemuneration} /></Field>
+                    ? <Field label={ui.fields.totalRemuneration}><input className={inputClass} name="totalRemuneration" value={form.totalRemuneration} onChange={set} type="number" min="0.01" step="0.01" placeholder={ui.page.placeholders.totalRemuneration} /></Field>
                     : <Field label={ui.fields.hourlyRate}><input className={inputClass} name="hourlyRate" value={form.hourlyRate} onChange={set} type="number" min={getLaborRates(form.startDate, form.durationType === 'fixed' ? form.endDate : undefined).hourlyMinimum} step="0.01" placeholder={ui.page.placeholders.hourlyRate} /></Field>
                   }
                   <Field label={ui.fields.paymentAccount}><input className={inputClass} name="paymentAccount" value={form.paymentAccount} onChange={set} placeholder={ui.page.placeholders.paymentAccount} /></Field>

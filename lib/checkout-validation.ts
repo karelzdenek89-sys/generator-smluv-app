@@ -1,6 +1,6 @@
 import { cooperationIssues, repaymentIssues } from '@/lib/payment-issues';
 import { z } from 'zod';
-import { exceedsLeaseDepositLimit, isCashOverLimit, isValidMoney, parseMoney } from '@/lib/money';
+import { exceedsLeaseDepositLimit, isCashOverLimit, isValidMoney, parseCzkCents } from '@/lib/money';
 import { missingPoaScope } from '@/lib/poa-scope';
 import { DATE_ORDER_MESSAGE, isEndBeforeStart } from '@/lib/date-order';
 import { getNonCompeteIssue } from '@/lib/non-compete';
@@ -146,10 +146,12 @@ const schemas: Record<ContractType, z.ZodType<Record<string, unknown>>> = {
     depositAmount: optionalText,
     warrantyMonths: optionalNumber,
   }).superRefine((data, ctx) => {
-    const depRaw = String(data.depositAmount ?? '').trim();
-    if (data.paymentType === 'with_deposit' && depRaw) {
-      const depMoney = parseMoney(depRaw);
-      const priceMoney = parseMoney(data.priceAmount as string | number);
+    const priceMoney = parseCzkCents(data.priceAmount, { numberInput: true });
+    if (priceMoney === null) {
+      ctx.addIssue({ code: 'custom', path: ['priceAmount'], message: 'Zadejte kladnou cenu s nejvýše dvěma desetinnými místy.' });
+    }
+    if (data.paymentType === 'with_deposit') {
+      const depMoney = parseCzkCents(data.depositAmount, { numberInput: true });
       if (!depMoney) {
         ctx.addIssue({ code: 'custom', path: ['depositAmount'], message: 'Záloha musí být kladná částka.' });
       } else if (priceMoney && depMoney > priceMoney) {

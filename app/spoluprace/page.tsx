@@ -106,7 +106,7 @@ export default function SpolupraceePage() {
     if (form.durationType === 'fixed' && isEndBeforeStart(form.startDate, form.endDate)) {
       list.push({ field: 'endDate', label: 'konec smlouvy', message: DATE_ORDER_MESSAGE.cs, quiet: isUnfinishedYear(form.endDate) });
     }
-    list.push(...cooperationIssues(form));
+    list.push(...cooperationIssues(form, true));
     return list;
   }, [form]);
 
@@ -256,12 +256,12 @@ export default function SpolupraceePage() {
                   </Field>
                   {form.revenueModel === 'revenue_share' && (
                     <>
-                      <Field label={`Podíl ${form.partyAName || 'Strany A'} (%)`}><input className={inputClass} name="revenueShareA" value={form.revenueShareA} onChange={set} type="number" /></Field>
-                      <Field label={`Podíl ${form.partyBName || 'Strany B'} (%)`}><input className={inputClass} name="revenueShareB" value={form.revenueShareB} onChange={set} type="number" /></Field>
+                      <Field label={`Podíl ${form.partyAName || 'Strany A'} (%)`}><input className={inputClass} name="revenueShareA" value={form.revenueShareA} onChange={set} type="number" min="0" max="100" step="any" /></Field>
+                      <Field label={`Podíl ${form.partyBName || 'Strany B'} (%)`}><input className={inputClass} name="revenueShareB" value={form.revenueShareB} onChange={set} type="number" min="0" max="100" step="any" /></Field>
                       <Field label="Zúčtovací období"><input className={inputClass} name="settlementPeriod" value={form.settlementPeriod} onChange={set} placeholder="měsíčně" /></Field>
                     </>
                   )}
-                  {form.revenueModel === 'fixed_fee' && <Field label={`Pevná odměna ${form.partyBName || 'Straně B'} (Kč/měsíc)`}><input className={inputClass} name="fixedFee" value={form.fixedFee} onChange={set} type="number" placeholder="20000" /></Field>}
+                  {form.revenueModel === 'fixed_fee' && <Field label={`Pevná odměna ${form.partyBName || 'Straně B'} (Kč/měsíc)`}><input className={inputClass} name="fixedFee" value={form.fixedFee} onChange={set} type="number" min="0.01" step="0.01" placeholder="20000" /></Field>}
                   {form.revenueModel === 'custom' && <div className="sm:col-span-2"><Field label="Popis odměňování"><textarea className="site-textarea" name="revenueDesc" value={form.revenueDesc} onChange={set} placeholder="Popište způsob odměňování…" /></Field></div>}
                 </div>
               </section>

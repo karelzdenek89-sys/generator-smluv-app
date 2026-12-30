@@ -7,7 +7,7 @@
  */
 import { buildContractSections, type StoredContractData } from '../lib/contracts';
 import assert from 'node:assert/strict';
-import { parseMoney } from '@/lib/money';
+import { parseCzkCents, parseMoney } from '@/lib/money';
 
 const ACCEPTED: [string | number, number][] = [
   ['15000', 15000],
@@ -49,6 +49,16 @@ const REJECTED: unknown[] = [
   Number.POSITIVE_INFINITY,
   -1,
 ];
+
+for (const [input, expected] of ACCEPTED) assert.equal(parseCzkCents(input), Math.round(expected * 100), String(input));
+for (const input of [...REJECTED, '12,3,4', '0.001', 1.234, '1.234.56', '1 23', '123 EUR', '1e4', '1,-2', '999999999999999']) {
+  assert.equal(parseCzkCents(input), null, String(input));
+}
+assert.equal(parseCzkCents('1.234', { numberInput: true }), null);
+assert.equal(parseCzkCents('1.23', { numberInput: true }), 123);
+assert.equal(parseCzkCents('0 Kč', { allowZero: true }), 0);
+assert.equal(parseCzkCents('-1 234,50 Kč', { allowNegative: true }), -123450);
+assert.equal(parseCzkCents('+15,40', { allowNegative: true }), 1540);
 
 let failures = 0;
 

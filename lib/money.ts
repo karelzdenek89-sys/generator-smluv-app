@@ -44,6 +44,34 @@ export function parseMoney(input: unknown): number | null {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
 }
 
+/**
+ * Striktní korunový vstup pro výpočty a případy. Oddělovače tisíců musí
+ * tvořit celé trojice. Číselný vstup už oddělovače tisíců neobsahuje.
+ */
+export function parseCzkCents(
+  input: unknown,
+  options: { allowZero?: boolean; allowNegative?: boolean; numberInput?: boolean } = {},
+): number | null {
+  if (typeof input !== 'string' && typeof input !== 'number') return null;
+  // V input[type=number] není tečka oddělovač tisíců. Částka 1.234
+  // proto vyžaduje opravu, jinak by se při čtení textu změnila na 1 234 Kč.
+  if ((typeof input === 'number' || options.numberInput) && !/^[+-]?\d+(?:\.\d{1,2})?$/.test(String(input))) return null;
+
+  const value = String(input).trim().replace(/\s*(?:kč|kc|czk)$/i, '').replace(/,-$/, '').replace(/\s+/g, ' ');
+  const sign = /^[+-]/.test(value) ? value[0] : '';
+  if (sign && !options.allowNegative) return null;
+  const unsigned = value.slice(sign.length).trim();
+  const fraction = /[.,](\d{1,2})$/.exec(unsigned);
+  const whole = fraction ? unsigned.slice(0, fraction.index) : unsigned;
+  if (!/^\d+$/.test(whole)) {
+    if (!/^[1-9]\d{0,2}([ .,])\d{3}(?:\1\d{3})*$/.test(whole)) return null;
+    if (fraction && whole.includes(fraction[0][0])) return null;
+  }
+  const cents = Number(whole.replace(/[ .,]/g, '') + (fraction?.[1] ?? '').padEnd(2, '0'));
+  if (!Number.isSafeInteger(cents) || (!options.allowZero && cents === 0)) return null;
+  return sign === '-' && cents ? -cents : cents;
+}
+
 /** True when the value can be read as a positive amount. */
 export function isValidMoney(input: unknown): boolean {
   return parseMoney(input) !== null;

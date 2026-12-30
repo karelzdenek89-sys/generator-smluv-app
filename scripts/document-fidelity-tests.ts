@@ -79,6 +79,14 @@ async function loanScheduleMatches() {
   assert.equal(rows.reduce((sum, row) => sum + row.principalPart, 0), 100000);
   assert.equal(totalPaid, 100000 + totalInterest, 'zaplaceno = jistina + úroky');
 
+  const halfCrown = { ...loan, loanAmount: '600', interestRate: '1', installmentAmount: '300', installmentCount: '2' };
+  const exact = buildLoanSchedule(halfCrown);
+  assert.equal(exact.rows[0].interest, 1, 'půlkoruna se zaokrouhlí nahoru podle sjednaného pravidla');
+  assert.equal(exact.totalPaid, 601);
+  assert.equal(buildLoanSchedule({ ...halfCrown, loanScheduleVersion: 3 }).totalPaid, 600, 'historická objednávka v3');
+  const fractional = buildLoanSchedule({ ...halfCrown, loanAmount: '1 234,56 Kč', installmentAmount: '500,55', interestRate: '0' });
+  assert.equal(fractional.rows[1].payment, 734.01);
+  assert.equal(fractional.totalPaid, 1234.56);
   const deferred = { ...loan, loanScheduleVersion: 3, interestPayment: 'end', interestRate: '6,0',
     firstPaymentDate: '2027-01-21', installmentCount: '3', installmentAmount: '40000', transferMethod: 'cash' };
   const end = buildLoanSchedule(deferred);

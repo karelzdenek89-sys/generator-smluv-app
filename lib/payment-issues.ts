@@ -1,4 +1,5 @@
-import { parseMoney } from './money';
+import { monthlyLoanInterest } from './loan-schedule';
+import { parseCzkCents, parseMoney } from './money';
 
 type Issue = { field: string; label: string; message: string; quiet?: boolean };
 
@@ -8,7 +9,7 @@ function validDate(value: unknown): value is string {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
-export function repaymentIssues(data: Record<string, unknown>, kind: 'loan' | 'debt'): Issue[] {
+export function repaymentIssues(data: Record<string, unknown>, kind: 'loan' | 'debt', numberInput = false): Issue[] {
   const issues: Issue[] = [];
   const add = (field: string, label: string, message: string) => issues.push({
     field, label, message, quiet: !String(data[field] ?? '').trim(),
@@ -21,8 +22,17 @@ export function repaymentIssues(data: Record<string, unknown>, kind: 'loan' | 'd
       add('debtOriginCustom', 'důvod dluhu', 'Popište konkrétní plnění nebo událost, ze které dluh vznikl.');
     }
   }
-  const rate = Number(String(data.interestRate ?? '').replace(',', '.'));
-  if (!Number.isFinite(rate) || rate < 0) add('interestRate', 'úroková sazba', 'Zadejte nezápornou úrokovou sazbu.');
+  const principalField = debt ? 'debtAmount' : 'loanAmount';
+  const amountOptions = { numberInput };
+  const principal = parseMoney(data[principalField]);
+  if (principal && (!debt || numberInput) && parseCzkCents(data[principalField], amountOptions) === null) {
+    add(principalField, debt ? 'výše dluhu' : 'výše zápůjčky', 'Zadejte částku s nejvýše dvěma desetinnými místy.');
+  }
+  const rawRate = String(data.interestRate ?? '').trim().replace(',', '.');
+  const rate = Number(rawRate);
+  if (rawRate && (!/^\d+(?:\.\d{1,6})?$/.test(rawRate) || !Number.isSafeInteger(Math.round(rate * 1_000_000)))) {
+    add('interestRate', 'úroková sazba', 'Zadejte nezápornou úrokovou sazbu s nejvýše šesti desetinnými místy.');
+  }
   const installments = data.repaymentType === 'installments';
   const dateField = installments ? 'firstPaymentDate' : 'repaymentDate';
   const due = data[dateField];
@@ -36,9 +46,8 @@ export function repaymentIssues(data: Record<string, unknown>, kind: 'loan' | 'd
   const count = Number(data.installmentCount);
   if (!Number.isInteger(count) || count < 1 || count > 360) add('installmentCount', 'počet splátek', 'Zadejte celé číslo od 1 do 360.');
   const amount = parseMoney(data.installmentAmount);
-  const principal = parseMoney(debt ? data.debtAmount : data.loanAmount);
-  if (!amount) add('installmentAmount', 'výše splátky', 'Zadejte kladnou výši splátky.');
-  else if (!debt && count > 1 && principal && data.interestPayment !== 'end' && amount <= Math.round(principal * rate / 1200)) {
+  if (!amount || ((!debt || numberInput) && parseCzkCents(data.installmentAmount, amountOptions) === null)) add('installmentAmount', 'výše splátky', 'Zadejte kladnou splátku s nejvýše dvěma desetinnými místy.');
+  else if (!debt && count > 1 && principal && data.interestPayment !== 'end' && amount <= monthlyLoanInterest(Math.round(principal * 100), rate)) {
     add('installmentAmount', 'výše splátky', 'Zvyšte splátku tak, aby vedle měsíčního úroku pokryla i část jistiny.');
   } else if (debt && principal && Math.round(amount * 100) * (count - 1) >= Math.round(principal * 100)) {
     add('installmentCount', 'počet splátek', 'Snižte počet splátek. Dluh by byl splacen už před poslední splátkou.');
@@ -46,10 +55,10 @@ export function repaymentIssues(data: Record<string, unknown>, kind: 'loan' | 'd
   return issues;
 }
 
-export function cooperationIssues(data: Record<string, unknown>): Issue[] {
+export function cooperationIssues(data: Record<string, unknown>, numberInput = false): Issue[] {
   const issues: Issue[] = [];
   if (data.revenueModel === 'fixed_fee') {
-    if (!parseMoney(data.fixedFee)) issues.push({ field: 'fixedFee', label: 'pevná odměna', message: 'Doplňte kladnou měsíční odměnu.' });
+    if (!parseCzkCents(data.fixedFee, { numberInput })) issues.push({ field: 'fixedFee', label: 'pevná odměna', message: 'Doplňte kladnou měsíční odměnu s nejvýše dvěma desetinnými místy.' });
   } else if (data.revenueModel === 'custom') {
     if (!String(data.revenueDesc ?? '').trim()) issues.push({ field: 'revenueDesc', label: 'odměňování', message: 'Popište způsob odměňování.' });
   } else {

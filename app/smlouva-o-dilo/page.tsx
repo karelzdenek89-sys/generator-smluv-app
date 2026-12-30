@@ -13,7 +13,7 @@ import BuilderTierSelector from '@/app/components/BuilderTierSelector';
 import { buildContractSections } from '@/lib/contracts';
 import type { StoredContractData } from '@/lib/contracts';
 import PaymentModal from '@/app/components/LazyPaymentModal';
-import { isValidMoney } from '@/lib/money';
+import { parseCzkCents } from '@/lib/money';
 import {
   getThematicPackageConfig,
   isThematicPackageAvailable,
@@ -41,7 +41,7 @@ import WorkPrefillDialog from './WorkPrefillDialog';
 
 /** Bez těchto údajů objednávka neprojde; právě ony nesou hvězdičku. */
 const REQUIRED_FIELDS = [
-  'clientName', 'contractorName', 'workTitle', 'workDescription', 'priceAmount',
+  'clientName', 'contractorName', 'workTitle', 'workDescription', 'priceAmount', 'depositAmount',
 ] as const;
 
 type PaymentType = 'after_completion' | 'with_deposit' | 'milestones';
@@ -238,7 +238,8 @@ export default function WorkContractPage() {
       warnings.push({ text: 'Doplňte předmět díla – nedostatečně specifikován.', level: 'high' });
     }
 
-    if (!formData.priceAmount || Number(formData.priceAmount) <= 0) {
+    const price = parseCzkCents(formData.priceAmount, { numberInput: true });
+    if (price === null) {
       score -= 25;
       warnings.push({ text: 'Zadejte kladnou celkovou cenu díla.', level: 'high' });
     }
@@ -249,10 +250,11 @@ export default function WorkContractPage() {
     }
 
     if (formData.paymentType === 'with_deposit') {
-      if (!formData.depositAmount || Number(formData.depositAmount) <= 0) {
+      const deposit = parseCzkCents(formData.depositAmount, { numberInput: true });
+      if (deposit === null) {
         score -= 10;
         warnings.push({ text: 'Doplňte kladnou výši zálohy.', level: 'medium' });
-      } else if (Number(formData.priceAmount) > 0 && Number(formData.depositAmount) > Number(formData.priceAmount)) {
+      } else if (price !== null && deposit > price) {
         score -= 25;
         warnings.push({ text: 'Výše zálohy nesmí převyšovat celkovou cenu díla.', level: 'high' });
       }
@@ -293,11 +295,13 @@ export default function WorkContractPage() {
     if (!formData.contractorName?.trim()) list.push({ field: 'contractorName', label: 'jméno zhotovitele' });
     if (!formData.workTitle?.trim()) list.push({ field: 'workTitle', label: 'název díla' });
     if (!formData.workDescription?.trim()) list.push({ field: 'workDescription', label: 'popis díla' });
-    if (!isValidMoney(formData.priceAmount)) list.push({ field: 'priceAmount', label: 'cena díla' });
-    if (formData.paymentType === 'with_deposit' && formData.depositAmount.trim() !== '') {
-      if (!isValidMoney(formData.depositAmount)) {
-        list.push({ field: 'depositAmount', label: 'výše zálohy', message: 'Záloha musí být kladná částka.' });
-      } else if (Number(formData.depositAmount) > Number(formData.priceAmount)) {
+    const price = parseCzkCents(formData.priceAmount, { numberInput: true });
+    if (price === null) list.push({ field: 'priceAmount', label: 'cena díla', message: 'Zadejte kladnou cenu s nejvýše dvěma desetinnými místy.', quiet: !formData.priceAmount });
+    if (formData.paymentType === 'with_deposit') {
+      const deposit = parseCzkCents(formData.depositAmount, { numberInput: true });
+      if (deposit === null) {
+        list.push({ field: 'depositAmount', label: 'výše zálohy', message: 'Zadejte kladnou zálohu s nejvýše dvěma desetinnými místy.', quiet: !formData.depositAmount });
+      } else if (price !== null && deposit > price) {
         list.push({ field: 'depositAmount', label: 'výše zálohy', message: 'Záloha nesmí být vyšší než cena díla.' });
       }
     }
@@ -654,9 +658,11 @@ export default function WorkContractPage() {
                         id="f-dilo-price"
                         name="priceAmount"
                         type="number"
-                        min="1"
+                        inputMode="decimal"
+                        min="0.01"
+                        step="0.01"
                         placeholder="0"
-                        aria-label="Celková cena díla (Kč)"
+                        aria-label={`Celková cena díla (${formData.currency || 'Kč'})`}
                         className={inputClass}
                         value={formData.priceAmount}
                         onChange={(e) => updateField('priceAmount', e.target.value)}
@@ -691,12 +697,14 @@ export default function WorkContractPage() {
 
                   {formData.paymentType === 'with_deposit' && (
                     <>
-                      <Field label="Výše zálohy">
+                      <Field label={`Výše zálohy (${formData.currency || 'Kč'})`} hint="Zadejte částku ve stejném režimu DPH jako celkovou cenu.">
                         <input
                           id="f-dilo-deposit"
                           name="depositAmount"
                           type="number"
-                          min="1"
+                          inputMode="decimal"
+                          min="0.01"
+                          step="0.01"
                           aria-label="Záloha"
                           className={inputClass}
                           value={formData.depositAmount}
@@ -766,7 +774,7 @@ export default function WorkContractPage() {
                       value={formData.vatNonPayer ? 'none' : formData.vatIncluded ? 'incl' : 'excl'}
                       onChange={(vat) => setFormData((prev) => ({ ...prev, vatIncluded: vat === 'incl', vatNonPayer: vat === 'none' }))}
                       options={[
-                        { value: 'excl', label: 'Cena bez DPH', hint: 'DPH se připočte. Spotřebiteli uveďte cenu včetně DPH.' },
+                        { value: 'excl', label: 'Cena bez DPH', hint: 'DPH se připočte podle zákona. Při přenesení ji přiznává objednatel. Spotřebiteli uveďte cenu včetně DPH.' },
                         { value: 'incl', label: 'Cena včetně DPH' },
                         { value: 'none', label: 'Zhotovitel není plátcem DPH', hint: 'Cena je konečná.' },
                       ]}

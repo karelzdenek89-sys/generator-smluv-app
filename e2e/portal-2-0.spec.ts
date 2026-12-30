@@ -112,6 +112,26 @@ test('employment wizard recommends a document and flags borderline cases', async
   await page.getByRole('button', { name: /Ne, jde o jednorázovou/ }).click();
   await page.getByRole('button', { name: 'Nejvýše 300 hodin za rok' }).click();
   await expect(page.getByText('dohodu o provedení práce (DPP)')).toBeVisible();
+  await page.getByRole('button', { name: '← Začít znovu' }).click();
+  await page.getByRole('button', { name: /Ne, jde o jednorázovou/ }).click();
+  await page.getByRole('button', { name: 'Rozsah hodin zatím neznám' }).click();
+  await expect(page.getByText('Nejdřív upřesněte způsob práce a rozsah hodin')).toBeVisible();
+});
+
+test('extra work uses the exact threshold and recalculates VAT', async ({ page }) => {
+  await stubAnalytics(page);
+  await page.goto('/nastroje/pruvodce-vicepracemi');
+  await page.locator('#calc-base-price').fill('250 000');
+  const extra = page.locator('#calc-extra-price');
+  await extra.fill('25 000');
+  await expect(page.getByText(/Navýšení nepřesahuje 10 %/).first()).toBeVisible();
+  await extra.fill('25 000,01');
+  await expect(page.getByText(/Překročení hranice 10 %/).first()).toBeVisible();
+  await extra.fill('35 000');
+  await page.locator('#calc-vat-regime').selectOption('standard_21');
+  await expect(page.locator('main dl').filter({ hasText: 'Navýšení rozpočtu' })).toContainText('344 850 Kč');
+  await extra.fill('12,3,4');
+  await expect(page.locator('#calc-extra-error')).toBeVisible();
 });
 
 test('success page offers case continuation only after a paid work contract and opens the case', async ({ page }) => {

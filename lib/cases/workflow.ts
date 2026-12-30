@@ -146,6 +146,7 @@ export function formatCzechDate(value: string | null | undefined): string {
 export function daysUntil(deadlineIso: string | null | undefined, now: Date = new Date()): number | null {
   const deadline = parseIsoDate(deadlineIso);
   if (!deadline) return null;
-  const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
-  return Math.round((deadline.getTime() - today) / 86_400_000);
+  // Srovnáváme kalendářní dny v ČR, i přes půlnoc a přechod na letní čas.
+  const today = parseIsoDate(now.toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' }));
+  return today ? (deadline.getTime() - today.getTime()) / 86_400_000 : null;
 }

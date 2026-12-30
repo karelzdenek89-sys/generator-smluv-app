@@ -435,7 +435,7 @@ export const EXPAT_BLOG_TOPICS_PROTECTIONS_2026: ExpatBlogArticle[] = [
         title: 'How the amount is calculated',
         paragraphs: [
           'The annual rate equals the ČNB repo rate set for the first day of the half-year in which the delay began, plus 8 percentage points (Government Regulation No. 351/2013 Coll.).',
-          'Once fixed, the rate does not change for the whole delay. Formula: debt × annual rate × days of delay ÷ 365. Check the ČNB for the repo rate at the start of the delay.',
+          'Once fixed, the rate does not change for the whole delay. For 2027, multiply the outstanding debt by the annual percentage rate divided by 100 and by the days overdue divided by 365. Use the ČNB repo rate in force on 1 January or 1 July at the start of the half-year in which the delay began.',
         ],
       },
       {
@@ -498,7 +498,7 @@ export const EXPAT_BLOG_TOPICS_PROTECTIONS_2026: ExpatBlogArticle[] = [
         title: 'Як рахується сума',
         paragraphs: [
           'Річна ставка дорівнює репо-ставці ČNB, встановленій на перший день півріччя, коли почалося прострочення, плюс 8 процентних пунктів (постанова уряду № 351/2013 Зб.).',
-          'Після фіксації ставка не змінюється протягом усього прострочення. Формула: борг × річна ставка × дні прострочення ÷ 365. Перевірте репо-ставку ČNB на початок прострочення.',
+          'Після фіксації ставка не змінюється протягом усього прострочення. Для 2027 року помножте борг на річну ставку у відсотках, поділену на 100, та на кількість днів прострочення, поділену на 365. Використовуйте ставку репо ČNB на 1 січня або 1 липня на початку півріччя, у якому виникло прострочення.',
         ],
       },
       {

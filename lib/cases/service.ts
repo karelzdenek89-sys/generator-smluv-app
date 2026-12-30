@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { parseCzkCents } from '@/lib/money';
 import { redis } from '@/lib/redis';
 import { stripe } from '@/lib/stripe';
 import { normalizePricingTier } from '@/lib/pricing';
@@ -75,12 +76,8 @@ function parsePriceMode(value: unknown): CasePriceMode {
 export function parseAmountCzk(value: unknown, currency: unknown = 'Kč'): number | null {
   const unit = typeof currency === 'string' ? currency.trim().toLowerCase() : '';
   if (unit && unit !== 'kč' && unit !== 'czk' && unit !== 'kc') return null;
-  const number = typeof value === 'number'
-    ? value
-    : typeof value === 'string'
-      ? Number(value.replace(/kč/i, '').replace(/\s/g, '').replace(',', '.'))
-      : Number.NaN;
-  return Number.isFinite(number) && number > 0 ? Math.round(number * 100) / 100 : null;
+  const cents = parseCzkCents(value);
+  return cents === null ? null : cents / 100;
 }
 
 function text(payload: Record<string, unknown>, key: string): string {

@@ -28,7 +28,7 @@ import {
   getBuilderLocaleFromSearchParams,
   type BuilderSearchParams,
 } from '@/lib/locale';
-import { isValidMoney } from '@/lib/money';
+import { parseCzkCents } from '@/lib/money';
 import BuilderUserRoleField from '@/app/components/partners/BuilderUserRoleField';
 import CebiaBanner from '@/app/components/partners/CebiaBanner';
 import type { PartnerUserRole } from '@/lib/partners/types';
@@ -248,7 +248,7 @@ function CarSaleBuilderContent() {
     }));
   };
 
-  const priceNumber = useMemo(() => Number(formData.priceAmount) || 0, [formData.priceAmount]);
+  const priceCents = parseCzkCents(formData.priceAmount, { numberInput: true });
 
   const completion = useMemo(() => {
     const required = [
@@ -256,10 +256,10 @@ function CarSaleBuilderContent() {
       Boolean(formData.buyerName.trim()),
       Boolean(formData.carVIN.trim()),
       Boolean(formData.carMake.trim()),
-      isValidMoney(formData.priceAmount),
+      priceCents !== null,
     ];
     return Math.round((required.filter(Boolean).length / required.length) * 100);
-  }, [formData]);
+  }, [formData, priceCents]);
 
   const validationFields = useMemo(
     () => carValidationFields(builderLocale),
@@ -272,9 +272,16 @@ function CarSaleBuilderContent() {
     if (!formData.buyerName.trim()) list.push({ field: 'buyerName', label: validationFields.buyerName });
     if (!formData.carMake.trim()) list.push({ field: 'carMake', label: validationFields.carMake });
     if (!formData.carVIN.trim()) list.push({ field: 'carVIN', label: validationFields.carVIN });
-    if (!isValidMoney(formData.priceAmount)) list.push({ field: 'priceAmount', label: validationFields.priceAmount });
+    if (priceCents === null) list.push({
+      field: 'priceAmount', label: validationFields.priceAmount, quiet: !formData.priceAmount,
+      message: {
+        cs: 'Zadejte kladnou cenu s nejvýše dvěma desetinnými místy.',
+        en: 'Enter a positive price with at most two decimal places.',
+        ua: 'Введіть додатну ціну, не більш як два знаки після коми.',
+      }[builderLocale],
+    });
     return list;
-  }, [formData, validationFields]);
+  }, [formData, validationFields, priceCents, builderLocale]);
 
   const {
     issuesState,
@@ -301,7 +308,7 @@ function CarSaleBuilderContent() {
   }, [draftReady, requiredFieldsMissing]);
 
   const riskAnalysis = useMemo(() => {
-    const { warnings, checkoutBlocked } = carRiskWarnings(builderLocale, formData, priceNumber);
+    const { warnings, checkoutBlocked } = carRiskWarnings(builderLocale, formData, (priceCents ?? 0) / 100);
     const penalty = warnings.reduce(
       (sum, w) => sum + (w.level === 'high' ? 18 : w.level === 'medium' ? 10 : 5),
       0,
@@ -314,7 +321,7 @@ function CarSaleBuilderContent() {
         score >= 85 ? ui.risk.good : score >= 70 ? ui.risk.average : ui.risk.needsWork,
       checkoutBlocked,
     };
-  }, [formData, priceNumber, builderLocale, ui.risk]);
+  }, [formData, priceCents, builderLocale, ui.risk]);
 
   const handoverProtocol = useMemo(() => {
     return `PŘEDÁVACÍ PROTOKOL K VOZIDLU
@@ -345,7 +352,7 @@ ${formData.knownDefects || 'Bez výslovně uvedených vad.'}`.trim();
 
   const previewSections = useMemo(() => {
     try {
-      if (!formData.sellerName) return [];
+      if (!formData.sellerName || (formData.priceAmount && priceCents === null)) return [];
       return buildExpatPreviewSections('car_sale', builderLocale, {
         ...formData,
         contractType: 'car_sale',
@@ -354,7 +361,7 @@ ${formData.knownDefects || 'Bez výslovně uvedených vad.'}`.trim();
     } catch {
       return [];
     }
-  }, [formData, packageKey, builderLocale]);
+  }, [formData, packageKey, builderLocale, priceCents]);
 
   async function handlePayment(addOns: string[], authorization: CheckoutAuthorization) {
     if (issues.length > 0 || riskAnalysis.checkoutBlocked) {
@@ -754,7 +761,7 @@ ${formData.knownDefects || 'Bez výslovně uvedených vad.'}`.trim();
                 <Field label={fl('priceAmount', 'Kupní cena (Kč)')}>
                   <input
                     type="number"
-                    name="priceAmount"
+                    name="priceAmount" min="0.01" step="0.01"
                     value={formData.priceAmount}
                     onChange={handleChange}
                     className={inputClass} aria-label={fl('priceAmount', 'Kupní cena (Kč)')} required
@@ -812,7 +819,7 @@ ${formData.knownDefects || 'Bez výslovně uvedených vad.'}`.trim();
                 </div>
               ) : (
                   <p className="mb-5 max-w-[65ch] text-sm leading-6 text-sand">
-                    {fl('cashLimitWarning', 'U hotovosti zkontrolujte zákonný limit. Nad 270 000 Kč checkout zablokuji.')}
+                    {fl('cashLimitWarning', 'Za den se sčítají platby téhož plátce stejnému příjemci. Nad 270 000 Kč zvolte převod. Od 10. 7. 2027 platí pro obchodníky i limit 10 000 EUR nebo jeho ekvivalent včetně zjevně souvisejících plateb. Aplikace kontroluje jen zadanou cenu v Kč.')}
                   </p>
               )}
 

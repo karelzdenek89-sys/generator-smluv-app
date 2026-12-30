@@ -54,8 +54,21 @@ export function getDppDocumentLaborRates(startDate: unknown, fixedEndDate?: unkn
   return start.year === last.year ? [start] : [start, last];
 }
 
+// Výpočet v haléřích a setinách hodiny. Dělení v korunách chybně odmítalo
+// i přesnou hranici, např. 444,90 Kč za tři hodiny při minimu 148,30 Kč.
+function minimumForHours(minimumHellers: number, hours: number, referenceHours: number) {
+  const hundredths = Math.round(hours * 100);
+  // U přesnějšího vstupu nezaokrouhlujeme dolů skutečně zadané hodiny.
+  const scaledHours = hundredths / 100 === hours ? hundredths : hours * 100;
+  return Math.ceil(minimumHellers * scaledHours / (referenceHours * 100)) / 100;
+}
+
+export function getMinimumDppRemuneration(hourlyMinimum: number, hours: number) {
+  return minimumForHours(Math.round(hourlyMinimum * 100), hours, 1);
+}
+
 export function getProportionalMonthlyMinimum(fullTimeMinimum: number, weeklyHours: number) {
-  return Math.ceil(fullTimeMinimum * Math.min(weeklyHours, 40) / 40 * 100) / 100;
+  return minimumForHours(fullTimeMinimum * 100, Math.min(weeklyHours, 40), 40);
 }
 
 export function formatHourlyMinimum(amount: number, locale: 'cs-CZ' | 'en-GB' | 'uk-UA' = 'cs-CZ') {

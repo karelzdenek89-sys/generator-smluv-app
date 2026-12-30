@@ -29,7 +29,7 @@ import {
 } from '@/lib/i18n/lease-preview';
 import { getThematicPackageConfig } from '@/lib/packages';
 import { getPackageAppendixNotice } from '@/lib/i18n/package-upsell';
-import { exceedsLeaseDepositLimit, isValidMoney, toAmount } from '@/lib/money';
+import { exceedsLeaseDepositLimit, parseCzkCents } from '@/lib/money';
 import BuilderUserRoleField from '@/app/components/partners/BuilderUserRoleField';
 import type { PartnerUserRole } from '@/lib/partners/types';
 import BuilderHeader from '@/app/components/BuilderHeader';
@@ -253,23 +253,24 @@ function LeaseBuilderContent() {
   };
 
   const numbers = useMemo(() => {
-    const rawRent = toAmount(formData.rentAmount);
-    const rawUtils = toAmount(formData.utilityAmount);
-    const rawDeposit = toAmount(formData.depositAmount);
-    const rent = Math.max(0, rawRent);
-    const utils = Math.max(0, rawUtils);
-    const deposit = Math.max(0, rawDeposit);
-
+    const optional = (amount: string) => amount === '' ? 0 : parseCzkCents(amount, { numberInput: true, allowZero: true });
+    const rentCents = parseCzkCents(formData.rentAmount, { numberInput: true });
+    const utilityCents = optional(formData.utilityAmount);
+    const depositCents = optional(formData.depositAmount);
+    const rawRent = (rentCents ?? 0) / 100;
+    const rawDeposit = (depositCents ?? 0) / 100;
+    const totalCents = (rentCents ?? 0) + (utilityCents ?? 0);
+    const invalidRent = !!formData.rentAmount && rentCents === null;
+    const invalidUtilities = utilityCents === null || !Number.isSafeInteger(totalCents);
+    const invalidDeposit = depositCents === null;
     return {
-      rent,
-      utils,
-      deposit,
-      total: rent + utils,
+      rent: rawRent,
+      utils: (utilityCents ?? 0) / 100,
+      deposit: rawDeposit,
+      total: totalCents / 100,
       depositTooHigh: exceedsLeaseDepositLimit(rawRent, rawDeposit),
-      hasNegative:
-        (formData.rentAmount.trim() !== '' && rawRent < 0) ||
-        (formData.utilityAmount.trim() !== '' && rawUtils < 0) ||
-        (formData.depositAmount.trim() !== '' && rawDeposit < 0),
+      invalidRent, invalidUtilities, invalidDeposit,
+      invalidAmount: invalidRent || invalidUtilities || invalidDeposit,
     };
   }, [formData.rentAmount, formData.utilityAmount, formData.depositAmount]);
 
@@ -278,19 +279,21 @@ function LeaseBuilderContent() {
       Boolean(formData.landlordName.trim()),
       Boolean(formData.tenantName.trim()),
       Boolean(formData.flatAddress.trim()),
-      isValidMoney(formData.rentAmount),
+      numbers.rent > 0,
       Boolean(formData.startDate),
       ...(formData.duration === 'fixed' ? [Boolean(formData.endDate)] : []),
     ];
     return Math.round((required.filter(Boolean).length / required.length) * 100);
-  }, [formData]);
+  }, [formData, numbers.rent]);
 
   const issues = useMemo(() => {
     const list: BuilderIssue[] = [];
     if (!formData.landlordName.trim()) list.push({ field: 'landlordName', label: ui.validation.fields.landlordName });
     if (!formData.tenantName.trim()) list.push({ field: 'tenantName', label: ui.validation.fields.tenantName });
     if (!formData.flatAddress.trim()) list.push({ field: 'flatAddress', label: ui.validation.fields.flatAddress });
-    if (!isValidMoney(formData.rentAmount)) list.push({ field: 'rentAmount', label: ui.validation.fields.rentAmount });
+    if (numbers.invalidUtilities) list.push({ field: 'utilityAmount', label: ui.form.placeholders.utilities });
+    if (numbers.invalidDeposit) list.push({ field: 'depositAmount', label: ui.form.placeholders.deposit });
+    if (!numbers.rent) list.push({ field: 'rentAmount', label: ui.validation.fields.rentAmount });
     if (!formData.startDate) list.push({ field: 'startDate', label: ui.validation.fields.startDate });
     if (formData.duration === 'fixed') {
       if (!formData.endDate) list.push({ field: 'endDate', label: ui.validation.fields.endDate });
@@ -306,7 +309,7 @@ function LeaseBuilderContent() {
       list.push({ field: 'paymentDay', label: `${ui.form.placeholders.paymentDay} (5–31)` });
     }
     return list;
-  }, [formData, numbers.depositTooHigh, builderLocale, ui.validation.fields, ui.form]);
+  }, [formData, numbers, builderLocale, ui.validation.fields, ui.form]);
 
   const {
     issuesState,
@@ -333,6 +336,12 @@ function LeaseBuilderContent() {
       surface: 'builder_form',
     });
   }, [draftReady, canOpenCheckout]);
+
+  const amountError = {
+    cs: 'Zadejte nájemné vyšší než 0 Kč, služby a kauci alespoň 0 Kč. Použijte nejvýše dvě desetinná místa.',
+    en: 'Enter rent above CZK 0 and non-negative utilities and deposit. Use at most two decimal places.',
+    ua: 'Оренда має бути більшою за 0 Kč, послуги та застава — невід’ємними. Вкажіть не більш як два знаки після коми.',
+  }[builderLocale];
 
   const riskAnalysis = useMemo(() => {
     let score = 100;
@@ -388,18 +397,9 @@ function LeaseBuilderContent() {
       warnings.push({ text: ui.risk.utilities, level: 'low' });
     }
 
-    const rentNum = toAmount(formData.rentAmount);
-    if (numbers.hasNegative || (formData.rentAmount.trim() !== '' && rentNum <= 0)) {
+    if (numbers.invalidAmount) {
       score -= 30;
-      warnings.push({
-        text:
-          builderLocale === 'en'
-            ? 'Rent, utilities and security deposit amounts cannot be negative or zero.'
-            : builderLocale === 'ua'
-              ? 'Суми орендної плати, комунальних послуг та застави не можуть бути від’ємними або нульовими.'
-              : 'Částky nájemného, služeb a kauce nesmí být záporné a nájemné musí být větší než 0 Kč.',
-        level: 'high',
-      });
+      warnings.push({ text: amountError, level: 'high' });
     }
     if (numbers.depositTooHigh) {
       score -= 25;
@@ -415,11 +415,11 @@ function LeaseBuilderContent() {
       label:
         score >= 85 ? riskLabels.good : score >= 70 ? riskLabels.average : riskLabels.improve,
     };
-  }, [formData, numbers, ui]);
+  }, [formData, numbers, ui, amountError]);
 
   const previewContract = useMemo(
-    () => buildLeasePlainPreview(builderLocale, formData, numbers.total || 0),
-    [builderLocale, formData, numbers.total],
+    () => numbers.invalidAmount ? amountError : buildLeasePlainPreview(builderLocale, formData, numbers.total),
+    [builderLocale, formData, numbers.total, numbers.invalidAmount, amountError],
   );
 
   const handoverProtocol = useMemo(
@@ -446,12 +446,12 @@ function LeaseBuilderContent() {
 
   const previewSections = useMemo(() => {
     try {
-      if (!hasPreviewDetails || !buildPreviewSections) return [];
+      if (!hasPreviewDetails || !buildPreviewSections || numbers.invalidAmount) return [];
       return buildPreviewSections(builderLocale, formData, packageConfig?.key ?? null);
     } catch {
       return [];
     }
-  }, [builderLocale, formData, packageConfig?.key, hasPreviewDetails, buildPreviewSections]);
+  }, [builderLocale, formData, packageConfig?.key, hasPreviewDetails, buildPreviewSections, numbers.invalidAmount]);
 
   const contractPreviewLabels = useMemo(
     () => getContractPreviewLabels(builderLocale),
@@ -879,7 +879,10 @@ function LeaseBuilderContent() {
                     onChange={handleChange}
                     type="number"
                     min="0"
+                    step="0.01"
                     name="rentAmount"
+                    aria-invalid={numbers.invalidRent || undefined}
+                    aria-describedby={numbers.invalidRent ? 'f-lease-amount-error' : undefined}
                     data-testid="lease-rent-amount"
                     className={inputClass}
                     required
@@ -893,7 +896,10 @@ function LeaseBuilderContent() {
                     onChange={handleChange}
                     type="number"
                     min="0"
+                    step="0.01"
                     name="utilityAmount"
+                    aria-invalid={numbers.invalidUtilities || undefined}
+                    aria-describedby={numbers.invalidUtilities ? 'f-lease-amount-error' : undefined}
                     className={inputClass}
                   />
                 </div>
@@ -905,9 +911,10 @@ function LeaseBuilderContent() {
                     onChange={handleChange}
                     type="number"
                     min="0"
+                    step="0.01"
                     name="depositAmount"
-                    aria-invalid={numbers.depositTooHigh || undefined}
-                    aria-describedby={numbers.depositTooHigh ? 'f-lease-deposit-error' : undefined}
+                    aria-invalid={numbers.depositTooHigh || numbers.invalidDeposit || undefined}
+                    aria-describedby={numbers.depositTooHigh ? 'f-lease-deposit-error' : numbers.invalidDeposit ? 'f-lease-amount-error' : undefined}
                     className={inputClass}
                   />
                   {numbers.depositTooHigh && (
@@ -967,21 +974,19 @@ function LeaseBuilderContent() {
                 <dl className="mt-2 max-w-sm text-base text-sand">
                   <div className="flex justify-between gap-4 py-1">
                     <dt>{ui.form.paymentSummary.rent}</dt>
-                    <dd className="tabular-nums">{(numbers.rent || 0).toLocaleString('cs-CZ', { maximumFractionDigits: 2 })} Kč</dd>
+                    <dd className="tabular-nums">{numbers.invalidRent ? '—' : `${numbers.rent.toLocaleString('cs-CZ', { maximumFractionDigits: 2 })} Kč`}</dd>
                   </div>
                   <div className="flex justify-between gap-4 py-1">
                     <dt>{ui.form.paymentSummary.utilities}</dt>
-                    <dd className="tabular-nums">{(numbers.utils || 0).toLocaleString('cs-CZ', { maximumFractionDigits: 2 })} Kč</dd>
+                    <dd className="tabular-nums">{numbers.invalidUtilities ? '—' : `${numbers.utils.toLocaleString('cs-CZ', { maximumFractionDigits: 2 })} Kč`}</dd>
                   </div>
                   <div className="flex justify-between gap-4 py-1 font-semibold text-cream">
                     <dt>{ui.form.paymentSummary.total}</dt>
-                    <dd className="tabular-nums">{(numbers.total || 0).toLocaleString('cs-CZ', { maximumFractionDigits: 2 })} Kč</dd>
+                    <dd className="tabular-nums">{numbers.invalidRent || numbers.invalidUtilities ? '—' : `${numbers.total.toLocaleString('cs-CZ', { maximumFractionDigits: 2 })} Kč`}</dd>
                   </div>
                 </dl>
-                {numbers.hasNegative ? (
-                  <p className="mt-1.5 text-sm leading-6 text-red-400" role="alert">
-                    {{ cs: 'Částky nájemného, služeb a kauce nemohou být záporné.', en: 'Rent, utilities and deposit amounts cannot be negative.', ua: 'Суми оренди, послуг і застави не можуть бути від’ємними.' }[builderLocale]}
-                  </p>
+                {numbers.invalidAmount ? (
+                  <p id="f-lease-amount-error" className="mt-1.5 text-sm leading-6 text-red-400" role="alert">{amountError}</p>
                 ) : null}
               </div>
             </section>

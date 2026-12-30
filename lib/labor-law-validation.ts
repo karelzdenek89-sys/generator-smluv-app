@@ -9,13 +9,14 @@ import {
   ZP_VACATION_MIN_WEEKS,
   ZP_WEEKLY_HOURS_MAX,
 } from '@/lib/legal-constants-2026';
-import { getLaborRates, getProportionalMonthlyMinimum, parseLaborDate } from '@/lib/legal/labor-rates';
-import { parseMoney } from '@/lib/money';
+import { getLaborRates, getMinimumDppRemuneration, getProportionalMonthlyMinimum, parseLaborDate } from '@/lib/legal/labor-rates';
+import { parseCzkCents } from '@/lib/money';
 
 export type LaborValidationLocale = 'cs' | 'en' | 'ua';
 
 export type LaborValidationIssue = {
   code:
+    | 'labor_pay_invalid'
     | 'hourly_wage_below_minimum'
     | 'monthly_wage_below_minimum'
     | 'weekly_hours_not_positive'
@@ -36,6 +37,7 @@ export type LaborValidationIssue = {
   field: string;
   actual?: number;
   minimum?: number;
+  minimumTotal?: number;
   maximum?: number;
   year?: number;
 };
@@ -71,6 +73,19 @@ type DppLegalData = {
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Číselná pole nesmí vyložit třetí desetinné místo jako oddělovač tisíců. */
+export function parseLaborPay(value: unknown): number | null {
+  const amount = typeof value === 'string' ? value.trim().replace(',', '.') : value;
+  const cents = parseCzkCents(amount, { numberInput: true });
+  return cents === null ? null : cents / 100;
+}
+
+function readPay(data: EmploymentLegalData & DppLegalData, field: 'salary' | 'totalRemuneration' | 'hourlyRate', issues: LaborValidationIssue[]) {
+  const amount = parseLaborPay(data[field]);
+  if (amount === null && String(data[field] ?? '').trim()) issues.push({ code: 'labor_pay_invalid', field });
+  return amount;
+}
 
 function finiteNumber(value: unknown): number | null {
   if (typeof value === 'number') return Number.isFinite(value) ? value : null;
@@ -175,7 +190,7 @@ export function getEmploymentLegalIssues(data: EmploymentLegalData): LaborValida
     : 'monthly';
 
   if (salaryType === 'hourly') {
-    const hourlyRate = parseMoney(data.hourlyRate);
+    const hourlyRate = readPay(data, 'hourlyRate', issues);
     if (hourlyRate !== null && hourlyRate < rates.hourlyMinimum) {
       issues.push({
         code: 'hourly_wage_below_minimum',
@@ -186,7 +201,7 @@ export function getEmploymentLegalIssues(data: EmploymentLegalData): LaborValida
       });
     }
   } else {
-    const salary = parseMoney(data.salary);
+    const salary = readPay(data, 'salary', issues);
     if (salary !== null && weeklyHours > 0) {
       const proportionalMinimum = getProportionalMonthlyMinimum(rates.monthlyMinimum, weeklyHours);
       if (salary < proportionalMinimum) {
@@ -282,7 +297,7 @@ export function getDppLegalIssues(data: DppLegalData): LaborValidationIssue[] {
     ? 'hourly'
     : 'fixed';
   if (remunerationType === 'hourly') {
-    const hourlyRate = parseMoney(data.hourlyRate);
+    const hourlyRate = readPay(data, 'hourlyRate', issues);
     if (hourlyRate !== null && hourlyRate < rates.hourlyMinimum) {
       issues.push({
         code: 'hourly_wage_below_minimum',
@@ -293,19 +308,20 @@ export function getDppLegalIssues(data: DppLegalData): LaborValidationIssue[] {
       });
     }
   } else {
-    const totalRemuneration = parseMoney(data.totalRemuneration);
+    const totalRemuneration = readPay(data, 'totalRemuneration', issues);
     if (totalRemuneration !== null && (estimatedHours === null || estimatedHours <= 0)) {
       issues.push({
         code: 'dpp_hours_required_for_fixed_remuneration',
         field: 'estimatedHours',
       });
     } else if (totalRemuneration !== null && estimatedHours !== null && estimatedHours > 0) {
-      const effectiveHourlyRate = totalRemuneration / estimatedHours;
-      if (effectiveHourlyRate < rates.hourlyMinimum) {
+      const minimumTotal = getMinimumDppRemuneration(rates.hourlyMinimum, estimatedHours);
+      if (totalRemuneration < minimumTotal) {
         issues.push({
           code: 'dpp_fixed_remuneration_below_minimum',
           field: 'totalRemuneration',
-          actual: effectiveHourlyRate,
+          actual: totalRemuneration / estimatedHours,
+          minimumTotal,
           minimum: rates.hourlyMinimum,
           year: rates.year,
         });
@@ -337,6 +353,7 @@ export function getLaborValidationMessage(
 ): string {
   const messages = {
     cs: {
+      labor_pay_invalid: 'Zadejte kladnou částku v Kč bez mezer a nejvýše se dvěma desetinnými místy.',
       hourly_wage_below_minimum: `Hodinová mzda nebo odměna musí být v roce ${issue.year} alespoň ${czk(issue.minimum, locale)} Kč.`,
       monthly_wage_below_minimum: `Zadaná měsíční mzda je pod poměrnou minimální mzdou ${czk(issue.minimum, locale)} Kč pro uvedený týdenní úvazek v roce ${issue.year}.`,
       weekly_hours_not_positive: 'Týdenní pracovní doba musí být kladná.',
@@ -353,9 +370,10 @@ export function getLaborValidationMessage(
       labor_date_invalid: 'Zadejte platné datum.',
       dpp_hours_required_for_fixed_remuneration: 'U pevné odměny doplňte předpokládaný počet hodin, aby bylo možné ověřit minimální hodinovou odměnu.',
       dpp_hours_above_maximum: `Rozsah DPP nesmí překročit ${issue.maximum} hodin za kalendářní rok u jednoho zaměstnavatele (§ 75 ZP).`,
-      dpp_fixed_remuneration_below_minimum: `Pevná odměna podle zadaného počtu hodin odpovídá pouze ${czk(issue.actual, locale)} Kč/hod. Minimum pro rok ${issue.year} je ${czk(issue.minimum, locale)} Kč/hod.`,
+      dpp_fixed_remuneration_below_minimum: `Pro zadaný počet hodin zadejte pevnou odměnu alespoň ${czk(issue.minimumTotal, locale)} Kč. Minimum pro rok ${issue.year} je ${czk(issue.minimum, locale)} Kč/hod.`,
     },
     en: {
+      labor_pay_invalid: 'Enter a positive CZK amount without spaces and with at most two decimal places.',
       hourly_wage_below_minimum: `Hourly pay must be at least CZK ${czk(issue.minimum, locale)} in ${issue.year}.`,
       monthly_wage_below_minimum: `The monthly pay is below the proportional minimum of CZK ${czk(issue.minimum, locale)} for the stated weekly hours in ${issue.year}.`,
       weekly_hours_not_positive: 'Weekly working hours must be greater than zero.',
@@ -372,9 +390,10 @@ export function getLaborValidationMessage(
       labor_date_invalid: 'Enter a valid date.',
       dpp_hours_required_for_fixed_remuneration: 'For fixed remuneration, add estimated hours so the minimum hourly pay can be checked.',
       dpp_hours_above_maximum: `A DPP may not exceed ${issue.maximum} hours per calendar year for one employer (Section 75).`,
-      dpp_fixed_remuneration_below_minimum: `Based on the entered hours, fixed remuneration equals only CZK ${czk(issue.actual, locale)}/hour. The ${issue.year} minimum is CZK ${czk(issue.minimum, locale)}/hour.`,
+      dpp_fixed_remuneration_below_minimum: `For the stated hours, enter fixed pay of at least CZK ${czk(issue.minimumTotal, locale)}. The ${issue.year} minimum is CZK ${czk(issue.minimum, locale)}/hour.`,
     },
     ua: {
+      labor_pay_invalid: 'Введіть додатну суму в Kč без пробілів і не більше ніж із двома знаками після коми.',
       hourly_wage_below_minimum: `Погодинна оплата у ${issue.year} році має становити щонайменше ${czk(issue.minimum, locale)} Kč.`,
       monthly_wage_below_minimum: `Місячна зарплата нижча за пропорційний мінімум ${czk(issue.minimum, locale)} Kč для зазначеного тижневого часу у ${issue.year} році.`,
       weekly_hours_not_positive: 'Кількість робочих годин на тиждень має бути більшою за нуль.',
@@ -391,7 +410,7 @@ export function getLaborValidationMessage(
       labor_date_invalid: 'Вкажіть дійсну дату.',
       dpp_hours_required_for_fixed_remuneration: 'Для фіксованої винагороди вкажіть орієнтовні години, щоб перевірити мінімальну погодинну оплату.',
       dpp_hours_above_maximum: `DPP не може перевищувати ${issue.maximum} годин на календарний рік в одного роботодавця (§ 75).`,
-      dpp_fixed_remuneration_below_minimum: `За вказаними годинами фіксована винагорода становить лише ${czk(issue.actual, locale)} Kč/год. Мінімум у ${issue.year} році — ${czk(issue.minimum, locale)} Kč/год.`,
+      dpp_fixed_remuneration_below_minimum: `За вказану кількість годин введіть фіксовану винагороду не менше ${czk(issue.minimumTotal, locale)} Kč. Мінімум у ${issue.year} році — ${czk(issue.minimum, locale)} Kč/год.`,
     },
   } as const;
 

@@ -79,11 +79,12 @@ export default function UrokZProdleniPage() {
           <ul>
             <li>sazba se určí podle repo sazby ČNB k 1. lednu nebo 1. červenci (podle toho, kdy prodlení začalo), + 8 procentních bodů,</li>
             <li>jednou určená sazba se po celou dobu prodlení nemění — pozdější změny repo sazby na ni nemají vliv,</li>
-            <li>vzorec: dlužná částka × roční sazba × počet dnů prodlení ÷ 365.</li>
+            <li>pro rok 2027 počítejte dlužnou částku × roční sazbu v procentech ÷ 100 × počet dnů prodlení ÷ 365.</li>
           </ul>
         <p>
-          Protože se repo sazba mění, konkrétní procento je vhodné ověřit k datu, kdy prodlení začalo. Aktuální
-          i historické repo sazby a orientační kalkulačku poskytuje Česká národní banka.
+          Pro prodlení vzniklé v prvním pololetí 2027 vyhledejte v historii dvoutýdenní repo sazby ČNB
+          hodnotu platnou k 1. lednu 2027. Pro prodlení vzniklé ve druhém pololetí rozhoduje 1. červenec 2027.
+          U splátek posuzujte každé prodlení samostatně.
         </p>
       </section>
       <section id="vs-smluvni-pokuta">
@@ -125,13 +126,13 @@ export default function UrokZProdleniPage() {
             'Má faktura nebo smlouva jasně uvedenou splatnost, od které se prodlení počítá?',
             'Poslali jste dlužníkovi písemnou upomínku s vyčíslením dlužné částky?',
             'Zvážili jste uznání dluhu se splátkovým kalendářem, které usnadní další postup?',
-            'Ověřili jste repo sazbu ČNB platnou k počátku prodlení pro výpočet úroku?',
+            'Ověřili jste repo sazbu ČNB k prvnímu dni pololetí, kdy prodlení začalo?',
           ].map((item) => (
             <li key={item}>{item}</li>
           ))}
         </ul>
         <p className="post-small">
-          Zdroj: <a href="https://www.zakonyprolidi.cz/cs/2013-351" target="_blank" rel="noreferrer">nařízení vlády č. 351/2013 Sb.</a> a § 1970 zákona č. 89/2012 Sb.; výpočet a repo sazby viz <a href="https://www.cnb.cz/cs/casto-kladene-dotazy/Vypocet-uroku-z-prodleni/" target="_blank" rel="noreferrer">Česká národní banka</a>.
+          Zdroj: <a href="https://e-sbirka.gov.cz/sb/2013/351" target="_blank" rel="noreferrer">nařízení vlády č. 351/2013 Sb.</a> a § 1970 zákona č. 89/2012 Sb.; výpočet a repo sazby viz <a href="https://www.cnb.cz/cs/casto-kladene-dotazy/Vypocet-uroku-z-prodleni/" target="_blank" rel="noreferrer">Česká národní banka</a>.
         </p>
       </section>
     </ArticlePageLayout>

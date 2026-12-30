@@ -1,4 +1,5 @@
 import type { ContractSection } from '@/lib/contracts';
+import { parseCzkCents } from '@/lib/money';
 import { CASE_DOCUMENT_KINDS, type CaseDocument, type CaseDocumentKind, type CaseDocumentSnapshot, type CaseRecord } from './types';
 import { formatCzechDate, parseIsoDate } from './workflow';
 
@@ -67,7 +68,7 @@ const PARTY_FIELDS: readonly CaseDocumentField[] = [
  * Verze šablon navazujících dokumentů. Zvyšte při každé změně textu sekcí;
  * vydané dokumenty nesou verzi ve svém snapshotu.
  */
-export const CASE_DOCUMENT_TEMPLATE_VERSION = '2026.2-case.2';
+export const CASE_DOCUMENT_TEMPLATE_VERSION = '2026.4-case.3';
 
 // Text se nikdy tiše nezkracuje: validace (MAX_FIELD_LENGTH) je jediný limit
 // a platí už před zaplacením. Strop tu slouží jen jako pojistka proti
@@ -81,11 +82,12 @@ const text = (value: unknown, fallback = '—', max = 4000): string => {
 
 const dateText = (value: unknown): string => (parseIsoDate(value) ? formatCzechDate(String(value)) : '—');
 
-const moneyText = (value: unknown): string => {
+const moneyText = (value: unknown, signed = false): string => {
   const str = text(value, '');
   if (!str) return '—';
-  const num = Number(str.replace(/\s/g, '').replace(',', '.').replace(/kč/i, ''));
-  return Number.isFinite(num) ? `${num.toLocaleString('cs-CZ')} Kč` : str;
+  const cents = parseCzkCents(str, { allowZero: true, allowNegative: signed });
+  if (cents === null) return str;
+  return `${signed && cents > 0 ? '+' : ''}${(cents / 100).toLocaleString('cs-CZ')} Kč`;
 };
 
 function optionLabel(field: CaseDocumentField | undefined, value: unknown): string {
@@ -124,7 +126,7 @@ export const CASE_DOCUMENT_DEFINITIONS: Record<CaseDocumentKind, CaseDocumentDef
       'Zachytí datum předání, rozsah skutečně provedených prací, zjištěné vady a výsledek přejímky. Od předání díla běží sjednaná záruční doba.',
     whenToUse: 'Když je dílo hotové a strany si ho předávají.',
     legalBasis:
-      'Dílo je provedeno, je-li dokončeno a předáno (§ 2604 OZ). Objednatel převezme dílo s výhradami nebo bez výhrad (§ 2605 OZ). U stavby nemůže objednatel odmítnout převzetí pro ojedinělé drobné vady, které nebrání užívání (§ 2628 OZ).',
+      'Dílo je provedeno, je-li dokončeno a předáno (§ 2604 OZ). Objednatel převezme dílo s výhradami nebo bez výhrad (§ 2605 OZ). U stavby nemůže objednatel odmítnout převzetí pro ojedinělé drobné vady, které ani společně nebrání funkčnímu či estetickému užívání ani ho podstatně neomezují (§ 2628 OZ).',
     fields: [
       ...PARTY_FIELDS,
       { key: 'handoverDate', label: 'Datum předání', type: 'date', required: true },
@@ -257,7 +259,7 @@ export const CASE_DOCUMENT_DEFINITIONS: Record<CaseDocumentKind, CaseDocumentDef
         {
           title: 'III. DOPAD NA CENU A TERMÍN',
           body: [
-            `Dopad na celkovou cenu díla: ${text(data.priceImpact, 'bez dopadu')} ${text(data.priceImpact, '') ? 'Kč' : ''}`.trim() + '.',
+            `Dopad na celkovou cenu díla: ${data.priceImpact ? moneyText(data.priceImpact, true) : 'bez dopadu'}.`,
             `Termín dokončení: ${data.newDeadline ? `nově ${dateText(data.newDeadline)}` : `beze změny (${formatCzechDate(record.deadline)})`}.`,
             'Ostatní ujednání smlouvy o dílo zůstávají nedotčena. Tento změnový list se po podpisu oběma stranami stává číslovaným dodatkem smlouvy.',
           ],
@@ -275,7 +277,7 @@ export const CASE_DOCUMENT_DEFINITIONS: Record<CaseDocumentKind, CaseDocumentDef
       'Odsouhlasení prací nad rámec sjednaného rozsahu včetně ceny a vlivu na termín — před jejich provedením.',
     whenToUse: 'Když objednatel požaduje nebo zhotovitel navrhuje práce navíc.',
     legalBasis:
-      'Je-li cena sjednána pevně nebo podle rozpočtu, nelze bez dohody žádat její změnu jen proto, že si dílo vyžádalo jiné úsilí (§ 2620 OZ). U rozpočtu s výhradou neúplnosti nebo nezávaznosti může zhotovitel žádat zvýšení ceny za nepředvídané práce; nutnost překročení i výši zvýšení však musí oznámit bez zbytečného odkladu, jinak nárok zaniká (§ 2622 odst. 2 OZ). Požaduje-li zvýšení o více než 10 % ceny podle rozpočtu, může objednatel bez zbytečného odkladu odstoupit (§ 2622 odst. 3 OZ). Písemné odsouhlasení víceprací předem je proto v zájmu obou stran.',
+      'Práce nad rámec díla si dohodněte předem. Vyšší náklady na původní dílo samy neumožňují zvýšit pevnou cenu (§ 2620 OZ). Výhrada neúplnosti rozpočtu se týká nepředvídatelných chybějících prací, výhrada nezávaznosti nevyhnutelného překročení účelných nákladů. Nutnost překročení a výši zvýšení musí zhotovitel oznámit bez zbytečného odkladu, jakmile se ukáže nevyhnutelnost překročení. Jinak nárok zaniká. Při požadavku nad 10 % původní ceny podle takového rozpočtu může objednatel bez zbytečného odkladu odstoupit a zaplatí část ceny podle rozsahu provedeného díla (§ 2622 OZ).',
     fields: [
       ...PARTY_FIELDS,
       { key: 'number', label: 'Číslo víceprací', type: 'text', required: true, placeholder: 'např. 1' },
@@ -301,10 +303,11 @@ export const CASE_DOCUMENT_DEFINITIONS: Record<CaseDocumentKind, CaseDocumentDef
         options: [
           { value: 'incl', label: 'Cena včetně DPH' },
           { value: 'excl', label: 'Cena bez DPH (DPH dle platných předpisů)' },
+          { value: 'reverse_charge', label: 'Cena bez DPH, daň přizná objednatel podle § 92e zákona o DPH' },
           { value: 'none', label: 'Zhotovitel není plátcem DPH' },
         ],
       },
-      { key: 'scheduleImpactDays', label: 'Posun termínu dokončení (dny)', type: 'number', placeholder: '0' },
+      { key: 'scheduleImpactDays', label: 'Posun termínu dokončení (dny)', type: 'number', placeholder: '0', help: 'Zadáte-li konkrétní nový termín, bude mít přednost před počtem dní.' },
       { key: 'newDeadline', label: 'Nový termín dokončení (pokud se mění)', type: 'date' },
     ],
     signatureLabels: ['Za zhotovitele (navrhl)', 'Za objednatele (odsouhlasil)'],
@@ -325,9 +328,11 @@ export const CASE_DOCUMENT_DEFINITIONS: Record<CaseDocumentKind, CaseDocumentDef
           title: 'III. CENA A TERMÍN',
           body: [
             `Cena víceprací: ${moneyText(data.price)} (${optionLabel(def.fields.find((f) => f.key === 'vatMode'), data.vatMode).replace(/^./, (first) => first.toLowerCase())}).`,
-            days === '0'
-              ? `Dopad na termín dokončení: bez vlivu (termín ${formatCzechDate(record.deadline)} zůstává).`
-              : `Dopad na termín dokončení: posun o ${days} dnů${data.newDeadline ? `, nový termín ${dateText(data.newDeadline)}` : ''}.`,
+            data.newDeadline
+              ? `Nový sjednaný termín dokončení: ${dateText(data.newDeadline)}.`
+              : Number(days) === 0
+                ? `Dopad na termín dokončení: bez vlivu${record.deadline ? ` (termín ${formatCzechDate(record.deadline)} zůstává)` : ''}.`
+                : `Dopad na termín dokončení: posun o ${days} dnů.`,
             'Vícepráce se provedou pouze na základě tohoto písemného odsouhlasení oběma stranami. Odsouhlasením se sjednaný rozsah díla a cena mění pouze v rozsahu zde uvedeném; ostatní ujednání smlouvy zůstávají nedotčena.',
             'Odsouhlasené vícepráce se fakturují samostatně, nedohodnou-li se strany jinak.',
           ],
@@ -528,8 +533,14 @@ export function validateCaseDocumentData(kind: CaseDocumentKind, input: unknown)
     if (field.type === 'number' && !/^-?\d{1,6}$/.test(value)) {
       return { ok: false, field: field.key, message: `Pole „${field.label}“ musí být celé číslo.` };
     }
-    if (field.type === 'money' && !/^[\d\s.,]{1,20}(?:\s?kč)?$/i.test(value)) {
-      return { ok: false, field: field.key, message: `Pole „${field.label}“ musí být částka.` };
+    if (field.key === 'deadlineDays' && Number(value) < 1) {
+      return { ok: false, field: field.key, message: 'Zadejte lhůtu alespoň jeden den.' };
+    }
+    if (field.type === 'money' && parseCzkCents(value, { allowZero: field.key === 'price' }) === null) {
+      return { ok: false, field: field.key, message: `Do pole „${field.label}“ zadejte platnou částku v Kč, například 12 000,50.` };
+    }
+    if (field.key === 'priceImpact' && parseCzkCents(value, { allowZero: true, allowNegative: true }) === null) {
+      return { ok: false, field: field.key, message: 'Dopad na cenu zadejte jako částku v Kč, například +12 000 nebo -1 500.' };
     }
     data[field.key] = value;
   }

@@ -147,6 +147,18 @@ function testLegalRadar() {
   ok(flatTax2027?.whatToDo.some((step) => step.includes('20. 1. 2027') && step.includes('9 661 Kč')), '2027 flat tax distinguishes the January payment deadline');
   ok(flatTax2027?.sources.some((source) => source.href.endsWith('/pausalni-dan-2027-nove-zalohy-a-moznost-eet-off')), '2027 flat tax links to the Financial Administration announcement');
 
+  const ready = PORTAL_TOOLS.find((t) => t.slug === 'kontrola-pripravenosti-2027');
+  if (ready?.kind !== 'checklist') throw new Error('Missing readiness checklist');
+  const summary = ready.sections.flatMap((s) => s.items.map((i) => i.label + ' ' + (i.detail ?? ''))).join(' ').replace(/\s/g, '');
+  const average = Math.ceil(48900 * 10565 / 10000);
+  const pension = (pct: number) => Math.ceil(Math.ceil(average * pct / 100) * 292 / 1000);
+  const health = Math.ceil(average * 135 / 2000);
+  const firstBand = 100 + 6073 + health;
+  for (const value of [pension(35), pension(11), health, firstBand, firstBand + 1400, 4963 + 8191 + 3591, 9320 + 12527 + 5292]) {
+    ok(summary.includes(value + 'Kč'), '2027 checklist missing CZK ' + value);
+  }
+  ok(summary.includes('11.ledna') && summary.includes('20.ledna'), '2027 January flat-rate deadlines');
+
   const repair = LEGAL_CHANGES.find((change) => change.key === 'pravo-na-opravu-novela-ochrany-spotrebitele');
   eq(repair?.effectiveFrom, '2027-01-01', 'repair act carries the promulgated effective date');
   const pending = { status: 'approved_pending', effectiveFrom: '2027-01-01' } as const;

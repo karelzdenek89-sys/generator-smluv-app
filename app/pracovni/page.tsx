@@ -29,6 +29,7 @@ import {
   getExpatPreviewLabels,
 } from '@/lib/i18n/expat-contract-preview';
 import { getLaborRates, getProportionalMonthlyMinimum } from '@/lib/legal/labor-rates';
+import { parseLaborPay } from '@/lib/labor-law-validation';
 import { getThematicPackageConfig } from '@/lib/packages';
 import { getPackageBuilderFlowCopy, getPackageUpsellCopy } from '@/lib/i18n/package-upsell';
 import BuilderUserRoleField from '@/app/components/partners/BuilderUserRoleField';
@@ -175,7 +176,8 @@ function PracovniPageContent() {
 
   const previewSections = useMemo(() => {
     try {
-      if (!form.employerName) return [];
+      const pay = form.salaryType === 'hourly' ? form.hourlyRate : form.salary;
+      if (!form.employerName || (pay && parseLaborPay(pay) === null)) return [];
       return buildExpatPreviewSections('employment', builderLocale, {
         ...form,
         contractType: 'employment',

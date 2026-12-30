@@ -1,3 +1,4 @@
+import { parseCzkCents } from './money';
 import type { StoredContractData } from './contracts';
 
 export type LoanScheduleRow = {
@@ -26,7 +27,7 @@ export const LOAN_SCHEDULE_NOTE = 'Poznámka: Splátkový kalendář vychází z
  * každém stažení, takže už zaplacená smlouva musí dostat stejná data a částky,
  * jaké strany podepsaly, i když je původní výpočet horší.
  */
-export const CURRENT_LOAN_SCHEDULE_VERSION = 3;
+export const CURRENT_LOAN_SCHEDULE_VERSION = 4;
 export const LEGACY_LOAN_SCHEDULE_VERSION = 1;
 
 export function loanUsesCurrentTerms(data: StoredContractData): boolean {
@@ -53,15 +54,29 @@ function installmentDate(firstDate: string, index: number, legacy: boolean, paym
   return new Date(year, month - 1 + index, Math.min(index && paymentDay ? paymentDay : day, lastDay)).toLocaleDateString('cs-CZ');
 }
 
+/**
+ * Smlouva sjednává 1/12 roční sazby za období, na celé Kč.
+ * Zaokrouhlit až po násobení, přesně i pro půlkoruny (např. 600 Kč při 1 %).
+ * Sazba má v textu smlouvy nejvýše šest desetinných míst.
+ */
+export function monthlyLoanInterest(balanceCents: number, annualRate: number): number {
+  if (!Number.isFinite(annualRate) || annualRate <= 0 || !Number.isSafeInteger(balanceCents) || balanceCents <= 0) return 0;
+  const millionths = Math.round(annualRate * 1_000_000);
+  if (!Number.isSafeInteger(millionths)) return NaN;
+  const divisor = BigInt(100 * 100 * 12 * 1_000_000);
+  return Number((BigInt(balanceCents) * BigInt(millionths) + divisor / BigInt(2)) / divisor);
+}
+
 /** Rozpad splátek na úrok, jistinu a zůstatek. Společný zdroj pro PDF i DOCX. */
 export function buildLoanSchedule(data: StoredContractData): LoanSchedule {
   const legacy = data.loanScheduleVersion === LEGACY_LOAN_SCHEDULE_VERSION;
   const current = loanUsesCurrentTerms(data);
+  const precise = current && Number(data.loanScheduleVersion ?? CURRENT_LOAN_SCHEDULE_VERSION) >= 4;
   const deferred = current && data.interestPayment === 'end';
   const paymentDay = current ? Number(data.paymentDay) : 0;
   const money = (value: number) => current ? Math.round(value * 100) / 100 : value;
-  const principal = Number(data.loanAmount);
-  const installmentAmount = Number(data.installmentAmount);
+  const principal = precise ? (parseCzkCents(data.loanAmount) ?? 0) / 100 : Number(data.loanAmount);
+  const installmentAmount = precise ? (parseCzkCents(data.installmentAmount) ?? 0) / 100 : Number(data.installmentAmount);
   const installmentCount = Math.min(Math.max(Math.trunc(Number(data.installmentCount)), 1), 360);
   const annualRate = Number(current ? String(data.interestRate ?? 0).replace(',', '.') : data.interestRate ?? 0);
   const monthlyRate = annualRate / 12 / 100;
@@ -71,7 +86,9 @@ export function buildLoanSchedule(data: StoredContractData): LoanSchedule {
   let accrued = 0;
   let balance = principal;
   for (let i = 1; i <= installmentCount; i += 1) {
-    accrued += Math.max(0, Math.round(balance * monthlyRate));
+    accrued += precise
+      ? monthlyLoanInterest(Math.round(balance * 100), annualRate)
+      : Math.max(0, Math.round(balance * monthlyRate));
     const available = money(installmentAmount - (deferred ? 0 : accrued));
     const settles = i === installmentCount || (!legacy && available >= balance);
     const interest = !deferred || settles ? accrued : 0;

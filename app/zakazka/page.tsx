@@ -18,7 +18,7 @@ import { WORK_ORDER_STAGE_LIST } from '@/lib/cases/workflow';
 import { isFeatureEnabled } from '@/lib/feature-flags';
 import { THEMATIC_PACKAGE_CONFIG } from '@/lib/packages';
 import { getPortalSituation } from '@/lib/portal/situations';
-import { getPortalToolsForSituation } from '@/lib/portal/tools';
+import { getPortalTool, getPortalToolsForSituation } from '@/lib/portal/tools';
 import { PRICING_TIER_CONFIG } from '@/lib/pricing';
 import { faqPageSchema, jsonLdScript } from '@/lib/schemas';
 import { DEFAULT_OG_IMAGE, canonicalUrl } from '@/lib/seo/site';
@@ -226,14 +226,7 @@ export default function ZakazkaHubPage() {
 
         <div className="space-y-14">
           <EscalationNotice text="Spor o kvalitu díla, nejasné vlastnictví pozemku nebo stavby, významná odpovědnost za škodu, veřejná zakázka nebo neobvyklé rozdělení rizik — tam může situace vyžadovat individuální právní posouzení." />
-          <OfficialSourceList
-            sources={[
-              { label: 'Občanský zákoník (zákon č. 89/2012 Sb., § 2586–2635 smlouva o dílo) — e-Sbírka', href: 'https://e-sbirka.gov.cz/sb/2012/89' },
-              { label: 'Stavební zákon (zákon č. 283/2021 Sb., § 166 stavební deník) — e-Sbírka', href: 'https://e-sbirka.gov.cz/sb/2021/283' },
-              { label: 'Vyhláška č. 131/2024 Sb., o dokumentaci staveb (účinná do 31. 12. 2026) — e-Sbírka', href: 'https://e-sbirka.gov.cz/sb/2024/131' },
-              { label: 'Zákon o dani z přidané hodnoty (zákon č. 235/2004 Sb., § 48, § 48a, § 49, § 92e) — e-Sbírka', href: 'https://e-sbirka.gov.cz/sb/2004/235' },
-            ]}
-          />
+          <OfficialSourceList sources={getPortalTool('pruvodce-vicepracemi')!.sources} />
           <PortalDisclaimer />
         </div>
       </PortalStack>

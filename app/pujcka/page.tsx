@@ -186,7 +186,7 @@ export default function LoanBuilderPage() {
     if (!formData.borrowerName?.trim()) list.push({ field: 'borrowerName', label: 'jméno dlužníka' });
     if (!isValidMoney(formData.loanAmount)) list.push({ field: 'loanAmount', label: 'výše zápůjčky' });
     if (cashOverLimit) list.push({ field: 'transferMethod', label: 'způsob předání', message: 'Platba v hotovosti nad 270 000 Kč není možná. Zvolte bankovní převod.' });
-    list.push(...repaymentIssues(formData, 'loan'));
+    list.push(...repaymentIssues(formData, 'loan', true));
     if (formData.securityType === 'guarantee' && !formData.guarantorName?.trim()) list.push({ field: 'guarantorName', label: 'jméno ručitele' });
     return list;
   }, [formData, cashOverLimit]);
@@ -337,7 +337,7 @@ export default function LoanBuilderPage() {
                 <SectionTitle title="Výše a účel zápůjčky" />
                 <div className="grid sm:grid-cols-2 gap-5">
                   <Field label="Výše zápůjčky (Kč) *">
-                    <input id="f-loan-amount" name="loanAmount" type="number" min="1" value={formData.loanAmount} onChange={e => set('loanAmount', e.target.value)} placeholder="50 000" aria-label="Výše zápůjčky (Kč) *" className={inputClass} />
+                    <input id="f-loan-amount" name="loanAmount" type="number" min="0.01" step="0.01" value={formData.loanAmount} onChange={e => set('loanAmount', e.target.value)} placeholder="50 000" aria-label="Výše zápůjčky (Kč) *" className={inputClass} />
                   </Field>
                   <Field label="Slovně (pro smlouvu)">
                     <input id="f-loan-words" value={formData.loanAmountWords} onChange={e => set('loanAmountWords', e.target.value)} placeholder="padesát tisíc korun českých" aria-label="Slovně (pro smlouvu)" className={inputClass} />
@@ -410,7 +410,7 @@ export default function LoanBuilderPage() {
                       <Field label="Výše splátky (Kč)" hint={Number(formData.interestRate) > 0 && formData.interestPayment === 'end'
                         ? 'Průběžné splátky snižují jistinu. K poslední splátce se přičtou všechny úroky.'
                         : 'Poslední splátka dorovná nesplacený zůstatek.'}>
-                        <input id="f-loan-inst-amount" name="installmentAmount" type="number" min="1" value={formData.installmentAmount} onChange={e => set('installmentAmount', e.target.value)} placeholder="4 500" aria-label="Výše splátky (Kč)" className={inputClass} />
+                        <input id="f-loan-inst-amount" name="installmentAmount" type="number" min="0.01" step="0.01" value={formData.installmentAmount} onChange={e => set('installmentAmount', e.target.value)} placeholder="4 500" aria-label="Výše splátky (Kč)" className={inputClass} />
                       </Field>
                       <Field label="Den splatnosti splátky">
                         <input id="f-loan-payday" name="paymentDay" type="number" min="1" max="31" value={formData.paymentDay} onChange={e => set('paymentDay', e.target.value)} placeholder="15" aria-label="Den splatnosti splátky" className={inputClass} />
