@@ -5,7 +5,7 @@ import { SITE_URL } from '@/lib/seo/site';
 const BASE_URL = SITE_URL;
 
 export const metadata: Metadata = {
-  title: 'Darovací smlouva 2026 — formulář online',
+  title: 'Darovací smlouva — formulář online',
   description:
     'Vytvořte darovací smlouvu online dle § 2055 OZ. Dárce, obdarovaný, přesný předmět daru i podmínky předání. PDF připravené k podpisu ihned, od 99 Kč.',
   keywords: [
@@ -16,16 +16,16 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: `${BASE_URL}/darovaci` },
   openGraph: {
-    title: 'Darovací smlouva 2026 — formulář online',
-    description: 'Darovací smlouva 2026 dle § 2055 OZ. PDF ihned ke stažení. Od 99 Kč.',
+    title: 'Darovací smlouva — formulář online',
+    description: 'Darovací smlouva dle § 2055 OZ. PDF ihned ke stažení. Od 99 Kč.',
     url: `${BASE_URL}/darovaci`,
     type: 'website',
     images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'SmlouvaHned - smluvni dokument online' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Darovací smlouva 2026 - formulář online',
-    description: 'Darovací smlouva 2026 dle § 2055 OZ. PDF ihned ke stažení. Od 99 Kč.',
+    title: 'Darovací smlouva - formulář online',
+    description: 'Darovací smlouva dle § 2055 OZ. PDF ihned ke stažení. Od 99 Kč.',
     images: ['/og-image.png'],
   },
 };

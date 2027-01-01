@@ -3,6 +3,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { getPriceRevealCopy, PRICE_REVEAL_VARIANT } from '@/lib/price-reveal-copy';
 import Link from 'next/link';
+import { LAST_CONTENT_REVISION_ISO } from '@/lib/current-year';
 import { usePathname } from 'next/navigation';
 import { getAnalyticsDefaultsForPathname, trackEvent } from '@/lib/analytics';
 import {
@@ -84,14 +85,22 @@ export default function ContractLandingSection({
   const isLocalized = locale !== 'cs' && Boolean(contractType && isExpatContract(contractType));
   const chromeCopy = getContractLandingChromeCopy(isLocalized ? locale : 'cs');
 
+  const revisionLabel = isLocalized
+    ? locale === 'ua' ? 'Редакційна перевірка' : 'Editorial review'
+    : 'Redakční kontrola obsahu';
+  const revisionDate = new Intl.DateTimeFormat(
+    isLocalized ? (locale === 'ua' ? 'uk-UA' : 'en-GB') : 'cs-CZ',
+    { dateStyle: 'medium', timeZone: 'UTC' },
+  ).format(new Date(LAST_CONTENT_REVISION_ISO));
+
   const scrollTo = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById(id)?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
   };
 
   const openDetailsAndScroll = () => {
     const details = document.getElementById('obsah');
     if (details instanceof HTMLDetailsElement) details.open = true;
-    window.requestAnimationFrame(() => details?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    window.requestAnimationFrame(() => scrollTo('obsah'));
   };
 
   useEffect(() => {
@@ -183,6 +192,7 @@ export default function ContractLandingSection({
               <p data-testid="paid-document-notice">{getPriceRevealCopy(locale).notice}</p>
             ) : null}
             <p>{getPriceRevealCopy(locale).draft}</p>
+            <p>{revisionLabel} <time dateTime={LAST_CONTENT_REVISION_ISO}>{revisionDate}</time></p>
           </div>
 
           {guideHref ? (

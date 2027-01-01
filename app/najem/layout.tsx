@@ -7,7 +7,7 @@ import { SITE_URL } from '@/lib/seo/site';
 
 const BASE_URL = SITE_URL;
 
-const PAGE_TITLE = 'Nájemní smlouva online 2026 | Formulář a PDF ihned';
+const PAGE_TITLE = 'Nájemní smlouva online | Formulář a PDF ihned';
 const PAGE_DESCRIPTION =
   'Vyplňte nájemní smlouvu na byt nebo dům online. Doplníte strany, nájemné, kauci a pravidla, poté stáhnete hotové PDF nebo DOCX bez registrace a předplatného.';
 

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { redis } from '@/lib/redis';
-import { stripe } from '@/lib/stripe';
+import { isMissingStripeCheckoutSession, isPlausibleCheckoutSessionId, stripe } from '@/lib/stripe';
 import {
   getEffectivePriceBand,
   normalizePackageVersion,
@@ -14,7 +14,6 @@ import { renderContractPdf } from '@/lib/pdf';
 import { renderContractDocx } from '@/lib/docx';
 import { isSupportedLocaleInput, normalizeLocale } from '@/lib/locale';
 import {
-  getArchiveDaysWithAddons,
   hasCheckoutAddon,
   normalizeStoredCheckoutAddons,
 } from '@/lib/checkout-addons';
@@ -40,7 +39,7 @@ async function checkDownloadRateLimit(sessionId: string): Promise<boolean> {
   try {
     return (await takeRateLimit(`ratelimit:download:${sessionId}`, 20, DOWNLOAD_RATE_LIMIT_WINDOW)).allowed;
   } catch (err) {
-    console.error('Download rate limit Redis error:', err);
+    console.error('Download rate limit Redis error:', err instanceof Error ? err.name : 'unknown');
     // fail-open pro download: zákazník by jinak nemohl stáhnout dokument
     // při výpadku Redis — riziko přijatelné (session_id je UUID, těžko uhodnutelné)
     return true;
@@ -96,6 +95,10 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'Missing session_id.' }, { status: 400 });
     }
 
+    if (!isPlausibleCheckoutSessionId(sessionId)) {
+      return NextResponse.json({ error: 'Neplatný odkaz ke stažení.' }, { status: 400 });
+    }
+
     // Rate limit per session_id
     const downloadAllowed = await checkDownloadRateLimit(sessionId);
     if (!downloadAllowed) {
@@ -106,7 +109,16 @@ export async function GET(req: NextRequest) {
     }
 
     // Ověření platby přes Stripe (spolehlivější než jen Redis flag)
-    const session = await stripe.checkout.sessions.retrieve(sessionId);
+    const session = await stripe.checkout.sessions.retrieve(sessionId).catch((error: unknown) => {
+      if (isMissingStripeCheckoutSession(error)) return null;
+      throw error;
+    });
+    if (!session) {
+      return NextResponse.json(
+        { error: 'Odkaz ke stažení nefunguje. Otevřete Moje dokumenty nebo použijte odkaz z potvrzovacího e-mailu.' },
+        { status: 404, headers: { 'Cache-Control': 'no-store' } },
+      );
+    }
     const draftId = session.metadata?.draftId || session.client_reference_id;
 
     if (!draftId) {
@@ -123,7 +135,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json(
         {
           error: 'Dokument už není v online archivu, nebo jeho dostupnost vypršela.',
-          hint: 'Dokument je dostupný 7 dní od zaplacení. Pro opětovné zaslání kontaktujte info@smlouvahned.cz',
+          hint: 'Dobu dostupnosti najdete v potvrzení objednávky. Pokud potřebujete pomoc, napište na info@smlouvahned.cz.',
         },
         { status: 404 }
       );
@@ -306,7 +318,7 @@ export async function GET(req: NextRequest) {
       },
     });
   } catch (error) {
-    console.error('Download PDF error:', error);
+    console.error('Contract download failed:', error instanceof Error ? error.name : 'unknown');
 
     return NextResponse.json(
       { error: 'Nepodařilo se vygenerovat PDF.' },

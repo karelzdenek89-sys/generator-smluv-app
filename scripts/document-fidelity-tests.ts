@@ -157,7 +157,7 @@ function fakeOrderStorage() {
   process.env.SMLOUVAHNED_FAKE_REDIS = '1';
   process.env.STRIPE_SECRET_KEY = 'unused-in-tests';
   Object.assign(stripe.checkout.sessions, {
-    retrieve: async (id: string) => ({ id, payment_status: 'paid', client_reference_id: id.replace('cs_', ''), metadata: {} }),
+    retrieve: async (id: string) => ({ id, payment_status: 'paid', client_reference_id: id.replace('cs_test_', ''), metadata: {} }),
   });
 }
 
@@ -171,7 +171,7 @@ async function idKeepsOrderYear() {
     assert.equal(ids.size, 1, 'celý dokument nese jedno ID');
     return [...ids][0];
   };
-  const paid = (draftId: string) => downloadPaid(new NextRequest(`https://www.smlouvahned.cz/api/contracts/download?session_id=cs_${draftId}`)).then(idFrom);
+  const paid = (draftId: string) => downloadPaid(new NextRequest(`https://www.smlouvahned.cz/api/contracts/download?session_id=cs_test_${draftId}`)).then(idFrom);
   const freeId = '11111111-2222-4333-8444-555555555555';
   const free = () => downloadFree(new Request('https://www.smlouvahned.cz/api/contracts/free/download', { method: 'POST', headers, body: JSON.stringify({ freeId, token: 'token' }) })).then(idFrom);
 
@@ -219,7 +219,7 @@ async function contractDateKeepsOrderDay() {
   const cases = types.flatMap(({ type, data }) => (['cs', 'en', 'ua'] as const).filter((lang) => lang === 'cs' || hasExpatTranslationAnnex(type as ContractType, lang)).map((lang) => ({ id: `date-${type}-${lang}`, type, lang, data })));
   const ordered = '30. 12. 2026';
   const download = async (id: string, format: 'pdf' | 'docx') => {
-    const response = await downloadPaid(new NextRequest(`https://www.smlouvahned.cz/api/contracts/download?session_id=cs_${id}&format=${format}`));
+    const response = await downloadPaid(new NextRequest(`https://www.smlouvahned.cz/api/contracts/download?session_id=cs_test_${id}&format=${format}`));
     assert.equal(response.status, 200, `${id} ${format}: stažení musí projít`);
     const file = Buffer.from(await response.arrayBuffer());
     const text = (format === 'pdf' ? await extractPdfText(file) : await docxBufferText(file)).replace(/\u00a0/g, ' ');

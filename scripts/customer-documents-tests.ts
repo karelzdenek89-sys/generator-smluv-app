@@ -7,6 +7,8 @@ import { getFulfilmentContractName } from '@/lib/i18n/fulfilment-email';
 import { withLocale } from '@/lib/locale';
 import { stripe } from '@/lib/stripe';
 import { POST as createCheckout } from '@/app/api/checkout/route';
+import { POST as download } from '@/app/api/contracts/download/route';
+import { TRANSACTIONAL_EMAIL_FROM } from '@/lib/email/sender';
 import { POST as receiveWebhook } from '@/app/api/stripe/webhook/route';
 import { CHECKOUT_CONSENT_TEXT_VERSION, CHECKOUT_PRIVACY_VERSION, CHECKOUT_TERMS_VERSION } from '@/lib/checkout-authorization';
 import type Stripe from 'stripe';
@@ -19,8 +21,9 @@ async function testFulfilment() {
   process.env.RESEND_API_KEY = 'local_review_disabled';
   process.env.NEXT_PUBLIC_BASE_URL = 'http://localhost';
   const originalCreate = stripe.checkout.sessions.create;
+  const originalRetrieve = stripe.checkout.sessions.retrieve;
   const originalFetch = globalThis.fetch;
-  const emails: { html: string }[] = [];
+  const emails: { from: string; html: string }[] = [];
   let checkout: Stripe.Checkout.SessionCreateParams | undefined;
   stripe.checkout.sessions.create = (async (params: Stripe.Checkout.SessionCreateParams) => {
     checkout = params;
@@ -32,12 +35,26 @@ async function testFulfilment() {
     return new Response(JSON.stringify({ id: 'email_test' }), { status: 200 });
   };
   try {
+    const requestPdf = (sessionId: string, token: string) => download(new NextRequest('http://localhost/api/contracts/download', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: 'http://localhost' },
+      body: JSON.stringify({ sessionId, token }),
+    }));
+    stripe.checkout.sessions.retrieve = (async () => {
+      throw Object.assign(new Error('Missing local session'), { type: 'StripeInvalidRequestError', code: 'resource_missing', statusCode: 404 });
+    }) as never;
+    assert.equal((await requestPdf('bad-id', 'missing')).status, 400);
+    const missing = await requestPdf('cs_test_missing', 'missing');
+    assert.equal(missing.status, 404);
+    assert.equal(missing.headers.get('cache-control'), 'no-store');
+    assert.doesNotMatch(await missing.text(), /cs_test_missing|StripeInvalidRequestError/);
     for (const locale of ['en', 'ua'] as const) {
       memoryRedis.reset();
       emails.length = 0;
       const response = await createCheckout(new Request('http://localhost/api/checkout', {
         method: 'POST', headers: { Origin: 'http://localhost', 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          analyticsConsentGranted: locale === 'en',
           contractType: 'lease', tier: 'basic', lang: locale, deliveryEmail: 'review@example.invalid', addOns: ['docx'],
           consent: { accepted: true, acceptedAt: new Date().toISOString(), termsVersion: CHECKOUT_TERMS_VERSION, privacyVersion: CHECKOUT_PRIVACY_VERSION, textVersion: CHECKOUT_CONSENT_TEXT_VERSION },
           payload: { landlordName: 'A', tenantName: 'B', flatAddress: 'Praha 1', rentAmount: '10000', startDate: '2026-08-01', duration: 'indefinite' },
@@ -69,9 +86,30 @@ async function testFulfilment() {
       assert.ok(emails[0].html.includes(`<span>cs_test_${locale}</span>`), 'recovery ID must be readable in the receipt');
       assert.equal((await send('checkout.session.completed', true)).status, 200);
       assert.equal(emails.length, 1, 'duplicate Stripe events must not send another receipt');
+      assert.equal(emails[0].from, TRANSACTIONAL_EMAIL_FROM);
+
+      const sessionId = `cs_test_${locale}`;
+      stripe.checkout.sessions.retrieve = (async () => ({
+        id: sessionId, payment_status: 'paid', metadata: checkout!.metadata,
+      })) as never;
+      assert.equal((await requestPdf(sessionId, 'wrong-token')).status, 403);
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        const document = await requestPdf(sessionId, String(checkout.metadata?.downloadToken));
+        assert.equal(document.status, 200);
+        assert.equal(document.headers.get('content-type'), 'application/pdf');
+        assert.equal(Buffer.from(await document.arrayBuffer()).subarray(0, 5).toString(), '%PDF-');
+      }
+      const rows = await memoryRedis.lrange('analytics:events', 0, -1);
+      const events = rows.map(row => JSON.parse(String(row)));
+      const optedIn = locale === 'en';
+      assert.equal(events.filter(e => e.event === 'checkout_completed').length, optedIn ? 1 : 0);
+      assert.deepEqual(events.filter(e => e.event === 'document_downloaded')
+        .map(e => e.params.download_sequence).sort(), optedIn ? [1, 2] : []);
+      assert.doesNotMatch(JSON.stringify(rows), /cs_test_|review@example/);
     }
   } finally {
     stripe.checkout.sessions.create = originalCreate;
+    stripe.checkout.sessions.retrieve = originalRetrieve;
     globalThis.fetch = originalFetch;
   }
 }

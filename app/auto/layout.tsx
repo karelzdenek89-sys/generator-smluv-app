@@ -6,19 +6,19 @@ import { SITE_URL } from '@/lib/seo/site';
 const BASE_URL = SITE_URL;
 
 export const metadata: Metadata = {
-  title: 'Kupní smlouva na auto online 2026',
+  title: 'Kupní smlouva na auto online',
   description:
     'Kupní smlouva na vozidlo — VIN, STK, emise, historie, tachometr. PDF ihned. English & Ukrainian guided forms for private car sales.',
   keywords: [
     'kupní smlouva auto',
-    'kupní smlouva vozidlo 2026',
+    'kupní smlouva vozidlo',
     'smlouva prodej auta',
     'car sale agreement Czech Republic',
     'kupní smlouva auto English',
   ],
   alternates: getExpatContractHreflangAlternates('car_sale'),
   openGraph: {
-    title: 'Kupní smlouva na auto online 2026',
+    title: 'Kupní smlouva na auto online',
     description:
       'Kupní smlouva na vozidlo s VIN, STK, emisemi i prohlášením o vadách. PDF ihned. Od 99 Kč.',
     url: `${BASE_URL}/auto`,
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Kupní smlouva na auto online 2026',
+    title: 'Kupní smlouva na auto online',
     description: 'Kupní smlouva na vozidlo s VIN, STK, emisemi i prohlášením o vadách. PDF ihned. Od 99 Kč.',
     images: ['/og-image.png'],
   },

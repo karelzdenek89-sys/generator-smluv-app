@@ -21,12 +21,12 @@ const canonicalUrl = `${SITE_URL}/cenik`;
 const FREE_BASIC_DPP = getMonetizationPolicy('dpp', 'cs').mode === 'free_experiment';
 
 export const metadata: Metadata = {
-  title: 'Ceník smluv a balíčků 2026',
+  title: 'Ceník smluv a balíčků',
   description:
     'Všechny ceny SmlouvaHned na jednom místě: základní a rozšířený dokument, tematické balíčky, doplňky a navazující dokumenty. Ceny jsou konečné.',
   alternates: { canonical: canonicalUrl },
   openGraph: {
-    title: 'Ceník smluv a balíčků 2026',
+    title: 'Ceník smluv a balíčků',
     description: 'Ceny dokumentů, balíčků a doplňků SmlouvaHned na jednom místě. Ceny jsou konečné, bez předplatného.',
     url: canonicalUrl,
     type: 'website',
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Ceník smluv a balíčků 2026',
+    title: 'Ceník smluv a balíčků',
     description: 'Ceny dokumentů, balíčků a doplňků SmlouvaHned. Ceny jsou konečné, bez předplatného.',
     images: ['/og-image.png'],
   },
@@ -66,7 +66,7 @@ export default function PricingPage() {
   return (
     <PortalShell
       crumbs={[{ label: 'SmlouvaHned', href: '/' }, { label: 'Ceník', href: '/cenik' }]}
-      title="Ceník 2026"
+      title="Ceník"
       lead="Platíte jednorázově za konkrétní dokument nebo balíček, bez registrace, předplatného a skrytých poplatků. Ceny jsou konečné; prodávající není plátcem DPH."
       action={<Link href="/#smlouvy" className="site-button-primary">Vybrat dokument</Link>}
     >

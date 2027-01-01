@@ -6,19 +6,19 @@ import { SITE_URL } from '@/lib/seo/site';
 const BASE_URL = SITE_URL;
 
 export const metadata: Metadata = {
-  title: 'Plná moc online 2026',
+  title: 'Plná moc online',
   description:
     'Plná moc obecná, jednorázová nebo ověřená pro zastoupení před úřadem, bankou či v obchodní věci. English & Ukrainian guided forms.',
   keywords: [
     'plná moc online',
-    'plná moc vzor 2026',
+    'plná moc vzor',
     'plná moc formulář',
     'power of attorney Czech Republic',
     'plná moc English',
   ],
   alternates: getExpatContractHreflangAlternates('power_of_attorney'),
   openGraph: {
-    title: 'Plná moc online 2026',
+    title: 'Plná moc online',
     description: 'Plná moc obecná, jednorázová nebo ověřená. PDF ihned. Od 99 Kč.',
     url: `${BASE_URL}/plna-moc`,
     type: 'website',
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Plná moc online 2026',
+    title: 'Plná moc online',
     description: 'Plná moc obecná, jednorázová nebo ověřená. PDF ihned. Od 99 Kč.',
     images: ['/og-image.png'],
   },

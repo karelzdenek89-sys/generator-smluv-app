@@ -23,7 +23,7 @@ const DOWNLOAD_COPY: Record<AppLocale, {
     title: 'Bezpečné stažení dokumentu',
     preparing: 'Připravuji váš dokument…',
     ready: 'Stahování bylo zahájeno. Pokud se nespustilo, použijte tlačítko níže.',
-    invalidLink: 'Odkaz ke stažení je neplatný nebo neúplný. Použijte odkaz z potvrzovacího e-mailu.',
+    invalidLink: 'Odkaz ke stažení je neplatný, neúplný nebo vypršel. Zkuste odkaz z potvrzovacího e-mailu nebo otevřete zákaznickou zónu.',
     prepareError: 'Dokument se nepodařilo připravit.',
     downloadError: 'Dokument se nepodařilo stáhnout.',
     retry: 'Stáhnout znovu',
@@ -33,7 +33,7 @@ const DOWNLOAD_COPY: Record<AppLocale, {
     title: 'Secure document download',
     preparing: 'Preparing your document…',
     ready: 'The download has started. If it did not start, use the button below.',
-    invalidLink: 'The download link is invalid or incomplete. Use the link from your confirmation email.',
+    invalidLink: 'The download link is invalid, incomplete or expired. Use the link in your confirmation email or open My documents.',
     prepareError: 'We could not prepare the document.',
     downloadError: 'We could not download the document.',
     retry: 'Download again',
@@ -43,7 +43,7 @@ const DOWNLOAD_COPY: Record<AppLocale, {
     title: 'Безпечне завантаження документа',
     preparing: 'Готуємо ваш документ…',
     ready: 'Завантаження розпочато. Якщо воно не почалося, скористайтеся кнопкою нижче.',
-    invalidLink: 'Посилання для завантаження недійсне або неповне. Скористайтеся посиланням із листа-підтвердження.',
+    invalidLink: 'Посилання недійсне, неповне або термін його дії минув. Скористайтеся посиланням із листа-підтвердження або відкрийте розділ «Мої документи».',
     prepareError: 'Не вдалося підготувати документ.',
     downloadError: 'Не вдалося завантажити документ.',
     retry: 'Завантажити ще раз',
@@ -134,6 +134,12 @@ export default function SecureDownloadPage() {
         cache: 'no-store',
         signal: controller.signal,
       });
+      if (request.kind === 'paid' && [400, 404, 410].includes(response.status)) {
+        setRequest(null);
+        setError(requestCopy.invalidLink);
+        setState('error');
+        return;
+      }
       if (!response.ok) {
         const payload = (await response.json().catch(() => null)) as { error?: string } | null;
         throw new Error(request.lang === 'cs' && payload?.error ? payload.error : requestCopy.prepareError);

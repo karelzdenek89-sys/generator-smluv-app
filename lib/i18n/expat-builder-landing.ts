@@ -48,7 +48,7 @@ function paymentFaq(locale: AppLocale): { q: string; a: string } {
 
 const EMPLOYMENT_LANDING: LocaleTriple<ExpatBuilderLandingBlock> = {
   cs: {
-    guideHref: '/blog/pracovni-smlouva-2026',
+    guideHref: '/zamestnavam/pracovni-smlouva-2027',
     benefits: [
       { icon: '⚖️', text: 'Sestaveno dle § 33–65 zákoníku práce (zákon č. 262/2006 Sb.)' },
       { icon: '📄', text: 'PDF ke stažení ihned po ověřené platbě' },

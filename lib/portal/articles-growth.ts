@@ -399,7 +399,7 @@ export const GROWTH_ARTICLES: readonly AnswerFirstArticle[] = [
       { title: 'Mzda pod minimální mzdou', text: 'Nová hodnota pro 2027 platí od 1. 1. 2027 i pro hodinové sazby v DPP a DPČ. Starší vzory a checklisty se skupinami zaručené mzdy jsou pro podnikatelskou sféru zastaralé.' },
     ],
     documents: [
-      { href: '/pracovni', label: 'Vytvořit pracovní smlouvu (aktuální vzor)' },
+      { href: '/pracovni', label: 'Vytvořit pracovní smlouvu' },
       { href: '/balicek-zamestnavatel', label: 'Zaměstnavatel Start 2026 — smlouva + § 37 + nástup' },
     ],
     tools: [

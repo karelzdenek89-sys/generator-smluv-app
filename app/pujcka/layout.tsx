@@ -5,18 +5,18 @@ import { SITE_URL } from '@/lib/seo/site';
 const BASE_URL = SITE_URL;
 
 export const metadata: Metadata = {
-  title: 'Smlouva o zápůjčce online 2026 | PDF ke stažení',
+  title: 'Smlouva o zápůjčce online | PDF ke stažení',
   description:
     'Vytvořte smlouvu o zápůjčce online během několika minut. Praktický dokument pro půjčku peněz s výstupem PDF a volitelně DOCX.',
   keywords: [
     'smlouva o zápůjčce',
-    'půjčka smlouva vzor 2026',
+    'půjčka smlouva vzor',
     'smlouva o půjčce peněz',
     'zápůjčka smlouva online',
   ],
   alternates: { canonical: `${BASE_URL}/pujcka` },
   openGraph: {
-    title: 'Smlouva o zápůjčce online 2026 | PDF ke stažení',
+    title: 'Smlouva o zápůjčce online | PDF ke stažení',
     description:
       'Vytvořte smlouvu o zápůjčce online během několika minut. Praktický dokument pro půjčku peněz s výstupem PDF a volitelně DOCX.',
     url: `${BASE_URL}/pujcka`,
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Smlouva o zápůjčce online 2026 | PDF ke stažení',
+    title: 'Smlouva o zápůjčce online | PDF ke stažení',
     description: 'Vytvořte smlouvu o zápůjčce online během několika minut. PDF a volitelně DOCX.',
     images: ['/og-image.png'],
   },

@@ -3,14 +3,14 @@ import GuideLandingPage from '@/app/components/GuideLandingPage';
 
 export const metadata = landingPageMetadata({
   path: '/nda-smlouva',
-  title: 'Dohoda o mlčenlivosti – jaký typ NDA zvolit?',
+  title: 'Co je NDA a kdy uzavřít dohodu o mlčenlivosti?',
   description:
     'Kdy stačí jednostranná NDA a kdy se k mlčenlivosti zavázat vzájemně? Ujasněte si, které informace chránit, na jak dlouho a jak sjednat sankce.',
   keywords: [
     'NDA smlouva',
     'smlouva o mlčenlivosti',
     'NDA vzor',
-    'NDA 2026',
+    'co je NDA',
     'smlouva o mlčenlivosti online',
   ],
 });
@@ -53,10 +53,10 @@ export default function NdaSmlouvaGuidePage() {
       />
       <GuideLandingPage
         breadcrumbLabel="NDA smlouva"
-        title="NDA smlouva"
-        accent="pro ochranu důvěrných informací"
-        description="Průvodcová stránka k NDA smlouvě pro typické situace, kdy potřebujete zachytit mlčenlivost a ochranu důvěrných informací mezi dvěma stranami. Pomůže vám zorientovat se v tom, co dokument obvykle obsahuje a kdy už je vhodné řešit věc individuálně."
-        primaryCta={{ href: '/nda', label: 'Vytvořit NDA smlouvu' }}
+        title="Co je NDA"
+        accent="a kdy se hodí?"
+        description="NDA (Non-Disclosure Agreement) je dohoda o mlčenlivosti. Určuje, které informace smí příjemce použít, komu je smí sdělit a jak dlouho je musí chránit. Pokud si důvěrné informace předáváte navzájem, zvažte oboustrannou dohodu."
+        primaryCta={{ href: '/nda', label: 'Vytvořit dohodu o mlčenlivosti' }}
         secondaryCta={{ href: '/blog/nda-smlouva-mlcenlivost', label: 'Přečíst detailní průvodce' }}
         summary={[
           'Vhodné pro běžné obchodní nebo podnikatelské situace, kdy je potřeba zachytit povinnost mlčenlivosti písemně.',

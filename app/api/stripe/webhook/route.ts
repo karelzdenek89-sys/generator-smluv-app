@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import Stripe from 'stripe';
+import { TRANSACTIONAL_EMAIL_FROM } from '@/lib/email/sender';
 import { redis } from '@/lib/redis';
 import { stripe } from '@/lib/stripe';
 import { ensurePortalAccessToken } from '@/lib/orders-portal';
@@ -408,7 +409,7 @@ async function sendDownloadEmail(
       'Idempotency-Key': `checkout-fulfilled-${sessionId}`,
     },
     body: JSON.stringify({
-      from: 'SmlouvaHned <dokumenty@planstavby.cz>',
+      from: TRANSACTIONAL_EMAIL_FROM,
       to: [to],
       subject: copy.subject(contractName),
       html: `

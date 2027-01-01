@@ -5,18 +5,18 @@ import { SITE_URL } from '@/lib/seo/site';
 const BASE_URL = SITE_URL;
 
 export const metadata: Metadata = {
-  title: 'Smlouva o mlčenlivosti (NDA) online 2026',
+  title: 'Smlouva o mlčenlivosti (NDA) online',
   description:
     'Vytvořte NDA online — jednostrannou i oboustrannou smlouvu o mlčenlivosti. Vymezení důvěrných informací, doba trvání i sankce. PDF ihned, od 99 Kč.',
   keywords: [
     'smlouva o mlčenlivosti',
-    'NDA smlouva vzor 2026',
+    'NDA smlouva vzor',
     'NDA online česky',
     'smlouva o mlčenlivosti formulář',
   ],
   alternates: { canonical: `${BASE_URL}/nda` },
   openGraph: {
-    title: 'Smlouva o mlčenlivosti (NDA) online 2026',
+    title: 'Smlouva o mlčenlivosti (NDA) online',
     description:
       'Sestavte NDA online. Jednostranná nebo oboustranná, s vymezením rozsahu. PDF ihned. Od 99 Kč.',
     url: `${BASE_URL}/nda`,
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Smlouva o mlčenlivosti (NDA) online 2026',
+    title: 'Smlouva o mlčenlivosti (NDA) online',
     description: 'Sestavte NDA online. Jednostranná nebo oboustranná, s vymezením rozsahu. PDF ihned. Od 99 Kč.',
     images: ['/og-image.png'],
   },

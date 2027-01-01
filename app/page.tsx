@@ -59,7 +59,7 @@ const HOME_DPP_MERCHANDISING = {
   priceLabel: FREE_BASIC_DPP ? getFreeBasicPdfCopy('cs').priceLabel : HOME_BASIC_PRICE_LABEL,
   badgeLabel: FREE_BASIC_DPP ? 'ZÁKLADNÍ PDF ZDARMA' : null,
   subtitle: FREE_BASIC_DPP
-    ? 'DPP 2026 do 300 hodin ročně. Základní PDF vytvoříte bez registrace a bez platby.'
+    ? 'DPP do 300 hodin ročně. Základní PDF vytvoříte bez registrace a bez platby.'
     : null,
   experimentId: HOME_DPP_POLICY.experimentId,
   variant: HOME_DPP_POLICY.variant,

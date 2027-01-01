@@ -1,6 +1,7 @@
 'use client';
 
 import { Suspense, useEffect, useMemo, useState } from 'react';
+import { DOCUMENT_SENDER } from '@/lib/email/sender';
 import { resolveDocumentAccess } from '@/lib/document-access';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -11,7 +12,7 @@ import CaseOfferCard from '@/app/components/cases/CaseOfferCard';
 import type { PartnerContext, PublicPartnerOffer } from '@/lib/partners/types';
 import type { CheckoutAnalyticsAttribution } from '@/lib/analytics-attribution';
 
-type DownloadState = 'checking' | 'ready' | 'error';
+type DownloadState = 'checking' | 'ready' | 'error' | 'unavailable';
 
 type SuccessCopy = {
   purchaseFallback: string;
@@ -29,6 +30,7 @@ type SuccessCopy = {
   preparing: string;
   downloadPdf: string;
   downloadDocx: string;
+  sender: string;
   pendingTitle: string;
   pendingBody: string;
   retry: string;
@@ -60,8 +62,9 @@ const SUCCESS_COPY: Record<AppLocale, SuccessCopy> = {
     preparing: 'Příprava dokumentu probíhá…',
     downloadPdf: 'Stáhnout PDF',
     downloadDocx: 'Stáhnout DOCX',
+    sender: 'Potvrzení objednávky hledejte v poště od',
     pendingTitle: 'Platbu zatím nelze potvrdit',
-    pendingBody: 'Odkaz ke stažení obdržíte e-mailem, nebo zkuste stránku obnovit za chvíli.',
+    pendingBody: 'Zkuste ověřit platbu znovu za chvíli. Pokud už peníze odešly, neplaťte znovu a napište nám.',
     retry: 'Zkusit znovu',
     support: 'Kontaktovat podporu',
     included: 'Součást zakoupené varianty',
@@ -89,8 +92,9 @@ const SUCCESS_COPY: Record<AppLocale, SuccessCopy> = {
     preparing: 'Preparing the document…',
     downloadPdf: 'Download PDF',
     downloadDocx: 'Download DOCX',
+    sender: 'Look for the order confirmation email from',
     pendingTitle: 'Payment not yet confirmed',
-    pendingBody: 'You will receive the download link by email, or refresh this page in a moment.',
+    pendingBody: 'Try checking the payment again shortly. If you have been charged, contact us before paying again.',
     retry: 'Try again',
     support: 'Contact support',
     included: 'Included in your purchase',
@@ -118,8 +122,9 @@ const SUCCESS_COPY: Record<AppLocale, SuccessCopy> = {
     preparing: 'Готуємо документ…',
     downloadPdf: 'Завантажити PDF',
     downloadDocx: 'Завантажити DOCX',
+    sender: 'Шукайте підтвердження замовлення в листі від',
     pendingTitle: 'Платіж ще не підтверджено',
-    pendingBody: 'Посилання для завантаження надійде електронною поштою. Також можна оновити сторінку за мить.',
+    pendingBody: 'Спробуйте перевірити оплату трохи пізніше. Якщо кошти вже списано, зверніться до нас, перш ніж платити ще раз.',
     retry: 'Спробувати ще раз',
     support: 'Звернутися до підтримки',
     included: 'Входить до придбаної версії',
@@ -153,8 +158,8 @@ type SuccessStatusResponse = {
 };
 
 const TAB_TITLE = {
-  en: 'Payment received: download your document | SmlouvaHned',
-  ua: 'Оплату отримано: завантаження документа | SmlouvaHned',
+  en: 'Payment status and document download | SmlouvaHned',
+  ua: 'Статус оплати та завантаження документа | SmlouvaHned',
 };
 
 const pageShell = 'site-page pb-20 pt-8 sm:pb-24 sm:pt-12';
@@ -213,11 +218,18 @@ function SuccessContent() {
 
   // Server bez ověřeného dokumentu vrací jen „zaplaceno“, bez varianty.
   const documentAvailable = dlState === 'ready' && Boolean(orderMeta?.tier);
+  const needsRecovery = dlState === 'unavailable' || (dlState === 'ready' && !documentAvailable);
+  const statusCopy = {
+    checking: [copy.checkingTitle, copy.checkingBody],
+    ready: [copy.paidTitle, documentAvailable ? copy.readyBody : copy.archivedBody],
+    error: [copy.pendingTitle, copy.pendingBody],
+    unavailable: [copy.missingTitle, copy.archivedBody],
+  }[dlState];
   const purchaseTitle =
     orderMeta?.packageLabel ?? orderMeta?.contractName ?? copy.purchaseFallback;
 
   useEffect(() => {
-    if (!encodedSessionId || !sessionId) return;
+    if (!encodedSessionId || !sessionId || dlState !== 'ready') return;
 
     try {
       const existing = JSON.parse(localStorage.getItem('sh_orders') || '[]') as Array<{
@@ -232,7 +244,7 @@ function SuccessContent() {
     } catch {
       // localStorage nemusí být dostupné
     }
-  }, [encodedSessionId, sessionId, lang]);
+  }, [encodedSessionId, sessionId, lang, dlState]);
 
   useEffect(() => {
     if (!encodedSessionId || !token || !accessResolved) return;
@@ -271,8 +283,9 @@ function SuccessContent() {
           setOrderMeta(data);
           setProgress(100);
           setDlState('ready');
-        } else if (res.status === 401 || res.status === 403 || res.status === 404) {
-          setDlState('error');
+        } else if ([400, 401, 403, 404, 410].includes(res.status)) {
+          clearTimeout(deadline);
+          setDlState('unavailable');
         } else if (attempt < maxAttempts) {
           attempt += 1;
           timer = setTimeout(checkStatus, 1500);
@@ -330,12 +343,18 @@ function SuccessContent() {
 
           <div className="mt-12 sm:mt-16" aria-live="polite">
             <h1 className="site-heading-xl">
-              {dlState === 'checking' ? copy.checkingTitle : dlState === 'ready' ? copy.paidTitle : copy.pendingTitle}
+              {statusCopy[0]}
             </h1>
             <p className="site-body-lg mt-4">
-              {dlState === 'checking' ? copy.checkingBody : dlState === 'ready' ? (documentAvailable ? copy.readyBody : copy.archivedBody) : copy.pendingBody}
+              {statusCopy[1]}
             </p>
           </div>
+
+          {dlState === 'ready' && (
+            <p className="mt-4 text-base leading-relaxed text-sand">
+              {copy.sender} <strong className="[overflow-wrap:anywhere]">{DOCUMENT_SENDER}</strong>.
+            </p>
+          )}
 
           {dlState === 'checking' && (
             <div className="mt-8">
@@ -368,7 +387,7 @@ function SuccessContent() {
             </div>
           )}
 
-          {dlState === 'ready' && !documentAvailable && (
+          {needsRecovery && (
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link href={withLocale('/zakaznicka-zona', lang)} className="site-button-primary">{copy.myDocuments}</Link>
               <a href="mailto:info@smlouvahned.cz" className="site-button-secondary">{copy.support}</a>
@@ -459,9 +478,11 @@ function SuccessContent() {
           ) : null}
 
           <div className="mt-10 flex flex-wrap gap-x-8 gap-y-1">
-            <Link href={withLocale('/zakaznicka-zona', lang)} className={quietLink}>
-              {copy.myDocuments}
-            </Link>
+            {!needsRecovery && (
+              <Link href={withLocale('/zakaznicka-zona', lang)} className={quietLink}>
+                {copy.myDocuments}
+              </Link>
+            )}
             {lang === 'cs' ? (
               <Link href="/moje" className={quietLink}>
                 Můj účet

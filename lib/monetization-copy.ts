@@ -53,7 +53,7 @@ const COPY: Record<AppLocale, FreeBasicPdfCopy> = {
     generateCta: 'Vygenerovat základní PDF zdarma →',
     footerSecure: '🔒 Zabezpečené stažení · bez Stripe · bez registrace',
     dpp: {
-      h1Main: 'DPP 2026',
+      h1Main: 'DPP',
       h1Accent: 'zdarma online',
       subtitle:
         'Vyplňte základní dohodu o provedení práce online a stáhněte PDF zdarma. Rozšířená varianta s dalšími klauzulemi zůstává placená.',
@@ -92,7 +92,7 @@ const COPY: Record<AppLocale, FreeBasicPdfCopy> = {
     generateCta: 'Generate the basic PDF for free →',
     footerSecure: '🔒 Secure download · no Stripe · no registration',
     dpp: {
-      h1Main: 'DPP 2026',
+      h1Main: 'DPP',
       h1Accent: 'free online',
       subtitle:
         'Complete a Czech agreement to perform work online and download the basic PDF for free. The extended version with additional clauses remains paid.',
@@ -131,7 +131,7 @@ const COPY: Record<AppLocale, FreeBasicPdfCopy> = {
     generateCta: 'Створити базовий PDF безкоштовно →',
     footerSecure: '🔒 Безпечне завантаження · без Stripe · без реєстрації',
     dpp: {
-      h1Main: 'DPP 2026',
+      h1Main: 'DPP',
       h1Accent: 'безкоштовно онлайн',
       subtitle:
         'Заповніть чеську угоду про виконання роботи онлайн і безкоштовно завантажте базовий PDF. Розширена версія з додатковими положеннями залишається платною.',

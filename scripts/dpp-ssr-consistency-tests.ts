@@ -197,7 +197,7 @@ for (const paidContract of ['lease', 'car_sale', 'employment', 'work_contract'])
 }
 
 if (freeExperiment) {
-  assert.match(dppHtml, /<title>DPP 2026 zdarma/);
+  assert.match(dppHtml, /<title>DPP zdarma/);
   assert.match(dppHtml, /"lowPrice":"0"/);
   assert.match(dppText, /Základní dokument Zdarma/);
   assert.match(dppText, /Vygenerovat základní DPP zdarma/);
@@ -230,7 +230,7 @@ if (freeExperiment) {
   assert.match(primaryDppCardHtml, /ZÁKLADNÍ PDF ZDARMA/);
   assert.match(
     visibleText(primaryDppCardHtml),
-    /DPP 2026 do 300 hodin ročně\. Základní PDF vytvoříte bez registrace a bez platby\./,
+    /DPP do 300 hodin ročně\. Základní PDF vytvoříte bez registrace a bez platby\./,
   );
   assert.match(homeText, /Základní DPP zdarma/);
   assert.match(homeText, new RegExp(`Dokumenty ${escapeRegex(paidBasicLabel)}`));
@@ -247,7 +247,7 @@ if (freeExperiment) {
   assert.match(faqText, /Základní DPP je v aktivním experimentu zdarma/);
   assert.match(faqText, /Údaje pro bezplatnou základní DPP jsou v šifrovaném úložišti automaticky smazány po 24 hodinách/);
 } else {
-  assert.match(dppHtml, /<title>DPP online 2026/);
+  assert.match(dppHtml, /<title>DPP online — dohoda o provedení práce v PDF/);
   assert.match(dppHtml, /"lowPrice":"99"/);
   assert.match(dppText, /Základní dokument 99 Kč/);
   assert.match(dppText, /Okamžité PDF ke stažení po zaplacení/);

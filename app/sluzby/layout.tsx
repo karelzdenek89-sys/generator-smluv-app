@@ -5,18 +5,18 @@ import { SITE_URL } from '@/lib/seo/site';
 const BASE_URL = SITE_URL;
 
 export const metadata: Metadata = {
-  title: 'Smlouva o poskytování služeb online 2026 | PDF ke stažení',
+  title: 'Smlouva o poskytování služeb online | PDF ke stažení',
   description:
     'Vytvořte smlouvu o poskytování služeb online. Praktický dokument pro jednorázové i opakované služby s výstupem PDF a volitelně DOCX.',
   keywords: [
     'smlouva o poskytování služeb',
-    'smlouva o službách vzor 2026',
+    'smlouva o službách vzor',
     'freelancer smlouva',
     'smlouva o službách online',
   ],
   alternates: { canonical: `${BASE_URL}/sluzby` },
   openGraph: {
-    title: 'Smlouva o poskytování služeb online 2026 | PDF ke stažení',
+    title: 'Smlouva o poskytování služeb online | PDF ke stažení',
     description:
       'Vytvořte smlouvu o poskytování služeb online. Praktický dokument pro jednorázové i opakované služby s výstupem PDF a volitelně DOCX.',
     url: `${BASE_URL}/sluzby`,
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Smlouva o poskytování služeb online 2026 | PDF ke stažení',
+    title: 'Smlouva o poskytování služeb online | PDF ke stažení',
     description: 'Vytvořte smlouvu o poskytování služeb online pro jednorázové i opakované služby.',
     images: ['/og-image.png'],
   },

@@ -1,5 +1,16 @@
 import Stripe from 'stripe';
 
+export function isPlausibleCheckoutSessionId(value: string): boolean {
+  return /^cs_(?:test|live)_[A-Za-z0-9_-]+$/.test(value) && value.length <= 255;
+}
+
+export function isMissingStripeCheckoutSession(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false;
+  const candidate = error as { type?: unknown; code?: unknown; statusCode?: unknown };
+  return candidate.type === 'StripeInvalidRequestError'
+    && (candidate.code === 'resource_missing' || candidate.statusCode === 404 || candidate.statusCode === 400);
+}
+
 // Lazy initialization — client se vytvoří až při prvním volání,
 // ne při importu modulu (buildu). Jinak Next.js build selže
 // když env proměnné nejsou dostupné v build fázi.

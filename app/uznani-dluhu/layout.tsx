@@ -5,18 +5,18 @@ import { SITE_URL } from '@/lib/seo/site';
 const BASE_URL = SITE_URL;
 
 export const metadata: Metadata = {
-  title: 'Uznání dluhu online 2026',
+  title: 'Uznání dluhu online',
   description:
     'Vytvořte uznání dluhu online dle § 2053 OZ. Uznáním začne běžet nová desetiletá promlčecí lhůta. Splátky i smluvní pokuta. PDF ihned ke stažení, od 99 Kč.',
   keywords: [
-    'uznání dluhu vzor 2026',
+    'uznání dluhu vzor',
     'uznání dluhu online',
     'uznání dluhu formulář',
     'uznání závazku smlouva',
   ],
   alternates: { canonical: `${BASE_URL}/uznani-dluhu` },
   openGraph: {
-    title: 'Uznání dluhu online 2026',
+    title: 'Uznání dluhu online',
     description: 'Uznání dluhu dle § 2053 OZ se splátkovým kalendářem. PDF ihned. Od 99 Kč.',
     url: `${BASE_URL}/uznani-dluhu`,
     type: 'website',
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Uznání dluhu online 2026',
+    title: 'Uznání dluhu online',
     description: 'Uznání dluhu dle § 2053 OZ se splátkovým kalendářem. PDF ihned. Od 99 Kč.',
     images: ['/og-image.png'],
   },

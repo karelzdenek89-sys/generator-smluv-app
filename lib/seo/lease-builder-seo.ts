@@ -111,7 +111,7 @@ export const LEASE_CS_SEO_SECTIONS: readonly LeaseSeoSection[] = [
     title: 'Nejčastější chyby v nájemní smlouvě',
     paragraphs: [
       'Mezi časté chyby patří nejasné rozlišení nájemného a záloh, chybějící nebo příliš vysoká kauce, neurčité pravidlo pro zvýšení nájmu, absence předávacího protokolu a vágní ustanovení o ukončení nájmu.',
-      'U pronájmu v roce 2026 často řešíte i valorizační doložku nebo způsob, jak ve smlouvě promítnout růst nákladů na energie. I zde platí, že čím přesnější je znění, tím méně prostoru zůstává pro pozdější neshody.',
+      'U pronájmu často řešíte i valorizační doložku nebo způsob, jak ve smlouvě promítnout růst nákladů na energie. I zde platí, že čím přesnější je znění, tím méně prostoru zůstává pro pozdější neshody.',
     ],
     links: [
       { href: '/blog/valorizace-najemneho-2026', label: 'Valorizace nájemného ve smlouvě' },

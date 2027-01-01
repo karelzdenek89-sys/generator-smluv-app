@@ -10,7 +10,7 @@ import {
   packageIncludesDocx,
 } from '@/lib/packages';
 import { normalizePricingTier, getTierPriceLabel } from '@/lib/pricing';
-import { stripe } from '@/lib/stripe';
+import { isMissingStripeCheckoutSession, isPlausibleCheckoutSessionId, stripe } from '@/lib/stripe';
 import { normalizeLocale } from '@/lib/locale';
 import {
   getArchiveDaysWithAddons,
@@ -45,17 +45,6 @@ function formatStripeAmount(amount: number | null, currency: string | null, loca
     currency: currency.toUpperCase(),
     maximumFractionDigits: 0,
   }).format(amount / 100);
-}
-
-function isPlausibleCheckoutSessionId(value: string): boolean {
-  return /^cs_(?:test|live)_[A-Za-z0-9_-]+$/.test(value) && value.length <= 255;
-}
-
-function isMissingStripeCheckoutSession(error: unknown): boolean {
-  if (!error || typeof error !== 'object') return false;
-  const candidate = error as { type?: unknown; code?: unknown; statusCode?: unknown };
-  return candidate.type === 'StripeInvalidRequestError'
-    && (candidate.code === 'resource_missing' || candidate.statusCode === 404 || candidate.statusCode === 400);
 }
 
 type DraftRecord = {
@@ -201,7 +190,7 @@ export async function GET(req: NextRequest) {
         : null,
     });
   } catch (error) {
-    console.error('Contract status lookup failed', error);
+    console.error('Contract status lookup failed', error instanceof Error ? error.name : 'unknown');
     return NextResponse.json({ status: 'error' }, { status: 500 });
   }
 }

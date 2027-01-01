@@ -1,3 +1,4 @@
+import { TRANSACTIONAL_EMAIL_FROM } from './sender';
 import type { AppLocale } from '@/lib/locale';
 
 /**
@@ -9,7 +10,7 @@ import type { AppLocale } from '@/lib/locale';
  * příjemce ani obsah, pouze status a typ chyby.
  */
 
-export const TRANSACTIONAL_EMAIL_FROM = 'SmlouvaHned <dokumenty@planstavby.cz>';
+export { TRANSACTIONAL_EMAIL_FROM };
 
 /** Zaseknuté spojení nesmí zablokovat požadavek ani denní úlohu. */
 export const EMAIL_TIMEOUT_MS = 10_000;

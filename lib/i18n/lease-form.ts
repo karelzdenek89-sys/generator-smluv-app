@@ -240,7 +240,7 @@ const LEASE_FORM_CS: LeaseFormUi = {
   },
   landing: {
     badge: '§ 2235 a násl. občanského zákoníku',
-    h1Main: 'Nájemní smlouva online 2026',
+    h1Main: 'Nájemní smlouva online',
     h1Accent: '',
     subtitle:
       'Vytvořte nájemní smlouvu na byt nebo dům online — bez registrace. Vyplníte strany, nájemné, kauci a pravidla užívání a stáhnete hotový dokument ve formátu PDF; volitelně i editovatelný DOCX.',

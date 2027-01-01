@@ -9,6 +9,7 @@ import PortalShell, {
   PortalDisclaimer,
   type PortalCrumb,
 } from './PortalShell';
+import { PRICING_TIER_CONFIG } from '@/lib/pricing';
 import { CONTENT_AUTHOR } from '@/lib/author';
 import { articleHref, type AnswerFirstArticle } from '@/lib/portal/articles';
 import { articleSchema, faqPageSchema, jsonLdScript } from '@/lib/schemas';
@@ -66,6 +67,13 @@ export default function AnswerFirstArticleView({ article }: { article: AnswerFir
           <h2 id="answer-title" className="text-base">Stručná odpověď</h2>
           <p className="mt-1 text-base text-sand-dim">{article.question}</p>
           <p className="mt-4 max-w-[60ch] text-pretty text-xl leading-relaxed text-cream">{article.answer}</p>
+          {primaryDocument?.href === '/pracovni' && (
+            <p className="mt-4 max-w-[60ch] text-base leading-relaxed text-sand">
+              Ve formuláři doplníte účastníky, druh práce, místo výkonu a den nástupu.
+              Náhled je zdarma. Základní PDF stojí {PRICING_TIER_CONFIG.basic.priceLabel},
+              rozšířená varianta {PRICING_TIER_CONFIG.complete.priceLabel}.
+            </p>
+          )}
           {primaryDocument ? (
             <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
               <TrackedLink

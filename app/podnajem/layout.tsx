@@ -6,19 +6,19 @@ import { SITE_URL } from '@/lib/seo/site';
 const BASE_URL = SITE_URL;
 
 export const metadata: Metadata = {
-  title: 'Podnájemní smlouva online 2026',
+  title: 'Podnájemní smlouva online',
   description:
     'Podnájemní smlouva pro nájemce přenechávající byt podnájemci. Souhlas pronajímatele, kauce, PDF. English & Ukrainian guided forms.',
   keywords: [
     'podnájemní smlouva online',
-    'podnájemní smlouva vzor 2026',
+    'podnájemní smlouva vzor',
     'podnájem bytu smlouva',
     'sublease agreement Czech Republic',
     'podnájemní smlouva English',
   ],
   alternates: getExpatContractHreflangAlternates('sublease'),
   openGraph: {
-    title: 'Podnájemní smlouva online 2026',
+    title: 'Podnájemní smlouva online',
     description: 'Podnájemní smlouva pro přenechání bytu podnájemci. PDF ihned. Od 99 Kč.',
     url: `${BASE_URL}/podnajem`,
     type: 'website',
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Podnájemní smlouva online 2026',
+    title: 'Podnájemní smlouva online',
     description: 'Podnájemní smlouva pro přenechání bytu podnájemci. PDF ihned. Od 99 Kč.',
     images: ['/og-image.png'],
   },

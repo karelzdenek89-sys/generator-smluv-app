@@ -386,7 +386,7 @@ const POA_UA: LocalePack = {
 
 const CAR_EN: LocalePack = {
   metadata: {
-    title: 'Car Sale Agreement in Czech Republic 2026 | PDF Contract',
+    title: 'Car Sale Agreement in the Czech Republic | PDF Contract',
     description:
       'Czech car sale agreement for buying or selling a vehicle in Czechia. English form, Czech PDF + complete English translation, made for foreigners.',
     keywords: [
@@ -395,9 +395,9 @@ const CAR_EN: LocalePack = {
       'used car contract Prague',
       'vehicle purchase agreement Czech',
       'VIN contract Czech Republic',
-      'car sale contract Czechia 2026',
+      'car sale contract Czechia',
     ],
-    openGraphTitle: 'Car Sale Agreement in Czech Republic 2026 | SmlouvaHned',
+    openGraphTitle: 'Car Sale Agreement in the Czech Republic | SmlouvaHned',
     openGraphDescription: 'Czech car sale contract with a complete English translation for foreigners.',
     openGraphLocale: 'en_US',
   },

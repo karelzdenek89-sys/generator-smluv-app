@@ -248,8 +248,16 @@ function assertCanonicalHostSources() {
 }
 
 function assertPriorityCtrCopy() {
+  const forms = ['auto', 'darovaci', 'dpp', 'kupni', 'najem', 'nda', 'plna-moc', 'podnajem', 'pracovni', 'pujcka', 'sluzby', 'smlouva-o-dilo', 'spoluprace', 'uznani-dluhu'];
+  for (const slug of forms) {
+    const source = readFileSync(join(ROOT, 'app', slug, 'layout.tsx'), 'utf8');
+    assert.doesNotMatch(source, /(?:title:|PAGE_TITLE =).*?\b20\d{2}\b/i, slug);
+  }
+  assert.doesNotMatch(readFileSync(join(ROOT, 'app/cenik/page.tsx'), 'utf8'), /Ceník[^'"]*?\b20\d{2}\b/);
+  assert.doesNotMatch(readFileSync(join(ROOT, 'lib/i18n/lease-form.ts'), 'utf8'), /h1Main:.*?\b20\d{2}\b/);
+
   const expectedCopy: Record<string, string> = {
-    'app/dpp/layout.tsx': 'DPP online 2026 — dohoda o provedení práce v PDF',
+    'app/dpp/layout.tsx': 'DPP online — dohoda o provedení práce v PDF',
     'app/blog/dpp-dohoda-provedeni-prace/page.tsx':
       'DPP 2026 a 2027: limit 300 hodin, odvody a daně',
     'app/blog/zkusebni-doba-2026/page.tsx':
